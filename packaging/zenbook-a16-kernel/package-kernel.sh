@@ -41,6 +41,10 @@ case "$action" in
         depmod -a "$release"
         if [[ "$distro" == fedora ]]; then
             dracut --force --no-hostonly --kver "$release" "/boot/initramfs-$release.img"
+            # Fedora's 20-grub.install deletes an initramfs older than its kernel, and RPM keeps the
+            # build host's kernel mtime, so a clock behind the build (no RTC, no NTP yet) loses it.
+            [[ ! "/boot/initramfs-$release.img" -ot "/boot/vmlinuz-$release" ]] ||
+                touch -r "/boot/vmlinuz-$release" "/boot/initramfs-$release.img"
             kernel-install add "$release" "/boot/vmlinuz-$release" "/boot/initramfs-$release.img"
         else
             mode=-c
