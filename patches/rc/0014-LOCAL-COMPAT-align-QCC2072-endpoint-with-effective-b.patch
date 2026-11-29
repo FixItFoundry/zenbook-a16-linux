@@ -1,0 +1,98 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Sat, 19 Sep 2026 10:19:54 -0400
+Subject: [PATCH] LOCAL COMPAT: align QCC2072 endpoint with effective boot DTB
+
+[Ported to next-20261127: connector removal + wifi@0 re-anchored:
+ upstream now defines pcie4_port0_ep inside &pcie4_port0 (dropped with
+ the graph)]
+
+The historical source lacked the wifi@0 supply child already present in the known installed DTB. Preserve that node and remove the unused M.2 connector graph, matching effective live topology. This was found by semantic DTB comparison, not by local commit replay.
+---
+ .../qcom/glymur-asus-zenbook-a16-ux3607oa.dts | 59 ++++---------------
+ 1 file changed, 13 insertions(+), 46 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts b/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
+index 5e9df6752..03a9a660b 100644
+--- a/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
++++ b/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
+@@ -396,43 +396,6 @@ platform {
+ 		};
+ 	};
+ 
+-	wlan-connector {
+-		compatible = "pcie-m2-e-connector";
+-		vpcie3v3-supply = <&vreg_wcn_3p3>;
+-		vpcie1v8-supply = <&vreg_l15b0>;
+-
+-		/*
+-		 * GLYMUR-A16: pin/gpio ownership (tlmm 116/117, wcn_wlan_bt_en)
+-		 * moved to wcn7850-pmu; this node is kept only as the PCIe/UART
+-		 * graph anchor so the endpoint labels resolve.
+-		 */
+-		ports {
+-			#address-cells = <1>;
+-			#size-cells = <0>;
+-
+-			port@0 {
+-				reg = <0>;
+-				#address-cells = <1>;
+-				#size-cells = <0>;
+-
+-				m2_e_pcie_ep: endpoint@0 {
+-					reg = <0>;
+-					remote-endpoint = <&pcie4_port0_ep>;
+-				};
+-			};
+-
+-			port@3 {
+-				reg = <3>;
+-				#address-cells = <1>;
+-				#size-cells = <0>;
+-
+-				m2_e_uart_ep: endpoint@0 {
+-					reg = <0>;
+-					remote-endpoint = <&uart14_ep>;
+-				};
+-			};
+-		};
+-	};
+ };
+ 
+ &rpmh_vregs_b_e0 {
+@@ -766,10 +729,19 @@ &pcie4_port0 {
+ 	reset-gpios = <&tlmm 146 GPIO_ACTIVE_LOW>;
+ 	wake-gpios = <&tlmm 148 GPIO_ACTIVE_LOW>;
+ 
+-	port {
+-		pcie4_port0_ep: endpoint {
+-			remote-endpoint = <&m2_e_pcie_ep>;
+-		};
++	/* Match the currently booted QCC2072 power-sequencing topology. */
++	wifi@0 {
++		compatible = "pci17cb,1112";
++		reg = <0x10000 0 0 0 0>;
++		vddaon-supply = <&vreg_pmu_aon_0p59>;
++		vddwlcx-supply = <&vreg_pmu_wlcx_0p8>;
++		vddwlmx-supply = <&vreg_pmu_wlmx_0p85>;
++		vddrfacmn-supply = <&vreg_pmu_rfa_cmn>;
++		vddrfa0p8-supply = <&vreg_pmu_rfa_0p8>;
++		vddrfa1p2-supply = <&vreg_pmu_rfa_1p2>;
++		vddrfa1p8-supply = <&vreg_pmu_rfa_1p8>;
++		vddpcie0p9-supply = <&vreg_pmu_pcie_0p9>;
++		vddpcie1p8-supply = <&vreg_pmu_pcie_1p8>;
+ 	};
+ };
+ 
+@@ -1059,11 +1031,6 @@ bluetooth {
+ 		vddrfa1p8-supply = <&vreg_pmu_rfa_1p8>;
+ 	};
+ 
+-	port {
+-		uart14_ep: endpoint {
+-			remote-endpoint = <&m2_e_uart_ep>;
+-		};
+-	};
+ };
+ 
+ &uart21 {

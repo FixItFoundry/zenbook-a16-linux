@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Sat, 28 Nov 2026 12:56:55 -0500
+Subject: [PATCH] LOCAL: drop localversion-next, the build name carries the
+ snapshot date
+
+CONFIG_LOCALVERSION="-next-20261127-zenbook-a16" names the build, so the
+linux-next localversion file would only duplicate the snapshot date in
+UTS_RELEASE.
+
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ localversion-next | 1 -
+ 1 file changed, 1 deletion(-)
+ delete mode 100644 localversion-next
+
+diff --git a/localversion-next b/localversion-next
+deleted file mode 100644
+index 48e792149..000000000
+--- a/localversion-next
++++ /dev/null
+@@ -1 +0,0 @@
+--next-20261127

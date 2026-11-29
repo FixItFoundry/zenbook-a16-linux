@@ -1,0 +1,550 @@
+
+
+[Ported to next-20261127: GMU vote/irq/force_suspend + devres unwind
+ ported (qmp defer keeps upstream detach_gxpd, which now drops the MX
+ link); took upstream geni multi-xfer timeout rework and ath12k pdev
+ debugfs; SoundWire resume keeps DEPENDENT early return + error-checked
+ hclk + upstream enable_irq]
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Wed, 7 Oct 2026 17:12:27 -0400
+Subject: [PATCH] Repair GMU lifetime, SoundWire PM, I2C DMA accounting and
+ failed vote propagation
+
+---
+ drivers/gpu/drm/msm/adreno/a6xx_gmu.c | 128 +++++++++++++++++++-------
+ drivers/gpu/drm/msm/dp/dp_ctrl.c      |  36 +++++---
+ drivers/soc/qcom/rpmh.c               |   2 +-
+ drivers/soundwire/qcom.c              |  26 +++++-
+ 4 files changed, 142 insertions(+), 50 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
+index c510c49a3..c6d7d0b75 100644
+--- a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
++++ b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
+@@ -1572,6 +1572,7 @@ static int a6xx_gmu_memory_alloc(struct a6xx_gmu *gmu, struct a6xx_gmu_bo *bo,
+ {
+ 	struct a6xx_gpu *a6xx_gpu = container_of(gmu, struct a6xx_gpu, gmu);
+ 	struct drm_device *dev = a6xx_gpu->base.base.dev;
++	struct drm_gem_object *obj;
+ 	uint32_t flags = MSM_BO_WC;
+ 	u64 range_start, range_end;
+ 	int ret;
+@@ -1589,23 +1590,32 @@ static int a6xx_gmu_memory_alloc(struct a6xx_gmu *gmu, struct a6xx_gmu_bo *bo,
+ 		flags |= MSM_BO_MAP_PRIV;
+ 	}
+ 
+-	bo->obj = msm_gem_new(dev, size, flags, NULL);
+-	if (IS_ERR(bo->obj))
+-		return PTR_ERR(bo->obj);
++	obj = msm_gem_new(dev, size, flags, NULL);
++	if (IS_ERR(obj))
++		return PTR_ERR(obj);
+ 
+-	ret = msm_gem_get_and_pin_iova_range(bo->obj, gmu->vm, &bo->iova,
++	ret = msm_gem_get_and_pin_iova_range(obj, gmu->vm, &bo->iova,
+ 					     range_start, range_end);
+-	if (ret) {
+-		drm_gem_object_put(bo->obj);
+-		return ret;
++	if (ret)
++		goto err_put;
++
++	bo->virt = msm_gem_get_vaddr(obj);
++	if (IS_ERR(bo->virt)) {
++		ret = PTR_ERR(bo->virt);
++		msm_gem_unpin_iova(obj, gmu->vm);
++		goto err_put;
+ 	}
+ 
+-	bo->virt = msm_gem_get_vaddr(bo->obj);
++	bo->obj = obj;
+ 	bo->size = size;
+ 
+-	msm_gem_object_set_name(bo->obj, "%s", name);
++	msm_gem_object_set_name(obj, "%s", name);
+ 
+ 	return 0;
++
++err_put:
++	drm_gem_object_put(obj);
++	return ret;
+ }
+ 
+ static int a6xx_gmu_memory_probe(struct drm_device *drm, struct a6xx_gmu *gmu)
+@@ -1617,8 +1627,10 @@ static int a6xx_gmu_memory_probe(struct drm_device *drm, struct a6xx_gmu *gmu)
+ 		return PTR_ERR(mmu);
+ 
+ 	gmu->vm = msm_gem_vm_create(drm, mmu, "gmu", 0x0, 0x80000000, true);
+-	if (IS_ERR(gmu->vm))
++	if (IS_ERR(gmu->vm)) {
++		mmu->funcs->destroy(mmu);
+ 		return PTR_ERR(gmu->vm);
++	}
+ 
+ 	return 0;
+ }
+@@ -1754,7 +1766,10 @@ static const u16 *a6xx_gmu_rpmh_read_arc(const char *id, size_t *count)
+ 	if (IS_ERR(vals))
+ 		return vals;
+ 
+-	*count >>= 1;
++	if (*count % sizeof(*vals))
++		return ERR_PTR(-EINVAL);
++
++	*count /= sizeof(*vals);
+ 	/* Exclude the trailing zero paddings if there are any */
+ 	while (*count && !vals[*count - 1])
+ 		(*count)--;
+@@ -1855,6 +1870,8 @@ static int a6xx_gmu_rpmh_dep_votes_init(struct device *dev, u32 *votes,
+ 	 */
+ 	gbx = a6xx_gmu_rpmh_read_arc("gbx.lvl", &gbx_count);
+ 	if (IS_ERR(gbx)) {
++		if (PTR_ERR(gbx) != -ENODEV)
++			return PTR_ERR(gbx);
+ 		gbx = NULL;
+ 	} else {
+ 		gx = a6xx_gmu_rpmh_read_arc("gfx.lvl", &gx_count);
+@@ -1891,7 +1908,8 @@ static int a6xx_gmu_rpmh_dep_votes_init(struct device *dev, u32 *votes,
+ 		bx = a6xx_gmu_rpmh_arc_index(dev, gbx, gbx_count, gx[index], true);
+ 		if (bx < 0)
+ 			return bx;
+-
++		if (bx > FIELD_MAX(GMU_BX_MASK))
++			return -ERANGE;
+ 		FIELD_MODIFY(GMU_BX_MASK, &votes[i], bx);
+ 	}
+ 
+@@ -1927,16 +1945,23 @@ static int a6xx_gmu_rpmh_votes_init(struct a6xx_gmu *gmu)
+ 	ret = a6xx_gmu_rpmh_arc_votes_init(&gpu->pdev->dev, gmu->gx_arc_votes,
+ 		gmu->gpu_freqs, gmu->nr_gpu_freqs, "gfx.lvl", sec_id);
+ 
+-	ret |= a6xx_gmu_rpmh_dep_votes_init(&gpu->pdev->dev, gmu->dep_arc_votes,
++	if (ret)
++		return ret;
++
++	ret = a6xx_gmu_rpmh_dep_votes_init(&gpu->pdev->dev, gmu->dep_arc_votes,
+ 		gmu->gpu_freqs, gmu->nr_gpu_freqs);
++	if (ret)
++		return ret;
+ 
+ 	/* Build the CX votes */
+-	ret |= a6xx_gmu_rpmh_arc_votes_init(gmu->dev, gmu->cx_arc_votes,
++	ret = a6xx_gmu_rpmh_arc_votes_init(gmu->dev, gmu->cx_arc_votes,
+ 		gmu->gmu_freqs, gmu->nr_gmu_freqs, "cx.lvl", "mx.lvl");
++	if (ret)
++		return ret;
+ 
+ 	/* Build the interconnect votes */
+ 	if (a6xx_gmu_scales_bw(gmu))
+-		ret |= a6xx_gmu_rpmh_bw_votes_init(adreno_gpu, info, gmu);
++		ret = a6xx_gmu_rpmh_bw_votes_init(adreno_gpu, info, gmu);
+ 
+ 	return ret;
+ }
+@@ -2142,6 +2167,8 @@ static int a6xx_gmu_get_irq(struct a6xx_gmu *gmu, struct platform_device *pdev,
+ 	int irq, ret;
+ 
+ 	irq = platform_get_irq_byname(pdev, name);
++	if (irq < 0)
++		return irq;
+ 
+ 	ret = request_irq(irq, handler, IRQF_TRIGGER_HIGH | IRQF_NO_AUTOEN, name, gmu);
+ 	if (ret) {
+@@ -2184,6 +2211,7 @@ void a6xx_gmu_remove(struct a6xx_gpu *a6xx_gpu)
+ {
+ 	struct adreno_gpu *adreno_gpu = &a6xx_gpu->base;
+ 	struct a6xx_gmu *gmu = &a6xx_gpu->gmu;
++	int ret;
+ 
+ 	mutex_lock(&gmu->lock);
+ 	if (!gmu->initialized) {
+@@ -2195,7 +2223,10 @@ void a6xx_gmu_remove(struct a6xx_gpu *a6xx_gpu)
+ 
+ 	mutex_unlock(&gmu->lock);
+ 
+-	pm_runtime_force_suspend(gmu->dev);
++	/* force_suspend leaves runtime PM disabled unless it fails. */
++	ret = pm_runtime_force_suspend(gmu->dev);
++	if (ret)
++		pm_runtime_disable(gmu->dev);
+ 
+ 	/*
+ 	 * Since cxpd is a virt device, the devlink with gmu-dev will be removed
+@@ -2226,6 +2257,8 @@ void a6xx_gmu_remove(struct a6xx_gpu *a6xx_gpu)
+ 		free_irq(gmu->hfi_irq, gmu);
+ 	}
+ 
++	devres_release_group(gmu->dev, gmu);
++
+ 	/* Drop reference taken in of_find_device_by_node */
+ 	put_device(gmu->dev);
+ }
+@@ -2269,6 +2302,7 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+ 	struct adreno_gpu *adreno_gpu = &a6xx_gpu->base;
+ 	struct msm_gpu *gpu = &adreno_gpu->base;
+ 	struct a6xx_gmu *gmu = &a6xx_gpu->gmu;
++	struct device_link *link;
+ 	resource_size_t start;
+ 	struct resource *res;
+ 	int ret;
+@@ -2280,7 +2314,12 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+ 
+ 	ret = of_dma_configure(gmu->dev, node, true);
+ 	if (ret)
+-		return ret;
++		goto err_put_device;
++
++	if (!devres_open_group(gmu->dev, gmu, GFP_KERNEL)) {
++		ret = -ENOMEM;
++		goto err_put_device;
++	}
+ 
+ 	pm_runtime_enable(gmu->dev);
+ 
+@@ -2298,7 +2337,7 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+ 	gmu->mmio = a6xx_gmu_get_mmio(pdev, &start);
+ 	if (IS_ERR(gmu->mmio)) {
+ 		ret = PTR_ERR(gmu->mmio);
+-		goto err_mmio;
++		goto err_clk;
+ 	}
+ 
+ 	res = platform_get_resource_byname(gpu->pdev, IORESOURCE_MEM, "kgsl_3d0_reg_memory");
+@@ -2316,7 +2355,8 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+ 		goto err_mmio;
+ 	}
+ 
+-	if (!device_link_add(gmu->dev, gmu->cxpd, DL_FLAG_PM_RUNTIME)) {
++	link = device_link_add(gmu->dev, gmu->cxpd, DL_FLAG_PM_RUNTIME);
++	if (!link) {
+ 		ret = -ENODEV;
+ 		goto detach_cxpd;
+ 	}
+@@ -2329,13 +2369,17 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+ 	gmu->gxpd = dev_pm_domain_attach_by_name(gmu->dev, "gx");
+ 	if (IS_ERR(gmu->gxpd)) {
+ 		ret = PTR_ERR(gmu->gxpd);
+-		goto err_mmio;
++		goto del_link;
+ 	}
+ 
++	devres_close_group(gmu->dev, gmu);
+ 	gmu->initialized = true;
+ 
+ 	return 0;
+ 
++del_link:
++	device_link_del(link);
++
+ detach_cxpd:
+ 	dev_pm_domain_detach(gmu->cxpd, false);
+ 
+@@ -2343,6 +2387,9 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+ 	iounmap(gmu->mmio);
+ 
+ err_clk:
++	pm_runtime_disable(gmu->dev);
++	devres_release_group(gmu->dev, gmu);
++err_put_device:
+ 	/* Drop reference taken in of_find_device_by_node */
+ 	put_device(gmu->dev);
+ 
+@@ -2368,7 +2415,12 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+ 
+ 	ret = of_dma_configure(gmu->dev, node, true);
+ 	if (ret)
+-		return ret;
++		goto err_put_device;
++
++	if (!devres_open_group(gmu->dev, gmu, GFP_KERNEL)) {
++		ret = -ENOMEM;
++		goto err_put_device;
++	}
+ 
+ 	/* Set GMU idle level */
+ 	gmu->idle_level = (adreno_gpu->info->quirks & ADRENO_QUIRK_IFPC) ?
+@@ -2379,11 +2431,11 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+ 	/* Get the list of clocks */
+ 	ret = a6xx_gmu_clocks_probe(gmu);
+ 	if (ret)
+-		goto err_put_device;
++		goto err_resources;
+ 
+ 	ret = a6xx_gmu_memory_probe(adreno_gpu->base.dev, gmu);
+ 	if (ret)
+-		goto err_put_device;
++		goto err_resources;
+ 
+ 
+ 	/* A660 now requires handling "prealloc requests" in GMU firmware
+@@ -2474,7 +2526,7 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+ 	    adreno_is_a7xx(adreno_gpu)) {
+ 		gmu->rscc = devm_platform_ioremap_resource_byname(pdev, "rscc");
+ 		if (IS_ERR(gmu->rscc)) {
+-			ret = -ENODEV;
++			ret = PTR_ERR(gmu->rscc);
+ 			goto err_mmio;
+ 		}
+ 	} else if (adreno_is_a8xx(adreno_gpu)) {
+@@ -2490,17 +2542,21 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+ 
+ 	/* Get the HFI and GMU interrupts */
+ 	gmu->hfi_irq = a6xx_gmu_get_irq(gmu, pdev, "hfi", a6xx_hfi_irq);
+-	gmu->gmu_irq = a6xx_gmu_get_irq(gmu, pdev, "gmu", a6xx_gmu_irq);
+-
+-	if (gmu->hfi_irq < 0 || gmu->gmu_irq < 0) {
+-		ret = -ENODEV;
++	if (gmu->hfi_irq < 0) {
++		ret = gmu->hfi_irq;
+ 		goto err_mmio;
+ 	}
+ 
++	gmu->gmu_irq = a6xx_gmu_get_irq(gmu, pdev, "gmu", a6xx_gmu_irq);
++	if (gmu->gmu_irq < 0) {
++		ret = gmu->gmu_irq;
++		goto err_hfi_irq;
++	}
++
+ 	gmu->cxpd = dev_pm_domain_attach_by_name(gmu->dev, "cx");
+ 	if (IS_ERR(gmu->cxpd)) {
+ 		ret = PTR_ERR(gmu->cxpd);
+-		goto err_mmio;
++		goto err_gmu_irq;
+ 	}
+ 
+ 	cx_link = device_link_add(gmu->dev, gmu->cxpd, DL_FLAG_PM_RUNTIME);
+@@ -2542,7 +2598,9 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+ 	gmu->gxpd = dev_pm_domain_attach_by_name(gmu->dev, "gx");
+ 
+ 	/* Get the power levels for the GMU and GPU */
+-	a6xx_gmu_pwrlevels_probe(gmu);
++	ret = a6xx_gmu_pwrlevels_probe(gmu);
++	if (ret)
++		goto detach_gxpd;
+ 
+ 	ret = a6xx_gmu_acd_probe(gmu);
+ 	if (ret)
+@@ -2554,6 +2612,7 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+ 	/* Initialize RPMh */
+ 	a6xx_gmu_rpmh_init(gmu);
+ 
++	devres_close_group(gmu->dev, gmu);
+ 	gmu->initialized = true;
+ 
+ 	return 0;
+@@ -2578,13 +2637,18 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+ detach_cxpd:
+ 	dev_pm_domain_detach(gmu->cxpd, false);
+ 
+-err_mmio:
+-	iounmap(gmu->mmio);
++err_gmu_irq:
+ 	free_irq(gmu->gmu_irq, gmu);
++err_hfi_irq:
+ 	free_irq(gmu->hfi_irq, gmu);
++err_mmio:
++	iounmap(gmu->mmio);
+ 
+ err_memory:
+ 	a6xx_gmu_memory_free(gmu);
++err_resources:
++	pm_runtime_disable(gmu->dev);
++	devres_release_group(gmu->dev, gmu);
+ err_put_device:
+ 	/* Drop reference taken in of_find_device_by_node */
+ 	put_device(gmu->dev);
+diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+index 3dbcf8474..9bab622e4 100644
+--- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
++++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+@@ -229,8 +229,8 @@ static int msm_dp_aux_link_configure(struct drm_dp_aux *aux,
+ 		lane_count |= DP_LANE_COUNT_ENHANCED_FRAME_EN;
+ 
+ 	err = drm_dp_dpcd_writeb(aux, DP_LANE_COUNT_SET, lane_count);
+-	if (err < 0)
+-		return err;
++	if (err != 1)
++		return err < 0 ? err : -EIO;
+ 
+ 	if (link->use_rate_set) {
+ 		/*
+@@ -243,8 +243,8 @@ static int msm_dp_aux_link_configure(struct drm_dp_aux *aux,
+ 		 * leaves DP_LINK_BW_5_4 there).
+ 		 */
+ 		err = drm_dp_dpcd_writeb(aux, DP_LINK_BW_SET, 0);
+-		if (err < 0)
+-			return err;
++		if (err != 1)
++			return err < 0 ? err : -EIO;
+ 
+ 		DRM_DEBUG_DP("using LINK_RATE_SET: 0x%02x", link->rate_set);
+ 		err = drm_dp_dpcd_writeb(aux, DP_LINK_RATE_SET, link->rate_set);
+@@ -254,7 +254,7 @@ static int msm_dp_aux_link_configure(struct drm_dp_aux *aux,
+ 		err = drm_dp_dpcd_writeb(aux, DP_LINK_BW_SET, bw_code);
+ 	}
+ 
+-	return err;
++	return err == 1 ? 0 : (err < 0 ? err : -EIO);
+ }
+ 
+ /*
+@@ -1457,7 +1457,7 @@ static int msm_dp_ctrl_update_phy_vx_px(struct msm_dp_ctrl_private *ctrl,
+ 	return ret;
+ }
+ 
+-static bool msm_dp_ctrl_train_pattern_set(struct msm_dp_ctrl_private *ctrl,
++static int msm_dp_ctrl_train_pattern_set(struct msm_dp_ctrl_private *ctrl,
+ 		u8 pattern, enum drm_dp_phy dp_phy)
+ {
+ 	u8 buf;
+@@ -1477,7 +1477,7 @@ static bool msm_dp_ctrl_train_pattern_set(struct msm_dp_ctrl_private *ctrl,
+ 		reg = DP_TRAINING_PATTERN_SET_PHY_REPEATER(dp_phy);
+ 
+ 	ret = drm_dp_dpcd_writeb(ctrl->aux, reg, buf);
+-	return ret == 1;
++	return ret == 1 ? 0 : (ret < 0 ? ret : -EIO);
+ }
+ 
+ static int msm_dp_ctrl_set_pattern_state_bit(struct msm_dp_ctrl_private *ctrl,
+@@ -1523,8 +1523,10 @@ static int msm_dp_ctrl_link_train_1(struct msm_dp_ctrl_private *ctrl,
+ 	ret = msm_dp_ctrl_set_pattern_state_bit(ctrl, 1);
+ 	if (ret)
+ 		return ret;
+-	msm_dp_ctrl_train_pattern_set(ctrl, DP_TRAINING_PATTERN_1 |
++	ret = msm_dp_ctrl_train_pattern_set(ctrl, DP_TRAINING_PATTERN_1 |
+ 		DP_LINK_SCRAMBLING_DISABLE, dp_phy);
++	if (ret)
++		return ret;
+ 
+ 	msm_dp_link_reset_phy_params_vx_px(ctrl->link);
+ 	ret = msm_dp_ctrl_update_phy_vx_px(ctrl, dp_phy);
+@@ -1662,7 +1664,9 @@ static int msm_dp_ctrl_link_train_2(struct msm_dp_ctrl_private *ctrl,
+ 	if (ret)
+ 		return ret;
+ 
+-	msm_dp_ctrl_train_pattern_set(ctrl, pattern, dp_phy);
++	ret = msm_dp_ctrl_train_pattern_set(ctrl, pattern, dp_phy);
++	if (ret)
++		return ret;
+ 
+ 	for (tries = 0; tries <= maximum_retries; tries++) {
+ 		fsleep(delay_us);
+@@ -1729,18 +1733,24 @@ static int msm_dp_ctrl_link_train(struct msm_dp_ctrl_private *ctrl,
+ 	link_info.use_rate_set = ctrl->link->link_params.use_rate_set;
+ 	link_info.capabilities = DP_LINK_CAP_ENHANCED_FRAMING;
+ 
+-	msm_dp_aux_link_configure(ctrl->aux, &link_info);
++	ret = msm_dp_aux_link_configure(ctrl->aux, &link_info);
++	if (ret)
++		return ret;
+ 
+ 	if (drm_dp_max_downspread(dpcd))
+ 		encoding[0] |= DP_SPREAD_AMP_0_5;
+ 
+ 	/* config DOWNSPREAD_CTRL and MAIN_LINK_CHANNEL_CODING_SET */
+-	drm_dp_dpcd_write(ctrl->aux, DP_DOWNSPREAD_CTRL, encoding, 2);
++	ret = drm_dp_dpcd_write(ctrl->aux, DP_DOWNSPREAD_CTRL, encoding, 2);
++	if (ret != 2)
++		return ret < 0 ? ret : -EIO;
+ 
+ 	if (drm_dp_alternate_scrambler_reset_cap(dpcd)) {
+ 		assr = DP_ALTERNATE_SCRAMBLER_RESET_ENABLE;
+-		drm_dp_dpcd_write(ctrl->aux, DP_EDP_CONFIGURATION_SET,
+-				&assr, 1);
++		ret = drm_dp_dpcd_write(ctrl->aux, DP_EDP_CONFIGURATION_SET,
++					&assr, 1);
++		if (ret != 1)
++			return ret < 0 ? ret : -EIO;
+ 	}
+ 
+ 	for (i = ctrl->link->lttpr_count - 1; i >= 0; i--) {
+diff --git a/drivers/soc/qcom/rpmh.c b/drivers/soc/qcom/rpmh.c
+index a26579ac0..203d45762 100644
+--- a/drivers/soc/qcom/rpmh.c
++++ b/drivers/soc/qcom/rpmh.c
+@@ -378,7 +378,7 @@ static int flush_batch(struct rpmh_ctrlr *ctrlr)
+ 			ret = rpmh_rsc_write_ctrl_data(ctrlr_to_drv(ctrlr),
+ 						       &rpm_msg->msg);
+ 			if (ret)
+-				break;
++				return ret;
+ 		}
+ 	}
+ 
+diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
+index a28baf4b8..47c2a9669 100644
+--- a/drivers/soundwire/qcom.c
++++ b/drivers/soundwire/qcom.c
+@@ -2109,7 +2109,9 @@ static int qcom_swrm_probe(struct platform_device *pdev)
+ 		goto err_init;
+ 	}
+ 
+-	clk_prepare_enable(ctrl->hclk);
++	ret = clk_prepare_enable(ctrl->hclk);
++	if (ret)
++		goto err_init;
+ 
+ 	ctrl->dev = dev;
+ 	dev_set_drvdata(&pdev->dev, ctrl);
+@@ -2341,12 +2343,15 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
+ 	if (ctrl->mm_role == QCOM_SWRM_MM_DEPENDENT)
+ 		return clk_prepare_enable(ctrl->hclk);
+ 
++	ret = clk_prepare_enable(ctrl->hclk);
++	if (ret)
++		return ret;
++
+ 	if (ctrl->wake_irq > 0) {
+ 		if (!irqd_irq_disabled(irq_get_irq_data(ctrl->wake_irq)))
+ 			disable_irq_nosync(ctrl->wake_irq);
+ 	}
+ 
+-	clk_prepare_enable(ctrl->hclk);
+ 	enable_irq(ctrl->irq);
+ 
+ 	if (ctrl->clock_stop_not_supported) {
+@@ -2413,6 +2418,7 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
+ static int __maybe_unused swrm_runtime_suspend(struct device *dev)
+ {
+ 	struct qcom_swrm_ctrl *ctrl = dev_get_drvdata(dev);
++	u32 intr_mask = ctrl->intr_mask;
+ 	int ret;
+ 
+ 	/* the primary has already stopped the bus clock */
+@@ -2435,13 +2441,13 @@ static int __maybe_unused swrm_runtime_suspend(struct device *dev)
+ 		ret = sdw_bus_prep_clk_stop(&ctrl->bus);
+ 		if (ret < 0 && ret != -ENODATA) {
+ 			dev_err(dev, "prepare clock stop failed %d", ret);
+-			return ret;
++			goto restore_intr_mask;
+ 		}
+ 
+ 		ret = sdw_bus_clk_stop(&ctrl->bus);
+ 		if (ret < 0 && ret != -ENODATA) {
+ 			dev_err(dev, "bus clock stop failed %d", ret);
+-			return ret;
++			goto restore_intr_mask;
+ 		}
+ 	}
+ 
+@@ -2456,6 +2462,18 @@ static int __maybe_unused swrm_runtime_suspend(struct device *dev)
+ 	}
+ 
+ 	return 0;
++
++restore_intr_mask:
++	/* Preserve the IRQ policy when runtime PM rejects the suspend. */
++	if (!atomic_read(&ctrl->recovery_pending))
++		ctrl->intr_mask |= intr_mask & SWRM_INTERRUPT_STATUS_MASTER_CLASH_DET;
++	if (ctrl->version < SWRM_VERSION_2_0_0)
++		ctrl->reg_write(ctrl,
++				ctrl->reg_layout[SWRM_REG_INTERRUPT_MASK_ADDR],
++				ctrl->intr_mask);
++	ctrl->reg_write(ctrl, ctrl->reg_layout[SWRM_REG_INTERRUPT_CPU_EN],
++			ctrl->intr_mask);
++	return ret;
+ }
+ 
+ static const struct dev_pm_ops swrm_dev_pm_ops = {

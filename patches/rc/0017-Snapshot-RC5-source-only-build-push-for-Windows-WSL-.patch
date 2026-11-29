@@ -1,0 +1,68 @@
+
+
+[Ported to next-20261127: camss/cci/csi2-phy/phy-core/bindings all
+ upstream in next (took upstream); kept only qmp_combo_com_init force
+ underflow fix + SoundWire startup recovery retry; dropped the hunk that
+ reverted upstream pipe-clk unwind]
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Zenbook checkpoint <checkpoint@localhost>
+Date: Tue, 6 Oct 2026 10:40:44 -0400
+Subject: [PATCH] Snapshot RC5 source-only build push for Windows WSL
+ continuation
+
+---
+ drivers/phy/qualcomm/phy-qcom-qmp-combo.c |  3 ++-
+ drivers/soundwire/qcom.c                  | 16 ++++++++++++++++
+ 2 files changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
+index cd3b30b99..e4272dcd7 100644
+--- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
++++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
+@@ -4228,7 +4228,8 @@ static int qmp_combo_com_init(struct qmp_combo *qmp, bool force)
+ err_disable_regulators:
+ 	regulator_bulk_disable(cfg->num_vregs, qmp->vregs);
+ err_decrement_count:
+-	qmp->init_count--;
++	if (!force)
++		qmp->init_count--;
+ 
+ 	return ret;
+ }
+diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
+index 7073fcf84..a28baf4b8 100644
+--- a/drivers/soundwire/qcom.c
++++ b/drivers/soundwire/qcom.c
+@@ -1658,8 +1658,10 @@ static int qcom_swrm_startup(struct snd_pcm_substream *substream,
+ 			     struct snd_soc_dai *dai)
+ {
+ 	struct qcom_swrm_ctrl *ctrl = dev_get_drvdata(dai->dev);
++	bool recovery_retried = false;
+ 	int ret;
+ 
++retry:
+ 	if (atomic_read(&ctrl->recovery_pending)) {
+ 		/* Startup can be called while another controller still probes. */
+ 		if (!mutex_trylock(&qcom_swrm_probe_recovery_lock))
+@@ -1686,6 +1688,20 @@ static int qcom_swrm_startup(struct snd_pcm_substream *substream,
+ 		goto unlock;
+ 	}
+ 
++	/* Resume can queue clash recovery after the pre-resume check. */
++	synchronize_irq(ctrl->irq);
++	if (atomic_read(&ctrl->recovery_pending)) {
++		pm_runtime_mark_last_busy(ctrl->dev);
++		pm_runtime_put_autosuspend(ctrl->dev);
++		mutex_unlock(&ctrl->recovery_lock);
++
++		/* The worker needs recovery_lock; wait only after releasing it. */
++		if (recovery_retried)
++			return -EIO;
++		recovery_retried = true;
++		goto retry;
++	}
++
+ 	ctrl->active_streams++;
+ 	ret = 0;
+ unlock:

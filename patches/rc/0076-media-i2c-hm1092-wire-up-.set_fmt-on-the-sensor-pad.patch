@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Sat, 14 Nov 2026 06:42:12 -0500
+Subject: [PATCH] media: i2c: hm1092: wire up .set_fmt on the sensor pad
+
+The HM1092 driver advertises a single fixed 560x360 Y10_1X10 mode and
+relies on v4l2-subdev falling back to .get_fmt when .set_fmt is omitted
+(commit 48d8b2418f55 ("media: v4l2-subdev: Always call get_fmt() if
+set_fmt() is unavailable") in v7.4-rc1).
+
+On Linux 7.3, v4l2-subdev returns -ENOTTY for VIDIOC_SUBDEV_S_FMT when
+.set_fmt is NULL, causing media-ctl, libcamera and PipeWire to reject
+the sensor during pipeline configuration. Point .set_fmt at
+v4l2_subdev_get_fmt, matching fixed-mode sensor drivers in 7.3.
+
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/media/i2c/hm1092.c | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/drivers/media/i2c/hm1092.c b/drivers/media/i2c/hm1092.c
+index c7b148076..faf4ef2dc 100644
+--- a/drivers/media/i2c/hm1092.c
++++ b/drivers/media/i2c/hm1092.c
+@@ -866,8 +866,18 @@ static const struct v4l2_subdev_video_ops hm1092_video_ops = {
+ 	.s_stream = v4l2_subdev_s_stream_helper,
+ };
+ 
++/* The mode is fixed, so set_fmt just reports the active format. */
++static int hm1092_set_fmt(struct v4l2_subdev *sd,
++			  const struct v4l2_subdev_client_info *ci,
++			  struct v4l2_subdev_state *state,
++			  struct v4l2_subdev_format *fmt)
++{
++	return v4l2_subdev_get_fmt(sd, state, fmt);
++}
++
+ static const struct v4l2_subdev_pad_ops hm1092_pad_ops = {
+ 	.get_fmt = v4l2_subdev_get_fmt,
++	.set_fmt = hm1092_set_fmt,
+ 	.enum_mbus_code = hm1092_enum_mbus_code,
+ 	.enum_frame_size = hm1092_enum_frame_size,
+ 	.get_selection = hm1092_get_selection,

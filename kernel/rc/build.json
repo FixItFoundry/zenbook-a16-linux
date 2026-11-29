@@ -1,15 +1,14 @@
 {
-  "base": "d6bcfc94eb4da6e089c5473970cd96727292fd97",
-  "base_tag": "next-20261103",
-  "mainline_rc_tag": "v7.4-rc1",
-  "mainline_rc_commit": "6628e7d4c6b25c8d18f1345e3a20d21829aae7e4",
-  "source_tree": "ae9780ba94c73237250a58ecc44fca2485813f8a",
-  "release": "7.4.0-rc1-next-20261103-zenbook-a16+",
-  "patch_count": 114,
-  "prior_release": "7.3.0-rc5-ZenbookA16-20261031-usb1+",
-  "prior_source_tree": "f5c8bd36414eae4cea1cd2c0bf51de2ccf3b5caa",
+  "base": "e5aad2bdbbee783611d32599f89cea3f12f9593d",
+  "base_tag": "next-20261127",
+  "mainline_rc_tag": "v7.4-rc4",
+  "mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
+  "source_tree": "d7d5efecc1c385c1dd09acbb51c8dee9f23a7121",
+  "release": "7.4.0-rc4-next-20261127-zenbook-a16+",
+  "patch_count": 133,
+  "prior_release": "7.4.0-rc1-next-20261103-zenbook-a16+",
+  "prior_source_tree": "ae9780ba94c73237250a58ecc44fca2485813f8a",
   "promotion_date": "2026-11-03",
   "camera_enabled": true,
-  "validation_scope": "Carries forward the display, Bluetooth, M.2 and camera changes from the working pkg2 baseline together with the published RPMh/RTC fixes. Source replay and hardware-free checks must pass before building. This combined package and its initramfs require a new attended boot; native Wi-Fi suspend, power draw and charging remain unverified.",
-  "prior_source_commit": "32a6ad3aef859024ea2a7ceff32b57c48a3eff77"
+  "validation_scope": "Carries the 172-patch stable series (QCE v13, dead-code drops) forward to next-20261127: 43 patches dropped as merged, GMU sync_state v2 in place of the v1 RFT. Source replay and hardware-free checks must pass before building; the package needs an attended boot, an MLO Wi-Fi association check and an s2idle cycle before promotion."
 }

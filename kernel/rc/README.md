@@ -1,22 +1,27 @@
-# Linux 7.4 RC (`next-20261103`) Development Track (`kernel/rc`)
+# Linux 7.4 RC (`next-20261127`) Development Track (`kernel/rc`)
 
-Upstream development and LKML validation track for the **ASUS Zenbook A16 (`UX3607OA` / `glymur`)**, rebased onto **Linux `v7.4-rc1`'s `linux-next` tag `next-20261103`** (`d6bcfc94eb4da6e089c5473970cd96727292fd97`).
+Upstream development and LKML validation track for the **ASUS Zenbook A16 (`UX3607OA` / `glymur`)**, carried on **Linux `v7.4-rc4`'s `linux-next` tag `next-20261127`** (`e5aad2bdbbee783611d32599f89cea3f12f9593d`). It has the same shape as [`kernel/stable`](../stable/README.md): every stable patch is either carried here or recorded as merged upstream.
 
 | Identity | Value |
 |---|---|
-| Upstream `linux-next` base | `next-20261103`, commit `d6bcfc94eb4da6e089c5473970cd96727292fd97` |
-| Underlying mainline RC | `v7.4-rc1`, commit `6628e7d4c6b25c8d18f1345e3a20d21829aae7e4` |
-| Ordered residual queue | [114 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
-| Patched source tree | `ae9780ba94c73237250a58ecc44fca2485813f8a` |
-| Recorded release | `7.4.0-rc1-next-20261103-zenbook-a16+` |
-| Package revision 6 | `7.4.0-rc1-next-20261103-zenbook-a16-a16pkg6+` (`ed1c21244abb`, prior to `0113`–`0114`) |
+| Upstream `linux-next` base | `next-20261127`, commit `e5aad2bdbbee783611d32599f89cea3f12f9593d` |
+| Underlying mainline RC | `v7.4-rc4`, commit `b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f` |
+| Ordered residual queue | [133 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
+| Patched source tree | `d7d5efecc1c385c1dd09acbb51c8dee9f23a7121` |
+| Recorded release | `7.4.0-rc4-next-20261127-zenbook-a16+` |
+| Prior release | `7.4.0-rc1-next-20261103-zenbook-a16+` (`ae9780ba94c7`, package revision 6) |
 
-## Upstream Retirement & RC-Specific Adjustments
+## Port from the 172-patch stable queue (November 28)
 
-The original audit of 143 patches in [`patches/stable`](../../patches/stable/README.md) against `next-20261103` retired **45 upstreamed patches** (recorded with their non-merge upstream commit SHAs in [`patches/rc/port-map.json`](../../patches/rc/port-map.json)), adapted **14 patches** to `v7.4-rc1` / `next-20261103` API changes, and added **2 `rc`-specific patches**:
+The rebase took the current stable series (after the November 28 dead-code drops) onto `next-20261127` instead of the previous rc series, so both tracks carry the same changes:
 
-1. `0001-LOCAL-drop-localversion-next-the-build-name-carries-.patch`: Removes the root `localversion-next` file so `CONFIG_LOCALVERSION="-next-20261103-zenbook-a16"` controls `UTS_RELEASE` cleanly without duplicating `-next-20261103`.
-2. `0100-Revert-drm-msm-a8xx-Enable-CLX-feature-on-Adreno-X2-.patch`: Applies Abel Vesa's revert (`d448c66b9e47` from `laptops-kernel/topic/glymur-laptops`) of `93b6c8d10fad` / `c2a6bcfbebce` (`drm/msm/a8xx: Enable CLX feature on Adreno X2-85`), preventing GMU `HFI_H2F_MSG_GX_BW_PERF_VOTE` timeouts on Glymur laptops.
+- **43 stable patches dropped as merged** in `next-20261127`, among them the ath12k QMI memory series, the a6xx RPMh arc-vote helpers, the PCIe outbound blocker, the LPASS macro runtime-PM clocks, the M.2 Bluetooth power sequencer, the EC driver itself and QCE v12.
+- **30 adapted** to upstream changes: `hid-asus` Zenbook Duo support, SoundWire multi-master, the regulator labels moving into `glymur-sip.dtsi` (`vreg_<x>_eN` became `vreg_<x>N`), the reworked EC driver, battmgr USB temperature, DP MST, QMP combo USB4, and next's V4L2 `client_info` pad ops. Each adapted patch says what changed in its commit message.
+- **GMU `sync_state`**: Akhil P Oommen's v2 series (`0123`–`0130`, written against linux-next) replaces stable's v1 RFT (`0207`–`0212`).
+- **QCE**: Bartosz Golaszewski's v13 (`0131`) applies unchanged; v12 is already in next.
+- **Two rc-only patches**: `0132` re-does Abel Vesa's revert of `drm/msm/a8xx: Enable CLX feature on Adreno X2-85` on next's catalog (prevents GMU `HFI_H2F_MSG_GX_BW_PERF_VOTE` timeouts), and `0133` removes `localversion-next` so `CONFIG_LOCALVERSION="-next-20261127-zenbook-a16"` names the build.
+
+Booted once on the A16 (boot `27c9339f`, packaged cmdline without `glymur_pci_skip` or a sleep mask): `unsynced_count=0`, GMU and QCE bound, GPU, Wi-Fi (single-link 160 MHz), Bluetooth, NVMe Gen4 x4 with AER 0/0, and all four built-in sound sinks; the speaker plays. Known: a one-time `WARN_ON_ONCE` in upstream `qcom_swrm_port_target()` on the first speaker prepare (`tainted=512`), caused by `qcom_swrm_compute_params()` leaving `port_params.num` at 0 for ports without a word length. Not yet checked on rc: an MLO Wi-Fi association (upstream replaced our QCC2072 4-way-handshake fix) and `s2idle` residency.
 
 ## Verify Without Modifying a Checkout
 
@@ -29,48 +34,12 @@ python3 scripts/ci.py --replay-only --track rc --linux-git /path/to/linux-git
 
 ```sh
 # Fedora RPMs and portable bundle:
-JOBS=4 PACKAGE_REVISION=6 \
+JOBS=4 PACKAGE_REVISION=1 \
   ./kernel/rc/build.sh /path/to/linux-git /path/to/rc-output
 
 # Ubuntu/Debian packages instead:
-JOBS=4 PACKAGE_REVISION=6 BUILD_RPM=0 BUILD_DEB=1 \
+JOBS=4 PACKAGE_REVISION=1 BUILD_RPM=0 BUILD_DEB=1 \
   ./kernel/rc/build.sh /path/to/linux-git /path/to/rc-deb-output
 ```
 
-The retired `v7.3-rc5` layered RC recipe is archived under [`../../archive/kernel/rc5-20261031/`](../../archive/kernel/rc5-20261031/README.md).
-
-## RPMh and RTC additions, November 12
-
-Preserve a mode already applied by regulator registration. Fixed/legacy/fixed
-diagnostic boots retained FAST; the legacy overwrite did not reproduce because
-ENABLE was zero at inference. Host tests cover the overwrite branch. No physical
-rail or audio-quality improvement is established.
-
-Release the RTC parent wake source when the timer worker cannot read time.
-The GLINK read timeout remains unresolved; this balances the wake-source lifetime.
-
-Select RTC ops without set_time unless allow-set-time is enabled. This stops NTP
-retrying unsupported writes and preserves the existing writable opt-in.
-The failed GLINK v2 diagnostic driver is excluded.
-
-Both tracks pass source replay and host checks. Hardware observations cover
-only the A16; other machines using these shared drivers were not tested.
-The successful attended sleep trials used
-the diagnostic image described in [the hardware record](../../docs/hardware.md).
-
-## Display, wireless and camera carry-forward, November 12
-
-Patches `0104`–`0112` (stable `0147`–`0155`) add eDP rate-set corrections, the pending QCC2072 Bluetooth and M.2 power-sequencing patches, mainline M.2 Wi-Fi/Bluetooth wiring, and RGB camera MCLK4 at 6 mA. They are the nine
-changes the working revision-2 build already carried, placed after the RPMh/RTC
-fixes.
-
-Built as package revision 6 on November 12 and verified off the device; not installed or booted.
-The camera clock change was checked separately on revision 1: microphone-triggered
-banding disappeared at 6 mA and returned at 2 mA. That does not establish IR
-capture or microphone audio quality.
-
-## PMH0101 IR emitter, November 14
-
-Patch `0113` (stable `0157`) defines `vreg_bob1_e0` for PMH0101 L6–L9 and PM8010 L3/L4/L7, enables ganged PMH0101 MVFLASH channels 1+4 (`ir_led`), and attaches `flash-leds` to `camera@24` (`himax,hm1092`). Stable `0156` (`hm1092` `.set_fmt`) is retired on `rc` by upstream commit `48d8b2418f55`. Cross-compiled (`hm1092.o`, `leds-qcom-flash.o`, and `glymur-asus-zenbook-a16-ux3607oa.dtb`); not yet booted on `rc`.
-
-Patch `0114` (stable `0158`) keeps eDP link training from falling back below the bandwidth the panel mode needs. `dp_ctrl.o` builds with `W=1`; not yet booted on `rc`.
+The retired `v7.3-rc5` layered RC recipe is archived under [`../../archive/kernel/rc5-20261031/`](../../archive/kernel/rc5-20261031/README.md). Earlier rc revisions are described in the [changelog](../../CHANGELOG.md).

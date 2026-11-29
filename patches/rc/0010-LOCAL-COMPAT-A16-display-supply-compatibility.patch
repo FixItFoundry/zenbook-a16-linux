@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Sat, 19 Sep 2026 10:16:31 -0400
+Subject: [PATCH] LOCAL COMPAT: A16 display supply compatibility
+
+[Ported to next-20261127: vreg_l2f1/vreg_l4f1 now in glymur-sip.dtsi:
+ regulator-always-on via board &label overrides]
+
+Selected net board hunks from test4 ffc9a506cae6, split for RC3 review. Historical comments describe prior experiments, not new validation. Not an upstream-ready patch; effective DT comparison and hardware validation pending.
+---
+ .../qcom/glymur-asus-zenbook-a16-ux3607oa.dts | 30 +++++++++++++++++++
+ 1 file changed, 30 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts b/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
+index f82fb277c..2efc65e48 100644
+--- a/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
++++ b/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
+@@ -496,13 +496,43 @@ vreg_s8f0: smps8 {
+ };
+ 
+ &gpu {
++	/*
++	 * GLYMUR-A16: requires gpucc_glymur to NOT be blacklisted on the cmdline -
++	 * gxclkctl-kaanapali runtime-resumes gpucc at probe, and without it the
++	 * adreno SMMU times out and the whole msm component bind fails.
++	 */
+ 	status = "okay";
+ };
+ 
+ &gmu {
++	/*
++	 * GLYMUR-A16: requires gpucc_glymur to NOT be blacklisted on the cmdline -
++	 * gxclkctl-kaanapali runtime-resumes gpucc at probe, and without it the
++	 * adreno SMMU times out and the whole msm component bind fails.
++	 */
+ 	status = "okay";
+ };
+ 
++&vreg_l2f1 {
++	/*
++	 * GLYMUR-A16: pin the eDP PHY supplies. qcom_edp_phy_exit()
++	 * drops them on display power-down and the SoC is reset
++	 * externally (no Linux fault). Reproduced 2/2 on the 7.1 tree
++	 * as test73; merged1 regressed without it.
++	 */
++	regulator-always-on;
++};
++
++&vreg_l4f1 {
++	/*
++	 * GLYMUR-A16: pin the eDP PHY supplies. qcom_edp_phy_exit()
++	 * drops them on display power-down and the SoC is reset
++	 * externally (no Linux fault). Reproduced 2/2 on the 7.1 tree
++	 * as test73; merged1 regressed without it.
++	 */
++	regulator-always-on;
++};
++
+ &i2c0 {
+ 	clock-frequency = <400000>;
+ 

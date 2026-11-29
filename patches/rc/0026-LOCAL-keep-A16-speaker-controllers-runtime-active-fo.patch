@@ -1,0 +1,73 @@
+
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Mon, 12 Oct 2026 09:14:36 -0400
+Subject: [PATCH] LOCAL: keep A16 speaker controllers runtime active for audio
+ prevention baseline
+
+---
+ .../devicetree/bindings/soundwire/qcom,soundwire.yaml      | 7 +++++++
+ .../boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts     | 6 ++++++
+ drivers/soundwire/qcom.c                                   | 6 ++++++
+ 3 files changed, 19 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/soundwire/qcom,soundwire.yaml b/Documentation/devicetree/bindings/soundwire/qcom,soundwire.yaml
+index 0ba3a979b..925099951 100644
+--- a/Documentation/devicetree/bindings/soundwire/qcom,soundwire.yaml
++++ b/Documentation/devicetree/bindings/soundwire/qcom,soundwire.yaml
+@@ -73,6 +73,13 @@ properties:
+ 
+   wakeup-source: true
+ 
++  qcom,keep-runtime-active:
++    type: boolean
++    description:
++      Local Zenbook A16 test-only workaround that prevents controller runtime
++      autosuspend after probe. Does not repair detached slaves or establish
++      the detach cause. Userspace power/control can restore the auto policy.
++
+   qcom,din-ports:
+     $ref: /schemas/types.yaml#/definitions/uint32
+     description: count of data in ports
+diff --git a/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts b/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
+index 03a9a660b..486ff6d11 100644
+--- a/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
++++ b/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
+@@ -796,6 +796,9 @@ &remoteproc_soccp {
+ &swr0 {
+ 	status = "okay";
+ 
++	/* Prevention trial only: keep the speaker bus out of runtime suspend. */
++	qcom,keep-runtime-active;
++
+ 	/* WSA8845, left woofer */
+ 	left_woofer: speaker@0,0 {
+ 		compatible = "sdw20217020400";
+@@ -824,6 +827,9 @@ left_tweeter: speaker@0,1 {
+ &swr3 {
+ 	status = "okay";
+ 
++	/* Prevention trial only: keep the speaker bus out of runtime suspend. */
++	qcom,keep-runtime-active;
++
+ 	/* WSA8845, right woofer */
+ 	right_woofer: speaker@0,0 {
+ 		compatible = "sdw20217020400";
+diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
+index 47c2a9669..0db3eb514 100644
+--- a/drivers/soundwire/qcom.c
++++ b/drivers/soundwire/qcom.c
+@@ -2260,6 +2260,12 @@ static int qcom_swrm_probe(struct platform_device *pdev)
+ 	pm_runtime_mark_last_busy(dev);
+ 	pm_runtime_set_active(dev);
+ 	pm_runtime_enable(dev);
++	/* Test-only prevention workaround; userspace can restore power/control. */
++	if (of_machine_is_compatible("asus,zenbook-a16-ux3607oa") &&
++	    of_property_read_bool(dev->of_node, "qcom,keep-runtime-active")) {
++		pm_runtime_forbid(dev);
++		dev_info(dev, "runtime autosuspend disabled for audio prevention trial\n");
++	}
+ 	WRITE_ONCE(ctrl->recovery_ready, true);
+ 	if (atomic_read(&ctrl->recovery_pending))
+ 		schedule_work(&ctrl->recovery_work);

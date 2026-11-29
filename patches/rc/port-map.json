@@ -1,1100 +1,1178 @@
 {
   "source_track": "stable",
-  "source_base_release": "v7.3",
-  "source_patch_count": 158,
+  "source_base_release": "v7.3.6",
+  "source_patch_count": 172,
   "target_track": "rc",
-  "target_base_tag": "next-20261103",
-  "target_base_commit": "d6bcfc94eb4da6e089c5473970cd96727292fd97",
-  "target_mainline_rc_tag": "v7.4-rc1",
-  "target_mainline_rc_commit": "6628e7d4c6b25c8d18f1345e3a20d21829aae7e4",
-  "target_patch_count": 114,
+  "target_base_tag": "next-20261127",
+  "target_base_commit": "e5aad2bdbbee783611d32599f89cea3f12f9593d",
+  "target_mainline_rc_tag": "v7.4-rc4",
+  "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
+  "target_patch_count": 133,
   "counts": {
-    "ported": 98,
-    "adapted": 14,
-    "dropped_merged": 46,
-    "added_rc_only": 2
+    "ported": 93,
+    "adapted": 30,
+    "dropped_merged": 43,
+    "replaced": 6,
+    "added_rc_only": 10
   },
   "entries": [
     {
-      "stable_patch": null,
-      "rc_patch": "0001-LOCAL-drop-localversion-next-the-build-name-carries-.patch",
-      "status": "added_rc_only",
-      "subject": "LOCAL: drop localversion-next, the build name carries the snapshot date",
-      "notes": "Drops upstream linux-next localversion-next file so CONFIG_LOCALVERSION controls UTS_RELEASE"
-    },
-    {
       "stable_patch": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",
+      "rc_patch": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",
       "status": "ported",
-      "subject": "drm/msm/dp: make the eDP 1.4 LINK_RATE_SET path",
-      "rc_patch": "0002-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path.patch"
+      "subject": "drm/msm/dp: make the eDP 1.4 LINK_RATE_SET path actually reachable"
     },
     {
       "stable_patch": "0002-phy-qcom-edp-split-power-on-sequencing-by-PHY-versio.patch",
+      "rc_patch": "0002-phy-qcom-edp-split-power-on-sequencing-by-PHY-versio.patch",
       "status": "ported",
-      "subject": "phy: qcom: edp: split power-on sequencing by PHY",
-      "rc_patch": "0003-phy-qcom-edp-split-power-on-sequencing-by-PHY.patch"
+      "subject": "phy: qcom: edp: split power-on sequencing by PHY version"
     },
     {
       "stable_patch": "0003-phy-qcom-edp-update-v8-power-on-programming-sequence.patch",
+      "rc_patch": "0003-phy-qcom-edp-update-v8-power-on-programming-sequence.patch",
       "status": "ported",
-      "subject": "phy: qcom: edp: update v8 power-on programming sequence",
-      "rc_patch": "0004-phy-qcom-edp-update-v8-power-on-programming-sequence.patch"
+      "subject": "phy: qcom: edp: update v8 power-on programming sequence"
     },
     {
       "stable_patch": "0004-HID-asus-complete-the-feature-set-for-the-Zenbook-I2.patch",
-      "status": "ported",
-      "subject": "HID: asus: complete the feature set for the Zenbook I2C",
-      "rc_patch": "0005-HID-asus-complete-the-feature-set-for-the-Zenbook-I2.patch"
+      "rc_patch": "0004-HID-asus-complete-the-feature-set-for-the-Zenbook-I2.patch",
+      "status": "adapted",
+      "subject": "HID: asus: complete the feature set for the Zenbook I2C keyboard",
+      "notes": "quirks BIT(17)/BIT(18) after upstream ZENBOOK_DUO BIT(16); set_report pads then clamps to declared len, keeps hid_hw_power"
     },
     {
       "stable_patch": "0005-wifi-carry-proven-A16-QCC2072-baseline-into-audio-te.patch",
+      "rc_patch": "0005-wifi-carry-proven-A16-QCC2072-baseline-into-audio-te.patch",
       "status": "ported",
-      "subject": "wifi: carry proven A16 QCC2072 baseline into audio test",
-      "rc_patch": "0006-wifi-carry-proven-A16-QCC2072-baseline-into-audio-te.patch"
-    },
-    {
-      "stable_patch": "0006-ASoC-codecs-lpass-wsa-macro-use-v2.5-Compander1-addr.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "ASoC: codecs: lpass-wsa-macro: use v2.5 Compander1",
-      "upstream_commit": "233d36a96009682208cc4ca1139b9e5641a8bf09",
-      "upstream_subject": "ASoC: codecs: lpass-wsa-macro: use v2.5 Compander1 addresses on v2.5+"
+      "subject": "wifi: carry proven A16 QCC2072 baseline into audio test"
     },
     {
       "stable_patch": "0007-ASoC-codecs-lpass-Make-sure-clk_init_data-is-fully-i.patch",
       "rc_patch": null,
       "status": "dropped_merged",
-      "subject": "ASoC: codecs: lpass: Make sure clk_init_data is fully",
-      "upstream_commit": "2cf55c64e64e1426def6f358d655ed036f2b9250",
-      "upstream_subject": "ASoC: codecs: lpass: Make sure clk_init_data is fully initialized"
-    },
-    {
-      "stable_patch": "0008-arm64-dts-qcom-glymur-Add-missing-USB-clock-power-an.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "arm64: dts: qcom: glymur: Add missing USB clock, power",
-      "upstream_commit": "0f8d35f04a126fb17134728ec441a177a35babb5",
-      "upstream_subject": "arm64: dts: qcom: glymur: Add missing USB clock, power and bandwidth votes"
+      "subject": "ASoC: codecs: lpass: Make sure clk_init_data is fully initialized"
     },
     {
       "stable_patch": "0009-LOCAL-EXPERIMENT-preserve-test4-SoundWire-compatibil.patch",
-      "status": "ported",
-      "subject": "LOCAL EXPERIMENT: preserve test4 SoundWire",
-      "rc_patch": "0007-LOCAL-EXPERIMENT-preserve-test4-SoundWire.patch"
-    },
-    {
-      "stable_patch": "0010-ASoC-wsa884x-balance-pm_runtime_enable-with-devm-man.patch",
-      "status": "ported",
-      "subject": "ASoC: wsa884x: balance pm_runtime_enable() with",
-      "rc_patch": "0008-ASoC-wsa884x-balance-pm_runtime_enable-with.patch"
+      "rc_patch": "0006-LOCAL-EXPERIMENT-preserve-test4-SoundWire-compatibil.patch",
+      "status": "adapted",
+      "subject": "LOCAL EXPERIMENT: preserve test4 SoundWire compatibility for RC comparison",
+      "notes": "kept upstream multi-master: helpers after qcom_swrm_multi_master_setup, slave wait after peer init, recovery teardown after DEPENDENT early return"
     },
     {
       "stable_patch": "0011-ASoC-qdsp6-q6apm-fast-retry-APM_CMD_GET_SPF_STATE-to.patch",
+      "rc_patch": "0007-ASoC-qdsp6-q6apm-fast-retry-APM_CMD_GET_SPF_STATE-to.patch",
       "status": "adapted",
-      "subject": "ASoC: qdsp6: q6apm: fast-retry APM_CMD_GET_SPF_STATE to",
-      "notes": "Rebased onto upstream audioreach/q6apm context in sound/soc/qcom/qdsp6/",
-      "rc_patch": "0009-ASoC-qdsp6-q6apm-fast-retry-APM_CMD_GET_SPF_STATE-to.patch"
-    },
-    {
-      "stable_patch": "0012-LOCAL-PCI-add-glymur_pci_skip-to-work-around-the-sus.patch",
-      "status": "adapted",
-      "subject": "LOCAL: PCI: add glymur_pci_skip to work around the",
-      "notes": "Rebased onto upstream CONFIG_HIBERNATE_CALLBACKS guard in drivers/pci/pci-driver.c",
-      "rc_patch": "0010-LOCAL-PCI-add-glymur_pci_skip-to-work-around-the.patch"
+      "subject": "ASoC: qdsp6: q6apm: fast-retry APM_CMD_GET_SPF_STATE to eliminate 5s boot timeout",
+      "notes": "non-const gpr_pkt to match upstream; _timeout variant keeps upstream dest_domain setup"
     },
     {
       "stable_patch": "0013-security-keys-trusted-keys-include-asn1_decoder.h-fo.patch",
+      "rc_patch": "0008-security-keys-trusted-keys-include-asn1_decoder.h-fo.patch",
       "status": "ported",
-      "subject": "security/keys/trusted-keys: include asn1_decoder.h for",
-      "rc_patch": "0011-security-keys-trusted-keys-include-asn1_decoder.h-fo.patch"
+      "subject": "security/keys/trusted-keys: include asn1_decoder.h for asn1_ber_decoder()"
     },
     {
       "stable_patch": "0014-soundwire-qcom-cache-SCP_ADDRPAGE1-2-to-preserve-MBQ.patch",
       "rc_patch": null,
       "status": "dropped_merged",
-      "subject": "soundwire: qcom: cache SCP_ADDRPAGE1/2 to preserve MBQ",
-      "upstream_commit": "eb9ea1a0fa28abe7a511cb67363a0cc835a02f04",
-      "upstream_subject": "soundwire: qcom: cache SCP_ADDRPAGE1/2 to preserve MBQ atomicity"
-    },
-    {
-      "stable_patch": "0015-arm64-dts-qcom-glymur-asus-zenbook-a16-Fix-up-the-mi.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "arm64: dts: qcom: glymur-asus-zenbook-a16: Fix up the",
-      "upstream_commit": "73f0a1026210c008ba4414b3181fa679096ef968",
-      "upstream_subject": "arm64: dts: qcom: glymur-asus-zenbook-a16: Fix up the mic sample rate"
+      "subject": "soundwire: qcom: cache SCP_ADDRPAGE1/2 to preserve MBQ atomicity",
+      "notes": "page cache already in next-20261127"
     },
     {
       "stable_patch": "0016-LOCAL-COMPAT-A16-Wi-Fi-and-Bluetooth-power-sequencin.patch",
-      "status": "ported",
+      "rc_patch": "0009-LOCAL-COMPAT-A16-Wi-Fi-and-Bluetooth-power-sequencin.patch",
+      "status": "adapted",
       "subject": "LOCAL COMPAT: A16 Wi-Fi and Bluetooth power sequencing",
-      "rc_patch": "0012-LOCAL-COMPAT-A16-Wi-Fi-and-Bluetooth-power-sequencin.patch"
+      "notes": "vreg_*_eN -> vreg_*N (glymur-sip.dtsi); wcn7850-pmu block re-anchored before sound{}; reserved-memory cma context dropped (absent upstream, cma= on cmdline)"
     },
     {
       "stable_patch": "0017-LOCAL-COMPAT-A16-display-supply-compatibility.patch",
-      "status": "ported",
+      "rc_patch": "0010-LOCAL-COMPAT-A16-display-supply-compatibility.patch",
+      "status": "adapted",
       "subject": "LOCAL COMPAT: A16 display supply compatibility",
-      "rc_patch": "0013-LOCAL-COMPAT-A16-display-supply-compatibility.patch"
-    },
-    {
-      "stable_patch": "0018-LOCAL-COMPAT-A16-RTC-compatibility.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "LOCAL COMPAT: A16 RTC compatibility",
-      "upstream_commit": "e918efbf9bf5c034c015a6dfef75fb5bcbbabbc1",
-      "upstream_subject": "efi: Use sysfb_parent_dev() to fix efifb parent device on ARM64"
+      "notes": "vreg_l2f1/vreg_l4f1 now in glymur-sip.dtsi: regulator-always-on via board &label overrides"
     },
     {
       "stable_patch": "0019-LOCAL-COMPAT-A16-USB-host-and-HDMI-clock-compatibili.patch",
-      "status": "ported",
+      "rc_patch": "0011-LOCAL-COMPAT-A16-USB-host-and-HDMI-clock-compatibili.patch",
+      "status": "adapted",
       "subject": "LOCAL COMPAT: A16 USB host and HDMI clock compatibility",
-      "rc_patch": "0014-LOCAL-COMPAT-A16-USB-host-and-HDMI-clock-compatibili.patch"
+      "notes": "com_aux drop re-anchored at &usb_2_qmpphy (upstream moved its supplies); clock list unchanged in next"
     },
     {
       "stable_patch": "0020-LOCAL-COMPAT-A16-retain-CPU-and-LLC-passive-cooling-.patch",
+      "rc_patch": "0012-LOCAL-COMPAT-A16-retain-CPU-and-LLC-passive-cooling-.patch",
       "status": "ported",
-      "subject": "LOCAL COMPAT: A16 retain CPU and LLC passive cooling",
-      "rc_patch": "0015-LOCAL-COMPAT-A16-retain-CPU-and-LLC-passive-cooling.patch"
+      "subject": "LOCAL COMPAT: A16 retain CPU and LLC passive cooling maps"
     },
     {
       "stable_patch": "0021-LOCAL-COMPAT-A16-retain-board-scoped-SCMI-polling-an.patch",
+      "rc_patch": "0013-LOCAL-COMPAT-A16-retain-board-scoped-SCMI-polling-an.patch",
       "status": "ported",
-      "subject": "LOCAL COMPAT: A16 retain board-scoped SCMI polling and",
-      "rc_patch": "0016-LOCAL-COMPAT-A16-retain-board-scoped-SCMI-polling-an.patch"
+      "subject": "LOCAL COMPAT: A16 retain board-scoped SCMI polling and attached SOCCP defaults"
     },
     {
       "stable_patch": "0022-LOCAL-COMPAT-align-QCC2072-endpoint-with-effective-b.patch",
-      "status": "ported",
-      "subject": "LOCAL COMPAT: align QCC2072 endpoint with effective",
-      "rc_patch": "0017-LOCAL-COMPAT-align-QCC2072-endpoint-with-effective.patch"
+      "rc_patch": "0014-LOCAL-COMPAT-align-QCC2072-endpoint-with-effective-b.patch",
+      "status": "adapted",
+      "subject": "LOCAL COMPAT: align QCC2072 endpoint with effective boot DTB",
+      "notes": "connector removal + wifi@0 re-anchored: upstream now defines pcie4_port0_ep inside &pcie4_port0 (dropped with the graph)"
     },
     {
       "stable_patch": "0023-dt-bindings-embedded-controller-Add-ASUS-Zenbook-A16.patch",
-      "status": "ported",
-      "subject": "dt-bindings: embedded-controller: Add ASUS Zenbook A16 EC",
-      "rc_patch": "0018-dt-bindings-embedded-controller-Add-ASUS-Zenbook-A16.patch"
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "dt-bindings: embedded-controller: Add ASUS Zenbook A16 EC"
     },
     {
       "stable_patch": "0024-platform-arm64-Add-a-driver-for-the-EC-found-on-ASUS.patch",
       "rc_patch": null,
       "status": "dropped_merged",
-      "subject": "platform: arm64: Add a driver for the EC found on ASUS",
-      "upstream_commit": "76d093c4f973cf1101d15c0ff9fd7cf8da5e733b",
-      "upstream_subject": "platform: arm64: Add a driver for the EC found on ASUS Zenbook A16"
+      "subject": "platform: arm64: Add a driver for the EC found on ASUS Glymur machines",
+      "notes": "newer EC driver in next-20261127 (adds A14, EC kbd LED, struct RAM frames)"
     },
     {
       "stable_patch": "0025-arm64-dts-qcom-glymur-zenbook-a16-Add-Embedded-Contr.patch",
-      "status": "ported",
-      "subject": "arm64: dts: qcom: glymur-zenbook-a16: Add Embedded",
-      "rc_patch": "0019-arm64-dts-qcom-glymur-zenbook-a16-Add-Embedded.patch"
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "arm64: dts: qcom: glymur-zenbook-a16: Add Embedded Controller"
     },
     {
       "stable_patch": "0026-LOCAL-keep-HID-ownership-of-Zenbook-keyboard-backlig.patch",
+      "rc_patch": "0015-LOCAL-keep-HID-ownership-of-Zenbook-keyboard-backlig.patch",
       "status": "adapted",
-      "subject": "LOCAL: keep HID ownership of Zenbook keyboard backlight",
-      "notes": "Rebased onto upstream db3a9dddab5f (platform/arm64: asus-glymur-ec: Add keyboard backlight and Fn+F4 LED)",
-      "rc_patch": "0020-LOCAL-keep-HID-ownership-of-Zenbook-keyboard-backlig.patch"
+      "subject": "LOCAL: keep HID ownership of Zenbook keyboard backlight with EC v3",
+      "notes": "re-done on upstream EC driver: drop its mailbox kbd LED (levels, set fn, registration) and LED selects"
     },
     {
       "stable_patch": "0027-regulator-qcom-rpmh-add-PMH0104-camera-LDOs.patch",
+      "rc_patch": "0016-regulator-qcom-rpmh-add-PMH0104-camera-LDOs-for-the-.patch",
       "status": "ported",
-      "subject": "regulator: qcom-rpmh: add PMH0104 camera LDOs for the A16",
-      "rc_patch": "0021-regulator-qcom-rpmh-add-PMH0104-camera-LDOs-for-the-.patch"
+      "subject": "regulator: qcom-rpmh: add PMH0104 camera LDOs for the A16 OV02C10 sensor"
     },
     {
       "stable_patch": "0028-Snapshot-RC5-source-only-build-push-for-Windows-WSL-continuation.patch",
+      "rc_patch": "0017-Snapshot-RC5-source-only-build-push-for-Windows-WSL-.patch",
       "status": "adapted",
-      "subject": "Snapshot RC5 source-only build push for Windows WSL",
-      "notes": "Retained unmerged camss CSIPHY port check, QMP Combo init_count guard, and SoundWire startup retry onto next-20261103",
-      "rc_patch": "0022-Snapshot-RC5-source-only-build-push-for-Windows-WSL.patch"
-    },
-    {
-      "stable_patch": "0029-drm-msm-a6xx-Fix-secondary-rail-vote-in-ARC-votes.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "drm/msm/a6xx: Fix secondary rail vote in ARC votes",
-      "upstream_commit": "128a0edde50780ed9eb93ab5d2e18ca24c1f1c43",
-      "upstream_subject": "drm/msm/a6xx: Fix secondary rail vote in ARC votes"
-    },
-    {
-      "stable_patch": "0030-drm-msm-a6xx-Fix-RPMH-dependency-votes.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "drm/msm/a6xx: Fix RPMH dependency votes",
-      "upstream_commit": "eab0aff8965ee17cf972a37eb6456032c45b7acd",
-      "upstream_subject": "drm/msm/a6xx: Fix RPMH dependency votes"
-    },
-    {
-      "stable_patch": "0031-drm-msm-a6xx-Honor-perfmode_bw-threshold-on-A8x.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "drm/msm/a6xx: Honor perfmode_bw threshold on A8x",
-      "upstream_commit": "db6a2e4a7ebd4378d03a97f4bef22f8c157240ad",
-      "upstream_subject": "drm/msm/a6xx: Honor perfmode_bw threshold on A8x"
-    },
-    {
-      "stable_patch": "0032-PCI-qcom-Only-check-bridge-nodes-for-PERST-GPIOs.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "PCI: qcom: Only check bridge nodes for PERST# GPIOs",
-      "upstream_commit": "1b3b0bc2b3672e928e06997444528f8797579eb2",
-      "upstream_subject": "PCI: qcom: Only check bridge nodes for PERST# GPIOs"
-    },
-    {
-      "stable_patch": "0033-wifi-ath12k-signal-regd-update-completion-when-reg-event-is-dropped.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "wifi: ath12k: signal regd update completion when reg event is",
-      "upstream_commit": "f2576dc0f894ef33045ba7ed057ec417988bba8a",
-      "upstream_subject": "wifi: ath12k: signal regd update completion when reg event is dropped"
+      "subject": "Snapshot RC5 source-only build push for Windows WSL continuation",
+      "notes": "camss/cci/csi2-phy/phy-core/bindings all upstream in next (took upstream); kept only qmp_combo_com_init force underflow fix + SoundWire startup recovery retry; dropped the hunk that reverted upstream pipe-clk unwind"
     },
     {
       "stable_patch": "0034-wifi-ath12k-use-per-radio-ab-in-ath12k_mac_hw_register.patch",
       "rc_patch": null,
       "status": "dropped_merged",
       "subject": "wifi: ath12k: use per-radio ab in ath12k_mac_hw_register()",
-      "upstream_commit": "af8d103b2b23f8cf9a1a72b15b3873bad53470df",
-      "upstream_subject": "wifi: ath12k: use per-radio ab in ath12k_mac_hw_register()"
+      "notes": "this_ab per radio already in next (with base_lock/unchanged-cc follow-ups)"
     },
     {
       "stable_patch": "0035-wifi-ath12k-protect-new_alpha2-access-with-base_lock.patch",
       "rc_patch": null,
       "status": "dropped_merged",
       "subject": "wifi: ath12k: protect new_alpha2 access with base_lock",
-      "upstream_commit": "04497f2a77216f27f60463c9b3d84c3c8f2cf62c",
-      "upstream_subject": "wifi: ath12k: protect new_alpha2 access with base_lock"
+      "notes": "base_lock around new_alpha2 already in next"
     },
     {
       "stable_patch": "0036-wifi-ath12k-skip-setting-country-code-during-registration-when-unchanged.patch",
       "rc_patch": null,
       "status": "dropped_merged",
-      "subject": "wifi: ath12k: skip setting country code during registration",
-      "upstream_commit": "8ab8a5ee16b2fcb06837039dc42405ed53866fec",
-      "upstream_subject": "wifi: ath12k: skip setting country code during registration when unchanged"
-    },
-    {
-      "stable_patch": "0037-wifi-ath12k-Free-allocated-CE-IRQs-on-request_irq-failure.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "wifi: ath12k: Free allocated CE IRQs on request_irq() failure",
-      "upstream_commit": "12ca935af2e68447e9218a615ebbb5ff7faf1554",
-      "upstream_subject": "wifi: ath12k: Free allocated CE IRQs on request_irq() failure"
-    },
-    {
-      "stable_patch": "0038-wifi-ath12k-Free-allocated-external-IRQs-on-request_irq-failure.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "wifi: ath12k: Free allocated external IRQs on request_irq()",
-      "upstream_commit": "9a78703ec4a895bd2e99bf43bd18d76683126c19",
-      "upstream_subject": "wifi: ath12k: Free allocated external IRQs on request_irq() failure"
+      "subject": "wifi: ath12k: skip setting country code during registration when unchanged"
     },
     {
       "stable_patch": "0039-wifi-ath12k-clear-dangling-channel-pointers-on-error-paths.patch",
       "rc_patch": null,
       "status": "dropped_merged",
-      "subject": "wifi: ath12k: clear dangling channel pointers on error paths",
-      "upstream_commit": "507478f6f93864978a399173d4f54c8a987c8235",
-      "upstream_subject": "wifi: ath12k: clear dangling channel pointers on error paths"
+      "subject": "wifi: ath12k: clear dangling channel pointers on error paths"
     },
     {
       "stable_patch": "0040-wifi-ath12k-use-per-device-max-QMI-chunk-size.patch",
       "rc_patch": null,
       "status": "dropped_merged",
       "subject": "wifi: ath12k: use per-device max QMI chunk size",
-      "upstream_commit": "4e286c780d75831a169b0489afd015214838affd",
-      "upstream_subject": "wifi: ath12k: use per-device max QMI chunk size"
+      "notes": "per-device qmi_max_chunk_size + 64K alignment already in next"
     },
     {
       "stable_patch": "0041-wifi-ath12k-clear-chunk-paddr-and-size-in-ath12k_qmi_free_target_mem_chunk.patch",
       "rc_patch": null,
       "status": "dropped_merged",
-      "subject": "wifi: ath12k: clear chunk paddr and size in",
-      "upstream_commit": "a1af8645cf2dcdac5c6b3929e1dcb2274ca9f27e",
-      "upstream_subject": "wifi: ath12k: clear chunk paddr and size in ath12k_qmi_free_target_mem_chunk()"
+      "subject": "wifi: ath12k: clear chunk paddr and size in ath12k_qmi_free_target_mem_chunk()",
+      "notes": "merged in next (Baochen align-qmi-memory series; field names refactored)"
     },
     {
       "stable_patch": "0042-wifi-ath12k-align-QMI-target-memory-to-64-KB.patch",
       "rc_patch": null,
       "status": "dropped_merged",
-      "subject": "wifi: ath12k: align QMI target memory to 64 KB",
-      "upstream_commit": "f7f05c443361ebaa503e054e882633913273b3fa",
-      "upstream_subject": "wifi: ath12k: align QMI target memory to 64 KB"
-    },
-    {
-      "stable_patch": "0043-soc-qcom-pmic_glink-Avoid-losing-early-rpmsg-probe.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "soc: qcom: pmic_glink: Avoid losing early rpmsg probe",
-      "upstream_commit": "0c79a829af36a94143c747a0ab8f0a8563b17cfa",
-      "upstream_subject": "soc: qcom: pmic_glink: Avoid losing early rpmsg probe"
+      "subject": "wifi: ath12k: align QMI target memory to 64 KB"
     },
     {
       "stable_patch": "0044-wifi-ath12k-bound-padded-QMI-DMA-allocation-size.patch",
+      "rc_patch": "0018-wifi-ath12k-bound-padded-QMI-DMA-allocation-size.patch",
       "status": "ported",
-      "subject": "wifi: ath12k: bound padded QMI DMA allocation size",
-      "rc_patch": "0023-wifi-ath12k-bound-padded-QMI-DMA-allocation-size.patch"
+      "subject": "wifi: ath12k: bound padded QMI DMA allocation size"
     },
     {
       "stable_patch": "0045-drm-msm-a6xx-Factor-out-RPMh-arc-vote-helpers.patch",
       "rc_patch": null,
       "status": "dropped_merged",
       "subject": "drm/msm/a6xx: Factor out RPMh arc-vote helpers",
-      "upstream_commit": "b5269bf0e1adc2f5d313fce9268b9ac594dc26e0",
-      "upstream_subject": "drm/msm/a6xx: Factor out RPMh arc-vote helpers"
+      "notes": "helpers + BX + MX clamp already in next"
     },
     {
       "stable_patch": "0046-drm-msm-a6xx-Add-BX-rail-support-to-GMU-dependency-votes.patch",
       "rc_patch": null,
       "status": "dropped_merged",
       "subject": "drm/msm/a6xx: Add BX rail support to GMU dependency votes",
-      "upstream_commit": "020b8eaa1db838c6b58fd500a03218cd1ac76176",
-      "upstream_subject": "drm/msm/a6xx: Add BX rail support to GMU dependency votes"
+      "notes": "BX rail dependency votes already in next"
     },
     {
       "stable_patch": "0047-drm-msm-a6xx-Clamp-MX-dependency-vote.patch",
       "rc_patch": null,
       "status": "dropped_merged",
-      "subject": "drm/msm/a6xx: Clamp MX dependency vote",
-      "upstream_commit": "86f80884fb7f4601a49444a3c36df894b218336e",
-      "upstream_subject": "drm/msm/a6xx: Clamp MX dependency vote"
+      "subject": "drm/msm/a6xx: Clamp MX dependency vote"
     },
     {
       "stable_patch": "0048-PCI-qcom-Block-accesses-to-downstream-devices-on-link-down.patch",
       "rc_patch": null,
       "status": "dropped_merged",
       "subject": "PCI: qcom: Block accesses to downstream devices on link down",
-      "upstream_commit": "967a73293ae5f57af68e815942078e110c1f6d08",
-      "upstream_subject": "PCI: qcom: Block accesses to downstream devices on link down"
+      "notes": "merged in next as the outbound blocker (renamed from ECAM blocker)"
     },
     {
       "stable_patch": "0049-PCI-qcom-Skip-system-suspend-resume-for-firmware-managed-PCIe.patch",
       "rc_patch": null,
       "status": "dropped_merged",
-      "subject": "PCI: qcom: Skip system suspend/resume for firmware-managed",
-      "upstream_commit": "5af84e8928cb2ccc9696d90a0096a43c5bab5913",
-      "upstream_subject": "PCI: qcom: Skip system suspend/resume for firmware-managed PCIe"
+      "subject": "PCI: qcom: Skip system suspend/resume for firmware-managed PCIe"
     },
     {
       "stable_patch": "0050-Preserve-RPMh-request-lifetime-and-stop-GPU-submission-after-failed-power-votes.patch",
+      "rc_patch": "0019-Preserve-RPMh-request-lifetime-and-stop-GPU-submissi.patch",
       "status": "ported",
-      "subject": "Preserve RPMh request lifetime and stop GPU submission after",
-      "rc_patch": "0024-Preserve-RPMh-request-lifetime-and-stop-GPU-submissi.patch"
+      "subject": "Preserve RPMh request lifetime and stop GPU submission after failed power votes"
     },
     {
       "stable_patch": "0051-Align-bounded-TCS-wait-continuation.patch",
+      "rc_patch": "0020-Align-bounded-TCS-wait-continuation.patch",
       "status": "ported",
-      "subject": "Align bounded TCS wait continuation",
-      "rc_patch": "0025-Align-bounded-TCS-wait-continuation.patch"
+      "subject": "Align bounded TCS wait continuation"
     },
     {
       "stable_patch": "0052-Stop-GMU-resume-before-MMIO-when-runtime-power-fails.patch",
+      "rc_patch": "0021-Stop-GMU-resume-before-MMIO-when-runtime-power-fails.patch",
       "status": "ported",
-      "subject": "Stop GMU resume before MMIO when runtime power fails",
-      "rc_patch": "0026-Stop-GMU-resume-before-MMIO-when-runtime-power-fails.patch"
+      "subject": "Stop GMU resume before MMIO when runtime power fails"
     },
     {
       "stable_patch": "0053-Add-opt-in-BIOS-312-EC-fan-profile-selection-for-A16.patch",
+      "rc_patch": "0022-Add-opt-in-BIOS-312-EC-fan-profile-selection-for-A16.patch",
       "status": "ported",
-      "subject": "Add opt-in BIOS 312 EC fan profile selection for A16",
-      "rc_patch": "0027-Add-opt-in-BIOS-312-EC-fan-profile-selection-for-A16.patch"
+      "subject": "Add opt-in BIOS 312 EC fan profile selection for A16"
     },
     {
       "stable_patch": "0054-Repair-GMU-lifetime-SoundWire-PM-I2C-DMA-accounting-and-failed-vote-propagation.patch",
+      "rc_patch": "0023-Repair-GMU-lifetime-SoundWire-PM-I2C-DMA-accounting-.patch",
       "status": "adapted",
-      "subject": "Repair GMU lifetime, SoundWire PM, I2C DMA accounting and",
-      "notes": "Rebased onto upstream GMU device link, GENI I2C timeout, ath12k debugfs, and SoundWire PM changes",
-      "rc_patch": "0028-Repair-GMU-lifetime-SoundWire-PM-I2C-DMA-accounting-.patch"
+      "subject": "Repair GMU lifetime, SoundWire PM, I2C DMA accounting and failed vote propagation",
+      "notes": "GMU vote/irq/force_suspend + devres unwind ported (qmp defer keeps upstream detach_gxpd, which now drops the MX link); took upstream geni multi-xfer timeout rework and ath12k pdev debugfs; SoundWire resume keeps DEPENDENT early return + error-checked hclk + upstream enable_irq"
     },
     {
       "stable_patch": "0055-Reset-successful-DP-configuration-byte-count-before-repeater-training.patch",
+      "rc_patch": "0024-Reset-successful-DP-configuration-byte-count-before-.patch",
       "status": "ported",
-      "subject": "Reset successful DP configuration byte count before repeater",
-      "rc_patch": "0029-Reset-successful-DP-configuration-byte-count-before-.patch"
+      "subject": "Reset successful DP configuration byte count before repeater training"
     },
     {
       "stable_patch": "0056-Keep-pending-I2C-mappings-owned-until-completion-or-termination.patch",
-      "status": "ported",
-      "subject": "Keep pending I2C mappings owned until completion or",
-      "rc_patch": "0030-Keep-pending-I2C-mappings-owned-until-completion-or.patch"
+      "rc_patch": "0025-Keep-pending-I2C-mappings-owned-until-completion-or-.patch",
+      "status": "adapted",
+      "subject": "Keep pending I2C mappings owned until completion or termination",
+      "notes": "geni: explicit msg_xfer_cnt ported onto upstream unmap(..., peripheral) signature; GMU/DP hunks unchanged"
     },
     {
       "stable_patch": "0057-dmaengine-qcom-gpi-retire-linked-I2C-command-descriptors.patch",
-      "status": "ported",
-      "subject": "dmaengine: qcom: gpi: retire linked I2C command descriptors",
-      "rc_patch": "0031-dmaengine-qcom-gpi-retire-linked-I2C-command-descrip.patch"
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "dmaengine: qcom: gpi: retire linked I2C command descriptors"
     },
     {
       "stable_patch": "0058-LOCAL-keep-A16-speaker-controllers-runtime-active-for-audio-prevention-baseline.patch",
+      "rc_patch": "0026-LOCAL-keep-A16-speaker-controllers-runtime-active-fo.patch",
       "status": "ported",
-      "subject": "LOCAL: keep A16 speaker controllers runtime active for audio",
-      "rc_patch": "0032-LOCAL-keep-A16-speaker-controllers-runtime-active-fo.patch"
+      "subject": "LOCAL: keep A16 speaker controllers runtime active for audio prevention baseline"
     },
     {
       "stable_patch": "0059-Integrate-16-private-A16-review-source-fixes.patch",
+      "rc_patch": "0027-Integrate-16-private-A16-review-source-fixes.patch",
       "status": "adapted",
       "subject": "Integrate 16 private A16 review source fixes",
-      "notes": "Rebased onto upstream QMP Combo USB4 PHY and SoundWire bus/qcom changes",
-      "rc_patch": "0033-Integrate-16-private-A16-review-source-fixes.patch"
-    },
-    {
-      "stable_patch": "0060-Add-approved-A16-hibernation-configuration-fragment.patch",
-      "status": "ported",
-      "subject": "Add approved A16 hibernation configuration fragment",
-      "rc_patch": "0034-Add-approved-A16-hibernation-configuration-fragment.patch"
+      "notes": "SoundWire reg_write return checks dropped where upstream reworked EE/multi-master (MMIO writes cannot fail); init return check kept with upstream peer init; bus.c first_error kept on upstream 2-arg clk_stop API; qmp typec orientation lock left as upstream; efi/battmgr/rtc/usb already upstream"
     },
     {
       "stable_patch": "0061-Integrate-tested-A16-Bluetooth-DMA-SoundWire-and-DP-.patch",
+      "rc_patch": "0028-Integrate-tested-A16-Bluetooth-DMA-SoundWire-and-DP-.patch",
       "status": "adapted",
-      "subject": "Integrate tested A16 Bluetooth, DMA, SoundWire and DP",
-      "notes": "Rebased onto upstream DP MST stream_clks_on[DP_STREAM_MAX] (5e4a3f7b2620) and gpi_ch_init loop fix (dd27c3f4d610)",
-      "rc_patch": "0035-Integrate-tested-A16-Bluetooth-DMA-SoundWire-and-DP.patch"
-    },
-    {
-      "stable_patch": "0062-Preserve-QMP-Type-C-ownership-and-contain-board-tran.patch",
-      "status": "adapted",
-      "subject": "Preserve QMP Type-C ownership and contain board transition",
-      "notes": "Rebased onto upstream QMP Combo USB4 PHY support (89563a152973) and pmic_glink_altmode system_freezable_wq (c7c56b6ec077)",
-      "rc_patch": "0036-Preserve-QMP-Type-C-ownership-and-contain-board-tran.patch"
+      "subject": "Integrate tested A16 Bluetooth, DMA, SoundWire and DP candidate fixes",
+      "notes": "dp_ctrl: phy_powered_on added next to upstream MST stream_clks_on[] array"
     },
     {
       "stable_patch": "0063-Release-GPI-caller-ring-only-on-failures-before-hard.patch",
+      "rc_patch": "0029-Release-GPI-caller-ring-only-on-failures-before-hard.patch",
       "status": "adapted",
-      "subject": "Release GPI caller ring only on failures before hardware",
-      "notes": "Rebased onto upstream gpi_ch_init DISABLE_STATE and gpi_alloc_chan_resources error path (dd27c3f4d610)",
-      "rc_patch": "0037-Release-GPI-caller-ring-only-on-failures-before-hard.patch"
+      "subject": "Release GPI caller ring only on failures before hardware commands",
+      "notes": "error_free_ch_ring label kept; pm_state now lives on gpii upstream"
     },
     {
       "stable_patch": "0064-soundwire-qcom-allow-deferred-codec-probes.patch",
+      "rc_patch": "0030-0001-soundwire-qcom-allow-deferred-codec-probes.patc.patch",
       "status": "ported",
-      "subject": "0001-soundwire-qcom-allow-deferred-codec-probes.patch",
-      "rc_patch": "0038-0001-soundwire-qcom-allow-deferred-codec-probes.patc.patch"
+      "subject": "0001-soundwire-qcom-allow-deferred-codec-probes.patch"
     },
     {
       "stable_patch": "0065-clk-qcom-gcc-glymur-Use-PWRSTS_RET_ON-flag-for-USB-GDSCs.patch",
-      "status": "ported",
-      "subject": "FROMLIST: clk: qcom: gcc-glymur: Use PWRSTS_RET_ON flag for",
-      "rc_patch": "0039-FROMLIST-clk-qcom-gcc-glymur-Use-PWRSTS_RET_ON-flag-.patch"
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "FROMLIST: clk: qcom: gcc-glymur: Use PWRSTS_RET_ON flag for USB GDSCs"
     },
     {
       "stable_patch": "0066-phy-qualcomm-phy-qcom-eusb2-repeater-Fix-SMB-Power-leakage.patch",
-      "status": "adapted",
-      "subject": "FROMLIST: phy: qualcomm: phy-qcom-eusb2-repeater: Fix SMB",
-      "notes": "Rebased onto upstream SPMI subdevice regmap migration (1b6603de9a71) in drivers/phy/qualcomm/phy-qcom-eusb2-repeater.c",
-      "rc_patch": "0040-FROMLIST-phy-qualcomm-phy-qcom-eusb2-repeater-Fix-SM.patch"
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "FROMLIST: phy: qualcomm: phy-qcom-eusb2-repeater: Fix SMB Power leakage issue",
+      "notes": "EN_CTL1=0 on exit already in next (regmap now carries the base)"
     },
     {
       "stable_patch": "0067-usb-typec-ucsi-ucsi_glink-Prevent-suspend-during-UCSI-notification.patch",
+      "rc_patch": "0031-FROMLIST-usb-typec-ucsi-ucsi_glink-Prevent-suspend-d.patch",
       "status": "ported",
-      "subject": "FROMLIST: usb: typec: ucsi: ucsi_glink: Prevent suspend",
-      "rc_patch": "0041-FROMLIST-usb-typec-ucsi-ucsi_glink-Prevent-suspend.patch"
+      "subject": "FROMLIST: usb: typec: ucsi: ucsi_glink: Prevent suspend during UCSI notification handling"
     },
     {
       "stable_patch": "0068-usb-dwc3-qcom-Add-support-to-skip-phy-management-by-USB-core.patch",
+      "rc_patch": "0032-FROMLIST-usb-dwc3-qcom-Add-support-to-skip-phy-manag.patch",
       "status": "ported",
-      "subject": "FROMLIST: usb: dwc3: qcom: Add support to skip phy management",
-      "rc_patch": "0042-FROMLIST-usb-dwc3-qcom-Add-support-to-skip-phy-manag.patch"
+      "subject": "FROMLIST: usb: dwc3: qcom: Add support to skip phy management by USB core"
     },
     {
       "stable_patch": "0069-arm64-dts-qcom-glymur-Fix-missing-SMMU-stream-IDs-for-ADSP.patch",
+      "rc_patch": "0033-FROMLIST-arm64-dts-qcom-glymur-Fix-missing-SMMU-stre.patch",
       "status": "ported",
-      "subject": "FROMLIST: arm64: dts: qcom: glymur: Fix missing SMMU stream",
-      "rc_patch": "0043-FROMLIST-arm64-dts-qcom-glymur-Fix-missing-SMMU-stre.patch"
-    },
-    {
-      "stable_patch": "0070-clk-qcom-add-Glymur-LPASS-clock-controller-with-reset-lines.patch",
-      "status": "ported",
-      "subject": "[PATCH] PENDING: clk: qcom: add Glymur LPASS clock controller",
-      "rc_patch": "0044-PATCH-PENDING-clk-qcom-add-Glymur-LPASS-clock-contro.patch"
+      "subject": "FROMLIST: arm64: dts: qcom: glymur: Fix missing SMMU stream IDs for ADSP"
     },
     {
       "stable_patch": "0071-ASoC-codecs-lpass-macro-add-codec-version-2.9-and-fix-regcache.patch",
+      "rc_patch": "0034-PENDING-ASoC-codecs-lpass-macro-add-codec-version-2..patch",
       "status": "ported",
-      "subject": "PENDING: ASoC: codecs: lpass-macro: add codec version 2.9 and",
-      "rc_patch": "0045-PENDING-ASoC-codecs-lpass-macro-add-codec-version-2..patch"
+      "subject": "PENDING: ASoC: codecs: lpass-macro: add codec version 2.9 and fix register cache handling"
     },
     {
       "stable_patch": "0072-ASoC-qcom-lpass-macro-common-Add-missing-v2.9-version-string.patch",
+      "rc_patch": "0035-FROMLIST-ASoC-qcom-lpass-macro-common-Add-missing-v2.patch",
       "status": "ported",
-      "subject": "FROMLIST: ASoC: qcom: lpass-macro-common: Add missing v2.9",
-      "rc_patch": "0046-FROMLIST-ASoC-qcom-lpass-macro-common-Add-missing-v2.patch"
+      "subject": "FROMLIST: ASoC: qcom: lpass-macro-common: Add missing v2.9 version string"
     },
     {
       "stable_patch": "0073-ASoC-codecs-lpass-rx-macro-manage-clocks-in-runtime-PM.patch",
-      "status": "ported",
-      "subject": "FROMLIST: ASoC: codecs: lpass-rx-macro: manage clocks in",
-      "rc_patch": "0047-FROMLIST-ASoC-codecs-lpass-rx-macro-manage-clocks-in.patch"
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "FROMLIST: ASoC: codecs: lpass-rx-macro: manage clocks in runtime PM"
     },
     {
       "stable_patch": "0074-ASoC-codecs-lpass-tx-macro-manage-clocks-in-runtime-PM.patch",
-      "status": "ported",
-      "subject": "FROMLIST: ASoC: codecs: lpass-tx-macro: manage clocks in",
-      "rc_patch": "0048-FROMLIST-ASoC-codecs-lpass-tx-macro-manage-clocks-in.patch"
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "FROMLIST: ASoC: codecs: lpass-tx-macro: manage clocks in runtime PM"
     },
     {
       "stable_patch": "0075-ASoC-codecs-lpass-va-macro-manage-clocks-in-runtime-PM.patch",
-      "status": "ported",
-      "subject": "FROMLIST: ASoC: codecs: lpass-va-macro: manage clocks in",
-      "rc_patch": "0049-FROMLIST-ASoC-codecs-lpass-va-macro-manage-clocks-in.patch"
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "FROMLIST: ASoC: codecs: lpass-va-macro: manage clocks in runtime PM",
+      "notes": "va-macro runtime-PM clocks already in next (with cache restore on failure)"
     },
     {
       "stable_patch": "0076-ASoC-codecs-lpass-wsa-macro-manage-clocks-in-runtime-PM.patch",
-      "status": "ported",
-      "subject": "FROMLIST: ASoC: codecs: lpass-wsa-macro: manage clocks in",
-      "rc_patch": "0050-FROMLIST-ASoC-codecs-lpass-wsa-macro-manage-clocks-i.patch"
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "FROMLIST: ASoC: codecs: lpass-wsa-macro: manage clocks in runtime PM",
+      "notes": "wsa-macro runtime-PM clocks already in next"
     },
     {
       "stable_patch": "0077-ASoC-codecs-lpass-macro-drop-PM_CLK-dependency.patch",
-      "status": "ported",
-      "subject": "FROMLIST: ASoC: codecs: lpass-macro: drop PM_CLK dependency",
-      "rc_patch": "0051-FROMLIST-ASoC-codecs-lpass-macro-drop-PM_CLK-depende.patch"
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "FROMLIST: ASoC: codecs: lpass-macro: drop PM_CLK dependency"
     },
     {
       "stable_patch": "0078-power-supply-qcom_battmgr-Add-multi-port-USB-C-and-capacity.patch",
-      "status": "ported",
-      "subject": "FROMLIST: power: supply: qcom_battmgr: Add multi-port USB-C",
-      "rc_patch": "0052-FROMLIST-power-supply-qcom_battmgr-Add-multi-port-US.patch"
+      "rc_patch": "0036-FROMLIST-power-supply-qcom_battmgr-Add-multi-port-US.patch",
+      "status": "adapted",
+      "subject": "FROMLIST: power: supply: qcom_battmgr: Add multi-port USB-C power supply support",
+      "notes": "merged with upstream USB_TEMP (10) + writable input current limit; ours adds IDs 11-16, num_ports, x1e80100 usb/usb2/usb3 descs"
     },
     {
       "stable_patch": "0079-dt-bindings-soc-qcom-pmic-glink-Document-RTC-client-properties.patch",
+      "rc_patch": "0037-FROMLIST-dt-bindings-soc-qcom-qcom-pmic-glink-Docume.patch",
       "status": "ported",
-      "subject": "FROMLIST: dt-bindings: soc: qcom: qcom,pmic-glink: Document",
-      "rc_patch": "0053-FROMLIST-dt-bindings-soc-qcom-qcom-pmic-glink-Docume.patch"
+      "subject": "FROMLIST: dt-bindings: soc: qcom: qcom,pmic-glink: Document RTC client properties"
     },
     {
       "stable_patch": "0080-rtc-qcom-rtc-glink-Add-PMIC-GLINK-RTC-driver.patch",
+      "rc_patch": "0038-FROMLIST-rtc-qcom-rtc-glink-Add-PMIC-GLINK-RTC-drive.patch",
       "status": "ported",
-      "subject": "FROMLIST: rtc: qcom: rtc-glink: Add PMIC GLINK RTC driver and",
-      "rc_patch": "0054-FROMLIST-rtc-qcom-rtc-glink-Add-PMIC-GLINK-RTC-drive.patch"
-    },
-    {
-      "stable_patch": "0081-dt-bindings-display-msm-gmu-Fix-Glymur-compatible.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "FROMLIST: dt-bindings: display/msm/gmu: Fix Glymur's",
-      "upstream_commit": "f221c5856392fc16f56c7aa709d18f6714ab6f82",
-      "upstream_subject": "dt-bindings: display/msm/gmu: Fix Glymur's compatible"
+      "subject": "FROMLIST: rtc: qcom: rtc-glink: Add PMIC GLINK RTC driver and extend pmic_glink"
     },
     {
       "stable_patch": "0082-arm64-dts-qcom-glymur-fix-Adreno-X2-90-GMU-compatible.patch",
-      "status": "ported",
-      "subject": "FROMLIST: arm64: dts: qcom: glymur: fix Adreno X2-90 GMU",
-      "rc_patch": "0055-FROMLIST-arm64-dts-qcom-glymur-fix-Adreno-X2-90-GMU.patch"
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "FROMLIST: arm64: dts: qcom: glymur: fix Adreno X2-90 GMU compatible"
     },
     {
       "stable_patch": "0083-drm-msm-dp-wake-threaded-handler-for-HPD-IRQs.patch",
+      "rc_patch": "0039-FROMLIST-drm-msm-dp-wake-threaded-handler-for-HPD-IR.patch",
       "status": "ported",
-      "subject": "FROMLIST: drm/msm/dp: wake threaded handler for HPD IRQs",
-      "rc_patch": "0056-FROMLIST-drm-msm-dp-wake-threaded-handler-for-HPD-IR.patch"
+      "subject": "FROMLIST: drm/msm/dp: wake threaded handler for HPD IRQs"
     },
     {
       "stable_patch": "0084-drm-msm-dp-skip-LTTPR-init-when-no-LTTPRs-are-present.patch",
+      "rc_patch": "0040-FROMLIST-drm-msm-dp-skip-LTTPR-init-when-no-LTTPRs-a.patch",
       "status": "ported",
-      "subject": "FROMLIST: drm/msm/dp: skip LTTPR init when no LTTPRs are",
-      "rc_patch": "0057-FROMLIST-drm-msm-dp-skip-LTTPR-init-when-no-LTTPRs-a.patch"
+      "subject": "FROMLIST: drm/msm/dp: skip LTTPR init when no LTTPRs are present"
     },
     {
       "stable_patch": "0085-arm64-dts-qcom-glymur-Fix-fastrpc-compute-cb-reg-values-for-cdsp.patch",
-      "status": "ported",
-      "subject": "FROMLIST: arm64: dts: qcom: glymur: Fix fastrpc compute-cb",
-      "rc_patch": "0058-FROMLIST-arm64-dts-qcom-glymur-Fix-fastrpc-compute-c.patch"
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "FROMLIST: arm64: dts: qcom: glymur: Fix fastrpc compute-cb reg values for cdsp",
+      "notes": "compute-cb reg fixed upstream (0xc/0xd/0xe)"
     },
     {
       "stable_patch": "0086-arm64-dts-qcom-glymur-Add-iris-video-node.patch",
+      "rc_patch": "0041-FROMLIST-arm64-dts-qcom-glymur-Add-iris-video-node.patch",
       "status": "ported",
-      "subject": "FROMLIST: arm64: dts: qcom: glymur: Add iris video node",
-      "rc_patch": "0059-FROMLIST-arm64-dts-qcom-glymur-Add-iris-video-node.patch"
+      "subject": "FROMLIST: arm64: dts: qcom: glymur: Add iris video node"
     },
     {
       "stable_patch": "0087-wifi-ath12k-fix-MLO-4-way-handshake-timeout-on-QCC2072.patch",
-      "status": "adapted",
-      "subject": "FROMLIST: wifi: ath12k: fix MLO 4-way handshake timeout on",
-      "notes": "Rebased onto upstream ath12k_wifi7_dp_rx_get_link_id_wcn7850 return-value refactor (a8188bb7644f)",
-      "rc_patch": "0060-FROMLIST-wifi-ath12k-fix-MLO-4-way-handshake-timeout.patch"
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "FROMLIST: wifi: ath12k: fix MLO 4-way handshake timeout on QCC2072",
+      "notes": "superseded: upstream rx link id now via dp_peer->link_id_map[drv_link_id]; set_link_id_wcn7850 removed. RETEST MLO 4-way handshake on rc"
     },
     {
       "stable_patch": "0088-wifi-ath12k-Fix-missing-station-power-save-configuration.patch",
-      "status": "ported",
+      "rc_patch": null,
+      "status": "dropped_merged",
       "subject": "wifi: ath12k: Fix missing station power save configuration",
-      "rc_patch": "0061-wifi-ath12k-Fix-missing-station-power-save-configura.patch"
+      "notes": "station PS setup (ath12k_mac_vif_setup_ps) already in next"
     },
     {
       "stable_patch": "0089-PCI-qcom-Disable-halting-feature.patch",
-      "status": "ported",
+      "rc_patch": "0042-FROMLIST-PCI-qcom-Disable-halting-feature.patch",
+      "status": "adapted",
       "subject": "FROMLIST: PCI: qcom: Disable halting feature",
-      "rc_patch": "0062-FROMLIST-PCI-qcom-Disable-halting-feature.patch"
+      "notes": "struct: noc_ensures_ordering kept next to upstream disable_cgc"
     },
     {
       "stable_patch": "0090-arch_topology-seed-capacity_freq_ref-with-boost-aware-max-freq.patch",
+      "rc_patch": "0043-FROMLIST-arch_topology-seed-capacity_freq_ref-with-b.patch",
       "status": "ported",
-      "subject": "FROMLIST: arch_topology: seed capacity_freq_ref with",
-      "rc_patch": "0063-FROMLIST-arch_topology-seed-capacity_freq_ref-with.patch"
-    },
-    {
-      "stable_patch": "0091-arm64-dts-qcom-glymur-Add-EC-thermal-zones.patch",
-      "status": "ported",
-      "subject": "FROMLIST: arm64: dts: qcom: glymur: Add EC thermal zones",
-      "rc_patch": "0064-FROMLIST-arm64-dts-qcom-glymur-Add-EC-thermal-zones.patch"
-    },
-    {
-      "stable_patch": "0092-tee-qcomtee-Track-the-object-invocation-context.patch",
-      "status": "ported",
-      "subject": "FROMLIST: tee: qcomtee: Track the object invocation context",
-      "rc_patch": "0065-FROMLIST-tee-qcomtee-Track-the-object-invocation-con.patch"
-    },
-    {
-      "stable_patch": "0093-tee-Add-kernel-client-object-invoke-helper.patch",
-      "status": "ported",
-      "subject": "FROMLIST: tee: Add kernel client object invoke helper",
-      "rc_patch": "0066-FROMLIST-tee-Add-kernel-client-object-invoke-helper.patch"
-    },
-    {
-      "stable_patch": "0094-tee-qcomtee-Allow-object-invokes-from-kernel-clients.patch",
-      "status": "ported",
-      "subject": "FROMLIST: tee: qcomtee: Allow object invokes from kernel",
-      "rc_patch": "0067-FROMLIST-tee-qcomtee-Allow-object-invokes-from-kerne.patch"
-    },
-    {
-      "stable_patch": "0095-tee-Export-uuidv5-generation-for-TEE-backends.patch",
-      "status": "ported",
-      "subject": "FROMLIST: tee: Export uuidv5 generation for TEE backends",
-      "rc_patch": "0068-FROMLIST-tee-Export-uuidv5-generation-for-TEE-backen.patch"
-    },
-    {
-      "stable_patch": "0096-tee-qcomtee-Add-support-for-registering-QTEE-services-on-TEE-bus.patch",
-      "status": "ported",
-      "subject": "FROMLIST: tee: qcomtee: Add support for registering QTEE",
-      "rc_patch": "0069-FROMLIST-tee-qcomtee-Add-support-for-registering-QTE.patch"
-    },
-    {
-      "stable_patch": "0097-firmware-qcom-Add-support-for-TEE-based-EFI-var-client-driver.patch",
-      "status": "ported",
-      "subject": "FROMLIST: firmware: qcom: Add support for TEE based EFI-var",
-      "rc_patch": "0070-FROMLIST-firmware-qcom-Add-support-for-TEE-based-EFI.patch"
-    },
-    {
-      "stable_patch": "0098-tee-qcomtee-Register-qcom.tz.tpm-service-for-discovery.patch",
-      "status": "ported",
-      "subject": "FROMLIST: tee: qcomtee: Register qcom.tz.tpm service for",
-      "rc_patch": "0071-FROMLIST-tee-qcomtee-Register-qcom.tz.tpm-service-fo.patch"
-    },
-    {
-      "stable_patch": "0099-tpm-Introduce-Qualcomm-TPM-driver.patch",
-      "status": "ported",
-      "subject": "FROMLIST: tpm: Introduce Qualcomm TPM driver",
-      "rc_patch": "0072-FROMLIST-tpm-Introduce-Qualcomm-TPM-driver.patch"
+      "subject": "FROMLIST: arch_topology: seed capacity_freq_ref with boost-aware max freq"
     },
     {
       "stable_patch": "0100-arm64-dts-qcom-glymur-Add-CAMSS-and-CSIPHY-nodes-for-Glymur.patch",
+      "rc_patch": "0044-FROMLIST-arm64-dts-qcom-glymur-Add-CAMSS-and-CSIPHY-.patch",
       "status": "ported",
-      "subject": "FROMLIST: arm64: dts: qcom: glymur: Add CAMSS and CSIPHY",
-      "rc_patch": "0073-FROMLIST-arm64-dts-qcom-glymur-Add-CAMSS-and-CSIPHY.patch"
+      "subject": "FROMLIST: arm64: dts: qcom: glymur: Add CAMSS and CSIPHY nodes for Glymur"
     },
     {
       "stable_patch": "0101-arm64-dts-qcom-glymur-Add-CCI-definitions-for-Glymur.patch",
+      "rc_patch": "0045-FROMLIST-arm64-dts-qcom-glymur-Add-CCI-definitions-f.patch",
       "status": "ported",
-      "subject": "FROMLIST: arm64: dts: qcom: glymur: Add CCI definitions for",
-      "rc_patch": "0074-FROMLIST-arm64-dts-qcom-glymur-Add-CCI-definitions-f.patch"
+      "subject": "FROMLIST: arm64: dts: qcom: glymur: Add CCI definitions for Glymur"
     },
     {
       "stable_patch": "0102-arm64-dts-qcom-glymur-Add-camera-MCLK-pinctrl.patch",
+      "rc_patch": "0046-FROMLIST-arm64-dts-qcom-glymur-Add-camera-MCLK-pinct.patch",
       "status": "ported",
-      "subject": "FROMLIST: arm64: dts: qcom: glymur: Add camera MCLK pinctrl",
-      "rc_patch": "0075-FROMLIST-arm64-dts-qcom-glymur-Add-camera-MCLK-pinct.patch"
+      "subject": "FROMLIST: arm64: dts: qcom: glymur: Add camera MCLK pinctrl"
     },
     {
       "stable_patch": "0103-i2c-cci-require-exact-clock-rates.patch",
       "rc_patch": null,
       "status": "dropped_merged",
-      "subject": "i2c: qcom-cci: skip core clock rates the clock cannot provide",
-      "upstream_commit": "ed404d9fd36b826f43e85a7c7cc77b3d966cf83d",
-      "upstream_subject": "i2c: qcom-cci: skip core clock rates the clock cannot provide"
+      "subject": "i2c: qcom-cci: skip core clock rates the clock cannot provide"
     },
     {
       "stable_patch": "0104-mfd-pm8010-i2c.patch",
-      "status": "ported",
+      "rc_patch": "0047-mfd-qcom-pm8008-support-PM8010-without-dropping-PM80.patch",
+      "status": "adapted",
       "subject": "mfd: qcom-pm8008: support PM8010 without dropping PM8008 GPIOs",
-      "rc_patch": "0076-mfd-qcom-pm8008-support-PM8010-without-dropping-PM80.patch"
+      "notes": "taken from the previous rc port (0076-mfd-qcom-pm8008-support-PM8010-without-dropping-PM80.patch)"
     },
     {
       "stable_patch": "0105-regulator-pm8010.patch",
-      "status": "ported",
+      "rc_patch": "0048-regulator-qcom-pm8008-add-PM8010-voltage-tables-and-.patch",
+      "status": "adapted",
       "subject": "regulator: qcom-pm8008: add PM8010 voltage tables and mode support",
-      "rc_patch": "0077-regulator-qcom-pm8008-add-PM8010-voltage-tables-and-.patch"
+      "notes": "taken from the previous rc port (0077-regulator-qcom-pm8008-add-PM8010-voltage-tables-and-.patch)"
     },
     {
       "stable_patch": "0106-media-hm1092.patch",
+      "rc_patch": "0049-media-i2c-add-HM1092-with-native-rc5-pad-API.patch",
       "status": "adapted",
       "subject": "media: i2c: add HM1092 with native rc5 pad API",
-      "notes": "Rebased onto upstream v4l2_subdev_pad_ops.get_selection client_info signature in drivers/media/i2c/hm1092.c",
-      "rc_patch": "0078-media-i2c-add-HM1092-with-native-rc5-pad-API.patch"
+      "notes": "taken from the previous rc port (0078-media-i2c-add-HM1092-with-native-rc5-pad-API.patch)"
     },
     {
       "stable_patch": "0107-camss-glymur-nonsecure-resources.patch",
-      "status": "ported",
+      "rc_patch": "0050-media-camss-limit-Glymur-to-the-validated-nonsecure-.patch",
+      "status": "adapted",
       "subject": "media: camss: limit Glymur to the validated nonsecure capture path",
-      "rc_patch": "0079-media-camss-limit-Glymur-to-the-validated-nonsecure-.patch"
+      "notes": "taken from the previous rc port (0079-media-camss-limit-Glymur-to-the-validated-nonsecure-.patch)"
     },
     {
       "stable_patch": "0108-arm64-dts-a16-rgb-ir.patch",
-      "status": "ported",
+      "rc_patch": "0051-arm64-dts-qcom-wire-A16-RGB-and-IR-cameras-with-runt.patch",
+      "status": "adapted",
       "subject": "arm64: dts: qcom: wire A16 RGB and IR cameras with runtime power domains",
-      "rc_patch": "0080-arm64-dts-qcom-wire-A16-RGB-and-IR-cameras-with-runt.patch"
+      "notes": "taken from the previous rc port (0080-arm64-dts-qcom-wire-A16-RGB-and-IR-cameras-with-runt.patch)"
     },
     {
       "stable_patch": "0109-i2c-cci-clock-stretching.patch",
       "rc_patch": null,
       "status": "dropped_merged",
-      "subject": "i2c: qcom-cci: always enable SCL clock stretching",
-      "upstream_commit": "0265dfc5d2a8de303561ced996c46b38f95cb4ef",
-      "upstream_subject": "i2c: qcom-cci: always enable SCL clock stretching"
+      "subject": "i2c: qcom-cci: always enable SCL clock stretching"
     },
     {
       "stable_patch": "0110-audioreach-clear-reused-default-channel-map.patch",
-      "status": "ported",
-      "subject": "audioreach clear reused default channel map",
-      "rc_patch": "0081-audioreach-clear-reused-default-channel-map.patch"
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "",
+      "notes": "all lines already in next"
     },
     {
       "stable_patch": "0111-glymur-a16-windows-dmic-pin-settings.patch",
-      "status": "ported",
-      "subject": "[EXPERIMENTAL] pinctrl: qcom: match A16 Windows DMIC pin settings",
-      "rc_patch": "0082-EXPERIMENTAL-pinctrl-qcom-match-A16-Windows-DMIC-pin.patch"
+      "rc_patch": "0052-pinctrl-qcom-match-A16-Windows-DMIC-pin-settings.patch",
+      "status": "adapted",
+      "subject": "pinctrl: qcom: match A16 Windows DMIC pin settings",
+      "notes": "taken from the previous rc port (0082-EXPERIMENTAL-pinctrl-qcom-match-A16-Windows-DMIC-pin.patch)"
     },
     {
       "stable_patch": "0112-clk-qcom-gdsc-unwind-domains-when-registration-fails.patch",
+      "rc_patch": "0053-clk-qcom-gdsc-unwind-domains-when-registration-fails.patch",
       "status": "ported",
-      "subject": "[RFC PATCH] clk: qcom: gdsc: unwind domains when registration fails",
-      "rc_patch": "0083-RFC-PATCH-clk-qcom-gdsc-unwind-domains-when-registra.patch"
+      "subject": "clk: qcom: gdsc: unwind domains when registration fails"
     },
     {
       "stable_patch": "0113-pmdomain-core-clear-states-after-freeing-them.patch",
-      "status": "ported",
-      "subject": "pmdomain: core: clear states after freeing them",
-      "rc_patch": "0084-pmdomain-core-clear-states-after-freeing-them.patch"
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "pmdomain: core: clear states after freeing them"
     },
     {
       "stable_patch": "0114-ASoC-qcom-audioreach-support-multichannel-PCM-formats.patch",
-      "status": "adapted",
+      "rc_patch": null,
+      "status": "dropped_merged",
       "subject": "ASoC: qcom: audioreach: support multichannel PCM formats",
-      "notes": "Rebased onto upstream audioreach header context in sound/soc/qcom/qdsp6/audioreach.h",
-      "rc_patch": "0085-ASoC-qcom-audioreach-support-multichannel-PCM-format.patch"
+      "notes": "superseded: next raises AR_PCM_MAX_NUM_CHANNEL to 8 and default-fills maps past 4 channels"
     },
     {
       "stable_patch": "0115-ASoC-qcom-qdsp6-clear-stale-channel_map-entries.patch",
+      "rc_patch": "0054-ASoC-qcom-qdsp6-clear-stale-channel_map-entries.patch",
       "status": "ported",
-      "subject": "ASoC: qcom: qdsp6: clear stale channel_map entries",
-      "rc_patch": "0086-ASoC-qcom-qdsp6-clear-stale-channel_map-entries.patch"
+      "subject": "ASoC: qcom: qdsp6: clear stale channel_map entries"
     },
     {
       "stable_patch": "0116-phy-qualcomm-m31-eusb2-Add-register-XCFGI_159_152-for-SE0-recovery.patch",
+      "rc_patch": "0055-phy-qualcomm-m31-eusb2-Add-register-XCFGI_159_152-fo.patch",
       "status": "ported",
-      "subject": "phy: qualcomm: m31-eusb2: Add register XCFGI_159_152 for SE0 recovery",
-      "rc_patch": "0087-phy-qualcomm-m31-eusb2-Add-register-XCFGI_159_152-fo.patch"
+      "subject": "phy: qualcomm: m31-eusb2: Add register XCFGI_159_152 for SE0 recovery"
     },
     {
       "stable_patch": "0117-arm64-dts-qcom-glymur-Set-snps-resume-hs-terminations-for-USB-controllers.patch",
-      "status": "ported",
-      "subject": "arm64: dts: qcom: glymur: Set snps,resume-hs-terminations for USB controllers",
-      "rc_patch": "0088-arm64-dts-qcom-glymur-Set-snps-resume-hs-termination.patch"
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "arm64: dts: qcom: glymur: Set snps,resume-hs-terminations for USB controllers"
     },
     {
       "stable_patch": "0118-arm64-dts-qcom-glymur-Refrain-from-overclocking-the-USB2-controller.patch",
+      "rc_patch": "0056-arm64-dts-qcom-glymur-Refrain-from-overclocking-the-.patch",
       "status": "ported",
-      "subject": "arm64: dts: qcom: glymur: Refrain from overclocking the USB2",
-      "rc_patch": "0089-arm64-dts-qcom-glymur-Refrain-from-overclocking-the-.patch"
+      "subject": "arm64: dts: qcom: glymur: Refrain from overclocking the USB2 controller"
     },
     {
       "stable_patch": "0119-phy-qcom-qmp-usb-Add-PM-suspend-resume-callbacks.patch",
+      "rc_patch": "0057-FROMLIST-phy-qcom-qmp-usb-Add-PM-suspend-resume-call.patch",
       "status": "ported",
-      "subject": "FROMLIST: phy: qcom: qmp-usb: Add PM suspend/resume callbacks",
-      "rc_patch": "0090-FROMLIST-phy-qcom-qmp-usb-Add-PM-suspend-resume-call.patch"
+      "subject": "FROMLIST: phy: qcom: qmp-usb: Add PM suspend/resume callbacks"
     },
     {
       "stable_patch": "0120-phy-qcom-qmp-combo-Add-PM-suspend-resume-callbacks.patch",
-      "status": "adapted",
-      "subject": "FROMLIST: phy: qcom: qmp-combo: Add PM suspend/resume callbacks",
-      "notes": "Rebased onto adapted qmp_combo_pm_ops in drivers/phy/qualcomm/phy-qcom-qmp-combo.c",
-      "rc_patch": "0091-FROMLIST-phy-qcom-qmp-combo-Add-PM-suspend-resume-ca.patch"
+      "rc_patch": "0058-FROMLIST-phy-qcom-qmp-combo-Add-PM-suspend-resume-ca.patch",
+      "status": "ported",
+      "subject": "FROMLIST: phy: qcom: qmp-combo: Add PM suspend/resume callbacks"
     },
     {
       "stable_patch": "0121-soc-qcom-apr-Publish-GPR-callback-before-client-probe.patch",
+      "rc_patch": "0059-FROMLIST-soc-qcom-apr-Publish-GPR-callback-before-cl.patch",
       "status": "ported",
-      "subject": "FROMLIST: soc: qcom: apr: Publish GPR callback before client",
-      "rc_patch": "0092-FROMLIST-soc-qcom-apr-Publish-GPR-callback-before-cl.patch"
-    },
-    {
-      "stable_patch": "0122-ASoC-qcom-q6apm-Guard-callbacks-until-probe-data-is-ready.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "FROMLIST: ASoC: qcom: q6apm: Guard callbacks until probe data",
-      "upstream_commit": "ef7062864c0511bba52775d0eb3aa72d886b5f3a",
-      "upstream_subject": "ASoC: qcom: q6apm: Guard callbacks until probe data is ready"
-    },
-    {
-      "stable_patch": "0123-ASoC-qcom-q6apm-clear-g_apm-on-driver-removal.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "ASoC: qcom: q6apm: clear g_apm on driver removal",
-      "upstream_commit": "be2172758f2b7c801ae80b9c8d1510b31eeffdaa",
-      "upstream_subject": "ASoC: qcom: q6apm: clear g_apm on driver removal"
-    },
-    {
-      "stable_patch": "0124-ASoC-qcom-q6apm-Fix-unmap-regions-response-handling.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "ASoC: qcom: q6apm: Fix unmap regions response handling",
-      "upstream_commit": "4b832a2af523cbf857a977414c0f07d7f90a4c9d",
-      "upstream_subject": "ASoC: qcom: q6apm: Fix unmap regions response handling"
-    },
-    {
-      "stable_patch": "0125-ASoC-qcom-q6apm-Clear-the-right-handle-on-pos-buffer-unmap.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "ASoC: qcom: q6apm: Clear the right handle on pos buffer unmap",
-      "upstream_commit": "43c69604271d8b54c494fde70bd4a9eaab7a974d",
-      "upstream_subject": "ASoC: qcom: q6apm: Clear the right handle on pos buffer unmap"
-    },
-    {
-      "stable_patch": "0126-ASoC-qcom-q6apm-Unmap-DSP-buffers-before-removing-the-topology.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "ASoC: qcom: q6apm: Unmap DSP buffers before removing the",
-      "upstream_commit": "a51c5dd7f7fc7cdf4ae28fec4a013d8418d1cb53",
-      "upstream_subject": "ASoC: qcom: q6apm: Unmap DSP buffers before removing the topology"
-    },
-    {
-      "stable_patch": "0127-ASoC-qcom-q6apm-reset-the-hw-pointer-with-the-fragment-queue.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "ASoC: qcom: q6apm: reset the hw pointer with the fragment",
-      "upstream_commit": "0337b8129cf676b8eb767b2a1f312955760a5460",
-      "upstream_subject": "ASoC: qcom: q6apm: reset the hw pointer with the fragment queue"
-    },
-    {
-      "stable_patch": "0128-ASoC-qcom-q6apm-dai-wrap-the-position-of-a-full-ring-to-0.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "ASoC: qcom: q6apm-dai: wrap the position of a full ring to 0",
-      "upstream_commit": "0ea3e0b196f9dcc17b40ac881a6efef06459975b",
-      "upstream_subject": "ASoC: qcom: q6apm-dai: wrap the position of a full ring to 0"
-    },
-    {
-      "stable_patch": "0129-ASoC-qcom-audioreach-fix-module-cfg-blob-size-handling.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "ASoC: qcom: audioreach: fix module cfg blob size handling",
-      "upstream_commit": "e21fb64a8c4aecae31ec63f994423ac944705c3e",
-      "upstream_subject": "ASoC: qcom: audioreach: fix module cfg blob size handling"
-    },
-    {
-      "stable_patch": "0130-ASoC-qcom-qdsp6-q6afe-fix-clk-vote-response-type-mismatch.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "ASoC: qcom: qdsp6: q6afe: fix clk vote response type mismatch",
-      "upstream_commit": "f3c7bee984aa0ba2b48a44e16a6f3ec2c27f851e",
-      "upstream_subject": "ASoC: qcom: qdsp6: q6afe: fix clk vote response type mismatch"
+      "subject": "FROMLIST: soc: qcom: apr: Publish GPR callback before client probe"
     },
     {
       "stable_patch": "0131-ASoC-qcom-sm8250-Limit-RX-digital-gain-to-0-dB.patch",
       "rc_patch": null,
       "status": "dropped_merged",
-      "subject": "ASoC: qcom: sm8250: Limit RX digital gain to 0 dB",
-      "upstream_commit": "55df18877471ade98ad0a1c12c95f78ba54ec5cc",
-      "upstream_subject": "ASoC: qcom: sm8250: Limit RX digital gain to 0 dB"
+      "subject": "ASoC: qcom: sm8250: Limit RX digital gain to 0 dB"
     },
     {
       "stable_patch": "0132-soundwire-qcom-disable-the-interrupt-before-gating-the-clock.patch",
       "rc_patch": null,
       "status": "dropped_merged",
       "subject": "soundwire: qcom: disable the interrupt before gating the clock",
-      "upstream_commit": "6c067677192f054bbfa815caf04f536bb8dcdee2",
-      "upstream_subject": "soundwire: qcom: disable the interrupt before gating the clock"
-    },
-    {
-      "stable_patch": "0133-clk-qcom-Fix-camera-rivian-PLL-configuration-settings.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "clk: qcom: Fix camera rivian PLL configuration settings",
-      "upstream_commit": "6666c03f2348886774d6441350fbe0e7a782f471",
-      "upstream_subject": "clk: qcom: Fix camera rivian PLL configuration settings"
-    },
-    {
-      "stable_patch": "0134-clk-qcom-gcc-glymur-Use-clk_regmap_phy_mux_ops-for-GCC-UFS-muxes.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "clk: qcom: gcc-glymur: Use clk_regmap_phy_mux_ops for GCC UFS",
-      "upstream_commit": "20b77a88fc6e410b69bc98d3d61c035a8618fb90",
-      "upstream_subject": "clk: qcom: gcc-glymur: Use clk_regmap_phy_mux_ops for GCC UFS muxes"
+      "notes": "all lines already in next"
     },
     {
       "stable_patch": "0135-iommu-arm-smmu-Work-around-Qualcomm-SMMU-500-TLBIVAL-granule-issue.patch",
+      "rc_patch": "0060-WORKAROUND-iommu-arm-smmu-Work-around-Qualcomm-SMMU-.patch",
       "status": "ported",
-      "subject": "WORKAROUND: iommu/arm-smmu: Work around Qualcomm SMMU-500",
-      "rc_patch": "0093-WORKAROUND-iommu-arm-smmu-Work-around-Qualcomm-SMMU-.patch"
+      "subject": "WORKAROUND: iommu/arm-smmu: Work around Qualcomm SMMU-500 TLBIVAL granule issue"
     },
     {
       "stable_patch": "0136-mmc-sdhci-msm-Remove-brownout-risk.patch",
+      "rc_patch": "0061-mmc-sdhci-msm-Remove-brownout-risk.patch",
       "status": "ported",
-      "subject": "mmc: sdhci-msm: Remove brownout risk",
-      "rc_patch": "0094-mmc-sdhci-msm-Remove-brownout-risk.patch"
-    },
-    {
-      "stable_patch": "0137-power-supply-qcom_battmgr-Notify-charger-supplies-of-online-changes.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "power: supply: qcom_battmgr: Notify charger supplies of",
-      "upstream_commit": "87fd20da8ca8bacdaa9bff5860167f208077dc51",
-      "upstream_subject": "power: supply: qcom_battmgr: Notify charger supplies of online changes"
-    },
-    {
-      "stable_patch": "0138-power-supply-qcom_battmgr-report-full-batteries.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "power: supply: qcom_battmgr: report full batteries",
-      "upstream_commit": "6c8098e04ee4d233399e40e7311715844910f8f8",
-      "upstream_subject": "power: supply: qcom_battmgr: report full batteries"
+      "subject": "mmc: sdhci-msm: Remove brownout risk"
     },
     {
       "stable_patch": "0139-wifi-ath12k-keep-ML-mgmt-tx-on-active-link.patch",
+      "rc_patch": "0062-FROMLIST-wifi-ath12k-keep-ML-mgmt-tx-on-active-link.patch",
       "status": "ported",
-      "subject": "FROMLIST: wifi: ath12k: keep ML mgmt tx on active link",
-      "rc_patch": "0095-FROMLIST-wifi-ath12k-keep-ML-mgmt-tx-on-active-link.patch"
+      "subject": "FROMLIST: wifi: ath12k: keep ML mgmt tx on active link"
     },
     {
       "stable_patch": "0140-PM-sleep-Do-not-mark-devices-without-PM-callbacks-active-on-resume.patch",
+      "rc_patch": "0063-PM-sleep-Do-not-mark-devices-without-PM-callbacks-ac.patch",
       "status": "ported",
-      "subject": "PM: sleep: Do not mark devices without PM callbacks active on resume",
-      "rc_patch": "0096-PM-sleep-Do-not-mark-devices-without-PM-callbacks-ac.patch"
+      "subject": "PM: sleep: Do not mark devices without PM callbacks active on resume"
     },
     {
       "stable_patch": "0141-PM-sleep-Do-not-arm-wakeup-IRQs-for-hibernation-freeze-and-quiesce.patch",
+      "rc_patch": "0064-PM-sleep-Do-not-arm-wakeup-IRQs-for-hibernation-free.patch",
       "status": "ported",
-      "subject": "PM: sleep: Do not arm wakeup IRQs for hibernation freeze and quiesce",
-      "rc_patch": "0097-PM-sleep-Do-not-arm-wakeup-IRQs-for-hibernation-free.patch"
+      "subject": "PM: sleep: Do not arm wakeup IRQs for hibernation freeze and quiesce"
     },
     {
       "stable_patch": "0142-drm-msm-a6xx-Reset-the-GMU-state-when-restoring-from-hibernation.patch",
+      "rc_patch": "0065-drm-msm-a6xx-Reset-the-GMU-state-when-restoring-from.patch",
       "status": "ported",
-      "subject": "drm/msm/a6xx: Reset the GMU state when restoring from hibernation",
-      "rc_patch": "0098-drm-msm-a6xx-Reset-the-GMU-state-when-restoring-from.patch"
+      "subject": "drm/msm/a6xx: Reset the GMU state when restoring from hibernation"
     },
     {
       "stable_patch": "0143-phy-qcom-qmp-combo-Update-Glymur-USB3-settings.patch",
-      "status": "ported",
-      "subject": "phy: qcom: qmp-combo: Update Glymur USB3 settings",
-      "rc_patch": "0099-phy-qcom-qmp-combo-Update-Glymur-USB3-settings.patch"
-    },
-    {
-      "stable_patch": null,
-      "rc_patch": "0100-Revert-drm-msm-a8xx-Enable-CLX-feature-on-Adreno-X2-.patch",
-      "status": "added_rc_only",
-      "subject": "Revert \"drm/msm/a8xx: Enable CLX feature on Adreno X2-85\"",
-      "upstream_commit": "d448c66b9e471451a3dbe890c555d957f60513e0",
-      "notes": "Reverts c2a6bcfbebce in next-20261103 to prevent Adreno X2-85 GPU hangs on Glymur"
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "phy: qcom: qmp-combo: Update Glymur USB3 settings"
     },
     {
       "stable_patch": "0144-regulator-qcom-rpmh-preserve-initial-mode.patch",
-      "rc_patch": "0101-regulator-qcom-rpmh-preserve-initial-mode.patch",
-      "status": "ported",
-      "subject": "regulator: qcom-rpmh: preserve the initial mode"
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "regulator: qcom-rpmh: Don't overwrite the initial mode with the boot readback"
     },
     {
       "stable_patch": "0145-rtc-interface-release-wakeup-source-on-read-error.patch",
-      "rc_patch": "0102-rtc-interface-release-wakeup-source-on-read-error.patch",
+      "rc_patch": "0066-rtc-interface-fix-wakeup-source-leak-in-rtc_timer_do.patch",
       "status": "ported",
-      "subject": "rtc: interface: release the wake source on read error"
+      "subject": "rtc: interface: fix wakeup source leak in rtc_timer_do_work()"
     },
     {
       "stable_patch": "0146-rtc-qcom-glink-advertise-read-only-ops.patch",
-      "rc_patch": "0103-rtc-qcom-glink-advertise-read-only-ops.patch",
+      "rc_patch": "0067-rtc-qcom-glink-drop-set_time-when-the-RTC-is-read-on.patch",
       "status": "ported",
-      "subject": "rtc: qcom-glink: advertise read-only ops"
+      "subject": "rtc: qcom-glink: drop set_time when the RTC is read-only"
     },
     {
       "stable_patch": "0147-drm-msm-dp-don-t-write-LINK_BW_SET-before-LINK_RATE_.patch",
-      "rc_patch": "0104-drm-msm-dp-don-t-write-LINK_BW_SET-before-LINK_RATE_.patch",
+      "rc_patch": "0068-drm-msm-dp-don-t-write-LINK_BW_SET-before-LINK_RATE_.patch",
       "status": "ported",
-      "subject": "drm/msm/dp: don't write LINK_BW_SET before",
-      "notes": "Added 2026-11-10 to both tracks."
+      "subject": "drm/msm/dp: don't write LINK_BW_SET before LINK_RATE_SET"
     },
     {
       "stable_patch": "0148-drm-msm-dp-restore-rate_set-with-the-rate-on-a-lane-.patch",
-      "rc_patch": "0105-drm-msm-dp-restore-rate_set-with-the-rate-on-a-lane-.patch",
+      "rc_patch": "0069-drm-msm-dp-restore-rate_set-with-the-rate-on-a-lane-.patch",
       "status": "ported",
-      "subject": "drm/msm/dp: restore rate_set with the rate on a lane",
-      "notes": "Added 2026-11-10 to both tracks."
+      "subject": "drm/msm/dp: restore rate_set with the rate on a lane down-shift"
     },
     {
       "stable_patch": "0149-drm-msm-dp-stop-the-rate-set-fallback-at-the-lowest-.patch",
-      "rc_patch": "0106-drm-msm-dp-stop-the-rate-set-fallback-at-the-lowest-.patch",
+      "rc_patch": "0070-drm-msm-dp-stop-the-rate-set-fallback-at-the-lowest-.patch",
       "status": "ported",
-      "subject": "drm/msm/dp: stop the rate-set fallback at the lowest",
-      "notes": "Added 2026-11-10 to both tracks."
+      "subject": "drm/msm/dp: stop the rate-set fallback at the lowest table entry"
     },
     {
       "stable_patch": "0150-FROMLIST-dt-bindings-bluetooth-qca-add-QCC2072.patch",
-      "rc_patch": "0107-FROMLIST-dt-bindings-bluetooth-qca-add-QCC2072.patch",
+      "rc_patch": "0071-FROMLIST-dt-bindings-bluetooth-qca-add-QCC2072.patch",
       "status": "ported",
-      "subject": "FROMLIST: dt-bindings: bluetooth: qca: add QCC2072",
-      "notes": "Added 2026-11-10 to both tracks."
+      "subject": "FROMLIST: dt-bindings: bluetooth: qca: add QCC2072"
     },
     {
       "stable_patch": "0151-FROMLIST-Bluetooth-qca-add-QCC2072-support.patch",
-      "rc_patch": "0108-FROMLIST-Bluetooth-qca-add-QCC2072-support.patch",
-      "status": "ported",
+      "rc_patch": "0072-FROMLIST-Bluetooth-qca-add-QCC2072-support.patch",
+      "status": "adapted",
       "subject": "FROMLIST: Bluetooth: qca: add QCC2072 support",
-      "notes": "Added 2026-11-10 to both tracks."
+      "notes": "dropped the bt_power devm_kzalloc switch (upstream removed bt_power); QCC2072 cases merged into every remaining switch"
     },
     {
       "stable_patch": "0152-FROMLIST-power-sequencing-pwrseq-pcie-m2-add-QCC2072.patch",
-      "rc_patch": "0109-FROMLIST-power-sequencing-pwrseq-pcie-m2-add-QCC2072.patch",
+      "rc_patch": "0073-FROMLIST-power-sequencing-pwrseq-pcie-m2-add-QCC2072.patch",
       "status": "ported",
-      "subject": "FROMLIST: power: sequencing: pwrseq-pcie-m2: add",
-      "notes": "Added 2026-11-10 to both tracks."
+      "subject": "FROMLIST: power: sequencing: pwrseq-pcie-m2: add QCC2072"
     },
     {
       "stable_patch": "0153-FROMLIST-Bluetooth-hci_qca-Add-M.2-Bluetooth-device-.patch",
-      "rc_patch": "0110-FROMLIST-Bluetooth-hci_qca-Add-M.2-Bluetooth-device-.patch",
-      "status": "ported",
-      "subject": "FROMLIST: Bluetooth: hci_qca: Add M.2 Bluetooth",
-      "notes": "Added 2026-11-10 to both tracks; updated to monza-wireless v9 1/8 on 2026-11-23."
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "FROMLIST: Bluetooth: hci_qca: Add M.2 Bluetooth device support using pwrseq",
+      "notes": "monza-wireless v9 1/8 applied (bluetooth-next) and in next"
     },
     {
       "stable_patch": "0154-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-use-the.patch",
-      "rc_patch": "0111-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-use-the.patch",
-      "status": "ported",
-      "subject": "LOCAL: arm64: dts: qcom: glymur-asus-zenbook-a16: use",
-      "notes": "Added 2026-11-10 to both tracks."
+      "rc_patch": "0074-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-use-the.patch",
+      "status": "adapted",
+      "subject": "LOCAL: arm64: dts: qcom: glymur-asus-zenbook-a16: use the M.2 connector for Wi-Fi and Bluetooth",
+      "notes": "exact reverse of the ported 0016/0022 DT changes: Wi-Fi/BT wiring back to upstream M.2 connector (identical to next)"
     },
     {
       "stable_patch": "0155-arm64-dts-qcom-glymur-asus-zenbook-a16-drive-the-RGB.patch",
-      "rc_patch": "0112-arm64-dts-qcom-glymur-asus-zenbook-a16-drive-the-RGB.patch",
+      "rc_patch": "0075-arm64-dts-qcom-glymur-asus-zenbook-a16-drive-the-RGB.patch",
       "status": "ported",
-      "subject": "arm64: dts: qcom: glymur-asus-zenbook-a16: drive the",
-      "notes": "Added 2026-11-10 to both tracks."
+      "subject": "arm64: dts: qcom: glymur-asus-zenbook-a16: drive the RGB camera MCLK at 6 mA"
     },
     {
       "stable_patch": "0156-media-i2c-hm1092-wire-up-.set_fmt-on-the-sensor-pad.patch",
-      "rc_patch": null,
-      "status": "dropped_merged",
-      "subject": "media: i2c: hm1092: wire up .set_fmt on the sensor pad",
-      "upstream_commit": "48d8b2418f55efb7e4c437ab19e8c39ba271656d",
-      "upstream_subject": "media: v4l2-subdev: Always call get_fmt() if set_fmt() is unavailable",
-      "notes": "v7.4-rc1 falls back to get_fmt() in v4l2-subdev core when set_fmt() is NULL."
+      "rc_patch": "0076-media-i2c-hm1092-wire-up-.set_fmt-on-the-sensor-pad.patch",
+      "status": "ported",
+      "subject": "media: i2c: hm1092: wire up .set_fmt on the sensor pad"
     },
     {
       "stable_patch": "0157-arm64-dts-qcom-glymur-asus-zenbook-a16-wire-the-PMH0.patch",
-      "rc_patch": "0113-arm64-dts-qcom-glymur-asus-zenbook-a16-wire-the-PMH0.patch",
-      "status": "ported",
-      "subject": "arm64: dts: qcom: glymur-asus-zenbook-a16: wire the PMH0101",
-      "notes": "Added 2026-11-14 to both tracks."
+      "rc_patch": "0077-arm64-dts-qcom-glymur-asus-zenbook-a16-wire-the-PMH0.patch",
+      "status": "adapted",
+      "subject": "arm64: dts: qcom: glymur-asus-zenbook-a16: wire the PMH0101 IR emitter",
+      "notes": "PMH0101 regulators moved to glymur-sip.dtsi: bob1 + L6-L9 supplies added in the board &rpmh_vregs_b_e0 override; kept the vreg_bob1_e0 label"
     },
     {
       "stable_patch": "0158-drm-msm-dp-don-t-fall-back-to-a-link-that-can-t-carr.patch",
-      "rc_patch": "0114-drm-msm-dp-don-t-fall-back-to-a-link-that-can-t-carr.patch",
+      "rc_patch": "0078-drm-msm-dp-don-t-fall-back-to-a-link-that-can-t-carr.patch",
       "status": "ported",
-      "subject": "drm/msm/dp: don't fall back to a link that can't carry the",
-      "notes": "Added 2026-11-14 to both tracks."
+      "subject": "drm/msm/dp: don't fall back to a link that can't carry the eDP mode"
+    },
+    {
+      "stable_patch": "0159-media-qcom-camss-x1e80100-Use-the-lite-clocks-for-th.patch",
+      "rc_patch": "0079-media-qcom-camss-x1e80100-Use-the-lite-clocks-for-th.patch",
+      "status": "ported",
+      "subject": "media: qcom: camss: x1e80100: Use the lite clocks for the lite CSIDs"
+    },
+    {
+      "stable_patch": "0160-FROMLIST-media-qcom-camss-x1e80100-Fix-CSID2-routing.patch",
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "FROMLIST: media: qcom: camss: x1e80100: Fix CSID2 routing to nowhere"
+    },
+    {
+      "stable_patch": "0161-LOCAL-media-qcom-camss-use-the-full-X1E80100-tables-.patch",
+      "rc_patch": "0080-LOCAL-media-qcom-camss-use-the-full-X1E80100-tables-.patch",
+      "status": "ported",
+      "subject": "LOCAL: media: qcom: camss: use the full X1E80100 tables on Glymur"
+    },
+    {
+      "stable_patch": "0162-FROMLIST-phy-qualcomm-qmp-combo-Add-DP-COM-v8-header-.patch",
+      "rc_patch": "0081-FROMLIST-phy-qualcomm-qmp-combo-Add-DP-COM-v8-header.patch",
+      "status": "ported",
+      "subject": "FROMLIST: phy: qualcomm: qmp-combo: Add DP COM v8 header and fix register layout"
+    },
+    {
+      "stable_patch": "0163-FROMLIST-phy-qualcomm-qmp-combo-Update-DP-PHY-common-.patch",
+      "rc_patch": "0082-FROMLIST-phy-qualcomm-qmp-combo-Update-DP-PHY-common.patch",
+      "status": "ported",
+      "subject": "FROMLIST: phy: qualcomm: qmp-combo: Update DP PHY common init tables"
+    },
+    {
+      "stable_patch": "0164-FROMLIST-phy-qualcomm-qmp-combo-Update-link-rate-spec.patch",
+      "rc_patch": "0083-FROMLIST-phy-qualcomm-qmp-combo-Update-link-rate-spe.patch",
+      "status": "ported",
+      "subject": "FROMLIST: phy: qualcomm: qmp-combo: Update link rate specific DP PHY tables"
+    },
+    {
+      "stable_patch": "0165-FROMLIST-phy-qualcomm-qmp-combo-Add-hardware-specific.patch",
+      "rc_patch": "0084-FROMLIST-phy-qualcomm-qmp-combo-Add-hardware-specifi.patch",
+      "status": "adapted",
+      "subject": "FROMLIST: phy: qualcomm: qmp-combo: Add hardware-specific DP PHY config fields",
+      "notes": "qmp_phy_cfg fields placed before the new upstream USB4 block"
+    },
+    {
+      "stable_patch": "0166-FROMLIST-phy-qualcomm-qmp-combo-Add-v8-PCS-level-driv.patch",
+      "rc_patch": "0085-FROMLIST-phy-qualcomm-qmp-combo-Add-v8-PCS-level-dri.patch",
+      "status": "ported",
+      "subject": "FROMLIST: phy: qualcomm: qmp-combo: Add v8 PCS-level drive level tables for Glymur"
+    },
+    {
+      "stable_patch": "0167-FROMLIST-phy-qualcomm-qmp-combo-Extract-common-DP-PHY.patch",
+      "rc_patch": "0086-FROMLIST-phy-qualcomm-qmp-combo-Extract-common-DP-PH.patch",
+      "status": "ported",
+      "subject": "FROMLIST: phy: qualcomm: qmp-combo: Extract common DP PHY init sequence"
+    },
+    {
+      "stable_patch": "0168-FROMLIST-phy-qualcomm-qmp-combo-Update-qmp_v8_configu.patch",
+      "rc_patch": "0087-FROMLIST-phy-qualcomm-qmp-combo-Update-qmp_v8_config.patch",
+      "status": "ported",
+      "subject": "FROMLIST: phy: qualcomm: qmp-combo: Update qmp_v8_configure_dp_clocks() for Glymur"
+    },
+    {
+      "stable_patch": "0169-FROMLIST-phy-qualcomm-qmp-combo-Fix-Glymur-v8-DP-PHY-.patch",
+      "rc_patch": "0088-FROMLIST-phy-qualcomm-qmp-combo-Fix-Glymur-v8-DP-PHY.patch",
+      "status": "ported",
+      "subject": "FROMLIST: phy: qualcomm: qmp-combo: Fix Glymur v8 DP PHY init and configure sequences"
+    },
+    {
+      "stable_patch": "0170-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-give-th.patch",
+      "rc_patch": "0089-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-give-th.patch",
+      "status": "ported",
+      "subject": "LOCAL: arm64: dts: qcom: glymur-asus-zenbook-a16: give the HDMI HPD pin to mdss_dp2"
+    },
+    {
+      "stable_patch": "0171-wifi-ath12k-declare-QCC2072-firmware.patch",
+      "rc_patch": "0090-wifi-ath12k-declare-QCC2072-firmware.patch",
+      "status": "ported",
+      "subject": "wifi: ath12k: declare QCC2072 firmware"
+    },
+    {
+      "stable_patch": "0172-drm-msm-adreno-declare-gen80100-firmware.patch",
+      "rc_patch": "0091-drm-msm-adreno-declare-gen80100-firmware.patch",
+      "status": "ported",
+      "subject": "drm/msm/adreno: declare gen80100 firmware"
+    },
+    {
+      "stable_patch": "0173-LOCAL-declare-Zenbook-A16-DSP-firmware-and-topology.patch",
+      "rc_patch": "0092-LOCAL-declare-Zenbook-A16-DSP-firmware-and-audio-top.patch",
+      "status": "ported",
+      "subject": "LOCAL: declare Zenbook A16 DSP firmware and audio topology"
+    },
+    {
+      "stable_patch": "0174-Bluetooth-btqca-declare-QCC2072-firmware.patch",
+      "rc_patch": "0093-Bluetooth-btqca-declare-QCC2072-firmware.patch",
+      "status": "ported",
+      "subject": "Bluetooth: btqca: declare QCC2072 firmware"
+    },
+    {
+      "stable_patch": "0175-HID-asus-add-fnlock_default-module-parameter.patch",
+      "rc_patch": "0094-HID-asus-add-fnlock_default-module-parameter.patch",
+      "status": "ported",
+      "subject": "HID: asus: add fnlock_default module parameter"
+    },
+    {
+      "stable_patch": "0176-FROMLIST-phy-qcom-qmp-combo-delay-Type-C-mux-switch-while-DP.patch",
+      "rc_patch": "0095-FROMLIST-phy-qcom-qmp-combo-delay-Type-C-mux-switch-.patch",
+      "status": "ported",
+      "subject": "FROMLIST: phy: qcom: qmp-combo: delay Type-C mux switch while DP PHY is initializing"
+    },
+    {
+      "stable_patch": "0177-FROMLIST-drm-msm-dp-skip-sink-requests-while-the-mainlink-cl.patch",
+      "rc_patch": "0096-FROMLIST-drm-msm-dp-skip-sink-requests-while-the-mai.patch",
+      "status": "ported",
+      "subject": "FROMLIST: drm/msm/dp: skip sink requests while the mainlink clocks are off"
+    },
+    {
+      "stable_patch": "0178-LOCAL-media-iris-backport-the-driver-from-qcom-7.3-f.patch",
+      "rc_patch": "0097-LOCAL-media-iris-backport-the-driver-from-qcom-7.3-f.patch",
+      "status": "adapted",
+      "subject": "LOCAL: media: iris: backport the driver from qcom-7.3 for Glymur",
+      "notes": "iris dir replaced wholesale with the stable post-0178 tree (qcom-7.3 ee11c5b10 + PAS adjustment); next has no Glymur iris platform data. API fixes for next, if any, after compile"
+    },
+    {
+      "stable_patch": "0179-LOCAL-arm64-dts-glymur-zenbook-a16-enable-the-iris-v.patch",
+      "rc_patch": "0098-LOCAL-arm64-dts-glymur-zenbook-a16-enable-the-iris-v.patch",
+      "status": "ported",
+      "subject": "LOCAL: arm64: dts: glymur: zenbook-a16: enable the iris video codec"
+    },
+    {
+      "stable_patch": "0181-LOCAL-powercap-add-the-Qualcomm-SPEL-driver-from-qco.patch",
+      "rc_patch": "0099-LOCAL-powercap-add-the-Qualcomm-SPEL-driver-from-qco.patch",
+      "status": "ported",
+      "subject": "LOCAL: powercap: add the Qualcomm SPEL driver from qcom-7.3"
+    },
+    {
+      "stable_patch": "0182-LOCAL-arm64-dts-qcom-glymur-add-CPUCP-SCMI-memlat-an.patch",
+      "rc_patch": "0100-LOCAL-arm64-dts-qcom-glymur-add-the-SPEL-node.patch",
+      "status": "ported",
+      "subject": "LOCAL: arm64: dts: qcom: glymur: add the SPEL node"
+    },
+    {
+      "stable_patch": "0183-BACKPORT-soc-qcom-pmic_glink_altmode-Disable-TBT-USB.patch",
+      "rc_patch": "0101-BACKPORT-soc-qcom-pmic_glink_altmode-Disable-TBT-USB.patch",
+      "status": "ported",
+      "subject": "BACKPORT: soc: qcom: pmic_glink_altmode: Disable TBT/USB4 negotiation for now"
+    },
+    {
+      "stable_patch": "0184-LOCAL-soc-qcom-pmic_glink_altmode-decode-the-orienta.patch",
+      "rc_patch": "0102-LOCAL-soc-qcom-pmic_glink_altmode-decode-the-orienta.patch",
+      "status": "ported",
+      "subject": "LOCAL: soc: qcom: pmic_glink_altmode: decode the orientation of PAN_EN v1"
+    },
+    {
+      "stable_patch": "0185-LOCAL-drm-msm-dp-turn-the-external-DP-PHY-off-for-sy.patch",
+      "rc_patch": "0103-LOCAL-drm-msm-dp-turn-the-external-DP-PHY-off-for-sy.patch",
+      "status": "ported",
+      "subject": "LOCAL: drm/msm/dp: turn the external DP PHY off for system sleep"
+    },
+    {
+      "stable_patch": "0186-LOCAL-usb-typec-ucsi-glink-leave-the-mux-to-pmic_gli.patch",
+      "rc_patch": "0104-LOCAL-usb-typec-ucsi-glink-leave-the-mux-to-pmic_gli.patch",
+      "status": "ported",
+      "subject": "LOCAL: usb: typec: ucsi: glink: leave the mux to pmic_glink_altmode on Glymur"
+    },
+    {
+      "stable_patch": "0187-LOCAL-phy-qcom-qmp-combo-let-dwc3-probe-in-DP-only-m.patch",
+      "rc_patch": "0105-LOCAL-phy-qcom-qmp-combo-let-dwc3-probe-in-DP-only-m.patch",
+      "status": "adapted",
+      "subject": "LOCAL: phy: qcom: qmp-combo: let dwc3 probe in DP-only mode",
+      "notes": "ported onto upstream guard()/USB4-aware usb_init/usb_exit"
+    },
+    {
+      "stable_patch": "0188-LOCAL-phy-qcom-qmp-combo-switch-USB3-USB3-DP-without.patch",
+      "rc_patch": "0106-LOCAL-phy-qcom-qmp-combo-switch-USB3-USB3-DP-without.patch",
+      "status": "adapted",
+      "subject": "LOCAL: phy: qcom: qmp-combo: switch USB3 <-> USB3+DP without a PHY reset",
+      "notes": "fast path placed before upstream qmp_combo_reconfigure_phy() in the guard()-style mux_set"
+    },
+    {
+      "stable_patch": "0189-LOCAL-drm-bridge-aux-hpd-replay-the-last-HPD-state-w.patch",
+      "rc_patch": "0107-LOCAL-drm-bridge-aux-hpd-replay-the-last-HPD-state-w.patch",
+      "status": "ported",
+      "subject": "LOCAL: drm/bridge: aux-hpd: replay the last HPD state when HPD is enabled"
+    },
+    {
+      "stable_patch": "0190-LOCAL-wifi-ath12k-don-t-stall-resume-for-110-s-when-.patch",
+      "rc_patch": "0108-LOCAL-wifi-ath12k-don-t-stall-resume-for-110-s-when-.patch",
+      "status": "ported",
+      "subject": "LOCAL: wifi: ath12k: don't stall resume for 110 s when the device is gone"
+    },
+    {
+      "stable_patch": "0191-BACKPORT-usb-dwc3-qcom-Restore-UTMI-PIPE-clock-on-re.patch",
+      "rc_patch": "0109-BACKPORT-usb-dwc3-qcom-Restore-UTMI-PIPE-clock-on-re.patch",
+      "status": "ported",
+      "subject": "BACKPORT: usb: dwc3: qcom: Restore UTMI PIPE clock on resume"
+    },
+    {
+      "stable_patch": "0192-BACKPORT-usb-dwc3-qcom-Use-the-UTMI-clock-as-PIPE-cl.patch",
+      "rc_patch": "0110-BACKPORT-usb-dwc3-qcom-Use-the-UTMI-clock-as-PIPE-cl.patch",
+      "status": "ported",
+      "subject": "BACKPORT: usb: dwc3: qcom: Use the UTMI clock as PIPE clock in DisplayPort-only modes"
+    },
+    {
+      "stable_patch": "0193-FROMLIST-arm64-dts-qcom-glymur-Add-mode-switch-to-th.patch",
+      "rc_patch": "0111-FROMLIST-arm64-dts-qcom-glymur-Add-mode-switch-to-th.patch",
+      "status": "ported",
+      "subject": "FROMLIST: arm64: dts: qcom: glymur: Add mode-switch to the USB controllers"
+    },
+    {
+      "stable_patch": "0194-FROMLIST-usb-dwc3-qcom-check-for-hcd-in-dwc3_qcom_re.patch",
+      "rc_patch": "0112-FROMLIST-usb-dwc3-qcom-check-for-hcd-in-dwc3_qcom_re.patch",
+      "status": "ported",
+      "subject": "FROMLIST: usb: dwc3: qcom: check for hcd in dwc3_qcom_read_usb2_speed"
+    },
+    {
+      "stable_patch": "0195-BACKPORT-phy-qcom-m31-eusb2-Add-register-XCFGI_199_1.patch",
+      "rc_patch": "0113-BACKPORT-phy-qcom-m31-eusb2-Add-register-XCFGI_199_1.patch",
+      "status": "ported",
+      "subject": "BACKPORT: phy: qcom: m31-eusb2: Add register XCFGI_199_192 for HS disconnect mask"
+    },
+    {
+      "stable_patch": "0196-BACKPORT-usb-dwc3-qcom-Defer-VBUS-override-update-du.patch",
+      "rc_patch": "0114-BACKPORT-usb-dwc3-qcom-Defer-VBUS-override-update-du.patch",
+      "status": "adapted",
+      "subject": "BACKPORT: usb: dwc3: qcom: Defer VBUS override update during system suspend",
+      "notes": "struct: role_lock/vbus_override fields kept next to upstream has_eusb2_phy"
+    },
+    {
+      "stable_patch": "0197-LOCAL-wifi-ath12k-re-enumerate-the-PCI-device-after-.patch",
+      "rc_patch": "0115-LOCAL-wifi-ath12k-re-enumerate-the-PCI-device-after-.patch",
+      "status": "ported",
+      "subject": "LOCAL: wifi: ath12k: re-enumerate the PCI device after a failed resume"
+    },
+    {
+      "stable_patch": "0198-LOCAL-drm-msm-dpu-link-the-Glymur-mixers-4-7-to-thei.patch",
+      "rc_patch": "0116-LOCAL-drm-msm-dpu-link-the-Glymur-mixers-4-7-to-thei.patch",
+      "status": "ported",
+      "subject": "LOCAL: drm/msm/dpu: link the Glymur mixers 4-7 to their DSPPs"
+    },
+    {
+      "stable_patch": "0199-FROMLIST-media-iris-fix-deadlock-in-iris_pm_suspend.patch",
+      "rc_patch": "0117-FROMLIST-media-iris-fix-deadlock-in-iris_pm_suspend-.patch",
+      "status": "ported",
+      "subject": "FROMLIST: media: iris: fix deadlock in iris_pm_suspend() with threaded IRQ handler"
+    },
+    {
+      "stable_patch": "0201-LOCAL-media-iris-reload-the-firmware-when-a-session-c.patch",
+      "rc_patch": "0118-LOCAL-media-iris-reload-the-firmware-when-a-session-.patch",
+      "status": "ported",
+      "subject": "LOCAL: media: iris: reload the firmware when a session command times out"
+    },
+    {
+      "stable_patch": "0202-FROMLIST-media-iris-Use-firmware-reported-count-for-o.patch",
+      "rc_patch": "0119-FROMLIST-media-iris-Use-firmware-reported-count-for-.patch",
+      "status": "ported",
+      "subject": "FROMLIST: media: iris: Use firmware reported count for output buffers"
+    },
+    {
+      "stable_patch": "0203-arm64-dts-qcom-glymur-asus-zenbook-a16-add-DisplayPo.patch",
+      "rc_patch": "0120-arm64-dts-qcom-glymur-asus-zenbook-a16-add-DisplayPo.patch",
+      "status": "ported",
+      "subject": "arm64: dts: qcom: glymur-asus-zenbook-a16: add DisplayPort audio DAI links"
+    },
+    {
+      "stable_patch": "0205-arm64-dts-qcom-glymur-Restrict-cluster_cl5-idle-stat.patch",
+      "rc_patch": "0121-arm64-dts-qcom-glymur-Restrict-cluster_cl5-idle-stat.patch",
+      "status": "ported",
+      "subject": "arm64: dts: qcom: glymur: Restrict cluster_cl5 idle state to s2idle"
+    },
+    {
+      "stable_patch": "0206-arm64-dts-qcom-glymur-asus-zenbook-a16-Drop-rising-e.patch",
+      "rc_patch": "0122-arm64-dts-qcom-glymur-asus-zenbook-a16-Drop-rising-e.patch",
+      "status": "ported",
+      "subject": "arm64: dts: qcom: glymur-asus-zenbook-a16: Drop rising-edge lid wakeup action"
+    },
+    {
+      "stable_patch": "0207-drm-msm-adreno-a6xx-Mark-cxpd-device_link-as-statele.patch",
+      "rc_patch": null,
+      "status": "replaced",
+      "subject": "drm/msm/adreno/a6xx: Mark cxpd device_link as stateless",
+      "notes": "GMU sync_state v2 (8 patches, native to next) applied instead of the v1 RFT; 2/8 + 3/8 + 6/8 hand-fixed for the 0054 devres paths and devm_kzalloc_obj"
+    },
+    {
+      "stable_patch": "0208-drm-msm-Centralize-the-standalone-drm-device-check-f.patch",
+      "rc_patch": null,
+      "status": "replaced",
+      "subject": "drm/msm: Centralize the standalone drm device check for GPU",
+      "notes": "GMU sync_state v2 (8 patches, native to next) applied instead of the v1 RFT; 2/8 + 3/8 + 6/8 hand-fixed for the 0054 devres paths and devm_kzalloc_obj"
+    },
+    {
+      "stable_patch": "0209-drm-msm-adreno-Fix-invalid-drvdata-typecast-in-adren.patch",
+      "rc_patch": null,
+      "status": "replaced",
+      "subject": "drm/msm/adreno: Fix invalid drvdata typecast in adreno_remove()",
+      "notes": "GMU sync_state v2 (8 patches, native to next) applied instead of the v1 RFT; 2/8 + 3/8 + 6/8 hand-fixed for the 0054 devres paths and devm_kzalloc_obj"
+    },
+    {
+      "stable_patch": "0210-drm-msm-Always-use-component-model-for-standalone-GP.patch",
+      "rc_patch": null,
+      "status": "replaced",
+      "subject": "drm/msm: Always use component model for standalone GPU",
+      "notes": "GMU sync_state v2 (8 patches, native to next) applied instead of the v1 RFT; 2/8 + 3/8 + 6/8 hand-fixed for the 0054 devres paths and devm_kzalloc_obj"
+    },
+    {
+      "stable_patch": "0211-drm-msm-Attach-a-driver-to-the-GMU.patch",
+      "rc_patch": null,
+      "status": "replaced",
+      "subject": "drm/msm: Attach a driver to the GMU",
+      "notes": "GMU sync_state v2 (8 patches, native to next) applied instead of the v1 RFT; 2/8 + 3/8 + 6/8 hand-fixed for the 0054 devres paths and devm_kzalloc_obj"
+    },
+    {
+      "stable_patch": "0212-drm-msm-keep-the-GMU-optional-and-its-lock-initialis.patch",
+      "rc_patch": null,
+      "status": "replaced",
+      "subject": "drm/msm: keep the GMU optional and its lock initialised early",
+      "notes": "GMU sync_state v2 (8 patches, native to next) applied instead of the v1 RFT; 2/8 + 3/8 + 6/8 hand-fixed for the 0054 devres paths and devm_kzalloc_obj"
+    },
+    {
+      "stable_patch": "0214-crypto-qce-Only-register-algos-if-the-user-really-wa.patch",
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "crypto: qce - Only register algos if the user really wants it"
+    },
+    {
+      "stable_patch": "0215-Revert-crypto-qce-Mark-QCE-as-BROKEN.patch",
+      "rc_patch": null,
+      "status": "dropped_merged",
+      "subject": "Revert \"crypto: qce - Mark QCE as BROKEN\""
+    },
+    {
+      "stable_patch": "0216-crypto-qce-split-the-crypto-driver-into-core-and-cry.patch",
+      "rc_patch": "0131-crypto-qce-split-the-crypto-driver-into-core-and-cry.patch",
+      "status": "ported",
+      "subject": "crypto: qce - split the crypto driver into core and crypto parts",
+      "notes": "original v13 (applies cleanly to next)"
+    },
+    {
+      "stable_patch": null,
+      "rc_patch": "0123-drm-msm-adreno-Fix-invalid-drvdata-typecast-in-adren.patch",
+      "status": "added_rc_only",
+      "subject": "drm/msm/adreno: Fix invalid drvdata typecast in adreno_remove()",
+      "notes": "GMU sync_state v2 1/8 (replaces stable 0207-0212, v1 RFT)"
+    },
+    {
+      "stable_patch": null,
+      "rc_patch": "0124-drm-msm-adreno-a6xx-Mark-cxpd-device_link-as-statele.patch",
+      "status": "added_rc_only",
+      "subject": "drm/msm/adreno/a6xx: Mark cxpd device_link as stateless",
+      "notes": "GMU sync_state v2 2/8 (replaces stable 0207-0212, v1 RFT)"
+    },
+    {
+      "stable_patch": null,
+      "rc_patch": "0125-drm-msm-Keep-DRM-private-data-separate-from-GPU-drvd.patch",
+      "status": "added_rc_only",
+      "subject": "drm/msm: Keep DRM private data separate from GPU drvdata",
+      "notes": "GMU sync_state v2 3/8 (replaces stable 0207-0212, v1 RFT)"
+    },
+    {
+      "stable_patch": null,
+      "rc_patch": "0126-drm-msm-adreno-Simplify-adreno_probe.patch",
+      "status": "added_rc_only",
+      "subject": "drm/msm/adreno: Simplify adreno_probe()",
+      "notes": "GMU sync_state v2 4/8 (replaces stable 0207-0212, v1 RFT)"
+    },
+    {
+      "stable_patch": null,
+      "rc_patch": "0127-drm-msm-Always-use-component-model-for-standalone-GP.patch",
+      "status": "added_rc_only",
+      "subject": "drm/msm: Always use component model for standalone GPU",
+      "notes": "GMU sync_state v2 5/8 (replaces stable 0207-0212, v1 RFT)"
+    },
+    {
+      "stable_patch": null,
+      "rc_patch": "0128-drm-msm-Attach-a-driver-to-the-GMU.patch",
+      "status": "added_rc_only",
+      "subject": "drm/msm: Attach a driver to the GMU",
+      "notes": "GMU sync_state v2 6/8 (replaces stable 0207-0212, v1 RFT)"
+    },
+    {
+      "stable_patch": null,
+      "rc_patch": "0129-drm-msm-Remove-dead-gpu_ops-parameter-from-msm_drm_i.patch",
+      "status": "added_rc_only",
+      "subject": "drm/msm: Remove dead gpu_ops parameter from msm_drm_init/uninit",
+      "notes": "GMU sync_state v2 7/8 (replaces stable 0207-0212, v1 RFT)"
+    },
+    {
+      "stable_patch": null,
+      "rc_patch": "0130-drm-msm-Consolidate-msm_gpu_probe-into-msm_drv_probe.patch",
+      "status": "added_rc_only",
+      "subject": "drm/msm: Consolidate msm_gpu_probe into msm_drv_probe",
+      "notes": "GMU sync_state v2 8/8 (replaces stable 0207-0212, v1 RFT)"
+    },
+    {
+      "stable_patch": null,
+      "rc_patch": "0132-Revert-drm-msm-a8xx-Enable-CLX-feature-on-Adreno-X2-.patch",
+      "status": "added_rc_only",
+      "subject": "Revert \"drm/msm/a8xx: Enable CLX feature on Adreno X2-85\"",
+      "notes": "rc only"
+    },
+    {
+      "stable_patch": null,
+      "rc_patch": "0133-LOCAL-drop-localversion-next-the-build-name-carries-.patch",
+      "status": "added_rc_only",
+      "subject": "LOCAL: drop localversion-next, the build name carries the snapshot date",
+      "notes": "rc only"
     }
   ]
 }

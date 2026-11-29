@@ -1,28 +1,27 @@
 # RC / Upstream Development Patch Stack (`patches/rc`)
 
-Apply the 114 patches in [series](series), in order, to Linux `next-20261103`
-(`d6bcfc94eb4da6e089c5473970cd96727292fd97`, built on mainline `v7.4-rc1`
-`6628e7d4c6b25c8d18f1345e3a20d21829aae7e4`). They reproduce source tree
-`ae9780ba94c73237250a58ecc44fca2485813f8a` and reverse cleanly back to base tree
-`a8860acf3c1c2856062494c95d68bc2521f54d1a`. Use the matching
+Apply the 133 patches in [series](series), in order, to Linux `next-20261127`
+(`e5aad2bdbbee783611d32599f89cea3f12f9593d`, built on mainline `v7.4-rc4`
+`b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f`). They reproduce source tree
+`d7d5efecc1c385c1dd09acbb51c8dee9f23a7121` and reverse cleanly back to base tree
+`960d008d5e3359e5e829cedbcf10f9c07e3d3341`. Use the matching
 [config, verifier, and build helper](../../kernel/rc/README.md).
 
-## Disposition vs. Linux 7.3 Stable (`patches/stable`)
+## Disposition vs. the Linux 7.3.6 Stable Queue (`patches/stable`)
 
-[port-map.json](port-map.json) records the disposition of all 158 patches in
-[`patches/stable`](../stable/README.md) plus two `next-20261103`-specific patches:
+[port-map.json](port-map.json) records the disposition of all 172 patches in
+[`patches/stable`](../stable/README.md) plus the rc-only patches:
 
 | Category | Count | Summary |
 |---|---:|---|
-| `ported` | 97 | Applied cleanly from `patches/stable/` onto `next-20261103`. |
-| `adapted` | 14 | Rebased onto `v7.4-rc1` / `next-20261103` upstream API and context changes (`0011`, `0012`, `0026`, `0028`, `0054`, `0059`, `0061`, `0062`, `0063`, `0066`, `0087`, `0106`, `0114`, `0120` in `stable` numbering). |
-| `dropped_merged` | 46 | Retired because equivalent or superseding commits landed in `v7.4-rc1` or `next-20261103` (each recorded with its non-merge upstream commit SHA in `port-map.json`). |
-| `added_rc_only` | 2 | `0001-LOCAL-drop-localversion-next-the-build-name-carries-.patch` and `0100-Revert-drm-msm-a8xx-Enable-CLX-feature-on-Adreno-X2-.patch` (Abel Vesa's `d448c66b9e47` revert of `93b6c8d10fad` / `c2a6bcfbebce` to prevent Adreno X2-85 GMU `HFI_H2F_MSG_GX_BW_PERF_VOTE` hangs on Glymur). |
+| `ported` | 93 | Applied from `patches/stable/` onto `next-20261127` without changes (QCE v13 as posted). |
+| `adapted` | 30 | Reworked for `next-20261127` context and API changes; each commit message has a `[Ported to next-20261127: ...]` note (`0004`, `0009`, `0011`, `0016`, `0017`, `0019`, `0022`, `0026`, `0028`, `0054`, `0056`, `0059`, `0061`, `0063`, `0078`, `0089`, `0104`–`0108`, `0111`, `0151`, `0154`, `0157`, `0165`, `0178`, `0187`, `0188`, `0196` in stable numbering). |
+| `dropped_merged` | 43 | Already in `next-20261127`, or superseded there by a reworked upstream version. |
+| `replaced` | 6 | Stable `0207`–`0212` (GMU `sync_state` v1 RFT and fixup), replaced by v2. |
+| `added_rc_only` | 10 | `0123`–`0130` (GMU `sync_state` v2), `0132` (Adreno X2-85 CLX revert), `0133` (drop `localversion-next`). |
 
-Patches `0101`–`0103` are the RPMh/RTC fixes ported from stable. Patches `0104`–`0112`
-match stable `0147`–`0155`: eDP rate-set corrections, the pending QCC2072 Bluetooth and M.2 power-sequencing patches, mainline M.2 Wi-Fi/Bluetooth wiring, and RGB camera MCLK4 at 6 mA.
-Patch `0113` matches stable `0157` (PMH0101 IR emitter and `vreg_bob1_e0` supplies), while stable `0156` (`hm1092` `.set_fmt`) is retired by `48d8b2418f55`.
-Patch `0114` matches stable `0158` (eDP link training fallback bandwidth check).
+Stable `0156` (`hm1092` `.set_fmt`) is carried with a `client_info` wrapper even
+though next's core has the `48d8b2418f55` fallback.
 
 ## Replay Without Modifying a Checkout
 
