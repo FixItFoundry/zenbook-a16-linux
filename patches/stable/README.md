@@ -1,9 +1,11 @@
 # Full A16/Qualcomm stack on Linux 7.3.6
 
-Apply the 183 files in [series](series), in order, to Linux `v7.3.6`
+Apply the 172 files in [series](series), in order, to Linux `v7.3.6`
 (`1a0388846138eda9f6eb4258ff227a223afc2f52`). They reproduce source tree
-`a25b51b1ceda63f568d36f0dd4847c0787dfcfaa` (`91e3f125093798823e8c2f1945e8a859298cf266`
-prior to retiring `0012` and adding `0207`–`0213`, and `c9073bc3daaf012b47e5c0631316308f4a3f3a7c` on `v7.3`).
+`cff377d4de09f5acb809004b7b8fb710e9a0eaa5` (`a25b51b1ceda63f568d36f0dd4847c0787dfcfaa`
+for package revision 14 before the November 28 QCE swap and dead-code drops,
+`91e3f125093798823e8c2f1945e8a859298cf266` prior to retiring `0012` and adding
+`0207`–`0213`, and `c9073bc3daaf012b47e5c0631316308f4a3f3a7c` on `v7.3`).
 Use the matching [config, verifier and build helper](../../kernel/stable/README.md).
 
 The stack combines the 111-patch `7.3` baseline (64 A16 baseline patches, 40 Qualcomm

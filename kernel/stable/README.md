@@ -1,19 +1,19 @@
 # Linux 7.3.6 A16/Qualcomm stable track
 
 Local source port of the full A16 stack to **Linux v7.3.6**. The current
-183-patch queue (`a25b51b1ceda`, **package revision 14**, promoted default on
-the A16) retires `0012` (`glymur_pci_skip`), drops `clk_ignore_unused`/
-`pd_ignore_unused`/`glymur_pci_skip=5` from packaged cmdline defaults, and adds
-the GMU driver + crypto-disable `sync_state` fixes (`0207`–`0213`) that
-unlocked full `APSS + CXSD + AOSD + DDR` `s2idle` collapse on the A16. Native
-package transactions and long-term stability acceptance remain open; nothing
-here installs or selects a kernel.
+172-patch queue (`cff377d4de09`) replaces the QCE crypto-engine disable
+(`0213`) with Bartosz Golaszewski's QCE core/crypto split (`0214`–`0216`) and
+drops 13 patches whose code never ran on the A16 (see below). Package revision
+14 (`a25b51b1ceda`, 183 patches) is still the promoted default; the 172-patch
+queue was built and booted as a package revision 15 candidate. Native package
+transactions and long-term stability acceptance remain open; nothing here
+installs or selects a kernel.
 
 | Identity | Value |
 |---|---|
 | Upstream base | `v7.3.6`, commit `1a0388846138eda9f6eb4258ff227a223afc2f52` |
-| Ordered residual queue | [183 patches](../../patches/stable/README.md) |
-| Patched source tree | `a25b51b1ceda63f568d36f0dd4847c0787dfcfaa` |
+| Ordered residual queue | [172 patches](../../patches/stable/README.md) |
+| Patched source tree | `cff377d4de09f5acb809004b7b8fb710e9a0eaa5` |
 | Recorded release | `7.3.6-ZenbookA16-20261022-final1+` |
 | Package revision 6 | `7.3.0-ZenbookA16-20261022-final1-a16pkg6+` (`bd1327aac6e1`, prior to `0156`–`0158`) |
 | Package revision 7 | `7.3.0-ZenbookA16-20261022-final1-a16pkg7+` (`f5b887e39ef7`) |
@@ -36,7 +36,7 @@ see [upstream credits](../../UPSTREAM-CREDITS.md).
 python3 kernel/stable/replay.py /path/to/linux-git
 ```
 
-The verifier checks the manifest and applies all 183 patches in a temporary Git
+The verifier checks the manifest and applies all 172 patches in a temporary Git
 index, requiring the exact source tree above. It leaves HEAD, the normal index
 and working files alone. It creates Git tree/blob objects, not commits.
 
@@ -161,3 +161,11 @@ Added seven `sync_state` fixes (`0207`–`0213`, adapted from `omacom/omarchy-pk
 - Retired `0012` (`glymur_pci_skip`), dropped `clk_ignore_unused`, `pd_ignore_unused`, and `glymur_pci_skip=5` from `packaging/zenbook-a16-kernel/package.py` `CMDLINE`, and updated `51-glymur-ucm.conf` `*Speaker*` `session.suspend-timeout-seconds` from `0` → `2` so PipeWire closes `pcm0p` when idle and `zenbook-a16-sleep` can runtime-suspend SoundWire across `s2idle` (while `0058` keeps SoundWire `power/control=on` while awake).
 
 Verified on `loazen` (boot `6c95f197`, `pkg13` + signed `msm.ko`/DTB from `0207`–`0213`, `glymur_pci_skip=0`, no `clk_ignore_unused`/`pd_ignore_unused`): `unsynced_count=0`, 258 s open-lid `systemctl suspend` achieved **97.7% `APSS`/`CXSD`/`AOSD`/`DDR` residency** (`252.06 s` each, `Count: 3`), with clean resume of PCIe5 NVMe (`Gen.4 x4`, `btrfs_err=0`, `nvme_aer=0/0`), PCIe4 Wi-Fi (`Gen.3 x1`, `ath12k` MHI → connected), Bluetooth (`Powered: yes`), and SoundWire speakers (`SPEAKER_RESUME_PW=PASS`, `tainted=0`). Clean `pkg14` (`a25b51b1ceda`) subsequently built with Fedora RPMs + bundle, promoted to default GRUB (`fedora`), and verified on boot `9f167dd9` (`tainted=0`, `failed_count=0`, `unsynced_count=0`, `glymur_pci_skip` absent); closed-lid wake and 60–90 minute travel wattage soak remain next.
+
+## QCE core split and dead-code drops, November 28
+
+- `0213` (QCE `crypto@1dfa000` disable) is retired. Bartosz Golaszewski's QCE v12 `qce-fixes-broken-label` (`0214`, `0215`) and v13 `split the crypto driver into core and crypto parts` (`0216`, context adapted for 7.3.6) add `qce-core`, which binds `crypto@1dfa000` and drops its interconnect vote when idle, so `aggre1_noc`/`mc_virt` reach `state_synced=1` with the node enabled. `CONFIG_QCOM_CRYPTO_CORE=m`; `CONFIG_CRYPTO_DEV_QCE` stays off because 7.3.6 lacks the self-test fixes.
+- Dropped because their code never ran on the A16 (checked on package revision 14 against the loaded modules and the A16 DTB): `0180` and `0204` (SCMI `memlat`: the firmware exposes no 0x80 protocol device, so neither module ever loaded), `0092`–`0099` (QTEE kernel-client, TEE-EFI and TPM: no TEE services enumerate; EFI variables use `qcom_qseecom`), `0070` (Glymur LPASS clock controller: no node in the A16 DT), `0091` (EC thermal zones in `glymur-crd.dtsi`) and `0060` (hibernation fragment `build.sh` never read). `0182` keeps only the SPEL `power-limits@ef3b000` node; the CPUCP mailbox, SRAM and `scmi-1` nodes went with `memlat`.
+- `0058` (`qcom,keep-runtime-active` on the speaker SoundWire buses) was retested and is still required: without it the first stream after a runtime suspend hits a bus clash, startup returns `-EAGAIN`, and WirePlumber drops the whole built-in card.
+
+The 172-patch queue passed `ci.py`, built as a package revision 15 candidate with 0 AER, and booted on the A16 (boot `21c2d030`): `tainted=0`, 0 failed units, `unsynced_count=0`, `qce-core` bound, SPEL present, NVMe Gen4 x4 AER 0/0, Wi-Fi, Bluetooth, four built-in sound sinks and the GPU. With the out-of-tree `qce-core` module on revision 14, `s2idle` reached 92.7–94.8% CXSD/AOSD/DDR residency in 145–178 s cycles against 96.3% for a revision 14 control; the test boots used a verbose console cmdline, so that difference is not yet attributed.
