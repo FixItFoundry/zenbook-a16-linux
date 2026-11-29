@@ -129,13 +129,11 @@ install -Dm644 "$SCRIPT_DIR/ucm.conf" \
 ln -sfn GLYMUR-ASUS-Zenbook-A16-UX3607OA.conf \
     "$TARGET/usr/share/alsa/ucm2/conf.d/glymur/ASUSTeKCOMPUTERINC.-ZenbookA16UX3607OA-1.0-UX3607OA.conf"
 
+# Install under a private Qualcomm/zenbook-a16 namespace so zenbook-a16-support
+# never collides with distro alsa-ucm / alsa-ucm-conf Qualcomm/glymur files.
 if [[ -s "$REPO_ROOT/tweaks/usr/share/alsa/ucm2/Qualcomm/glymur/HiFi.conf" ]]; then
     install -Dm644 "$REPO_ROOT/tweaks/usr/share/alsa/ucm2/Qualcomm/glymur/HiFi.conf" \
-        "$TARGET/usr/share/alsa/ucm2/Qualcomm/glymur/HiFi.conf"
-fi
-if [[ -s "$REPO_ROOT/tweaks/usr/share/alsa/ucm2/Qualcomm/glymur/glymur.conf" ]]; then
-    install -Dm644 "$REPO_ROOT/tweaks/usr/share/alsa/ucm2/Qualcomm/glymur/glymur.conf" \
-        "$TARGET/usr/share/alsa/ucm2/Qualcomm/glymur/glymur.conf"
+        "$TARGET/usr/share/alsa/ucm2/Qualcomm/zenbook-a16/HiFi.conf"
 fi
 if [[ -s "$REPO_ROOT/tweaks/etc/wireplumber/wireplumber.conf.d/51-glymur-ucm.conf" ]]; then
     install -Dm644 "$REPO_ROOT/tweaks/etc/wireplumber/wireplumber.conf.d/51-glymur-ucm.conf" \

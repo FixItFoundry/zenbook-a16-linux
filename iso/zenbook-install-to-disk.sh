@@ -446,7 +446,7 @@ if [[ -n "$FW_SRC" ]]; then
 fi
 
 # 6. Install Power and Platform Tweaks
-echo "Installing platform tweaks and ALSA UCM configuration..."
+echo "Installing platform tweaks..."
 TWEAKS_SRC=""
 for cand in ${BUNDLE:+"$BUNDLE/tweaks"} ${REPO_ROOT:+"$REPO_ROOT/tweaks"}; do
     if [[ -d "$cand" ]]; then
@@ -457,8 +457,7 @@ done
 
 mkdir -p "$target/etc/modules-load.d" \
          "$target/etc/tmpfiles.d" \
-         "$target/usr/local/bin" \
-         "$target/usr/share/alsa/ucm2"
+         "$target/usr/local/bin"
 
 if [[ -n "$TWEAKS_SRC" ]]; then
     [[ -f "$TWEAKS_SRC/etc/modules-load.d/battery-baseline.conf" ]] && \
@@ -470,9 +469,6 @@ if [[ -n "$TWEAKS_SRC" ]]; then
     [[ -f "$TWEAKS_SRC/usr/local/bin/glymur-cpu-profile.sh" ]] && \
         install -Dm755 "$TWEAKS_SRC/usr/local/bin/glymur-cpu-profile.sh" \
             "$target/usr/local/bin/glymur-cpu-profile.sh"
-    if [[ -d "$TWEAKS_SRC/usr/share/alsa/ucm2" ]]; then
-        cp -a "$TWEAKS_SRC/usr/share/alsa/ucm2"/* "$target/usr/share/alsa/ucm2/"
-    fi
 fi
 
 # 7. Install Persistent Kernel-Update Hooks and Activate Hardware Support

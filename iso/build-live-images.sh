@@ -169,10 +169,6 @@ add_power_tweaks(){
   install -Dm755 "$src/usr/local/bin/glymur-cpu-profile.sh" "$rd/usr/local/bin/glymur-cpu-profile.sh" || return 1
   mkdir -p "$rd/etc/tuned/profiles"
   cp -a "$src/etc/tuned/profiles/glymur-balanced" "$src/etc/tuned/profiles/glymur-performance" "$src/etc/tuned/profiles/glymur-powersave" "$rd/etc/tuned/profiles/" || return 1
-  if [ -d "$src/usr/share/alsa/ucm2" ]; then
-    mkdir -p "$rd/usr/share/alsa/ucm2"
-    cp -a "$src/usr/share/alsa/ucm2"/* "$rd/usr/share/alsa/ucm2/"
-  fi
 }
 
 check_live_tools(){

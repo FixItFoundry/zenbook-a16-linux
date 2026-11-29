@@ -100,6 +100,9 @@ class Packages(unittest.TestCase):
                     self.assertNotIn(retired, data['cmdline'])
                 self.assertTrue((roots['support'] / 'usr/share/alsa/ucm2/conf.d/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA.conf').is_file())
                 self.assertTrue((roots['support'] / 'usr/share/alsa/ucm2/conf.d/glymur/ASUSTeKCOMPUTERINC.-ZenbookA16UX3607OA-1.0-UX3607OA.conf').is_symlink())
+                self.assertTrue((roots['support'] / 'usr/share/alsa/ucm2/Qualcomm/zenbook-a16/HiFi.conf').is_file())
+                self.assertFalse((roots['support'] / 'usr/share/alsa/ucm2/Qualcomm/glymur/HiFi.conf').exists())
+                self.assertFalse((roots['support'] / 'usr/share/alsa/ucm2/Qualcomm/glymur/glymur.conf').exists())
                 self.assertFalse((roots['support'] / 'usr/lib/firmware').exists())
                 if distro == 'fedora':
                     recipe = package.rpm_spec(roots, name, release, version)

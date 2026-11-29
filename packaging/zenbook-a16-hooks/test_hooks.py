@@ -226,6 +226,11 @@ class BootHooks(unittest.TestCase):
                              (HERE / 'dsp-policy.sh').read_text())
             self.assertFalse((self.root / 'usr/share/omarchy-a16').exists())
             self.assertFalse((self.root / 'usr/share/alsa/ucm2/Qualcomm/omarchy-a16').exists())
+            self.assertTrue((self.root / 'usr/share/alsa/ucm2/Qualcomm/zenbook-a16/HiFi.conf').is_file())
+            self.assertFalse((self.root / 'usr/share/alsa/ucm2/Qualcomm/glymur/HiFi.conf').exists())
+            self.assertFalse((self.root / 'usr/share/alsa/ucm2/Qualcomm/glymur/glymur.conf').exists())
+            self.assertIn('/Qualcomm/zenbook-a16/HiFi.conf',
+                          (self.root / 'usr/share/alsa/ucm2/conf.d/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA.conf').read_text())
             for _, source in verifier.initramfs_policy_files(
                     self.root, {'fedora': 'lsinitrd', 'ubuntu': 'unmkinitramfs'}[distro]):
                 self.assertTrue(source.is_file(), source)
