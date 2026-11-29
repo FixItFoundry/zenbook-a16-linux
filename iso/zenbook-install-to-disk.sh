@@ -76,13 +76,40 @@ verify_boot() {
         --bootloader "$bootloader_check" --kernel-release "$KREL" || die "Zenbook A16 boot verification failed"
 }
 
+live_modules_copy_only() {
+    # Fedora Live Anaconda copies the live squashfs /lib/modules/$KREL (headers
+    # stripped, no /boot artifacts, not owned by any RPM) onto the target disk.
+    local boot_path dir
+    [[ "${DISTRO:-}" == fedora && "$(uname -r)" == "$KREL" ]] || return 1
+    for boot_path in \
+        "boot/vmlinuz-$KREL" "boot/config-$KREL" "boot/dtb-$KREL" "boot/glymur/$KREL.dtb" \
+        "boot/dtbs/$KREL" "boot/initramfs-$KREL.img" "boot/initrd.img-$KREL"; do
+        [[ ! -e "$target/$boot_path" && ! -L "$target/$boot_path" ]] || return 1
+    done
+    for dir in "$target/lib/modules/$KREL" "$target/usr/lib/modules/$KREL"; do
+        [[ -e "$dir" || -L "$dir" ]] || continue
+        [[ -d "$dir" && ! -L "$dir" && ! -e "$dir/build" && ! -L "$dir/build" ]] || return 1
+    done
+    if command -v rpm >/dev/null && rpm --root "$target" -qf "/usr/lib/modules/$KREL" >/dev/null 2>&1; then
+        return 1
+    fi
+    return 0
+}
+
 check_release_destinations() {
     local path
+    prune_live_modules=0
     for path in \
         "boot/vmlinuz-$KREL" "boot/config-$KREL" "boot/dtb-$KREL" "boot/glymur/$KREL.dtb" \
         "boot/dtbs/$KREL" "boot/initramfs-$KREL.img" "boot/initrd.img-$KREL" \
         "lib/modules/$KREL" "usr/lib/modules/$KREL"; do
-        [[ ! -e "$target/$path" && ! -L "$target/$path" ]] || die "release $KREL already exists at $path; build a new package revision to preserve rollback"
+        if [[ -e "$target/$path" || -L "$target/$path" ]]; then
+            if [[ "$path" == "lib/modules/$KREL" || "$path" == "usr/lib/modules/$KREL" ]] && live_modules_copy_only; then
+                prune_live_modules=1
+                continue
+            fi
+            die "release $KREL already exists at $path; build a new package revision to preserve rollback"
+        fi
     done
 }
 
@@ -147,7 +174,9 @@ bind_package_directory() {
 check_package_transaction() {
     [[ ${#package_files[@]} -gt 0 ]] || return 0
     if [[ "$DISTRO" == fedora ]]; then
-        rpm --root "$target" -Uvh --test "${package_files[@]}"
+        # Fedora 45 (RPM 6.0) enforces OpenPGP signatures by default; locally built
+        # bundle RPMs are unsigned, so skip signature verification while keeping digests.
+        rpm --root "$target" -Uvh --nosignature --test "${package_files[@]}"
     else
         bind_package_directory
         chroot "$target" apt-get --simulate --no-download --no-remove install "${target_package_files[@]}"
@@ -157,7 +186,7 @@ check_package_transaction() {
 install_kernel_packages() {
     [[ ${#package_files[@]} -gt 0 ]] || return 0
     if [[ "$DISTRO" == fedora ]]; then
-        rpm --root "$target" -Uvh "${package_files[@]}"
+        rpm --root "$target" -Uvh --nosignature "${package_files[@]}"
     else
         chroot "$target" apt-get -y --no-download --no-remove install "${target_package_files[@]}"
     fi
@@ -417,6 +446,11 @@ DEST="$FW_SRC" bash "$BUNDLE/glymur-fetch-firmware.sh" --check
 check_release_destinations
 discover_kernel_packages
 check_package_transaction
+
+if [[ "${prune_live_modules:-0}" -eq 1 ]]; then
+    echo "Removing untracked live-media module copy at lib/modules/$KREL before installing kernel..."
+    rm -rf "$target/lib/modules/$KREL" "$target/usr/lib/modules/$KREL"
+fi
 
 if [[ ${#package_files[@]} -eq 0 ]]; then
 # Ensure /boot artifacts exist

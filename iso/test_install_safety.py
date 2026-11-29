@@ -210,6 +210,68 @@ class InstallSafety(unittest.TestCase):
                 self.assertEqual(result.returncode, 23)
                 self.assertNotIn('SUCCESS', result.stdout)
 
+    def test_fedora_rpm_install_skips_signatures_without_disabling_digests_or_file_checks(self):
+        result = self.shell('zenbook-install-to-disk.sh', '''
+            target="$1"; DISTRO=fedora; package_files=(support.rpm payload.rpm meta.rpm)
+            rpm() { printf '%s\n' "$*"; }
+            check_package_transaction
+            install_kernel_packages
+        ''', self.root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lines = result.stdout.splitlines()
+        self.assertEqual(len(lines), 2)
+        self.assertIn('--nosignature --test', lines[0])
+        self.assertIn('--nosignature', lines[1])
+        self.assertNotIn('--test', lines[1])
+        for line in lines:
+            self.assertNotIn('--nodigest', line)
+            self.assertNotIn('--replacefiles', line)
+
+    def test_live_copied_orphan_modules_allowed_only_for_untracked_live_fedora(self):
+        target = self.root / 'live-copy'
+        (target / 'usr/lib/modules/k').mkdir(parents=True)
+        (target / 'lib').symlink_to('usr/lib')
+        result = self.shell('zenbook-install-to-disk.sh', '''
+            target="$1"; DISTRO=fedora; KREL=k
+            uname() { echo k; }
+            rpm() { return 1; }
+            check_release_destinations
+            printf 'prune=%s\n' "$prune_live_modules"
+        ''', target)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('prune=1', result.stdout)
+        # Must remain untouched during check_release_destinations.
+        self.assertTrue((target / 'usr/lib/modules/k').is_dir())
+
+        # Any RPM ownership, build headers, /boot file, or mismatched kernel must still fail.
+        owned = self.shell('zenbook-install-to-disk.sh', '''
+            target="$1"; DISTRO=fedora; KREL=k
+            uname() { echo k; }
+            rpm() { return 0; }
+            check_release_destinations
+        ''', target)
+        self.assertNotEqual(owned.returncode, 0)
+
+        (target / 'usr/lib/modules/k/build').mkdir()
+        headers = self.shell('zenbook-install-to-disk.sh', '''
+            target="$1"; DISTRO=fedora; KREL=k
+            uname() { echo k; }
+            rpm() { return 1; }
+            check_release_destinations
+        ''', target)
+        self.assertNotEqual(headers.returncode, 0)
+        (target / 'usr/lib/modules/k/build').rmdir()
+
+        (target / 'boot').mkdir()
+        (target / 'boot/vmlinuz-k').write_text('kernel')
+        with_boot = self.shell('zenbook-install-to-disk.sh', '''
+            target="$1"; DISTRO=fedora; KREL=k
+            uname() { echo k; }
+            rpm() { return 1; }
+            check_release_destinations
+        ''', target)
+        self.assertNotEqual(with_boot.returncode, 0)
+
     def test_package_dry_run_fails_before_any_target_writes(self):
         for distro in ('fedora', 'ubuntu'):
             with self.subTest(distro=distro):
