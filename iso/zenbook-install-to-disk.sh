@@ -288,7 +288,7 @@ if [[ -f "$target/etc/os-release" ]]; then
 fi
 [[ -n "$DISTRO" ]] || die "target /etc/os-release is required"
 [[ "$DISTRO" != arch ]] || die "generic Arch installation has no verified Limine/UKI contract; use the packaged Omarchy workflow"
-[[ "$target" != / ]] || die "refusing to install into the live root"
+[[ ! "$target" -ef / ]] || die "refusing to install into the live root"
 mountpoint -q "$target" || die "target must be a mounted root filesystem"
 echo "Detected target distribution: $DISTRO"
 
