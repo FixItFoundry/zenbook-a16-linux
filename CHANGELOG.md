@@ -2,6 +2,15 @@
 
 Dated changes and corrections; [current status](docs/current-build.md) is recorded separately.
 
+## 2026-11-28 — Stable QCE v13 and dead-code drops; rc rebased to `next-20261127`
+
+- [`patches/stable/`](patches/stable/README.md): 185 → **172 patches** (tree `cff377d4de09f5acb809004b7b8fb710e9a0eaa5`).
+  - Retired `0213` (QCE `crypto@1dfa000` disable) and added Bartosz Golaszewski's QCE v12 `qce-fixes-broken-label` (`0214`, `0215`) and v13 core/crypto split (`0216`). `qce-core` binds the crypto engine and drops its interconnect vote when idle; `CONFIG_QCOM_CRYPTO_CORE=m`, `CONFIG_CRYPTO_DEV_QCE` off.
+  - Dropped 13 patches whose code never ran on the A16: SCMI `memlat` (`0180`, `0204`; no 0x80 protocol device, the modules never loaded), the QTEE kernel-client/TEE-EFI/TPM stack (`0092`–`0099`), the Glymur LPASS clock controller (`0070`), CRD-only EC thermal zones (`0091`) and the unused hibernation config fragment (`0060`). `0182` keeps only the SPEL node. Removed their options from `kernel/stable/config` and `required.config`.
+  - Built and booted as a package revision 15 candidate (`tainted=0`, `unsynced_count=0`, `qce-core` bound, SPEL, Wi-Fi/BT, audio, GPU); not promoted. Retested `0058`: still required (without it the speaker SoundWire bus clashes on its first runtime resume and PipeWire loses the built-in card).
+- [`patches/rc/`](patches/rc/README.md): rebased from `next-20261103` (114 patches) to **`next-20261127` / `v7.4-rc4`, 133 patches** (tree `d7d5efecc1c385c1dd09acbb51c8dee9f23a7121`), ported from the 172-patch stable queue so both tracks have the same shape: 93 ported, 30 adapted, 43 dropped as merged, GMU `sync_state` v2 (`0123`–`0130`) in place of v1, QCE v13 as posted, and the Adreno X2-85 CLX revert and `localversion-next` removal as rc-only patches. Release `7.4.0-rc4-next-20261127-zenbook-a16+`; built and booted once on the A16.
+- Corrected the README: `memlat` was listed as working, but it only ever ran when loaded by hand.
+
 ## 2026-11-27 — Package revision 12: external displays (HDMI / USB-C / 3-screen), openSUSE carry-overs, and `iris` video
 
 - Expanded [`patches/stable/`](patches/stable/README.md) from 161 to **201 patches** on Linux `v7.3` (`c03c1a14507dfaf8b856c2608f9ac216021fc222`), replaying to **`c9073bc3daaf012b47e5c0631316308f4a3f3a7c`**:

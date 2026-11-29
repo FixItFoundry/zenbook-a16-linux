@@ -24,6 +24,12 @@ new fixes (`0112`–`0143`) from in-repo overlays, LKML, `qcom-next`, and
 overlap), plus the November 12 RPMh/RTC fixes (`0144`–`0146`) and nine carried-forward patches (`0147`–`0155`). Its [patch map](patches/stable/port-map.json) preserves original
 provenance and authorship trailers on every patch.
 
+## November 28, 2026 — QCE core split (`0214`–`0216`) and the `next-20261127` rc track
+
+- **QCE core/crypto split (`0214`–`0216`)**: **Bartosz Golaszewski**, LKML `[PATCH v12 0/2] crypto: qce - fixes for the BROKEN label` and `[PATCH v13] crypto: qce - split the crypto driver into core and crypto parts` (`20261127-qce-fix-self-tests-v13-1-80b601792901@oss.qualcomm.com`); v13 context adapted for Linux `7.3.6`. Replaces **Birk Skyum**'s crypto-disable workaround (`0213`, retired).
+- **rc track**: **Akhil P Oommen**'s GMU `sync_state` v2 series as posted for linux-next (`20261030-gmu-sync-state-fix-v2-0-89d3082d97af@oss.qualcomm.com`), and **Abel Vesa**'s Adreno X2-85 CLX revert re-done on `next-20261127`.
+- Dropped from stable because they never ran on the A16 (credited above where they were added): Michi's `qcom-7.3` `memlat` backport (`0180`) and the Omarchy `memlat` polling change (`0204`), the QTEE kernel-client / TEE-EFI / TPM stack (`0092`–`0099`), the Glymur LPASS clock controller (`0070`), and the CRD EC thermal zones (`0091`).
+
 ## November 27, 2026 — Linux 7.3.6 fast-forward, DP/HDMI audio, and full `s2idle` deep sleep (`0203`–`0213`)
 
 - **Adreno GMU driver & `sync_state` fixes (`0207`–`0212`)**: **Akhil P Oommen** (`0207`–`0211`, reviewed by **Dmitry Baryshkov**, upstream LKML series `[v2 0/8] drm/msm: Attach a driver to the GMU`), ported and followed up by **Brandon Williams** (`0211`–`0212`) via `omacom/omarchy-pkgs` (`2170`–`2174`, `2178`); context adapted for Linux `7.3.6`.
