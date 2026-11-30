@@ -76,6 +76,22 @@ verify_boot() {
         --bootloader "$bootloader_check" --kernel-release "$KREL" || die "Zenbook A16 boot verification failed"
 }
 
+# The packages keep the distro kernel as the default, but a stock kernel cannot boot the A16;
+# a live session running $KREL proves this kernel boots here, so it becomes the preserved default.
+adopt_live_default() {
+    [[ "$DISTRO" == fedora && "$(uname -r)" == "$KREL" ]] || return 0
+    # Select the normal entry by ID; older packages also wrote a DSP-off rescue entry for the same image.
+    local entries=("$target"/boot/loader/entries/*-"$KREL".conf) id
+    [[ ${#entries[@]} -eq 1 && -f "${entries[0]}" ]] || die "expected one boot entry for $KREL"
+    id=$(basename "${entries[0]}" .conf)
+    echo "Making $KREL the boot default (the live session runs it on this machine)..."
+    chroot "$target" grub2-set-default "$id" || die "cannot make $KREL the boot default"
+    rm -f "$target/var/lib/zenbook-a16/rollback.json"
+    chroot "$target" python3 /usr/lib/zenbook-a16/boot-artifacts.py preserve-default fedora ||
+        die "cannot record $KREL as the preserved boot default"
+    grep -qF "\"entry_id\": \"$id\"" "$target/var/lib/zenbook-a16/rollback.json" || die "preserved boot default is not $id"
+}
+
 live_modules_copy_only() {
     # Fedora Live Anaconda copies the live squashfs /lib/modules/$KREL (headers
     # stripped, no /boot artifacts, not owned by any RPM) onto the target disk.
@@ -553,6 +569,7 @@ case "$DISTRO" in
 esac
 
 verify_boot
+(( ${#package_files[@]} == 0 )) || adopt_live_default
 
 echo "============================================================"
 echo " Zenbook A16 installation complete; boot artifacts verified."

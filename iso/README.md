@@ -93,6 +93,10 @@ and the A16 kernel-install hook then restores the preserved A16 default.
 On Fedora, the live image boots with `inst.noefi`, so Anaconda does not write
 a firmware boot entry: Linux cannot write EFI variables on the A16. The
 firmware and the installed shim's fallback loader register the disk instead.
+When the live session runs the installed kernel release, the installer makes
+that kernel the GRUB default and the preserved rollback entry, because the
+distribution kernel cannot boot the A16. Installing onto an already running
+system keeps the existing default.
 
 For a bundle containing native packages, keep exactly the current payload,
 `zenbook-a16-support` and `zenbook-a16-kernel` packages in `rpms/` or `debs/`.

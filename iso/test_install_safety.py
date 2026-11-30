@@ -358,6 +358,40 @@ class InstallSafety(unittest.TestCase):
                 self.assertEqual(result.returncode, 29, result.stderr)
                 self.assertNotIn('SUCCESS', result.stdout)
 
+    def test_live_kernel_becomes_preserved_fedora_default(self):
+        state = self.root / 'var/lib/zenbook-a16/rollback.json'
+        entries = self.root / 'boot/loader/entries'
+        entries.mkdir(parents=True)
+        for name in ('m-k.conf', 'm-k-a16-rescue.conf', 'm-stock.conf'):
+            (entries / name).write_text('entry')
+        body = '''
+            target="$1"; DISTRO="$2"; KREL=k; running="$3"; fail="$4"; recorded="$5"
+            uname() { echo "$running"; }
+            chroot() {
+                echo "${*:2}" >> "$target/trace"
+                [[ "$2" != "$fail" ]] || return 29
+                [[ "$2" != python3 ]] || printf '{"entry_id": "%s"}\\n' "$recorded" > "$target/var/lib/zenbook-a16/rollback.json"
+            }
+            adopt_live_default; echo ADOPTED
+        '''
+        adopt = ['grub2-set-default m-k', 'python3 /usr/lib/zenbook-a16/boot-artifacts.py preserve-default fedora']
+        for distro, running, fail, recorded, code, calls in [
+                ('fedora', 'k', '', 'm-k', 0, adopt),
+                ('fedora', 'other', '', 'm-k', 0, []), ('ubuntu', 'k', '', 'm-k', 0, []),
+                ('fedora', 'k', 'grub2-set-default', 'm-k', 1, adopt[:1]),
+                ('fedora', 'k', '', 'm-k-a16-rescue', 1, adopt)]:
+            with self.subTest(distro=distro, running=running, fail=fail, recorded=recorded):
+                state.parent.mkdir(parents=True, exist_ok=True)
+                state.write_text('{"entry_id": "m-stock"}')
+                trace = self.root / 'trace'
+                trace.unlink(missing_ok=True)
+                result = self.shell('zenbook-install-to-disk.sh', body, self.root, distro, running, fail, recorded)
+                self.assertEqual(result.returncode, code, result.stderr)
+                self.assertEqual(trace.read_text().splitlines() if trace.exists() else [], calls)
+                self.assertEqual('ADOPTED' in result.stdout, code == 0)
+                if not calls:
+                    self.assertEqual(state.read_text(), '{"entry_id": "m-stock"}')
+
     def test_missing_and_failed_verifier_prevent_success(self):
         for present in (False, True):
             with self.subTest(present=present):
