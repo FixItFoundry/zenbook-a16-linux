@@ -27,7 +27,7 @@ class Packages(unittest.TestCase):
         self.bundle.mkdir()
         self.build = self.root / 'build.json'
         self.build.write_text(json.dumps({'release': '7.3.0-rc5-ZenbookA16-20261013-rc5-soc2+',
-                                         'promotion_date': '2026-10-14', 'source_tree': 'e' * 40}))
+                                         'promotion_date': '2026-10-13', 'source_tree': 'e' * 40}))
         self.env = os.environ.copy()
         if sys.platform == 'darwin':
             # GNU install -D shim affects only the temporary package tree.
@@ -78,7 +78,7 @@ class Packages(unittest.TestCase):
             with self.subTest(distro=distro):
                 roots, name, actual, version = self.stage(distro, distro)
                 self.assertEqual(actual, release)
-                self.assertEqual(version, '20261014.1')
+                self.assertEqual(version, '20261013.1')
                 modules = roots['kernel'] / f'usr/lib/modules/{release}'
                 data = json.loads((modules / 'zenbook-a16-boot.json').read_text())
                 self.assertEqual(data['package_family'], 'zenbook-a16')
@@ -126,7 +126,7 @@ class Packages(unittest.TestCase):
                 else:
                     package.debian_controls(roots, name, release, version)
                     control = (roots['kernel'] / 'DEBIAN/control').read_text()
-                    self.assertIn('Pre-Depends: zenbook-a16-support (>= 20261014.1)', control)
+                    self.assertIn('Pre-Depends: zenbook-a16-support (>= 20261013.1)', control)
                     self.assertIn('Provides: zenbook-a16-dsp-abi (= 1)\n', control)
                     self.assertNotIn('omarchy-a16-dsp-abi', control)
                     self.assertNotIn('Replaces:', control)
@@ -143,6 +143,14 @@ class Packages(unittest.TestCase):
                         subprocess.run(['sh', '-n', str(roots['support'] / 'DEBIAN' / script)], check=True)
                     self.assertIn('bash -s -- --check', (roots['support'] / 'DEBIAN/preinst').read_text())
                     self.assertIn('/usr/lib/zenbook-a16/migrate-hooks && /usr/lib/zenbook-a16/activate-hardware', (roots['support'] / 'DEBIAN/postinst').read_text())
+
+    def test_release_date_must_match_promotion_date(self):
+        release = self.fixture(1)
+        self.build.write_text(json.dumps({'release': '7.3.0-rc5-ZenbookA16-20261013-rc5-soc2+',
+                                         'promotion_date': '2026-11-29', 'source_tree': 'e' * 40}))
+        with self.assertRaisesRegex(ValueError, 'promotion_date'):
+            package.write_metadata(self.bundle, self.build, 1)
+        self.assertTrue(release)
 
     def test_revisions_have_disjoint_kernel_files(self):
         self.fixture(1)

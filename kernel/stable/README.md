@@ -14,7 +14,7 @@ installs or selects a kernel.
 | Upstream base | `v7.3.6`, commit `1a0388846138eda9f6eb4258ff227a223afc2f52` |
 | Ordered residual queue | [172 patches](../../patches/stable/README.md) |
 | Patched source tree | `cff377d4de09f5acb809004b7b8fb710e9a0eaa5` |
-| Recorded release | `7.3.6-ZenbookA16-20261022-final1+` |
+| Recorded release | `7.3.6-ZenbookA16-20261129-final1+` (date = `promotion_date`; set both when promoting) |
 | Package revision 6 | `7.3.0-ZenbookA16-20261022-final1-a16pkg6+` (`bd1327aac6e1`, prior to `0156`–`0158`) |
 | Package revision 7 | `7.3.0-ZenbookA16-20261022-final1-a16pkg7+` (`f5b887e39ef7`) |
 | Package revision 8 | `7.3.0-ZenbookA16-20261022-final1-a16pkg8+` (`e6413608c546`) |
@@ -67,7 +67,9 @@ are rejected.
 [config](config) is the actual compiled rc5 camera pkg3 configuration with a new
 local release. It is an input for 7.3 `olddefconfig`, not a claim that Kconfig has
 been resolved on the new base. The manifest's `promotion_date` supplies the
-existing package version format; it does not record hardware promotion.
+package version and must equal the date in `release` (and `CONFIG_LOCALVERSION`);
+the packager rejects a mismatch. Set it to the promotion day when cutting a new
+package revision; it does not by itself record hardware promotion.
 
 `camera_enabled: true` makes the shared packager omit its legacy camera
 blacklist and tells boot hooks to remove those camera modules from inherited

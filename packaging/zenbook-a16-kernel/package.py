@@ -30,6 +30,9 @@ def write_metadata(bundle, build_file, revision):
         raise ValueError('positive package revision and recorded + release required')
     release = build['release'][:-1] + f'-a16pkg{revision}+'
     version = build['promotion_date'].replace('-', '') + f'.{revision}'
+    named = re.search(r'-ZenbookA16-(\d{8})-', release)
+    if named and named.group(1) != version.split('.')[0]:
+        raise ValueError('release date must equal promotion_date; set both when promoting')
     if not re.fullmatch(r'[A-Za-z0-9.+-]+', release) or not re.fullmatch(r'\d{8}\.\d+', version):
         raise ValueError('invalid package identity')
     paths = {'kernel_sha256': bundle / f'vmlinuz-{release}',

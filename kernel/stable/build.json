@@ -1,11 +1,11 @@
 {
   "base": "1a0388846138eda9f6eb4258ff227a223afc2f52",
   "source_tree": "cff377d4de09f5acb809004b7b8fb710e9a0eaa5",
-  "release": "7.3.6-ZenbookA16-20261022-final1+",
+  "release": "7.3.6-ZenbookA16-20261129-final1+",
   "patch_count": 172,
   "prior_release": "7.3.0-rc5-ZenbookA16-20261022-a16pkg3+",
   "prior_source_tree": "11f818cf609ff60e6f826f47e757f939b5442adc",
-  "promotion_date": "2026-10-22",
+  "promotion_date": "2026-11-29",
   "camera_enabled": true,
   "validation_scope": "Carries forward the display, Bluetooth, M.2 and camera changes from the working pkg2 baseline together with the published RPMh/RTC fixes. Source replay and hardware-free checks must pass before building. This combined package and its initramfs require a new attended boot; native Wi-Fi suspend, power draw and charging remain unverified.",
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd"

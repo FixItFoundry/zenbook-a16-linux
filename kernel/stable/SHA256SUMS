@@ -1,6 +1,6 @@
-2ef9d1750b8932cb83f2c2fdc1d644dbecb6313c82f958c68bf63340c2aec80b  kernel/stable/build.json
+5a966f06867fb64b5f2981fbaff7efae01451abb400aad246b72f9163a220b9c  kernel/stable/build.json
 34a90747b0afe950f8e86b4507b14ec5a65ac1dc82a32e988456c1cc0abf5ad7  kernel/stable/build.sh
-21b6dea1a96c7a18f28d78b0730d5634db55c9b7272aa1f641eba3553f15f93c  kernel/stable/config
+819328f6cdbbb5e1da3ba7a39ede42f547b258dfd646f77780902d743092a600  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
 73d754992616b6c879f2d27381b51ab9171babce4b4fcd63828dd6551738ef8f  patches/stable/0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch
 0ebab1b5d069c18b7d666588336b8478fab4191a004fbffb1b3635174ed38c2a  patches/stable/0002-phy-qcom-edp-split-power-on-sequencing-by-PHY-versio.patch
