@@ -287,6 +287,29 @@ class Lifecycle(unittest.TestCase):
                     if action == 'post':
                         self.assertNotIn('kernel-install', lines)
 
+    def test_fedora_initramfs_keeps_kernel_mtime_when_clock_is_behind(self):
+        release = '7.3-ZenbookA16-a16pkg1+'
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            script = root / 'lifecycle.sh'
+            script.write_text((HERE / 'package-kernel.sh').read_text().replace('/usr/lib/', str(root / 'usr/lib') + '/').replace('/boot/', str(root / 'boot') + '/'))
+            # dracut writes with a clock behind the build; 20-grub.install would delete an older initramfs.
+            commands = {'python3': 'exit 0', 'depmod': 'exit 0',
+                        'dracut': 'for a; do :; done; : > "$a"; touch -t 202610170000 "$a"',
+                        'kernel-install': '[ ! "$4" -ot "$3" ] || exit 42'}
+            for name, body in commands.items():
+                path = root / name
+                path.write_text('#!/bin/bash\n' + body + '\n')
+                path.chmod(0o755)
+            kernel = root / f'boot/vmlinuz-{release}'
+            kernel.parent.mkdir()
+            kernel.write_bytes(b'kernel')
+            os.utime(kernel, (1795000000, 1795000000))
+            result = subprocess.run(['bash', str(script), 'post', 'fedora', release], capture_output=True, text=True,
+                                    env=os.environ | {'PATH': str(root) + os.pathsep + os.environ['PATH']})
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual((root / f'boot/initramfs-{release}.img').stat().st_mtime, kernel.stat().st_mtime)
+
     def test_invalid_release_cannot_reach_native_tools(self):
         for release in ('../bad', '7.3-baseline+', '7.3-a16pkg0+', '7.3-a16pkg1+;bad'):
             result = subprocess.run(['bash', str(HERE / 'package-kernel.sh'), 'post', 'fedora', release], capture_output=True)
