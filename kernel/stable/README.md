@@ -20,7 +20,8 @@ installs or selects a kernel.
 | Package revision 8 | `7.3.0-ZenbookA16-20261022-final1-a16pkg8+` (`e6413608c546`) |
 | Package revision 12 | `7.3.0-ZenbookA16-20261022-final1-a16pkg12+` (`c9073bc3daaf`, fallback entry) |
 | Package revision 13 | `7.3.6-ZenbookA16-20261022-final1-a16pkg13+` (`91e3f1250937`, one-shot verified; `0207`–`0213` tested live on boot `6c95f197`) |
-| Package revision 14 | `7.3.6-ZenbookA16-20261022-final1-a16pkg14+` (`a25b51b1ceda`, promoted default, boot `9f167dd9`, `0012` dropped, clean cmdline) |
+| Package revision 14 | `7.3.6-ZenbookA16-20261022-final1-a16pkg14+` (`a25b51b1ceda`, boot `9f167dd9`, `0012` dropped, clean cmdline; fallback entry) |
+| Package revision 15 | `7.3.6-ZenbookA16-20261129-final1-a16pkg15+` (`cff377d4de09`, promoted default 2026-11-30, boot `4fc3a319`) |
 
 The queue retains the 64-patch A16 baseline, 40-patch Qualcomm bridge and
 10-patch camera/microphone overlay (minus three complete patches already in

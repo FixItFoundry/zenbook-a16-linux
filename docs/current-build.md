@@ -1,11 +1,16 @@
-# Current build — 2026-11-28
+# Current build — 2026-11-30
 
-The A16 runs Fedora with **`7.3.6-ZenbookA16-20261022-final1-a16pkg14+`**, built
-clean from the 183-patch `v7.3.6` stable queue (`a25b51b1ceda63f568d36f0dd4847c0787dfcfaa`)
-on November 27 and promoted to the default GRUB entry (`fedora`, `"Fedora (7.3.6 Stable)"`),
-with `pkg12` (`fedora-pkg12`) retained as fallback, `Fedora (7.4 RC)` (`fedora-rc`)
-kept for next week's 7.4 sync, and `Windows Boot Manager` (`windows-boot`). Legacy
-`Test DTBs` and the stray `/boot/grub2/custom.cfg` `pkg1+` entry were removed.
+The A16 runs Fedora with **`7.3.6-ZenbookA16-20261129-final1-a16pkg15+`**, built
+from the 172-patch `v7.3.6` stable queue (`cff377d4de09f5acb809004b7b8fb710e9a0eaa5`)
+and promoted to the default GRUB entry (`fedora`, `"Fedora (7.3.6 Stable)"`) on
+November 30. The menu holds `Fedora (7.4 RC)` (`fedora-rc`), a `Test DTBs / Fallbacks`
+submenu with `pkg14` (`fedora-pkg14`) and `pkg12` (`fedora-pkg12`),
+`Windows Boot Manager` (`windows-boot`) and `UEFI Firmware Settings`. On boot
+`4fc3a319`: `tainted=0`, `qce_core` bound to `1dfa000.crypto` with no pending
+`sync_state()`, audio, Wi-Fi and Bluetooth working.
+
+The previous default, `pkg14` (`7.3.6-ZenbookA16-20261022-final1-a16pkg14+`, 183
+patches, `a25b51b1ceda63f568d36f0dd4847c0787dfcfaa`), is kept as the first fallback.
 
 Live verification of `pkg14` on boot `9f167dd9` (`tainted=0`, `failed_units=0`,
 `btrfs_err=0`, `nvme_aer=0/0`, clean cmdline without `clk_ignore_unused`,
@@ -40,8 +45,8 @@ Live verification of `pkg14` on boot `9f167dd9` (`tainted=0`, `failed_units=0`,
 
 | Track | Patches | Replayed source tree | Package release | State |
 |---|---:|---|---|---|
-| stable (`pkg14`) | 183 | `a25b51b1ceda63f568d36f0dd4847c0787dfcfaa` | `7.3.6-ZenbookA16-20261022-final1-a16pkg14+` | **Promoted default (`fedora`)**, verified on boot `9f167dd9` (`pkg12` fallback) |
-| stable (queue) | 172 | `cff377d4de09f5acb809004b7b8fb710e9a0eaa5` | `7.3.6-ZenbookA16-20261129-final1-a16pkg15+` | Candidate: built 2026-11-30 and installed by an unattended Fedora 45 Live install onto a USB SSD (boot `bd37e94e`, `tainted=0`, no failed units, audio, Wi-Fi and Bluetooth working); not promoted |
+| stable (`pkg15`) | 172 | `cff377d4de09f5acb809004b7b8fb710e9a0eaa5` | `7.3.6-ZenbookA16-20261129-final1-a16pkg15+` | **Promoted default (`fedora`)** 2026-11-30, boot `4fc3a319`; also verified by an unattended Fedora 45 Live install (boot `bd37e94e`) |
+| stable (`pkg14`) | 183 | `a25b51b1ceda63f568d36f0dd4847c0787dfcfaa` | `7.3.6-ZenbookA16-20261022-final1-a16pkg14+` | Fallback (`fedora-pkg14`), verified on boot `9f167dd9` |
 | rc | 133 | `d7d5efecc1c385c1dd09acbb51c8dee9f23a7121` | `7.4.0-rc4-next-20261127-zenbook-a16+` | Built from the worktree and booted once (boot `27c9339f`); not packaged |
 
 ## Queues — 2026-11-28
