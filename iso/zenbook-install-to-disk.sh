@@ -112,6 +112,15 @@ live_modules_copy_only() {
     return 0
 }
 
+# A rerun after a later failure finds this exact package set installed; check it instead of refusing.
+packages_already_installed() {
+    [[ "$DISTRO" == fedora && ${#package_files[@]} -gt 0 ]] || return 1
+    local file
+    for file in "${package_files[@]}"; do
+        rpm --root "$target" -q "$(rpm -qp --queryformat '%{NEVRA}' "$file")" >/dev/null 2>&1 || return 1
+    done
+}
+
 check_release_destinations() {
     local path
     prune_live_modules=0
@@ -459,9 +468,15 @@ done
 DEST="$FW_SRC" bash "$BUNDLE/glymur-fetch-firmware.sh" --check
 
 # Native package headers and dependency checks must pass before any target writes.
-check_release_destinations
 discover_kernel_packages
-check_package_transaction
+packages_installed=0
+if packages_already_installed; then
+    packages_installed=1
+    echo "The $KREL packages are already installed; checking the boot setup only..."
+else
+    check_release_destinations
+    check_package_transaction
+fi
 
 if [[ "${prune_live_modules:-0}" -eq 1 ]]; then
     echo "Removing untracked live-media module copy at lib/modules/$KREL before installing kernel..."
@@ -553,7 +568,7 @@ fi
 
 mkdir -p "$target/etc/kernel"
 printf '%s\n' "$TARGET_CMDLINE" > "$target/etc/kernel/cmdline"
-install_kernel_packages
+(( packages_installed )) || install_kernel_packages
 
 # Native package scripts own boot generation for their payload.
 if [[ ${#package_files[@]} -eq 0 ]]; then

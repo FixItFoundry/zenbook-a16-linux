@@ -392,6 +392,21 @@ class InstallSafety(unittest.TestCase):
                 if not calls:
                     self.assertEqual(state.read_text(), '{"entry_id": "m-stock"}')
 
+    def test_rerun_detects_the_exact_installed_package_set(self):
+        body = '''
+            target="$1"; DISTRO="$2"; installed="$3"; package_files=(a.rpm b.rpm c.rpm)
+            rpm() {
+                if [[ "$1" == -qp ]]; then basename "$4" .rpm; return; fi
+                [[ " $installed " == *" $4 "* ]]
+            }
+            packages_already_installed && echo INSTALLED || echo FRESH
+        '''
+        for distro, installed, expected in [('fedora', 'a b c', 'INSTALLED'), ('fedora', 'a b', 'FRESH'),
+                                            ('fedora', '', 'FRESH'), ('ubuntu', 'a b c', 'FRESH')]:
+            with self.subTest(distro=distro, installed=installed):
+                result = self.shell('zenbook-install-to-disk.sh', body, self.root, distro, installed)
+                self.assertEqual(result.stdout.strip(), expected, result.stderr)
+
     def test_missing_and_failed_verifier_prevent_success(self):
         for present in (False, True):
             with self.subTest(present=present):

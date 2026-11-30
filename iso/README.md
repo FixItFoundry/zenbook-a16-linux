@@ -77,7 +77,9 @@ installer bundle inside the live root filesystem, independent of the mounted ESP
    `/mnt/sysimage`, `/target` or `/mnt`.
 4. Resolve any error before rebooting. Missing tools, incompatible artifacts,
    failed package installation, initramfs generation or verification stop the
-   script. Existing kernel entries remain available for recovery.
+   script. Existing kernel entries remain available for recovery. Running it
+   again on the same target after a later failure checks the already installed
+   packages instead of refusing them.
 5. Reboot. If the disk does not start on its own, pick it in the firmware boot
    menu (Esc or F8), where it is listed as "Fedora (<disk model>)" or as a UEFI
    disk entry. Fedora KDE asks for the user account on this first boot.
