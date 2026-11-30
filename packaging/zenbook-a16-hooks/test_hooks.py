@@ -64,20 +64,17 @@ class BootHooks(unittest.TestCase):
         artifacts.update_bls(self.root, self.release)
         self.assertNotIn('', entry.read_text().splitlines())
 
-    def test_bls_exact_pair_and_rescue_idempotent(self):
+    def test_bls_exact_pair_idempotent_without_rescue_entry(self):
         entry = self.bls()
         artifacts.update_bls(self.root, self.release)
         first = entry.read_text()
-        rescue = entry.with_name('test-a16-rescue.conf')
-        rescue_text = rescue.read_text()
         artifacts.update_bls(self.root, self.release)
         self.assertEqual(entry.read_text(), first)
-        self.assertEqual(rescue.read_text(), rescue_text)
+        self.assertFalse(entry.with_name('test-a16-rescue.conf').exists())
+        self.assertNotIn('zenbook.a16.dsp=off', first)
         self.assertIn(f'devicetree /dtbs/{self.release}/qcom/{artifacts.DTB}', first)
         self.assertIn('glymur_pci_skip=5', first)
         self.assertNotIn('glymur_pci_skip=4', first)
-        self.assertIn('zenbook.a16.dsp=off', rescue_text)
-        self.assertNotIn('omarchy.a16.dsp=off', rescue_text)
         self.assertEqual((self.root / f'boot/dtb-{self.release}').read_bytes(), self.dtb.read_bytes())
 
     def test_camera_build_removes_inherited_camera_blacklists_only(self):
@@ -90,10 +87,6 @@ class BootHooks(unittest.TestCase):
         self.assertIn('module_blacklist=keep', normal)
         for name in ('i2c_qcom_cci', 'qcom-camss', 'ov02c10'):
             self.assertNotIn(name, normal)
-        rescue = artifacts.options(existing, self.policy, rescue=True)
-        self.assertIn('module_blacklist=keep,qcom_q6v5_pas', rescue)
-        self.assertIn('zenbook.a16.dsp=off', rescue)
-        self.assertNotIn('omarchy.a16.dsp=off', rescue)
         clean = artifacts.options('root=UUID=root modprobe.blacklist=qcom_camss', self.policy)
         self.assertNotIn('modprobe.blacklist=', clean)
 
@@ -155,40 +148,18 @@ class BootHooks(unittest.TestCase):
         with self.assertRaises(OSError):
             artifacts.stage(self.root, self.release)
 
-    def test_grub_emits_linked_pair_and_rescue(self):
+    def test_grub_emits_linked_pair_without_rescue(self):
         artifacts.stage(self.root, self.release)
         with patch.object(artifacts.subprocess, 'check_output', side_effect=['boot-uuid', 'ext2', '/boot']):
             text = artifacts.grub_entries(self.root)
         self.assertTrue(text.startswith('insmod fdt\n'))
-        self.assertEqual(text.count('menuentry '), 2)
+        self.assertEqual(text.count('menuentry '), 1)
         self.assertIn(f"--id 'zenbook-a16-{self.release}'", text)
-        self.assertIn(f"--id 'zenbook-a16-{self.release}-rescue'", text)
         self.assertIn(f'linux /vmlinuz-{self.release} root=UUID=root-device ro', text)
         self.assertIn(f'devicetree /dtb-{self.release}', text)
         self.assertIn('search --no-floppy --fs-uuid --set=root boot-uuid', text)
-        self.assertIn('zenbook.a16.dsp=off', text)
-        self.assertNotIn('omarchy.a16.dsp=off', text)
+        self.assertNotIn('a16.dsp=off', text)
         self.assertNotIn('arm64.nopauth', text)
-
-    def test_grub_keeps_legacy_rescue_flag_for_pre_upgrade_kernels(self):
-        artifacts.stage(self.root, self.release)
-        old = self.release.replace('a16pkg1', 'a16pkg0')
-        self.put(f'boot/vmlinuz-{old}', self.kernel.read_bytes())
-        self.put(f'boot/initrd.img-{old}', b'old initramfs')
-        self.put(f'usr/lib/modules/{old}/dtb/qcom/{artifacts.DTB}', self.dtb.read_bytes())
-        self.put(f'usr/lib/modules/{old}/zenbook-a16-boot.json',
-                 json.dumps(self.policy | {'kernel_release': old}).encode())
-        self.put(f'usr/lib/modules/{old}/omarchy-a16-dsp-abi', b'1\n')
-        artifacts.stage(self.root, old)
-        with patch.object(artifacts.subprocess, 'check_output', side_effect=['boot-uuid', 'ext2', '/boot']):
-            text = artifacts.grub_entries(self.root)
-        blocks = text.split("menuentry '")
-        old_rescue = next(b for b in blocks if f"--id 'zenbook-a16-{old}-rescue'" in b)
-        new_rescue = next(b for b in blocks if f"--id 'zenbook-a16-{self.release}-rescue'" in b)
-        self.assertIn('zenbook.a16.dsp=off', old_rescue)
-        self.assertIn('omarchy.a16.dsp=off', old_rescue)
-        self.assertIn('zenbook.a16.dsp=off', new_rescue)
-        self.assertNotIn('omarchy.a16.dsp=off', new_rescue)
 
     def test_generation_keeps_legacy_unmanifested_kernel_as_distro_fallback(self):
         old = '7.3.0-ZenbookA16-recorded+'
@@ -270,7 +241,7 @@ class BootHooks(unittest.TestCase):
         self.assertTrue((self.root / f'boot/dtb-{new}').is_file())
         with patch.object(artifacts.subprocess, 'check_output', side_effect=['boot-uuid', 'ext2', '/boot']):
             entries = artifacts.grub_entries(self.root)
-        self.assertEqual(entries.count('menuentry '), 4)
+        self.assertEqual(entries.count('menuentry '), 2)
         self.assertIn(f"--id 'zenbook-a16-{self.release}'", entries)
         self.assertIn(f"--id 'zenbook-a16-{new}'", entries)
 

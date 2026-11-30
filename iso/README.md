@@ -101,9 +101,10 @@ The installer lists missing prerequisites before writing target artifacts.
 ## Persistent updates
 
 Fedora's kernel-install hook stages the matching DTB and updates generated BLS
-entries. Ubuntu emits identified A16 GRUB entries with matching DTBs, including
-DSP-disabled rescue entries. Both initramfs adapters reuse the same readiness
-policy: exact board match, rescue flag, remoteproc readiness, root-mount guard
+entries. Ubuntu emits identified A16 GRUB entries with matching DTBs. To boot
+with the DSPs off, add `zenbook.a16.dsp=off` to the kernel line in GRUB (`e`).
+Both initramfs adapters reuse the same readiness
+policy: exact board match, DSP-off flag, remoteproc readiness, root-mount guard
 and device settling. Fedora runs it at pre-mount; Ubuntu at init-premount.
 Neither phase is described as running before udev.
 

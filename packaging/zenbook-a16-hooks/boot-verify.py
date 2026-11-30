@@ -444,7 +444,7 @@ def verify_grub_ubuntu(root, release=None):
     if not uuid:
         raise ValueError("cannot determine boot filesystem UUID for GRUB search validation")
     normal_id = f"zenbook-a16-{release}"
-    wanted = {normal_id, f"{normal_id}-rescue"}
+    wanted = {normal_id}
     matching = {}
     fdt_loaded = False
     directives = None

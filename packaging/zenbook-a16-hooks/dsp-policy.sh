@@ -36,7 +36,7 @@ a16_wait_remoteprocs() {
 
 a16_emergency() {
   err "$1"
-  echo 'A16 DSP startup stopped before mounting root. Reboot into the DSP-disabled rescue entry.'
+  echo 'A16 DSP startup stopped before mounting root. Reboot and add zenbook.a16.dsp=off to the kernel line (e in GRUB).'
   echo 'Do not start or reload these processors after mounting a USB root disk.'
   # Replace PID 1; exiting this shell must not resume the root-mount sequence.
   launch_interactive_shell --exec
@@ -48,7 +48,7 @@ run_hook() {
     return
   fi
   if [ "$(getarg zenbook.a16.dsp)" = off ] || [ "$(getarg omarchy.a16.dsp)" = off ]; then
-    msg 'A16 DSPs remain disabled for this rescue boot'
+    msg 'A16 DSPs remain disabled for this boot (zenbook.a16.dsp=off)'
     return
   fi
   if grep -Eq ' /(sysroot|new_root|root) ' /proc/mounts; then

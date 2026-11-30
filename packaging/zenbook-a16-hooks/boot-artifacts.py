@@ -56,7 +56,7 @@ def pair(root, release):
     return kernel, dtb, policy
 
 
-def options(existing, policy, rescue=False, legacy_rescue=False):
+def options(existing, policy):
     tokens = shlex.split(existing)
     keys = {token.split('=', 1)[0] for token in policy['cmdline']} | {'zenbook.a16.dsp', 'omarchy.a16.dsp'}
     result = [token for token in tokens if token.split('=', 1)[0] not in keys]
@@ -73,14 +73,6 @@ def options(existing, policy, rescue=False, legacy_rescue=False):
             else:
                 filtered.append(token)
         result = filtered
-    if rescue:
-        blocked = [name for token in result if token.startswith('module_blacklist=')
-                   for name in token.split('=', 1)[1].split(',')]
-        result = [token for token in result if not token.startswith('module_blacklist=')]
-        rescue_flags = ['zenbook.a16.dsp=off']
-        if legacy_rescue:
-            rescue_flags.append('omarchy.a16.dsp=off')
-        result += [*rescue_flags, 'module_blacklist=' + ','.join(dict.fromkeys(blocked + ['qcom_q6v5_pas']))]
     # These are literal kernel tokens, never shell or GRUB expressions.
     if any(not re.fullmatch(r'[A-Za-z0-9_.,:/=+@%\-]+', token) for token in result):
         raise ValueError('unsupported nonliteral kernel command line')
@@ -124,7 +116,7 @@ def update_bls(root, release, extra=None):
     found = False
     for directory in dict.fromkeys(directories):
         for entry in sorted(directory.glob('*.conf')):
-            if entry.stem.endswith('-a16-rescue'):
+            if entry.stem.endswith('-a16-rescue'):  # left by older packages; removed with their kernel
                 continue
             text = entry.read_text()
             lines = text.splitlines()
@@ -143,12 +135,6 @@ def update_bls(root, release, extra=None):
             lines += [f'linux {prefix}/vmlinuz-{release}', f'initrd {prefix}/initramfs-{release}.img',
                       f'devicetree {prefix}/dtbs/{release}/qcom/{DTB}', f'options {boot_options}']
             entry.write_text('\n'.join(lines) + '\n')
-            rescue = entry.with_name(entry.stem + '-a16-rescue.conf')
-            if not entry.stem.endswith('-a16-rescue'):
-                rescue_lines = [line + ' (DSP disabled rescue)' if line.startswith('title ') else line
-                                for line in lines if not line.startswith('options ')]
-                rescue_lines.append(f'options {options(boot_options, policy, rescue=True)}')
-                rescue.write_text('\n'.join(rescue_lines) + '\n')
             found = True
     if not found:
         raise ValueError(f'no generated BLS entry references kernel {release}')
@@ -175,18 +161,11 @@ def grub_entries(root):
         _, _, policy = pair(root, release)
         if not (root / f'boot/initrd.img-{release}').is_file():
             raise ValueError(f'missing initramfs for {release}')
-        legacy_rescue = (
-            (root / f'usr/lib/modules/{release}/omarchy-a16-dsp-abi').exists()
-            or (root / 'usr/share/omarchy-a16/remoteproc-blacklist.conf').exists()
-        )
-        for rescue in (False, True):
-            title = f'Zenbook A16 {release}' + (' (DSP disabled rescue)' if rescue else '')
-            entry_id = f"zenbook-a16-{release}" + ("-rescue" if rescue else "")
-            result += [f"menuentry '{title}' --id '{entry_id}' {{", f'  insmod {fs}',
-                       f'  search --no-floppy --fs-uuid --set=root {uuid}',
-                       f'  linux {prefix}/vmlinuz-{release} {options(cmdline, policy, rescue, legacy_rescue=legacy_rescue)}',
-                       f'  devicetree {prefix}/dtb-{release}',
-                       f'  initrd {prefix}/initrd.img-{release}', '}']
+        result += [f"menuentry 'Zenbook A16 {release}' --id 'zenbook-a16-{release}' {{", f'  insmod {fs}',
+                   f'  search --no-floppy --fs-uuid --set=root {uuid}',
+                   f'  linux {prefix}/vmlinuz-{release} {options(cmdline, policy)}',
+                   f'  devicetree {prefix}/dtb-{release}',
+                   f'  initrd {prefix}/initrd.img-{release}', '}']
     if not found:
         raise ValueError('no build-identified A16 kernels installed')
     return '\n'.join(result) + '\n'

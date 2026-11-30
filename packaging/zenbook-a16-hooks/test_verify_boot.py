@@ -545,9 +545,6 @@ class GrubVerification(unittest.TestCase):
         self.grub.write_text(rescue + stock)
         with self.assertRaisesRegex(ValueError, "no complete GRUB"):
             boot.verify_grub_ubuntu(self.root, self.release)
-        self.grub.write_text(valid + rescue.replace("cma=128M", "cma=1M") + stock)
-        with self.assertRaisesRegex(ValueError, "cma"):
-            boot.verify_grub_ubuntu(self.root, self.release)
 
     def test_ubuntu_comments_split_entries_and_wrong_search_fail(self):
         valid = self.grub_text()
