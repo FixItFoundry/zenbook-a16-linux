@@ -304,24 +304,34 @@ def distro_name(root):
     raise ValueError('cannot determine Fedora/Ubuntu boot default policy')
 
 
-def fedora_default(root, kernel=None):
+def fedora_default(root, kernel=None, entry_id=None):
     if kernel is None:
         kernel = subprocess.check_output(['grubby', '--default-kernel'], text=True).strip()
     if not kernel.startswith('/boot/') or '..' in Path(kernel).parts or not (root / kernel.lstrip('/')).is_file():
         raise ValueError('existing Fedora default kernel image is missing or unsupported')
     info = subprocess.check_output(['grubby', '--info', kernel], text=True)
-    values = {}
+    entries = [{}]
     for line in info.splitlines():
+        if line.startswith('index=') and entries[-1]:
+            entries.append({})
         if '=' in line:
             key, value = line.split('=', 1)
             tokens = shlex.split(value)
-            if key in values or len(tokens) != 1:
+            if key in entries[-1] or len(tokens) != 1:
                 raise ValueError('ambiguous grubby default kernel information')
-            values[key] = tokens[0]
-    entry_id = values.get('id', '')
-    if values.get('kernel') != kernel or not re.fullmatch(r'[A-Za-z0-9_.+:-]+', entry_id):
+            entries[-1][key] = tokens[0]
+    entries = [entry for entry in entries if entry.get('kernel') == kernel]
+    if len(entries) > 1:
+        # Older packages also wrote a DSP-off rescue entry for the same image; select by entry, not image.
+        if entry_id is None:
+            index = subprocess.check_output(['grubby', '--default-index'], text=True).strip()
+            entries = [entry for entry in entries if entry.get('index') == index]
+        else:
+            entries = [entry for entry in entries if entry.get('id') == entry_id]
+    found = entries[0].get('id', '') if len(entries) == 1 else ''
+    if not re.fullmatch(r'[A-Za-z0-9_.+:-]+', found):
         raise ValueError('Fedora default kernel needs a stable BLS entry ID')
-    return entry_id, kernel
+    return found, kernel
 
 
 def _ubuntu_policy_mismatch(state, expected, actual, source, prefix):
@@ -434,17 +444,20 @@ def validate_rollback(root, state):
             'pin a versioned Advanced-options entry in /var/lib/zenbook-a16/rollback.json')
 
 
-def restore_default(root):
+def restore_default(root, only_managed=False):
     state_path = root / 'var/lib/zenbook-a16/rollback.json'
     if not state_path.exists():
         return
     state = json.loads(state_path.read_text())
     validate_rollback(root, state)
+    # A distro kernel update only reclaims the default from a preserved A16 kernel, not from a distro one.
+    if only_managed and not managed(root, Path(state['kernel']).name.removeprefix('vmlinuz-')):
+        return
     if state['distro'] == 'fedora':
-        if fedora_default(root, state['kernel'])[0] != state['entry_id']:
+        if fedora_default(root, state['kernel'], state['entry_id'])[0] != state['entry_id']:
             raise ValueError('preserved Fedora kernel entry identity has changed')
-        subprocess.run(['grubby', '--set-default', state['kernel']], check=True)
-        if subprocess.check_output(['grubby', '--default-kernel'], text=True).strip() != state['kernel']:
+        subprocess.run(['grub2-set-default', state['entry_id']], check=True)
+        if fedora_default(root) != (state['entry_id'], state['kernel']):
             raise ValueError('Fedora failed to restore the preserved boot default')
     else:
         actual_entry = selected_entry(root, state['entry_id'])
@@ -468,7 +481,7 @@ def main():
         preserve_default(root, sys.argv[2] if len(sys.argv) > 2 else None)
         return 0
     if sys.argv[1] == 'restore-default':
-        restore_default(root)
+        restore_default(root, sys.argv[2:] == ['--if-managed'])
         return 0
     if sys.argv[1] == 'managed':
         return 0 if managed(root, sys.argv[2], Path(sys.argv[3]) if len(sys.argv) > 3 else None) else 4

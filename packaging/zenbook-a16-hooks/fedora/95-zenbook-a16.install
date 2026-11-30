@@ -7,8 +7,10 @@ if python3 /usr/lib/zenbook-a16/boot-artifacts.py managed "$KVER"; then
     :
 else
     status=$?
-    [[ $status != 4 ]] || exit 0
-    exit "$status"
+    [[ $status == 4 ]] || exit "$status"
+    # Fedora's 95-set-boot-entry.install just made this distro kernel the default; keep a preserved A16 default.
+    python3 /usr/lib/zenbook-a16/boot-artifacts.py restore-default --if-managed
+    exit
 fi
 [[ -x /usr/lib/zenbook-a16/verify-boot.py ]] || { echo 'zenbook-a16: required boot verifier missing' >&2; exit 1; }
 python3 /usr/lib/zenbook-a16/boot-artifacts.py bls "$KVER" "${3:-}"

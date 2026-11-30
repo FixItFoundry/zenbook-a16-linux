@@ -663,9 +663,39 @@ class DefaultPreservation(unittest.TestCase):
         with patch.object(artifacts.subprocess, 'check_output', side_effect=['/boot/vmlinuz-old\n', info]):
             state = artifacts.preserve_default(self.root, 'fedora')
         self.assertEqual(state['entry_id'], 'old-id')
-        with patch.object(artifacts.subprocess, 'check_output', side_effect=[info, '/boot/vmlinuz-old\n']), patch.object(artifacts.subprocess, 'run') as run:
+        with patch.object(artifacts.subprocess, 'check_output', side_effect=[info, '/boot/vmlinuz-old\n', info]), patch.object(artifacts.subprocess, 'run') as run:
             artifacts.restore_default(self.root)
-        self.assertEqual(run.call_args.args[0], ['grubby', '--set-default', '/boot/vmlinuz-old'])
+        self.assertEqual(run.call_args.args[0], ['grub2-set-default', 'old-id'])
+
+    def test_distro_kernel_update_restores_only_a_preserved_a16_default(self):
+        self.put('etc/kernel/cmdline', 'root=UUID=old ro\n')
+        info = 'index=0\nkernel="/boot/vmlinuz-old"\nargs="root=UUID=old ro"\nid="old-id"\n'
+        with patch.object(artifacts.subprocess, 'check_output', side_effect=['/boot/vmlinuz-old\n', info]):
+            artifacts.preserve_default(self.root, 'fedora')
+        for is_a16, calls in ((False, 0), (True, 1)):
+            with self.subTest(is_a16=is_a16), patch.object(artifacts, 'managed', return_value=is_a16) as managed, \
+                    patch.object(artifacts.subprocess, 'check_output', side_effect=[info, '/boot/vmlinuz-old\n', info]), \
+                    patch.object(artifacts.subprocess, 'run') as run:
+                artifacts.restore_default(self.root, only_managed=True)
+                managed.assert_called_once_with(self.root, 'old')
+                self.assertEqual(run.call_count, calls)
+
+    def test_fedora_a16_default_is_selected_by_entry_not_shared_image(self):
+        # The rescue entry sorts first and shares the kernel image with the normal entry.
+        self.put('etc/kernel/cmdline', 'root=UUID=old ro\n')
+        self.put('boot/vmlinuz-a16', 'kernel')
+        info = ('index=0\nkernel="/boot/vmlinuz-a16"\nid="m-a16-a16-rescue"\n'
+                'index=1\nkernel="/boot/vmlinuz-a16"\nid="m-a16"\n')
+        with patch.object(artifacts.subprocess, 'check_output', side_effect=['/boot/vmlinuz-a16\n', info, '1\n']):
+            state = artifacts.preserve_default(self.root, 'fedora')
+        self.assertEqual(state['entry_id'], 'm-a16')
+        with patch.object(artifacts.subprocess, 'check_output', side_effect=[info, '/boot/vmlinuz-a16\n', info, '1\n']), \
+                patch.object(artifacts.subprocess, 'run') as run:
+            artifacts.restore_default(self.root)
+        self.assertEqual(run.call_args.args[0], ['grub2-set-default', 'm-a16'])
+        with patch.object(artifacts.subprocess, 'check_output', side_effect=[info, '/boot/vmlinuz-a16\n', info, '0\n']), \
+                patch.object(artifacts.subprocess, 'run'), self.assertRaisesRegex(ValueError, 'failed to restore'):
+            artifacts.restore_default(self.root)
 
 
 class KernelScope(unittest.TestCase):
@@ -699,14 +729,17 @@ class KernelScope(unittest.TestCase):
             for name in ('fedora/95-zenbook-a16.install', 'ubuntu/zz-zenbook-a16', 'ubuntu/initramfs-hook-zenbook-a16'):
                 text = (HERE / name).read_text()
                 # Use the real metadata predicate with a fixture module tree; all further commands must remain unreachable.
-                prefix = 'python3() { command python3 ' + str(HERE / 'boot-artifacts.py') + ' managed "$3" ' + directory + '; }\n'
+                prefix = ('python3() { [[ "$2" != restore-default ]] || { echo "$2 $3"; return 0; }; '
+                          'command python3 ' + str(HERE / 'boot-artifacts.py') + ' managed "$3" ' + directory + '; }\n')
                 for release, success in (('6.17.1-stock', True), ('7.3.0-ZenbookA16-missing+', False)):
                     args = ['add', release] if name.startswith('fedora') else [release]
                     result = subprocess.run(['bash', '-c', prefix + text, 'test', *args], text=True,
                                             capture_output=True, env=os.environ | {'version': release})
                     self.assertEqual(result.returncode == 0, success, result.stderr)
                     if success:
-                        self.assertEqual(result.stdout + result.stderr, '')
+                        # Only Fedora's hook runs after a distro hook that may have moved the default.
+                        expected = 'restore-default --if-managed\n' if name.startswith('fedora') else ''
+                        self.assertEqual(result.stdout + result.stderr, expected)
 
     def test_dracut_config_does_not_force_module_for_stock_kernels(self):
         text = (HERE / 'fedora/99-zenbook-a16.conf').read_text()
