@@ -126,10 +126,12 @@ stage_bundle_rootfs(){
     cp -a "$REPO/packaging/zenbook-a16-hooks"/* "$bdir/packaging/zenbook-a16-hooks/"
   fi
   rm -rf "$bdir/packaging/omarchy-a16-support"
+  rm -rf "$bdir/rpms"
   if [ -d "$STAGE/rpms" ]; then
     mkdir -p "$bdir/rpms"
     cp -a "$STAGE/rpms"/* "$bdir/rpms/"
   fi
+  rm -rf "$bdir/debs"
   if [ -d "$STAGE/debs" ]; then
     mkdir -p "$bdir/debs"
     cp -a "$STAGE/debs"/* "$bdir/debs/"
@@ -306,13 +308,16 @@ build_fedora(){
   say "FEDORA live: === START ==="
   say "FEDORA: live boot media with bundled disk installer (see iso/README.md)"
   local SQD="$STAGE/fed_sqroot" ISO
-  if [ -d "$SQD/usr/bin" ]; then
-    say "FEDORA: reusing extracted rootfs at $SQD"
-  else
-    ISO=$(ls "$STAGE"/Fedora-*aarch64*.iso 2>/dev/null | tail -1) || true
-    [ -n "$ISO" ] || { say "FEDORA: FAIL no extracted rootfs at $SQD and no Fedora-*aarch64*.iso in $STAGE"; return 1; }
+  ISO=$(ls "$STAGE"/Fedora-*aarch64*.iso 2>/dev/null | tail -1) || true
+  if [ -n "$ISO" ]; then
+    # Extract fresh every build: a reused rootfs keeps files that earlier builds added and this one no longer does.
+    rm -rf "$SQD"
     say "FEDORA: extracting $(basename "$ISO")"
     extract_fedora "$ISO" "$SQD"  # no "||": it would disable set -e inside and keep a partial copy
+  elif [ -d "$SQD/usr/bin" ]; then
+    say "FEDORA: no ISO in $STAGE; reusing extracted rootfs at $SQD (it may hold files from earlier builds)"
+  else
+    say "FEDORA: FAIL no Fedora-*aarch64*.iso in $STAGE and no extracted rootfs at $SQD"; return 1
   fi
   # Fedora live images lack dtc and fdtget, which the installer's boot check runs.
   [ -x "$SQD/usr/bin/fdtget" ] || dnf -y --installroot="$SQD" --use-host-config \

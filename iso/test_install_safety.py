@@ -444,6 +444,9 @@ class InstallSafety(unittest.TestCase):
         self.assertNotIn('mklive', failed.stdout)
         self.assertFalse((stage / 'fed_sqroot').exists())
 
+        # A rootfs left by an earlier build is replaced, so files that build added cannot leak into this one.
+        (stage / 'fed_sqroot/usr/bin').mkdir(parents=True)
+        (stage / 'fed_sqroot/stale-from-earlier-build').write_text('stale')
         extracted = self.shell('build-live-images.sh', stubs + '''
             cp() { command cp -R "$2" "$3"; printf 'VERSION_ID=44\\n' > "$3/etc/os-release"; }
             build_fedora
@@ -453,6 +456,7 @@ class InstallSafety(unittest.TestCase):
         self.assertIn(f'dnf:-y --installroot={stage}/fed_sqroot --use-host-config --releasever=44 install dtc', extracted.stdout)
         self.assertIn(f'mklive:{stage}/fed_sqroot:fedora-glymur-kde-live', extracted.stdout)
         self.assertFalse((stage / 'fed_sqroot.partial').exists())
+        self.assertFalse((stage / 'fed_sqroot/stale-from-earlier-build').exists())
 
 
 if __name__ == '__main__':
