@@ -336,6 +336,18 @@ build_fedora(){
   # user session environment, so render it in software there (live media only).
   mkdir -p "$SQD/etc/environment.d"
   printf 'QTWEBENGINE_CHROMIUM_FLAGS=--disable-gpu\n' > "$SQD/etc/environment.d/90-zenbook-a16-live.conf"
+  # Anaconda's modules take %post only from this kickstart (post-scripts/ reaches only the UI), and run it
+  # after the payload and bootloader; a failure stops Anaconda instead of leaving a stock-kernel-only disk.
+  local ks="$SQD/usr/share/anaconda/interactive-defaults.ks"
+  [ -f "$ks" ] || { say "FEDORA: FAIL $ks is missing; this Anaconda cannot run the A16 install step"; return 1; }
+  grep -q 'zenbook-install-to-disk' "$ks" || cat >> "$ks" <<'EOF'
+
+%post --nochroot --erroronfail
+set -o pipefail
+target=${ANA_INSTALL_PATH:-/mnt/sysroot}
+/usr/local/bin/zenbook-install-to-disk "$target" 2>&1 | tee "$target/var/log/zenbook-a16-install.log"
+%end
+EOF
   mklive "$SQD" "fedora-glymur-kde-live"
 }
 

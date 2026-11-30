@@ -497,10 +497,17 @@ class InstallSafety(unittest.TestCase):
         (stage / 'fed_sqroot/usr/bin').mkdir(parents=True)
         (stage / 'fed_sqroot/stale-from-earlier-build').write_text('stale')
         extracted = self.shell('build-live-images.sh', stubs + '''
-            cp() { command cp -R "$2" "$3"; printf 'VERSION_ID=44\\n' > "$3/etc/os-release"; }
+            cp() {
+                command cp -R "$2" "$3"; printf 'VERSION_ID=44\\n' > "$3/etc/os-release"
+                mkdir -p "$3/usr/share/anaconda"; printf '# defaults\\n' > "$3/usr/share/anaconda/interactive-defaults.ks"
+            }
             build_fedora
         ''', stage)
         self.assertEqual(extracted.returncode, 0, extracted.stderr + extracted.stdout)
+        # Anaconda's modules read %post only from this kickstart; the A16 step runs on the target after install.
+        kickstart = (stage / 'fed_sqroot/usr/share/anaconda/interactive-defaults.ks').read_text()
+        self.assertEqual(kickstart.count('%post --nochroot --erroronfail'), 1)
+        self.assertIn('/usr/local/bin/zenbook-install-to-disk "$target"', kickstart)
         self.assertEqual((stage / 'fed_sqroot/etc/environment.d/90-zenbook-a16-live.conf').read_text(),
                          'QTWEBENGINE_CHROMIUM_FLAGS=--disable-gpu\n')
         self.assertIn('extracting Fedora-KDE-Desktop-Live-44-1.7.aarch64.iso', extracted.stdout)

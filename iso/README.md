@@ -84,6 +84,12 @@ installer bundle inside the live root filesystem, independent of the mounted ESP
    menu (Esc or F8), where it is listed as "Fedora (<disk model>)" or as a UEFI
    disk entry. Fedora KDE asks for the user account on this first boot.
 
+The Fedora live image runs step 3 automatically as a `%post` script in
+Anaconda's default kickstart (`/usr/share/anaconda/interactive-defaults.ks`)
+and saves its output to `/var/log/zenbook-a16-install.log` on the installed
+system; an error stops Anaconda with the message. The desktop launcher remains
+for a manual run.
+
 On Fedora, `zenbook-a16-support` hides distribution kernel updates (`kernel`,
 `kernel-core`, `kernel-modules*`, `kernel-uki-*`, `kernel-devel*`) from `dnf`
 and Discover with `/usr/share/dnf5/libdnf.conf.d/90-zenbook-a16.conf`, because
