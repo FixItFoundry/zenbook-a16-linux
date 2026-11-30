@@ -341,6 +341,14 @@ class GrubVerification(unittest.TestCase):
         self.assertEqual(boot.verify_grub_bls(self.root, self.release)["status"], "pass")
         self.assertEqual(boot.verify_grub_ubuntu(self.root, self.release)["status"], "pass")
 
+    def test_keys_after_a_blank_line_are_invisible_like_in_grub(self):
+        text = self.bls_text()
+        self.bls.write_text(text.replace(f"linux ", "grub_class fedora\n\nlinux ", 1))
+        with self.assertRaisesRegex(ValueError, "exactly one linux"):
+            boot.verify_grub_bls(self.root, self.release)
+        self.bls.write_text("# comment\n" + text)
+        self.assertEqual(boot.verify_grub_bls(self.root, self.release)["status"], "pass")
+
     def test_validate_kernel_cli_also_checks_requested_initramfs(self):
         arguments = ["verify-boot.py", "--validate-kernel", "--modules-dir", str(self.metadata.parent),
                      "--kernel-release", self.release, "--kernel-image", str(self.kernel),

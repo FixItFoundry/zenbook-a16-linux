@@ -137,7 +137,9 @@ def update_bls(root, release, extra=None):
             if len(option_lines) != 1 or len(kernels) != 1:
                 raise ValueError(f'ambiguous BLS entry: {entry}')
             boot_options = options(option_lines[0][8:], policy)
-            lines = [line for line in lines if not line.startswith(('linux ', 'initrd ', 'devicetree ', 'options '))]
+            # GRUB's blscfg stops reading an entry at its first line without a value, so drop blank lines.
+            lines = [line for line in lines
+                     if line.strip() and not line.startswith(('linux ', 'initrd ', 'devicetree ', 'options '))]
             lines += [f'linux {prefix}/vmlinuz-{release}', f'initrd {prefix}/initramfs-{release}.img',
                       f'devicetree {prefix}/dtbs/{release}/qcom/{DTB}', f'options {boot_options}']
             entry.write_text('\n'.join(lines) + '\n')

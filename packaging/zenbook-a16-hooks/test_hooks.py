@@ -56,6 +56,14 @@ class BootHooks(unittest.TestCase):
                         f'title Linux\nversion {self.release}\nlinux /vmlinuz-{self.release}\n'
                         f'initrd /initramfs-{self.release}.img\noptions root=UUID=root ro glymur_pci_skip=4\n'.encode())
 
+    def test_bls_rewrite_drops_blank_lines_grub_would_stop_at(self):
+        entry = self.put('boot/loader/entries/test.conf',
+                         f'title Linux\nversion {self.release}\nlinux /vmlinuz-{self.release}\n'
+                         f'initrd /initramfs-{self.release}.img\noptions root=UUID=root ro\n'
+                         'grub_users $grub_users\ngrub_class fedora\n\n'.encode())
+        artifacts.update_bls(self.root, self.release)
+        self.assertNotIn('', entry.read_text().splitlines())
+
     def test_bls_exact_pair_and_rescue_idempotent(self):
         entry = self.bls()
         artifacts.update_bls(self.root, self.release)

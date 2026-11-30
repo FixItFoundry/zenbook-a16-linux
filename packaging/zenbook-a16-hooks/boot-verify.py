@@ -379,9 +379,13 @@ def verify_grub_bls(root, release=None):
     for entry in entries:
         directives = {}
         for line in entry.read_text().splitlines():
+            if line.lstrip().startswith("#"):
+                continue
             words = shlex.split(line, comments=True)
-            if words:
-                directives.setdefault(words[0], []).append(words[1:])
+            # GRUB's blscfg stops at the first line without a key and value; later keys are invisible to it.
+            if len(words) < 2:
+                break
+            directives.setdefault(words[0], []).append(words[1:])
         if directives.get("version") == [[release]] or release in entry.stem:
             if directives.get("version") != [[release]]:
                 raise ValueError(f"BLS entry has missing or mismatched version: {entry}")
