@@ -1,11 +1,29 @@
-From 55704b5bd70b9e287eba76b10f0524f6296cf956 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Local Build <local-build@localhost>
 Date: Mon, 12 Oct 2026 19:44:05 -0400
 Subject: [PATCH] Integrate 16 private A16 review source fixes
 
+[jc: qcom.c: dropped the recovery-worker hunks of the retired LOCAL EXPERIMENT SoundWire code; the qcom_swrm_init() error check now targets the upstream probe]
+---
+ drivers/firmware/efi/vars.c               |   4 +-
+ drivers/gpu/drm/msm/adreno/a6xx_gmu.c     |  65 ++++++--
+ drivers/gpu/drm/msm/dp/dp_aux.c           |  26 +++-
+ drivers/net/wireless/ath/ath12k/mhi.c     |   1 +
+ drivers/pci/controller/dwc/pcie-qcom.c    |  16 +-
+ drivers/phy/qualcomm/phy-qcom-qmp-combo.c |   4 +-
+ drivers/power/supply/qcom_battmgr.c       |   6 +-
+ drivers/remoteproc/qcom_q6v5.c            |   4 +-
+ drivers/remoteproc/qcom_sysmon.c          |   2 +-
+ drivers/rtc/rtc-pm8xxx.c                  |   1 +
+ drivers/soc/qcom/rpmh-rsc.c               |  19 ++-
+ drivers/soundwire/amd_manager.c           |  13 +-
+ drivers/soundwire/bus.c                   |  23 ++-
+ drivers/soundwire/qcom.c                  | 181 ++++++++++++++++------
+ drivers/usb/core/message.c                |   3 +-
+ 15 files changed, 264 insertions(+), 104 deletions(-)
 
 diff --git a/drivers/firmware/efi/vars.c b/drivers/firmware/efi/vars.c
-index 3700e9869..f9c28fbdb 100644
+index 3700e9869767..f9c28fbdb26d 100644
 --- a/drivers/firmware/efi/vars.c
 +++ b/drivers/firmware/efi/vars.c
 @@ -143,7 +143,7 @@ int efivar_lock(void)
@@ -27,7 +45,7 @@ index 3700e9869..f9c28fbdb 100644
  		return -ENODEV;
  	}
 diff --git a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
-index bd0c07085..d0444f82c 100644
+index bd0c07085fff..d0444f82ccb1 100644
 --- a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
 +++ b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
 @@ -1642,12 +1642,17 @@ static int a6xx_gmu_rpmh_bw_votes_init(struct adreno_gpu *adreno_gpu,
@@ -170,7 +188,7 @@ index bd0c07085..d0444f82c 100644
  	/* Build the list of RPMh votes that we'll send to the GMU */
  	return a6xx_gmu_rpmh_votes_init(gmu);
 diff --git a/drivers/gpu/drm/msm/dp/dp_aux.c b/drivers/gpu/drm/msm/dp/dp_aux.c
-index 3825a2fb4..57b7b27f2 100644
+index 3825a2fb48e2..57b7b27f221d 100644
 --- a/drivers/gpu/drm/msm/dp/dp_aux.c
 +++ b/drivers/gpu/drm/msm/dp/dp_aux.c
 @@ -268,16 +268,17 @@ static void msm_dp_aux_update_offset_and_segment(struct msm_dp_aux_private *aux,
@@ -253,7 +271,7 @@ index 3825a2fb4..57b7b27f2 100644
  		if (aux->native) {
  			aux->retry_cnt++;
 diff --git a/drivers/net/wireless/ath/ath12k/mhi.c b/drivers/net/wireless/ath/ath12k/mhi.c
-index ee87f00bc..bb5e77a80 100644
+index ee87f00bc5de..bb5e77a8042f 100644
 --- a/drivers/net/wireless/ath/ath12k/mhi.c
 +++ b/drivers/net/wireless/ath/ath12k/mhi.c
 @@ -271,6 +271,7 @@ int ath12k_mhi_register(struct ath12k_pci *ab_pci)
@@ -265,10 +283,10 @@ index ee87f00bc..bb5e77a80 100644
  	ab_pci->mhi_ctrl = NULL;
  	return ret;
 diff --git a/drivers/pci/controller/dwc/pcie-qcom.c b/drivers/pci/controller/dwc/pcie-qcom.c
-index ee63a6ec9..b7189818d 100644
+index 7d72f119322f..fb3ffea208c9 100644
 --- a/drivers/pci/controller/dwc/pcie-qcom.c
 +++ b/drivers/pci/controller/dwc/pcie-qcom.c
-@@ -2411,7 +2411,7 @@ static int qcom_pcie_probe(struct platform_device *pdev)
+@@ -2452,7 +2452,7 @@ static int qcom_pcie_probe(struct platform_device *pdev)
  static int qcom_pcie_suspend_noirq(struct device *dev)
  {
  	struct qcom_pcie *pcie;
@@ -277,7 +295,7 @@ index ee63a6ec9..b7189818d 100644
  	const struct qcom_pcie_cfg *pcie_cfg = of_device_get_match_data(dev);
  
  	if (pcie_cfg && pcie_cfg->firmware_managed)
-@@ -2434,8 +2434,11 @@ static int qcom_pcie_suspend_noirq(struct device *dev)
+@@ -2475,8 +2475,11 @@ static int qcom_pcie_suspend_noirq(struct device *dev)
  		if (ret)
  			dev_err(dev, "Failed to disable CPU-PCIe interconnect path: %d\n", ret);
  
@@ -291,7 +309,7 @@ index ee63a6ec9..b7189818d 100644
  	} else {
  		/*
  		 * Set minimum bandwidth required to keep data path
-@@ -2463,8 +2466,11 @@ static int qcom_pcie_suspend_noirq(struct device *dev)
+@@ -2504,8 +2507,11 @@ static int qcom_pcie_suspend_noirq(struct device *dev)
  				dev_err(dev, "Failed to disable CPU-PCIe interconnect path: %d\n",
  					ret);
  
@@ -306,7 +324,7 @@ index ee63a6ec9..b7189818d 100644
  	}
  	return ret;
 diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-index 995f9981f..51b0cc099 100644
+index 995f9981fde4..51b0cc099c90 100644
 --- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 +++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 @@ -4773,10 +4773,11 @@ static int qmp_combo_typec_switch_set(struct typec_switch_dev *sw,
@@ -331,7 +349,7 @@ index 995f9981f..51b0cc099 100644
  	return 0;
  }
 diff --git a/drivers/power/supply/qcom_battmgr.c b/drivers/power/supply/qcom_battmgr.c
-index 7716eb9e1..0d38744ee 100644
+index 636d6f6acecc..24a922079fde 100644
 --- a/drivers/power/supply/qcom_battmgr.c
 +++ b/drivers/power/supply/qcom_battmgr.c
 @@ -704,7 +704,7 @@ static int qcom_battmgr_set_charge_start_threshold(struct qcom_battmgr *battmgr,
@@ -352,7 +370,7 @@ index 7716eb9e1..0d38744ee 100644
  }
  
  static int qcom_battmgr_charge_control_thresholds_init(struct qcom_battmgr *battmgr)
-@@ -1594,7 +1594,9 @@ static void qcom_battmgr_enable_worker(struct work_struct *work)
+@@ -1621,7 +1621,9 @@ static void qcom_battmgr_enable_worker(struct work_struct *work)
  	};
  	int ret;
  
@@ -363,7 +381,7 @@ index 7716eb9e1..0d38744ee 100644
  		dev_err(battmgr->dev, "failed to request power notifications\n");
  }
 diff --git a/drivers/remoteproc/qcom_q6v5.c b/drivers/remoteproc/qcom_q6v5.c
-index fe148b4b3..71b79ab82 100644
+index fe148b4b3775..71b79ab827e6 100644
 --- a/drivers/remoteproc/qcom_q6v5.c
 +++ b/drivers/remoteproc/qcom_q6v5.c
 @@ -372,9 +372,11 @@ int qcom_q6v5_init(struct qcom_q6v5 *q6v5, struct platform_device *pdev,
@@ -380,7 +398,7 @@ index fe148b4b3..71b79ab82 100644
  	return 0;
  }
 diff --git a/drivers/remoteproc/qcom_sysmon.c b/drivers/remoteproc/qcom_sysmon.c
-index 61e103832..1e6d6608b 100644
+index 61e1038328e8..1e6d6608bce3 100644
 --- a/drivers/remoteproc/qcom_sysmon.c
 +++ b/drivers/remoteproc/qcom_sysmon.c
 @@ -739,7 +739,7 @@ bool qcom_sysmon_shutdown_irq_state(struct qcom_sysmon *sysmon)
@@ -393,7 +411,7 @@ index 61e103832..1e6d6608b 100644
  
  	ret = irq_get_irqchip_state(sysmon->shutdown_irq,
 diff --git a/drivers/rtc/rtc-pm8xxx.c b/drivers/rtc/rtc-pm8xxx.c
-index e624f848c..3d2f64495 100644
+index e624f848c22b..3d2f644957c1 100644
 --- a/drivers/rtc/rtc-pm8xxx.c
 +++ b/drivers/rtc/rtc-pm8xxx.c
 @@ -587,6 +587,7 @@ static int pm8xxx_rtc_probe_offset(struct pm8xxx_rtc *rtc_dd)
@@ -405,7 +423,7 @@ index e624f848c..3d2f64495 100644
  
  	return pm8xxx_rtc_read_uefi_offset(rtc_dd);
 diff --git a/drivers/soc/qcom/rpmh-rsc.c b/drivers/soc/qcom/rpmh-rsc.c
-index d54894585..bc9b965cb 100644
+index d5489458546a..bc9b965cb033 100644
 --- a/drivers/soc/qcom/rpmh-rsc.c
 +++ b/drivers/soc/qcom/rpmh-rsc.c
 @@ -333,14 +333,15 @@ static struct tcs_group *get_tcs_for_msg(struct rsc_drv *drv,
@@ -461,7 +479,7 @@ index d54894585..bc9b965cb 100644
  			goto skip;
  
 diff --git a/drivers/soundwire/amd_manager.c b/drivers/soundwire/amd_manager.c
-index a3316efdf..980ad8aa8 100644
+index a3316efdf8ac..980ad8aa8ee9 100644
 --- a/drivers/soundwire/amd_manager.c
 +++ b/drivers/soundwire/amd_manager.c
 @@ -1196,7 +1196,7 @@ static int amd_sdw_clock_stop(struct amd_sdw_manager *amd_manager)
@@ -499,7 +517,7 @@ index a3316efdf..980ad8aa8 100644
  	return 0;
  }
 diff --git a/drivers/soundwire/bus.c b/drivers/soundwire/bus.c
-index 12087cbd8..17f38c891 100644
+index 12087cbd87b7..17f38c891b80 100644
 --- a/drivers/soundwire/bus.c
 +++ b/drivers/soundwire/bus.c
 @@ -1188,6 +1188,7 @@ int sdw_bus_exit_clk_stop(struct sdw_bus *bus)
@@ -567,38 +585,10 @@ index 12087cbd8..17f38c891 100644
  EXPORT_SYMBOL(sdw_bus_exit_clk_stop);
  
 diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
-index 4c747bf3b..ff84fb8e2 100644
+index 0ce8666e31db..7465db227472 100644
 --- a/drivers/soundwire/qcom.c
 +++ b/drivers/soundwire/qcom.c
-@@ -795,9 +795,13 @@ static void qcom_swrm_recover_work(struct work_struct *work)
- 
- 	/* A reset during an open stream drops its port routing. */
- 	reinit_completion(&ctrl->enumeration);
--	ctrl->reg_write(ctrl, SWRM_COMP_SW_RESET, 0x01);
-+	ret = ctrl->reg_write(ctrl, SWRM_COMP_SW_RESET, 0x01);
-+	if (ret)
-+		goto recovery_failed;
- 	usleep_range(2000, 2050);
--	qcom_swrm_init(ctrl);
-+	ret = qcom_swrm_init(ctrl);
-+	if (ret)
-+		goto recovery_failed;
- 	time_left = wait_for_completion_timeout(&ctrl->enumeration,
- 					     msecs_to_jiffies(TIMEOUT_MS));
- 	if (!time_left)
-@@ -816,6 +820,11 @@ static void qcom_swrm_recover_work(struct work_struct *work)
- 					      msecs_to_jiffies(TIMEOUT_MS)) > 0;
- 	}
- 
-+recovery_failed:
-+	if (ret) {
-+		dev_err(ctrl->dev, "deferred clash recovery: initialization failed: %d\n", ret);
-+		attached = false;
-+	}
- 	if (atomic_cmpxchg(&ctrl->recovery_pending, generation, 0) == generation)
- 		ctrl->recovery_failed = !attached;
- 
-@@ -989,16 +998,19 @@ static irqreturn_t qcom_swrm_irq_handler(int irq, void *dev_id)
+@@ -863,16 +863,19 @@ static irqreturn_t qcom_swrm_irq_handler(int irq, void *dev_id)
  	return ret;
  }
  
@@ -623,7 +613,7 @@ index 4c747bf3b..ff84fb8e2 100644
  
  		usleep_range(500, 510);
  	} while (retry--);
-@@ -1006,81 +1018,123 @@ static bool swrm_wait_for_frame_gen_enabled(struct qcom_swrm_ctrl *ctrl)
+@@ -880,81 +883,123 @@ static bool swrm_wait_for_frame_gen_enabled(struct qcom_swrm_ctrl *ctrl)
  	dev_err(ctrl->dev, "%s: link status not %s\n", __func__,
  		comp_sts & SWRM_FRM_GEN_ENABLED ? "connected" : "disconnected");
  
@@ -769,7 +759,7 @@ index 4c747bf3b..ff84fb8e2 100644
  
  	if (ctrl->version >= SWRM_VERSION_3_1_0)
  		ctrl->wr_fifo_depth = FIELD_GET(SWRM_V3_COMP_PARAMS_WR_FIFO_DEPTH, val);
-@@ -1921,7 +1975,9 @@ static int qcom_swrm_probe(struct platform_device *pdev)
+@@ -1698,7 +1743,9 @@ static int qcom_swrm_probe(struct platform_device *pdev)
  		goto err_clk;
  	}
  
@@ -777,10 +767,10 @@ index 4c747bf3b..ff84fb8e2 100644
 +	ret = qcom_swrm_init(ctrl);
 +	if (ret)
 +		goto err_master_add;
- 	if (!wait_event_timeout(ctrl->slaves_wait,
- 				qcom_swrm_all_slaves_online(ctrl),
- 				msecs_to_jiffies(TIMEOUT_MS))) {
-@@ -2004,6 +2060,7 @@ static void qcom_swrm_remove(struct platform_device *pdev)
+ 	wait_for_completion_timeout(&ctrl->enumeration,
+ 				    msecs_to_jiffies(TIMEOUT_MS));
+ 	ret = qcom_swrm_register_dais(ctrl);
+@@ -1748,6 +1795,7 @@ static void qcom_swrm_remove(struct platform_device *pdev)
  static int __maybe_unused swrm_runtime_resume(struct device *dev)
  {
  	struct qcom_swrm_ctrl *ctrl = dev_get_drvdata(dev);
@@ -788,7 +778,7 @@ index 4c747bf3b..ff84fb8e2 100644
  	int ret;
  
  	ret = clk_prepare_enable(ctrl->hclk);
-@@ -2011,61 +2068,98 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
+@@ -1755,61 +1803,98 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
  		return ret;
  
  	if (ctrl->wake_irq > 0) {
@@ -908,7 +898,7 @@ index 4c747bf3b..ff84fb8e2 100644
  
  static int __maybe_unused swrm_runtime_suspend(struct device *dev)
 diff --git a/drivers/usb/core/message.c b/drivers/usb/core/message.c
-index 75e2bfd74..e5d244053 100644
+index 276768f47558..14ad1c6a3c42 100644
 --- a/drivers/usb/core/message.c
 +++ b/drivers/usb/core/message.c
 @@ -1230,7 +1230,8 @@ int usb_get_status(struct usb_device *dev, int recip, int type, int target,
@@ -921,6 +911,3 @@ index 75e2bfd74..e5d244053 100644
  	}
  
  	kfree(status);
--- 
-2.56.0
-

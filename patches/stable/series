@@ -4,7 +4,6 @@
 0004-HID-asus-complete-the-feature-set-for-the-Zenbook-I2.patch
 0005-wifi-carry-proven-A16-QCC2072-baseline-into-audio-te.patch
 0007-ASoC-codecs-lpass-Make-sure-clk_init_data-is-fully-i.patch
-0009-LOCAL-EXPERIMENT-preserve-test4-SoundWire-compatibil.patch
 0011-ASoC-qdsp6-q6apm-fast-retry-APM_CMD_GET_SPF_STATE-to.patch
 0013-security-keys-trusted-keys-include-asn1_decoder.h-fo.patch
 0014-soundwire-qcom-cache-SCP_ADDRPAGE1-2-to-preserve-MBQ.patch
@@ -45,7 +44,6 @@
 0059-Integrate-16-private-A16-review-source-fixes.patch
 0061-Integrate-tested-A16-Bluetooth-DMA-SoundWire-and-DP-.patch
 0063-Release-GPI-caller-ring-only-on-failures-before-hard.patch
-0064-soundwire-qcom-allow-deferred-codec-probes.patch
 0065-clk-qcom-gcc-glymur-Use-PWRSTS_RET_ON-flag-for-USB-GDSCs.patch
 0066-phy-qualcomm-phy-qcom-eusb2-repeater-Fix-SMB-Power-leakage.patch
 0067-usb-typec-ucsi-ucsi_glink-Prevent-suspend-during-UCSI-notification.patch

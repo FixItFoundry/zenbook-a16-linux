@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Srinivas Kandagatla <srinivas.kandagatla@oss.qualcomm.com>
 Date: Sat, 19 Sep 2026 10:15:50 -0400
-Subject: [PATCH 16/24] soundwire: qcom: cache SCP_ADDRPAGE1/2 to preserve MBQ
+Subject: [PATCH] soundwire: qcom: cache SCP_ADDRPAGE1/2 to preserve MBQ
  atomicity
 
 qcom_swrm_xfer_msg() reprograms SCP_ADDRPAGE1/2 before every paged
@@ -25,15 +25,16 @@ Link: https://patch.msgid.link/20260902112838.1369446-1-srinivas.kandagatla@oss.
 Signed-off-by: Vinod Koul <vkoul@kernel.org>
 
 Backport of upstream commit eb9ea1a0fa28abe7a511cb67363a0cc835a02f04. Context adapted around local probe guard. Local recovery re-enumerates via qcom_swrm_set_slave_dev_num; reset/transfer concurrency remains experimental.
+[jc: rebased onto drivers/soundwire/qcom.c without the retired LOCAL EXPERIMENT SoundWire recovery code]
 ---
  drivers/soundwire/qcom.c | 38 ++++++++++++++++++++++++++++----------
  1 file changed, 28 insertions(+), 10 deletions(-)
 
 diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
-index fa2c3f18afc36e07580856b337c71a8cd69cc5c9..9d39f298e08fd820f5cc7bb6381acac48ea96bdd 100644
+index 55678a30cd4a..35ffffd541bd 100644
 --- a/drivers/soundwire/qcom.c
 +++ b/drivers/soundwire/qcom.c
-@@ -233,6 +233,9 @@ struct qcom_swrm_ctrl {
+@@ -221,6 +221,9 @@ struct qcom_swrm_ctrl {
  	u32 slave_status;
  	u32 wr_fifo_depth;
  	bool clock_stop_not_supported;
@@ -42,8 +43,8 @@ index fa2c3f18afc36e07580856b337c71a8cd69cc5c9..9d39f298e08fd820f5cc7bb6381acac4
 +	s16 page2_cache[SDW_MAX_DEVICES + 1];
  };
  
- /* Controller recovery must not overlap another controller's probe. */
-@@ -649,6 +652,10 @@ static void qcom_swrm_set_slave_dev_num(struct sdw_bus *bus,
+ struct qcom_swrm_data {
+@@ -630,6 +633,10 @@ static void qcom_swrm_set_slave_dev_num(struct sdw_bus *bus,
  		mutex_lock(&bus->bus_lock);
  		set_bit(devnum, bus->assigned);
  		mutex_unlock(&bus->bus_lock);
@@ -54,7 +55,7 @@ index fa2c3f18afc36e07580856b337c71a8cd69cc5c9..9d39f298e08fd820f5cc7bb6381acac4
  	}
  }
  
-@@ -1102,17 +1109,25 @@ static enum sdw_command_response qcom_swrm_xfer_msg(struct sdw_bus *bus,
+@@ -976,17 +983,25 @@ static enum sdw_command_response qcom_swrm_xfer_msg(struct sdw_bus *bus,
  	int ret, i, len;
  
  	if (msg->page) {
@@ -90,9 +91,9 @@ index fa2c3f18afc36e07580856b337c71a8cd69cc5c9..9d39f298e08fd820f5cc7bb6381acac4
  	}
  
  	if (msg->flags == SDW_MSG_FLAG_READ) {
-@@ -1764,6 +1779,9 @@ static int qcom_swrm_probe(struct platform_device *pdev)
+@@ -1561,6 +1576,9 @@ static int qcom_swrm_probe(struct platform_device *pdev)
+ 	if (!ctrl)
  		return -ENOMEM;
- 	guard(mutex)(&qcom_swrm_probe_recovery_lock);
  
 +	memset(ctrl->page1_cache, 0xff, sizeof(ctrl->page1_cache));
 +	memset(ctrl->page2_cache, 0xff, sizeof(ctrl->page2_cache));

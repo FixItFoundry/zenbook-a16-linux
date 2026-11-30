@@ -2,6 +2,13 @@
 
 Dated changes and corrections; [current status](docs/current-build.md) is recorded separately.
 
+## 2026-11-30 — Stable drops the SoundWire recovery experiment
+
+- [`patches/stable/`](patches/stable/README.md): 172 → **170 patches** (tree `0b17d8b9b3707524340fd1c01536a8db15c0e21d`).
+  - Retired `0009` (LOCAL EXPERIMENT `qcom.c` recovery, FIFO and boot-attach changes) and `0064`, which only relaxed `0009`'s boot-enumeration wait. A live A/B/A on package revision 15 (rebinding `soundwire-qcom` with and without it) showed no difference in probe, speaker-amp attach, stream starts, DMIC capture or 20 PCM close/reopen cycles.
+  - Adapted `0014`, `0028`, `0054`, `0058` and `0059`: their `qcom.c` hunks that only patched `0009` code are dropped and the rest are rebased onto upstream `qcom.c`. The tree differs from revision 15 only in `drivers/soundwire/qcom.c`.
+  - Not yet built as a package; cold-boot attach and `s2idle` resume still need a boot test.
+
 ## 2026-11-28 — Stable QCE v13 and dead-code drops; rc rebased to `next-20261127`
 
 - [`patches/stable/`](patches/stable/README.md): 185 → **172 patches** (tree `cff377d4de09f5acb809004b7b8fb710e9a0eaa5`).

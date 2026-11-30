@@ -12,7 +12,7 @@ Active kernel build recipes are organized into two maintained tracks (`stable` a
 ## Replay and Build Commands
 
 ```sh
-# Stable track (Linux 7.3.6, 172 patches):
+# Stable track (Linux 7.3.6, 170 patches):
 python3 kernel/stable/replay.py /path/to/linux
 JOBS=4 PACKAGE_REVISION=14 ./kernel/stable/build.sh /path/to/linux /path/to/stable-output
 

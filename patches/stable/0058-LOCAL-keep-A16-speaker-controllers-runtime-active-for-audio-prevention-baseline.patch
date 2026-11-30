@@ -1,9 +1,9 @@
-From fe4d23e5e9fa5560806859d9a63d6495fe3efd50 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Jesse Casco <jesse.casco@gmail.com>
 Date: Mon, 12 Oct 2026 09:14:36 -0400
-Subject: [PATCH] LOCAL: keep A16 speaker controllers runtime active for audio
- prevention baseline
+Subject: [PATCH] LOCAL: keep A16 speaker controllers runtime active for audio prevention baseline
 
+[jc: rebased onto drivers/soundwire/qcom.c without the retired LOCAL EXPERIMENT SoundWire recovery code]
 ---
  .../devicetree/bindings/soundwire/qcom,soundwire.yaml      | 7 +++++++
  .../boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts     | 6 ++++++
@@ -11,7 +11,7 @@ Subject: [PATCH] LOCAL: keep A16 speaker controllers runtime active for audio
  3 files changed, 19 insertions(+)
 
 diff --git a/Documentation/devicetree/bindings/soundwire/qcom,soundwire.yaml b/Documentation/devicetree/bindings/soundwire/qcom,soundwire.yaml
-index 8e6973fa2..fbeb4a4db 100644
+index 8e6973fa229c..fbeb4a4db1e5 100644
 --- a/Documentation/devicetree/bindings/soundwire/qcom,soundwire.yaml
 +++ b/Documentation/devicetree/bindings/soundwire/qcom,soundwire.yaml
 @@ -72,6 +72,13 @@ properties:
@@ -29,10 +29,10 @@ index 8e6973fa2..fbeb4a4db 100644
      $ref: /schemas/types.yaml#/definitions/uint32
      description: count of data in ports
 diff --git a/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts b/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
-index 7fe60627b..254d95ade 100644
+index a635cd8de5d3..cf8f102f87aa 100644
 --- a/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
 +++ b/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
-@@ -1017,6 +1017,9 @@ &smb2370_k_e2_eusb2_repeater {
+@@ -991,6 +991,9 @@ &smb2370_k_e2_eusb2_repeater {
  &swr0 {
  	status = "okay";
  
@@ -42,7 +42,7 @@ index 7fe60627b..254d95ade 100644
  	/* WSA8845, left woofer */
  	left_woofer: speaker@0,0 {
  		compatible = "sdw20217020400";
-@@ -1045,6 +1048,9 @@ left_tweeter: speaker@0,1 {
+@@ -1019,6 +1022,9 @@ left_tweeter: speaker@0,1 {
  &swr3 {
  	status = "okay";
  
@@ -53,10 +53,10 @@ index 7fe60627b..254d95ade 100644
  	right_woofer: speaker@0,0 {
  		compatible = "sdw20217020400";
 diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
-index c375df383..4c747bf3b 100644
+index cdbdec21fc32..0ce8666e31db 100644
 --- a/drivers/soundwire/qcom.c
 +++ b/drivers/soundwire/qcom.c
-@@ -1960,6 +1960,12 @@ static int qcom_swrm_probe(struct platform_device *pdev)
+@@ -1714,6 +1714,12 @@ static int qcom_swrm_probe(struct platform_device *pdev)
  	pm_runtime_mark_last_busy(dev);
  	pm_runtime_set_active(dev);
  	pm_runtime_enable(dev);
@@ -66,6 +66,6 @@ index c375df383..4c747bf3b 100644
 +		pm_runtime_forbid(dev);
 +		dev_info(dev, "runtime autosuspend disabled for audio prevention trial\n");
 +	}
- 	WRITE_ONCE(ctrl->recovery_ready, true);
- 	if (atomic_read(&ctrl->recovery_pending))
- 		schedule_work(&ctrl->recovery_work);
+ 
+ #ifdef CONFIG_DEBUG_FS
+ 	ctrl->debugfs = debugfs_create_dir("qualcomm-sdw", ctrl->bus.debugfs);

@@ -1,22 +1,22 @@
-From 6824ddb0c16324cfab5188484fe2760711768ef3 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Codex <codex@local>
 Date: Wed, 7 Oct 2026 17:12:27 -0400
-Subject: [PATCH] Repair GMU lifetime, SoundWire PM, I2C DMA accounting and
- failed vote propagation
+Subject: [PATCH] Repair GMU lifetime, SoundWire PM, I2C DMA accounting and failed vote propagation
 
+[jc: qcom.c: restore the clash interrupt unconditionally; the recovery_pending guard belonged to the retired LOCAL EXPERIMENT SoundWire recovery code]
 ---
- drivers/gpu/drm/msm/adreno/a6xx_gmu.c     | 132 ++++++++++++++++++++++--------
- drivers/gpu/drm/msm/dp/dp_ctrl.c          |  36 +++++---
- drivers/i2c/busses/i2c-qcom-geni.c        |  67 ++++++++-------
+ drivers/gpu/drm/msm/adreno/a6xx_gmu.c     | 132 ++++++++++++++++------
+ drivers/gpu/drm/msm/dp/dp_ctrl.c          |  36 +++---
+ drivers/i2c/busses/i2c-qcom-geni.c        |  67 ++++++-----
  drivers/net/wireless/ath/ath12k/core.c    |   2 -
- drivers/net/wireless/ath/ath12k/debugfs.c |  17 ++--
+ drivers/net/wireless/ath/ath12k/debugfs.c |  17 ++-
  drivers/net/wireless/ath/ath12k/debugfs.h |   4 -
  drivers/soc/qcom/rpmh.c                   |   2 +-
- drivers/soundwire/qcom.c                  |  27 ++++--
- 8 files changed, 186 insertions(+), 101 deletions(-)
+ drivers/soundwire/qcom.c                  |  26 ++++-
+ 8 files changed, 185 insertions(+), 101 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
-index 92d1e01a4c..c229a26057 100644
+index 92d1e01a4cda..c229a26057e4 100644
 --- a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
 +++ b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
 @@ -1545,6 +1545,7 @@ static int a6xx_gmu_memory_alloc(struct a6xx_gmu *gmu, struct a6xx_gmu_bo *bo,
@@ -368,7 +368,7 @@ index 92d1e01a4c..c229a26057 100644
  	/* Drop reference taken in of_find_device_by_node */
  	put_device(gmu->dev);
 diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
-index 6d1f4bf671..fe687e768d 100644
+index 6d1f4bf671dc..fe687e768df1 100644
 --- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
 +++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
 @@ -183,8 +183,8 @@ static int msm_dp_aux_link_configure(struct drm_dp_aux *aux,
@@ -473,7 +473,7 @@ index 6d1f4bf671..fe687e768d 100644
  
  	for (i = ctrl->link->lttpr_count - 1; i >= 0; i--) {
 diff --git a/drivers/i2c/busses/i2c-qcom-geni.c b/drivers/i2c/busses/i2c-qcom-geni.c
-index c4c6202ff1..75387f7e0e 100644
+index c4c6202ff15a..75387f7e0eaa 100644
 --- a/drivers/i2c/busses/i2c-qcom-geni.c
 +++ b/drivers/i2c/busses/i2c-qcom-geni.c
 @@ -346,7 +346,7 @@ static irqreturn_t geni_i2c_irq(int irq, void *dev)
@@ -638,10 +638,10 @@ index c4c6202ff1..75387f7e0e 100644
  }
  
 diff --git a/drivers/net/wireless/ath/ath12k/core.c b/drivers/net/wireless/ath/ath12k/core.c
-index b0107cde99..58b21c74be 100644
+index c6af10e54c3f..de5aa40d19cb 100644
 --- a/drivers/net/wireless/ath/ath12k/core.c
 +++ b/drivers/net/wireless/ath/ath12k/core.c
-@@ -847,8 +847,6 @@ static int ath12k_core_pdev_create(struct ath12k_base *ab)
+@@ -849,8 +849,6 @@ static int ath12k_core_pdev_create(struct ath12k_base *ab)
  		goto err_dp_pdev_free;
  	}
  
@@ -651,7 +651,7 @@ index b0107cde99..58b21c74be 100644
  
  err_dp_pdev_free:
 diff --git a/drivers/net/wireless/ath/ath12k/debugfs.c b/drivers/net/wireless/ath/ath12k/debugfs.c
-index d54995b7ad..1bbcc20b6f 100644
+index d54995b7adb2..1bbcc20b6fd0 100644
 --- a/drivers/net/wireless/ath/ath12k/debugfs.c
 +++ b/drivers/net/wireless/ath/ath12k/debugfs.c
 @@ -1222,15 +1222,6 @@ static const struct file_operations fops_device_dp_stats = {
@@ -686,7 +686,7 @@ index d54995b7ad..1bbcc20b6f 100644
  		dput(debugfs_ath12k);
  }
 diff --git a/drivers/net/wireless/ath/ath12k/debugfs.h b/drivers/net/wireless/ath/ath12k/debugfs.h
-index f5dbca1b8d..f0002d4134 100644
+index f5dbca1b8d75..f0002d41347d 100644
 --- a/drivers/net/wireless/ath/ath12k/debugfs.h
 +++ b/drivers/net/wireless/ath/ath12k/debugfs.h
 @@ -14,7 +14,6 @@ void ath12k_debugfs_register(struct ath12k *ar);
@@ -708,7 +708,7 @@ index f5dbca1b8d..f0002d4134 100644
  
  #endif /* _ATH12K_DEBUGFS_H_ */
 diff --git a/drivers/soc/qcom/rpmh.c b/drivers/soc/qcom/rpmh.c
-index 3a1e44276e..96391f408a 100644
+index 3a1e44276e1a..96391f408a6c 100644
 --- a/drivers/soc/qcom/rpmh.c
 +++ b/drivers/soc/qcom/rpmh.c
 @@ -364,7 +364,7 @@ static int flush_batch(struct rpmh_ctrlr *ctrlr)
@@ -721,10 +721,10 @@ index 3a1e44276e..96391f408a 100644
  	}
  
 diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
-index 5f4f4fca2c..c375df3839 100644
+index 35ffffd541bd..cdbdec21fc32 100644
 --- a/drivers/soundwire/qcom.c
 +++ b/drivers/soundwire/qcom.c
-@@ -1842,7 +1842,9 @@ static int qcom_swrm_probe(struct platform_device *pdev)
+@@ -1623,7 +1623,9 @@ static int qcom_swrm_probe(struct platform_device *pdev)
  		goto err_init;
  	}
  
@@ -735,7 +735,7 @@ index 5f4f4fca2c..c375df3839 100644
  
  	ctrl->dev = dev;
  	dev_set_drvdata(&pdev->dev, ctrl);
-@@ -1998,13 +2000,15 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
+@@ -1742,13 +1744,15 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
  	struct qcom_swrm_ctrl *ctrl = dev_get_drvdata(dev);
  	int ret;
  
@@ -753,7 +753,7 @@ index 5f4f4fca2c..c375df3839 100644
  	if (ctrl->clock_stop_not_supported) {
  		reinit_completion(&ctrl->enumeration);
  		ctrl->reg_write(ctrl, SWRM_COMP_SW_RESET, 0x01);
-@@ -2061,6 +2065,7 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
+@@ -1805,6 +1809,7 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
  static int __maybe_unused swrm_runtime_suspend(struct device *dev)
  {
  	struct qcom_swrm_ctrl *ctrl = dev_get_drvdata(dev);
@@ -761,7 +761,7 @@ index 5f4f4fca2c..c375df3839 100644
  	int ret;
  
  	swrm_wait_for_wr_fifo_done(ctrl);
-@@ -2077,13 +2082,13 @@ static int __maybe_unused swrm_runtime_suspend(struct device *dev)
+@@ -1821,13 +1826,13 @@ static int __maybe_unused swrm_runtime_suspend(struct device *dev)
  		ret = sdw_bus_prep_clk_stop(&ctrl->bus);
  		if (ret < 0 && ret != -ENODATA) {
  			dev_err(dev, "prepare clock stop failed %d", ret);
@@ -777,15 +777,14 @@ index 5f4f4fca2c..c375df3839 100644
  		}
  	}
  
-@@ -2097,6 +2102,18 @@ static int __maybe_unused swrm_runtime_suspend(struct device *dev)
+@@ -1841,6 +1846,17 @@ static int __maybe_unused swrm_runtime_suspend(struct device *dev)
  	}
  
  	return 0;
 +
 +restore_intr_mask:
 +	/* Preserve the IRQ policy when runtime PM rejects the suspend. */
-+	if (!atomic_read(&ctrl->recovery_pending))
-+		ctrl->intr_mask |= intr_mask & SWRM_INTERRUPT_STATUS_MASTER_CLASH_DET;
++	ctrl->intr_mask |= intr_mask & SWRM_INTERRUPT_STATUS_MASTER_CLASH_DET;
 +	if (ctrl->version < SWRM_VERSION_2_0_0)
 +		ctrl->reg_write(ctrl,
 +				ctrl->reg_layout[SWRM_REG_INTERRUPT_MASK_ADDR],

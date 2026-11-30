@@ -1,4 +1,4 @@
-5a966f06867fb64b5f2981fbaff7efae01451abb400aad246b72f9163a220b9c  kernel/stable/build.json
+215862016fdd69b94fb4e5b1b7c04be3400bad82d9b6a4b3c75bb27e8e630144  kernel/stable/build.json
 34a90747b0afe950f8e86b4507b14ec5a65ac1dc82a32e988456c1cc0abf5ad7  kernel/stable/build.sh
 819328f6cdbbb5e1da3ba7a39ede42f547b258dfd646f77780902d743092a600  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -8,10 +8,9 @@
 a6efc8eea36f757b2f0acab4081ea73a5851fb3ac507ff2b803e72fdfdbbba03  patches/stable/0004-HID-asus-complete-the-feature-set-for-the-Zenbook-I2.patch
 f5c20707de4b00f96a9a5dfd1bda4b5a3f572056723b8ad26b8061519244c7e4  patches/stable/0005-wifi-carry-proven-A16-QCC2072-baseline-into-audio-te.patch
 ecf982d6cbf28d9fbc97e58c19f16429b133f4194838fa71a38f6153bd003f98  patches/stable/0007-ASoC-codecs-lpass-Make-sure-clk_init_data-is-fully-i.patch
-8079431e50156299d0286bbbf07df0cf7bdca4bceeaad824a93fe191e96cc24f  patches/stable/0009-LOCAL-EXPERIMENT-preserve-test4-SoundWire-compatibil.patch
 1a4d29824dc0b5d60c5100d18150ee976f6ec0b957f5cdef932d461c104449e1  patches/stable/0011-ASoC-qdsp6-q6apm-fast-retry-APM_CMD_GET_SPF_STATE-to.patch
 2ec163060a049bd89410bb2280df67f5356e2fec7533dcde18f6e29ff61617f7  patches/stable/0013-security-keys-trusted-keys-include-asn1_decoder.h-fo.patch
-a5bc0d82c727cf4fa5aed7fde5b96aee173e6f8e0bbecb239b57f817f9fb45ef  patches/stable/0014-soundwire-qcom-cache-SCP_ADDRPAGE1-2-to-preserve-MBQ.patch
+7feed71582e09bd0f619f7815b2c29d6a998cc64fe42c361c71b19b0d8e339af  patches/stable/0014-soundwire-qcom-cache-SCP_ADDRPAGE1-2-to-preserve-MBQ.patch
 4e6064c180812474a9188945e4d05efffc3d1a0aa0e33b43241a93e12f2268d3  patches/stable/0016-LOCAL-COMPAT-A16-Wi-Fi-and-Bluetooth-power-sequencin.patch
 f84d238285264ff79a882337c7379ab1485ad97116113bfb0f1967648da28e29  patches/stable/0017-LOCAL-COMPAT-A16-display-supply-compatibility.patch
 d587d6685c3bda85ad3e41a11d0201ba12cce65ca8f0d74eb1b36e778eac280a  patches/stable/0019-LOCAL-COMPAT-A16-USB-host-and-HDMI-clock-compatibili.patch
@@ -23,7 +22,7 @@ da3ec8a69af639f19bd0462d2f733ee0e0ce7ee4cefa78e6bbe7c86e1a9c082c  patches/stable
 bd7d1a4cf11c24d643298f1c189b1decbfda32e20b504f74ace811bde3422bb5  patches/stable/0025-arm64-dts-qcom-glymur-zenbook-a16-Add-Embedded-Contr.patch
 f544c66294c0eb08cbe749e6bee5038f38bf49bfd8f779c2c9442db84044b675  patches/stable/0026-LOCAL-keep-HID-ownership-of-Zenbook-keyboard-backlig.patch
 834be2ee2585421026c8256eb4a48ed0447d20226a19d4fae0bf2aa7303158e3  patches/stable/0027-regulator-qcom-rpmh-add-PMH0104-camera-LDOs.patch
-1ad203f1b1046821734e5831494ebcbeb7429a2007f470fd5405ec2ba24f302f  patches/stable/0028-Snapshot-RC5-source-only-build-push-for-Windows-WSL-continuation.patch
+fb62a15f0e401dbae89329001c7fd731ddd5de4e790f140311d067b06a2e2949  patches/stable/0028-Snapshot-RC5-source-only-build-push-for-Windows-WSL-continuation.patch
 1fb925d9af50d89b454c8f1752bc6d720017b1d9b67e95b43e261baffb0f44b4  patches/stable/0034-wifi-ath12k-use-per-radio-ab-in-ath12k_mac_hw_register.patch
 c33cfe5dac5b2f756426fcdf640966736a2e411462da28888b1d82d2137f678a  patches/stable/0035-wifi-ath12k-protect-new_alpha2-access-with-base_lock.patch
 7d01881e5a56000f31c88d8c04f08c69f15c4c936bb2a476f099d9b42df958c7  patches/stable/0036-wifi-ath12k-skip-setting-country-code-during-registration-when-unchanged.patch
@@ -41,15 +40,14 @@ c707f003178f34ad725498266a4bc743b632826d20c897a2618607e7f6e07a43  patches/stable
 ecfe1156567f4886af72a7fd7c806f968a342a765414daa269e9af4ddced657a  patches/stable/0051-Align-bounded-TCS-wait-continuation.patch
 8998f045da7b0fb4a3b9457888b71b835a8c3ea0eb7f601c741264620b46189d  patches/stable/0052-Stop-GMU-resume-before-MMIO-when-runtime-power-fails.patch
 177ab08b96757b71f3836a836aae6995ef6ab02c405bb06b9331d5f0455b32d8  patches/stable/0053-Add-opt-in-BIOS-312-EC-fan-profile-selection-for-A16.patch
-96ae3bd4f7bbd4b62a8ecf7b88bfee5be61e4b79f04619a33e6257c5f02cc361  patches/stable/0054-Repair-GMU-lifetime-SoundWire-PM-I2C-DMA-accounting-and-failed-vote-propagation.patch
+7b1821ba5e7ae76002df76e09437cfe0cc13ea9238df32db03f805090a1d635d  patches/stable/0054-Repair-GMU-lifetime-SoundWire-PM-I2C-DMA-accounting-and-failed-vote-propagation.patch
 c6ff4e23a19a52f55d1423dbfeb61f94dbb0bdf1372775b63ac5f7d00d8eae41  patches/stable/0055-Reset-successful-DP-configuration-byte-count-before-repeater-training.patch
 282a720f77195bac4094f23b4a05ab926dc40d2f833190169a58ecb85e009e5e  patches/stable/0056-Keep-pending-I2C-mappings-owned-until-completion-or-termination.patch
 cb3b1166a78cf9a15775e2d7db8d61a0f70fa9cc19f7ada9ac10caca6e624da1  patches/stable/0057-dmaengine-qcom-gpi-retire-linked-I2C-command-descriptors.patch
-b533cecbc0844e967ad3dc81aa93ef708a418e6b1e461a73d482fc248af9a405  patches/stable/0058-LOCAL-keep-A16-speaker-controllers-runtime-active-for-audio-prevention-baseline.patch
-3d9bf372b9eeda04613e73c09c77dd4d29938eeb75101cad9fa017a39e4f8cd8  patches/stable/0059-Integrate-16-private-A16-review-source-fixes.patch
+dc784237a4cb8a1cd007974c7d6878700ced31425a07f5a478c553b2d9c965b0  patches/stable/0058-LOCAL-keep-A16-speaker-controllers-runtime-active-for-audio-prevention-baseline.patch
+9c8219da55b5963ae36d0af42a495ef08b517be8dbab288cb0281123df898bbc  patches/stable/0059-Integrate-16-private-A16-review-source-fixes.patch
 28a974253c415d1fe88965fadef8bb888827ff6a092d1177ddb2140e944772df  patches/stable/0061-Integrate-tested-A16-Bluetooth-DMA-SoundWire-and-DP-.patch
 c222ae2004ded4e0e1d74d9067764a5d71cffa88fc9145178cc98dfeaf90f95c  patches/stable/0063-Release-GPI-caller-ring-only-on-failures-before-hard.patch
-58f11c30904e98408abf81bca301b9c32c746b4d7906f3cab3f1c5c2fa240a70  patches/stable/0064-soundwire-qcom-allow-deferred-codec-probes.patch
 3c3e651b6fe43ce0bafb954e3f2f0ae34ecb134bb260fc5efa9743745ceff001  patches/stable/0065-clk-qcom-gcc-glymur-Use-PWRSTS_RET_ON-flag-for-USB-GDSCs.patch
 409fa7ec2ee5bdfaf8630e06d113d41e36323bd44f4d8a3aeb746653b4fc78ef  patches/stable/0066-phy-qualcomm-phy-qcom-eusb2-repeater-Fix-SMB-Power-leakage.patch
 e4a89a886ee76267f1078c7cb88350a5df1ec5240ef33f2b8cab0b6c2537085a  patches/stable/0067-usb-typec-ucsi-ucsi_glink-Prevent-suspend-during-UCSI-notification.patch
@@ -174,5 +172,5 @@ e5a7540fae5fd1af16dba9a8cf2d9f8e72adecf6702a64c7a363260c67dcd49b  patches/stable
 e91f427f41b75ae84fb9b4038ec6f117842821512964510095c2b1edf3571444  patches/stable/0214-crypto-qce-Only-register-algos-if-the-user-really-wa.patch
 a97c15c1f6ba4c8d7e8cb305dcd2da8b27a95f56aa3734a3941d036374934176  patches/stable/0215-Revert-crypto-qce-Mark-QCE-as-BROKEN.patch
 9a9459e0ead4620eddc20f8708e5b82101c83fef45df76296d0c776d740c34d1  patches/stable/0216-crypto-qce-split-the-crypto-driver-into-core-and-cry.patch
-0f0f7ef88ff3966d60939f212a71f41c15a55997c9fad52603d7c9f3dbce48b5  patches/stable/port-map.json
-47d785becbe4a7ccf905c8ab179443f956ea38033f4e42b2ff508188090cc23a  patches/stable/series
+55cb949a481c5c34b2dafd9ec959a347dc84ec7b0c0528a00bae334f8d4675b9  patches/stable/port-map.json
+10d9ea6c9ee5361dee9aff62a5f05fbc86e6d9b7e2a43644d6b9980bf143a70f  patches/stable/series

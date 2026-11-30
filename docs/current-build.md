@@ -47,11 +47,12 @@ Live verification of `pkg14` on boot `9f167dd9` (`tainted=0`, `failed_units=0`,
 |---|---:|---|---|---|
 | stable (`pkg15`) | 172 | `cff377d4de09f5acb809004b7b8fb710e9a0eaa5` | `7.3.6-ZenbookA16-20261129-final1-a16pkg15+` | **Promoted default (`fedora`)** 2026-11-30, boot `4fc3a319`; also verified by an unattended Fedora 45 Live install (boot `bd37e94e`) |
 | stable (`pkg14`) | 183 | `a25b51b1ceda63f568d36f0dd4847c0787dfcfaa` | `7.3.6-ZenbookA16-20261022-final1-a16pkg14+` | Fallback (`fedora-pkg14`), verified on boot `9f167dd9` |
+| stable (queue) | 170 | `0b17d8b9b3707524340fd1c01536a8db15c0e21d` | — | `0009`/`0064` retired after a live A/B/A; not yet built |
 | rc | 133 | `d7d5efecc1c385c1dd09acbb51c8dee9f23a7121` | `7.4.0-rc4-next-20261127-zenbook-a16+` | Built from the worktree and booted once (boot `27c9339f`); not packaged |
 
 ## Queues — 2026-11-28
 
-- **stable, 172 patches:** QCE v13 (`0214`–`0216`) replaces the QCE disable (`0213`), and 13 patches whose code never ran on the A16 are dropped (SCMI `memlat`, the QTEE/TEE-EFI/TPM stack, the Glymur LPASS clock controller, CRD thermal zones, an unused hibernation fragment); `0182` keeps only the SPEL node. See [`kernel/stable`](../kernel/stable/README.md#qce-core-split-and-dead-code-drops-november-28).
+- **stable, 170 patches:** revision 15's queue without `0009`/`0064` (SoundWire recovery experiment). Revision 15 (172 patches): QCE v13 (`0214`–`0216`) replaces the QCE disable (`0213`), and 13 patches whose code never ran on the A16 are dropped (SCMI `memlat`, the QTEE/TEE-EFI/TPM stack, the Glymur LPASS clock controller, CRD thermal zones, an unused hibernation fragment); `0182` keeps only the SPEL node. See [`kernel/stable`](../kernel/stable/README.md#qce-core-split-and-dead-code-drops-november-28).
 - **rc, 133 patches on `next-20261127`:** the same shape as stable, with 43 patches dropped as merged and GMU `sync_state` v2 in place of v1. See [`kernel/rc`](../kernel/rc/README.md).
 - `memlat` was never active on the promoted `pkg14` boot either: the earlier `memlat` results below came from loading the modules by hand.
 

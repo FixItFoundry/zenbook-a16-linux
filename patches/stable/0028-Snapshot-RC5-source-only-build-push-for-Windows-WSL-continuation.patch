@@ -1,40 +1,41 @@
-From 9fda9db11b16789febc8f7e0694f9fc8c7d2a107 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Zenbook checkpoint <checkpoint@localhost>
 Date: Tue, 6 Oct 2026 10:40:44 -0400
-Subject: [PATCH] Snapshot RC5 source-only build push for Windows WSL
- continuation
+Subject: [PATCH] Snapshot RC5 source-only build push for Windows WSL continuation
 
+[jc: dropped the drivers/soundwire/qcom.c hunks, which only patched the retired LOCAL EXPERIMENT SoundWire recovery code]
 ---
- .../bindings/media/qcom,glymur-camss.yaml          | 300 +++++++++++++
- .../bindings/phy/qcom,x1e80100-csi2-phy.yaml       | 213 ++++++++++
- MAINTAINERS                                        |  10 +
- arch/arm64/boot/dts/qcom/glymur.dtsi               |  10 +
- drivers/gpu/drm/msm/dp/dp_ctrl.c                   |   3 +
- drivers/gpu/drm/msm/dp/dp_debug.c                  |   1 +
- drivers/gpu/drm/msm/dp/dp_display.c                |   5 +-
- drivers/i2c/busses/Kconfig                         |   1 +
- drivers/i2c/busses/i2c-qcom-cci.c                  | 332 +++++++++------
- drivers/media/i2c/ov02c10.c                        |   4 +-
- drivers/media/platform/qcom/camss/Kconfig          |   2 +
- drivers/media/platform/qcom/camss/camss-csiphy.c   | 200 ++++++++-
- drivers/media/platform/qcom/camss/camss-csiphy.h   |  12 +-
- drivers/media/platform/qcom/camss/camss.c          | 137 ++++--
- drivers/media/platform/qcom/camss/camss.h          |   1 +
- drivers/phy/phy-core.c                             | 166 ++++++--
- drivers/phy/qualcomm/Kconfig                       |  15 +
- drivers/phy/qualcomm/Makefile                      |   5 +
- drivers/phy/qualcomm/phy-qcom-mipi-csi2-3ph-dphy.c | 385 +++++++++++++++++
- drivers/phy/qualcomm/phy-qcom-mipi-csi2-core.c     | 463 +++++++++++++++++++++
- drivers/phy/qualcomm/phy-qcom-mipi-csi2.h          |  97 +++++
- drivers/phy/qualcomm/phy-qcom-qmp-combo.c          |  12 +-
- drivers/soundwire/qcom.c                           |  16 +
- include/linux/phy/phy.h                            |  13 +
- include/linux/property.h                           |   5 +
- 25 files changed, 2177 insertions(+), 231 deletions(-)
+ .../bindings/media/qcom,glymur-camss.yaml     | 300 ++++++++++++
+ .../bindings/phy/qcom,x1e80100-csi2-phy.yaml  | 213 ++++++++
+ MAINTAINERS                                   |  10 +
+ drivers/gpu/drm/msm/dp/dp_display.c           |   5 +-
+ drivers/i2c/busses/Kconfig                    |   1 +
+ drivers/i2c/busses/i2c-qcom-cci.c             | 332 +++++++------
+ drivers/media/i2c/ov02c10.c                   |   4 +-
+ drivers/media/platform/qcom/camss/Kconfig     |   2 +
+ .../media/platform/qcom/camss/camss-csiphy.c  | 200 +++++++-
+ .../media/platform/qcom/camss/camss-csiphy.h  |  12 +-
+ drivers/media/platform/qcom/camss/camss.c     | 137 +++++-
+ drivers/media/platform/qcom/camss/camss.h     |   1 +
+ drivers/phy/phy-core.c                        | 123 ++++-
+ drivers/phy/qualcomm/Kconfig                  |  15 +
+ drivers/phy/qualcomm/Makefile                 |   5 +
+ .../qualcomm/phy-qcom-mipi-csi2-3ph-dphy.c    | 385 +++++++++++++++
+ .../phy/qualcomm/phy-qcom-mipi-csi2-core.c    | 463 ++++++++++++++++++
+ drivers/phy/qualcomm/phy-qcom-mipi-csi2.h     |  97 ++++
+ drivers/phy/qualcomm/phy-qcom-qmp-combo.c     |  12 +-
+ include/linux/phy/phy.h                       |  13 +
+ include/linux/property.h                      |   5 +
+ 21 files changed, 2118 insertions(+), 217 deletions(-)
+ create mode 100644 Documentation/devicetree/bindings/media/qcom,glymur-camss.yaml
+ create mode 100644 Documentation/devicetree/bindings/phy/qcom,x1e80100-csi2-phy.yaml
+ create mode 100644 drivers/phy/qualcomm/phy-qcom-mipi-csi2-3ph-dphy.c
+ create mode 100644 drivers/phy/qualcomm/phy-qcom-mipi-csi2-core.c
+ create mode 100644 drivers/phy/qualcomm/phy-qcom-mipi-csi2.h
 
 diff --git a/Documentation/devicetree/bindings/media/qcom,glymur-camss.yaml b/Documentation/devicetree/bindings/media/qcom,glymur-camss.yaml
 new file mode 100644
-index 000000000..a0b77edc2
+index 000000000000..a0b77edc2123
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/media/qcom,glymur-camss.yaml
 @@ -0,0 +1,300 @@
@@ -340,7 +341,7 @@ index 000000000..a0b77edc2
 +    };
 diff --git a/Documentation/devicetree/bindings/phy/qcom,x1e80100-csi2-phy.yaml b/Documentation/devicetree/bindings/phy/qcom,x1e80100-csi2-phy.yaml
 new file mode 100644
-index 000000000..1f1e2a499
+index 000000000000..1f1e2a4993b2
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/phy/qcom,x1e80100-csi2-phy.yaml
 @@ -0,0 +1,213 @@
@@ -558,7 +559,7 @@ index 000000000..1f1e2a499
 +        };
 +    };
 diff --git a/MAINTAINERS b/MAINTAINERS
-index 782389bd5..663be6c55 100644
+index 782389bd5cd3..663be6c55dcd 100644
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -22553,6 +22553,16 @@ S:	Maintained
@@ -579,7 +580,7 @@ index 782389bd5..663be6c55 100644
  M:	Manivannan Sadhasivam <mani@kernel.org>
  L:	linux-mtd@lists.infradead.org
 diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
-index 4dcbd9b99..3ca039ff5 100644
+index 4dcbd9b99d06..3ca039ff57b8 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.c
 +++ b/drivers/gpu/drm/msm/dp/dp_display.c
 @@ -450,6 +450,8 @@ static int msm_dp_hpd_unplug_handle(struct msm_dp_display_private *dp)
@@ -609,7 +610,7 @@ index 4dcbd9b99..3ca039ff5 100644
  	drm_dbg_dp(dp->drm_dev, "Before, type=%d, sink_count=%d\n",
  			dp->msm_dp_display.connector_type,
 diff --git a/drivers/i2c/busses/Kconfig b/drivers/i2c/busses/Kconfig
-index d7b895083..14eb7e802 100644
+index d7b89508311f..14eb7e802bc8 100644
 --- a/drivers/i2c/busses/Kconfig
 +++ b/drivers/i2c/busses/Kconfig
 @@ -1050,6 +1050,7 @@ config I2C_PXA_SLAVE
@@ -621,7 +622,7 @@ index d7b895083..14eb7e802 100644
  	  If you say yes to this option, support will be included for the
  	  built-in camera control interface on the Qualcomm SoCs.
 diff --git a/drivers/i2c/busses/i2c-qcom-cci.c b/drivers/i2c/busses/i2c-qcom-cci.c
-index bd70c6bae..da4bdc4b0 100644
+index bd70c6bae5dc..da4bdc4b0d89 100644
 --- a/drivers/i2c/busses/i2c-qcom-cci.c
 +++ b/drivers/i2c/busses/i2c-qcom-cci.c
 @@ -11,6 +11,7 @@
@@ -1059,7 +1060,7 @@ index bd70c6bae..da4bdc4b0 100644
  	{ .compatible = "qcom,msm8996-cci", .data = &cci_v2_data},
  
 diff --git a/drivers/media/i2c/ov02c10.c b/drivers/media/i2c/ov02c10.c
-index cf93d3603..b36da75d7 100644
+index cf93d36032e1..b36da75d7dfa 100644
 --- a/drivers/media/i2c/ov02c10.c
 +++ b/drivers/media/i2c/ov02c10.c
 @@ -18,8 +18,8 @@
@@ -1074,7 +1075,7 @@ index cf93d3603..b36da75d7 100644
  #define OV02C10_REG_STREAM_CONTROL	CCI_REG8(0x0100)
  
 diff --git a/drivers/media/platform/qcom/camss/Kconfig b/drivers/media/platform/qcom/camss/Kconfig
-index 4eda48cb1..b51745c94 100644
+index 4eda48cb1adf..b51745c942c9 100644
 --- a/drivers/media/platform/qcom/camss/Kconfig
 +++ b/drivers/media/platform/qcom/camss/Kconfig
 @@ -7,3 +7,5 @@ config VIDEO_QCOM_CAMSS
@@ -1084,7 +1085,7 @@ index 4eda48cb1..b51745c94 100644
 +	select GENERIC_PHY
 +	imply PHY_QCOM_MIPI_CSI2
 diff --git a/drivers/media/platform/qcom/camss/camss-csiphy.c b/drivers/media/platform/qcom/camss/camss-csiphy.c
-index 539ac4888..aaed7d030 100644
+index 539ac4888b60..aaed7d0309dd 100644
 --- a/drivers/media/platform/qcom/camss/camss-csiphy.c
 +++ b/drivers/media/platform/qcom/camss/camss-csiphy.c
 @@ -13,6 +13,8 @@
@@ -1403,7 +1404,7 @@ index 539ac4888..aaed7d030 100644
  	media_entity_cleanup(&csiphy->subdev.entity);
  }
 diff --git a/drivers/media/platform/qcom/camss/camss-csiphy.h b/drivers/media/platform/qcom/camss/camss-csiphy.h
-index 9d9657b82..8c3319f2c 100644
+index 9d9657b82f74..8c3319f2ca1c 100644
 --- a/drivers/media/platform/qcom/camss/camss-csiphy.h
 +++ b/drivers/media/platform/qcom/camss/camss-csiphy.h
 @@ -12,6 +12,7 @@
@@ -1454,7 +1455,7 @@ index 9d9657b82..8c3319f2c 100644
  int msm_csiphy_register_entity(struct csiphy_device *csiphy,
  			       struct v4l2_device *v4l2_dev);
 diff --git a/drivers/media/platform/qcom/camss/camss.c b/drivers/media/platform/qcom/camss/camss.c
-index 68491b16d..b9dfb1769 100644
+index 68491b16d647..b9dfb176921e 100644
 --- a/drivers/media/platform/qcom/camss/camss.c
 +++ b/drivers/media/platform/qcom/camss/camss.c
 @@ -4739,16 +4739,18 @@ static const struct parent_dev_ops vfe_parent_dev_ops = {
@@ -1693,7 +1694,7 @@ index 68491b16d..b9dfb1769 100644
  };
  
 diff --git a/drivers/media/platform/qcom/camss/camss.h b/drivers/media/platform/qcom/camss/camss.h
-index 93d691c8a..ba3d51d9c 100644
+index 93d691c8ac63..ba3d51d9c0bf 100644
 --- a/drivers/media/platform/qcom/camss/camss.h
 +++ b/drivers/media/platform/qcom/camss/camss.h
 @@ -138,6 +138,7 @@ struct camss {
@@ -1705,7 +1706,7 @@ index 93d691c8a..ba3d51d9c 100644
  
  struct camss_camera_interface {
 diff --git a/drivers/phy/phy-core.c b/drivers/phy/phy-core.c
-index 89addd732..597e6b234 100644
+index 89addd732bff..597e6b234f5e 100644
 --- a/drivers/phy/phy-core.c
 +++ b/drivers/phy/phy-core.c
 @@ -606,12 +606,44 @@ int phy_validate(struct phy *phy, enum phy_mode mode, int submode,
@@ -1879,7 +1880,7 @@ index 89addd732..597e6b234 100644
   * phy_create() - create a new phy
   * @dev: device that is creating the new phy
 diff --git a/drivers/phy/qualcomm/Kconfig b/drivers/phy/qualcomm/Kconfig
-index 9113e1099..204b81ca6 100644
+index 9113e1099245..204b81ca6585 100644
 --- a/drivers/phy/qualcomm/Kconfig
 +++ b/drivers/phy/qualcomm/Kconfig
 @@ -28,6 +28,21 @@ config PHY_QCOM_EDP
@@ -1905,7 +1906,7 @@ index 9113e1099..204b81ca6 100644
  	tristate "Qualcomm IPQ4019 USB PHY driver"
  	depends on OF && (ARCH_QCOM || COMPILE_TEST)
 diff --git a/drivers/phy/qualcomm/Makefile b/drivers/phy/qualcomm/Makefile
-index 8bf887d58..4b5e6640a 100644
+index 8bf887d58ee4..4b5e6640a6fa 100644
 --- a/drivers/phy/qualcomm/Makefile
 +++ b/drivers/phy/qualcomm/Makefile
 @@ -6,6 +6,11 @@ obj-$(CONFIG_PHY_QCOM_IPQ4019_USB)	+= phy-qcom-ipq4019-usb.o
@@ -1922,7 +1923,7 @@ index 8bf887d58..4b5e6640a 100644
  obj-$(CONFIG_PHY_QCOM_QMP_COMBO)	+= phy-qcom-qmp-combo.o phy-qcom-qmp-usbc.o
 diff --git a/drivers/phy/qualcomm/phy-qcom-mipi-csi2-3ph-dphy.c b/drivers/phy/qualcomm/phy-qcom-mipi-csi2-3ph-dphy.c
 new file mode 100644
-index 000000000..966d79c98
+index 000000000000..966d79c98f9b
 --- /dev/null
 +++ b/drivers/phy/qualcomm/phy-qcom-mipi-csi2-3ph-dphy.c
 @@ -0,0 +1,385 @@
@@ -2313,7 +2314,7 @@ index 000000000..966d79c98
 +};
 diff --git a/drivers/phy/qualcomm/phy-qcom-mipi-csi2-core.c b/drivers/phy/qualcomm/phy-qcom-mipi-csi2-core.c
 new file mode 100644
-index 000000000..c0a4fa20e
+index 000000000000..c0a4fa20eaf0
 --- /dev/null
 +++ b/drivers/phy/qualcomm/phy-qcom-mipi-csi2-core.c
 @@ -0,0 +1,463 @@
@@ -2782,7 +2783,7 @@ index 000000000..c0a4fa20e
 +MODULE_LICENSE("GPL");
 diff --git a/drivers/phy/qualcomm/phy-qcom-mipi-csi2.h b/drivers/phy/qualcomm/phy-qcom-mipi-csi2.h
 new file mode 100644
-index 000000000..7e55ae007
+index 000000000000..7e55ae007370
 --- /dev/null
 +++ b/drivers/phy/qualcomm/phy-qcom-mipi-csi2.h
 @@ -0,0 +1,97 @@
@@ -2884,7 +2885,7 @@ index 000000000..7e55ae007
 +
 +#endif /* __PHY_QCOM_MIPI_CSI2_H__ */
 diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-index c39ced168..995f9981f 100644
+index c39ced168d03..995f9981fde4 100644
 --- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 +++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 @@ -4113,7 +4113,8 @@ static int qmp_combo_com_init(struct qmp_combo *qmp, bool force)
@@ -2914,44 +2915,8 @@ index c39ced168..995f9981f 100644
  
  	return ret;
  }
-diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
-index 9d39f298e..5f4f4fca2 100644
---- a/drivers/soundwire/qcom.c
-+++ b/drivers/soundwire/qcom.c
-@@ -1492,8 +1492,10 @@ static int qcom_swrm_startup(struct snd_pcm_substream *substream,
- 			     struct snd_soc_dai *dai)
- {
- 	struct qcom_swrm_ctrl *ctrl = dev_get_drvdata(dai->dev);
-+	bool recovery_retried = false;
- 	int ret;
- 
-+retry:
- 	if (atomic_read(&ctrl->recovery_pending)) {
- 		/* Startup can be called while another controller still probes. */
- 		if (!mutex_trylock(&qcom_swrm_probe_recovery_lock))
-@@ -1520,6 +1522,20 @@ static int qcom_swrm_startup(struct snd_pcm_substream *substream,
- 		goto unlock;
- 	}
- 
-+	/* Resume can queue clash recovery after the pre-resume check. */
-+	synchronize_irq(ctrl->irq);
-+	if (atomic_read(&ctrl->recovery_pending)) {
-+		pm_runtime_mark_last_busy(ctrl->dev);
-+		pm_runtime_put_autosuspend(ctrl->dev);
-+		mutex_unlock(&ctrl->recovery_lock);
-+
-+		/* The worker needs recovery_lock; wait only after releasing it. */
-+		if (recovery_retried)
-+			return -EIO;
-+		recovery_retried = true;
-+		goto retry;
-+	}
-+
- 	ctrl->active_streams++;
- 	ret = 0;
- unlock:
 diff --git a/include/linux/phy/phy.h b/include/linux/phy/phy.h
-index ea47975e2..14b924a88 100644
+index ea47975e288a..14b924a88411 100644
 --- a/include/linux/phy/phy.h
 +++ b/include/linux/phy/phy.h
 @@ -284,6 +284,8 @@ struct phy *devm_of_phy_optional_get(struct device *dev, struct device_node *np,
@@ -2982,7 +2947,7 @@ index ea47975e2..14b924a88 100644
  {
  }
 diff --git a/include/linux/property.h b/include/linux/property.h
-index 907c790a3..9143fe4f5 100644
+index 907c790a3f01..9143fe4f5c05 100644
 --- a/include/linux/property.h
 +++ b/include/linux/property.h
 @@ -547,6 +547,11 @@ unsigned int fwnode_graph_get_endpoint_count(const struct fwnode_handle *fwnode,

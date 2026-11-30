@@ -1,19 +1,19 @@
 # Linux 7.3.6 A16/Qualcomm stable track
 
 Local source port of the full A16 stack to **Linux v7.3.6**. The current
-172-patch queue (`cff377d4de09`) replaces the QCE crypto-engine disable
-(`0213`) with Bartosz Golaszewski's QCE core/crypto split (`0214`–`0216`) and
-drops 13 patches whose code never ran on the A16 (see below). Package revision
-14 (`a25b51b1ceda`, 183 patches) is still the promoted default; the 172-patch
-queue was built and booted as a package revision 15 candidate. Native package
+170-patch queue (`0b17d8b9b370`) is package revision 15's 172-patch queue
+(`cff377d4de09`, the promoted default) without the SoundWire recovery
+experiment `0009` and its follow-up `0064` (see below). Revision 15 replaced the
+QCE crypto-engine disable (`0213`) with Bartosz Golaszewski's QCE core/crypto
+split (`0214`–`0216`) and dropped 13 patches whose code never ran on the A16. Native package
 transactions and long-term stability acceptance remain open; nothing here
 installs or selects a kernel.
 
 | Identity | Value |
 |---|---|
 | Upstream base | `v7.3.6`, commit `1a0388846138eda9f6eb4258ff227a223afc2f52` |
-| Ordered residual queue | [172 patches](../../patches/stable/README.md) |
-| Patched source tree | `cff377d4de09f5acb809004b7b8fb710e9a0eaa5` |
+| Ordered residual queue | [170 patches](../../patches/stable/README.md) |
+| Patched source tree | `0b17d8b9b3707524340fd1c01536a8db15c0e21d` |
 | Recorded release | `7.3.6-ZenbookA16-20261129-final1+` (date = `promotion_date`; set both when promoting) |
 | Package revision 6 | `7.3.0-ZenbookA16-20261022-final1-a16pkg6+` (`bd1327aac6e1`, prior to `0156`–`0158`) |
 | Package revision 7 | `7.3.0-ZenbookA16-20261022-final1-a16pkg7+` (`f5b887e39ef7`) |
@@ -37,7 +37,7 @@ see [upstream credits](../../UPSTREAM-CREDITS.md).
 python3 kernel/stable/replay.py /path/to/linux-git
 ```
 
-The verifier checks the manifest and applies all 172 patches in a temporary Git
+The verifier checks the manifest and applies all 170 patches in a temporary Git
 index, requiring the exact source tree above. It leaves HEAD, the normal index
 and working files alone. It creates Git tree/blob objects, not commits.
 
@@ -169,6 +169,7 @@ Verified on `loazen` (boot `6c95f197`, `pkg13` + signed `msm.ko`/DTB from `0207`
 
 - `0213` (QCE `crypto@1dfa000` disable) is retired. Bartosz Golaszewski's QCE v12 `qce-fixes-broken-label` (`0214`, `0215`) and v13 `split the crypto driver into core and crypto parts` (`0216`, context adapted for 7.3.6) add `qce-core`, which binds `crypto@1dfa000` and drops its interconnect vote when idle, so `aggre1_noc`/`mc_virt` reach `state_synced=1` with the node enabled. `CONFIG_QCOM_CRYPTO_CORE=m`; `CONFIG_CRYPTO_DEV_QCE` stays off because 7.3.6 lacks the self-test fixes.
 - Dropped because their code never ran on the A16 (checked on package revision 14 against the loaded modules and the A16 DTB): `0180` and `0204` (SCMI `memlat`: the firmware exposes no 0x80 protocol device, so neither module ever loaded), `0092`–`0099` (QTEE kernel-client, TEE-EFI and TPM: no TEE services enumerate; EFI variables use `qcom_qseecom`), `0070` (Glymur LPASS clock controller: no node in the A16 DT), `0091` (EC thermal zones in `glymur-crd.dtsi`) and `0060` (hibernation fragment `build.sh` never read). `0182` keeps only the SPEL `power-limits@ef3b000` node; the CPUCP mailbox, SRAM and `scmi-1` nodes went with `memlat`.
+- `0009` (LOCAL EXPERIMENT SoundWire recovery, FIFO and boot-attach changes in `qcom.c`) and `0064` (which only relaxed `0009`'s boot-enumeration wait) were retired on November 30 after a live A/B/A on package revision 15: rebinding `soundwire-qcom` with and without them gave the same probe, four attached speaker amps, 15/15 stream starts, DMIC capture and 20/20 PCM close/reopen cycles. `0014`, `0028`, `0054`, `0058` and `0059` lost the `qcom.c` hunks that only patched `0009` code; the tree differs from revision 15 only in `drivers/soundwire/qcom.c`. Cold-boot attach and `s2idle` resume are not yet tested.
 - `0058` (`qcom,keep-runtime-active` on the speaker SoundWire buses) was retested and is still required: without it the first stream after a runtime suspend hits a bus clash, startup returns `-EAGAIN`, and WirePlumber drops the whole built-in card.
 
 The 172-patch queue passed `ci.py`, built as a package revision 15 candidate with 0 AER, and booted on the A16 (boot `21c2d030`): `tainted=0`, 0 failed units, `unsynced_count=0`, `qce-core` bound, SPEL present, NVMe Gen4 x4 AER 0/0, Wi-Fi, Bluetooth, four built-in sound sinks and the GPU. With the out-of-tree `qce-core` module on revision 14, `s2idle` reached 92.7–94.8% CXSD/AOSD/DDR residency in 145–178 s cycles against 96.3% for a revision 14 control; the test boots used a verbose console cmdline, so that difference is not yet attributed.

@@ -1,8 +1,9 @@
 # Full A16/Qualcomm stack on Linux 7.3.6
 
-Apply the 172 files in [series](series), in order, to Linux `v7.3.6`
+Apply the 170 files in [series](series), in order, to Linux `v7.3.6`
 (`1a0388846138eda9f6eb4258ff227a223afc2f52`). They reproduce source tree
-`cff377d4de09f5acb809004b7b8fb710e9a0eaa5` (`a25b51b1ceda63f568d36f0dd4847c0787dfcfaa`
+`0b17d8b9b3707524340fd1c01536a8db15c0e21d` (`cff377d4de09f5acb809004b7b8fb710e9a0eaa5` for package revision 15 before
+`0009` and `0064` were retired, `a25b51b1ceda63f568d36f0dd4847c0787dfcfaa`
 for package revision 14 before the November 28 QCE swap and dead-code drops,
 `91e3f125093798823e8c2f1945e8a859298cf266` prior to retiring `0012` and adding
 `0207`–`0213`, and `c9073bc3daaf012b47e5c0631316308f4a3f3a7c` on `v7.3`).
