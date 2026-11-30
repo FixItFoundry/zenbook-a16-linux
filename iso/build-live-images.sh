@@ -332,6 +332,10 @@ build_fedora(){
   bash "$REPO/packaging/zenbook-a16-hooks/install-hooks.sh" --root "$SQD" --distro fedora
   stage_bundle_rootfs "$SQD"
   add_installer "$SQD"
+  # KDE's Anaconda web UI (slitherer, Qt WebEngine) draws garbled on the A16 GPU; it takes the
+  # user session environment, so render it in software there (live media only).
+  mkdir -p "$SQD/etc/environment.d"
+  printf 'QTWEBENGINE_CHROMIUM_FLAGS=--disable-gpu\n' > "$SQD/etc/environment.d/90-zenbook-a16-live.conf"
   mklive "$SQD" "fedora-glymur-kde-live"
 }
 

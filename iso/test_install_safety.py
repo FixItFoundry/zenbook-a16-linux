@@ -501,6 +501,8 @@ class InstallSafety(unittest.TestCase):
             build_fedora
         ''', stage)
         self.assertEqual(extracted.returncode, 0, extracted.stderr + extracted.stdout)
+        self.assertEqual((stage / 'fed_sqroot/etc/environment.d/90-zenbook-a16-live.conf').read_text(),
+                         'QTWEBENGINE_CHROMIUM_FLAGS=--disable-gpu\n')
         self.assertIn('extracting Fedora-KDE-Desktop-Live-44-1.7.aarch64.iso', extracted.stdout)
         self.assertIn(f'dnf:-y --installroot={stage}/fed_sqroot --use-host-config --releasever=44 install dtc', extracted.stdout)
         self.assertIn(f'mklive:{stage}/fed_sqroot:fedora-glymur-kde-live', extracted.stdout)
