@@ -31,25 +31,21 @@ required=(
     qcom/glymur/ASUSTeK/UX3607OA/adsp_dtbs.elf
     qcom/glymur/ASUSTeK/UX3607OA/qccdsp8480.mbn
     qcom/glymur/ASUSTeK/UX3607OA/cdsp_dtbs.elf
-    qcom/glymur/ASUSTeK/UX3607OA-tplg.bin
+    qcom/glymur/ASUSTeK/UX3607OA/qcvss8480.mbn
+    qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin
 )
 
 check_all() {
-    local missing=0 file found ext target
+    local missing=0 file found ext
     echo "Checking $dest"
     for file in "${required[@]}"; do
         found=""
-        local check_targets=("$file")
-        if [[ "$file" == *"UX3607OA-tplg.bin" ]]; then
-            check_targets+=("qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin")
-        fi
-        for target in "${check_targets[@]}"; do
-            for ext in "" ".xz" ".zst"; do
-                if [[ -s "$dest/$target$ext" ]]; then
-                    found="$target$ext"
-                    break 2
-                fi
-            done
+        for ext in "" ".xz" ".zst"; do
+            # linux-firmware links the A16 topology name to the reference-board (CRD) file.
+            if [[ -s "$dest/$file$ext" && "$(readlink -f "$dest/$file$ext")" != */GLYMUR-CRD-tplg.bin* ]]; then
+                found="$file$ext"
+                break
+            fi
         done
         if [[ -n "$found" ]]; then
             printf '  OK       %s\n' "$found"

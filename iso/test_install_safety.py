@@ -380,11 +380,11 @@ class InstallSafety(unittest.TestCase):
         (stage / 'modules/k').mkdir(parents=True)
         firmware = stage / 'firmware/qcom/glymur/ASUSTeK/UX3607OA'
         firmware.mkdir(parents=True)
-        for name in ('qcadsp8480.mbn', 'adsp_dtbs.elf', 'qccdsp8480.mbn', 'cdsp_dtbs.elf'):
+        for name in ('qcadsp8480.mbn', 'adsp_dtbs.elf', 'qccdsp8480.mbn', 'cdsp_dtbs.elf', 'qcvss8480.mbn'):
             (firmware / name).write_text('firmware')
         for name in ('ath12k/QCC2072/hw1.0/board-2.bin', 'ath12k/QCC2072/hw1.0/firmware-2.bin',
                      'qca/ornbtfw11.tlv', 'qca/ornnv11.bin', 'qca/ornbcscal11.bin', 'qcom/gen80100_sqe.fw', 'qcom/gen80100_gmu.bin',
-                     'qcom/glymur/ASUSTeK/UX3607OA-tplg.bin'):
+                     'qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin'):
             path = stage / 'firmware' / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text('firmware')

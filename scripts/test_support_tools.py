@@ -31,6 +31,7 @@ class FirmwareChecks(unittest.TestCase):
             "qcom/glymur/ASUSTeK/UX3607OA/adsp_dtbs.elf",
             "qcom/glymur/ASUSTeK/UX3607OA/qccdsp8480.mbn",
             "qcom/glymur/ASUSTeK/UX3607OA/cdsp_dtbs.elf",
+            "qcom/glymur/ASUSTeK/UX3607OA/qcvss8480.mbn",
             "qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin",
         ]
         with tempfile.TemporaryDirectory() as directory:
@@ -75,6 +76,14 @@ class FirmwareChecks(unittest.TestCase):
             self.assertIn("MISSING  qca/ornbtfw11.tlv", result.stdout)
             rampatch.touch()
             self.assertNotEqual(check().returncode, 0)
+            rampatch.write_bytes(b"firmware fixture")
+            tplg = root / "qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin"
+            tplg.unlink()
+            (root / "qcom/glymur/GLYMUR-CRD-tplg.bin.xz").write_bytes(b"reference board")
+            (root / "qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin.xz").symlink_to("GLYMUR-CRD-tplg.bin.xz")
+            result = check()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("MISSING  qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin", result.stdout)
 
 
 class CpuProfileChecks(unittest.TestCase):
