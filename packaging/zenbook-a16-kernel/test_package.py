@@ -115,6 +115,14 @@ class Packages(unittest.TestCase):
                     self.assertIn('%global __os_install_post %{nil}', recipe)
                     self.assertIn('%pre -n zenbook-a16-support\nbash -s -- --check', recipe)
                     self.assertIn('%post -n zenbook-a16-support\n/usr/lib/zenbook-a16/migrate-hooks\n/usr/lib/zenbook-a16/activate-hardware', recipe)
+                    self.assertIn('/usr/share/dnf5/libdnf.conf.d/90-zenbook-a16.conf', recipe)
+                    import fnmatch
+                    mask = (roots['support'] / 'usr/share/dnf5/libdnf.conf.d/90-zenbook-a16.conf').read_text()
+                    excluded = mask.split('excludepkgs=')[1].strip().split(',')
+                    for stock in ('kernel', 'kernel-core', 'kernel-modules-extra', 'kernel-uki-dtbloader'):
+                        self.assertTrue(any(fnmatch.fnmatch(stock, p) for p in excluded), stock)
+                    for kept in (name, 'zenbook-a16-kernel', 'kernel-tools', 'kernel-headers'):
+                        self.assertFalse(any(fnmatch.fnmatch(kept, p) for p in excluded), kept)
                 else:
                     package.debian_controls(roots, name, release, version)
                     control = (roots['kernel'] / 'DEBIAN/control').read_text()

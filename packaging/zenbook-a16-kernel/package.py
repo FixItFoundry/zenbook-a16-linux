@@ -96,6 +96,11 @@ def stage(bundle, output, distro):
     copy(HERE / 'package-kernel.sh', support / 'usr/lib/zenbook-a16/package-kernel', 0o755)
     copy(REPO / 'iso/glymur-fetch-firmware.sh', support / 'usr/lib/zenbook-a16/check-firmware', 0o755)
     copy(REPO / 'LICENSE', support / 'usr/share/doc/zenbook-a16-support/LICENSE')
+    if distro == 'fedora':
+        # Stock Fedora kernels cannot boot the A16; hide their updates from dnf and Discover (libdnf5).
+        mask = support / 'usr/share/dnf5/libdnf.conf.d/90-zenbook-a16.conf'
+        mask.parent.mkdir(parents=True)
+        mask.write_text('[main]\nexcludepkgs=kernel,kernel-core,kernel-modules*,kernel-uki-*,kernel-devel*\n')
     if distro == 'ubuntu':
         keep = support / 'etc/apt/apt.conf.d/01zenbook-a16-keep-kernels'
         keep.parent.mkdir(parents=True)

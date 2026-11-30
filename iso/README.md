@@ -79,6 +79,14 @@ installer bundle inside the live root filesystem, independent of the mounted ESP
    failed package installation, initramfs generation or verification stop the
    script. Existing kernel entries remain available for recovery.
 
+On Fedora, `zenbook-a16-support` hides distribution kernel updates (`kernel`,
+`kernel-core`, `kernel-modules*`, `kernel-uki-*`, `kernel-devel*`) from `dnf`
+and Discover with `/usr/share/dnf5/libdnf.conf.d/90-zenbook-a16.conf`, because
+they cannot boot the A16. `kernel-tools` and `kernel-headers` still update. To
+lift it, put an empty file with the same name in `/etc/dnf/libdnf5.conf.d/`.
+If a distribution kernel is installed anyway, Fedora makes it the GRUB default
+and the A16 kernel-install hook then restores the preserved A16 default.
+
 For a bundle containing native packages, keep exactly the current payload,
 `zenbook-a16-support` and `zenbook-a16-kernel` packages in `rpms/` or `debs/`.
 The installer verifies their package identities and checks the transaction before
