@@ -219,7 +219,8 @@ mklive(){
 
   # Size the image to its content: squashfs + ESP + slack. This is the whole
   # point -- a 14 GB image takes 14 GB of dd time no matter what is in it.
-  IMGMB=$(( SQMB + 900 ))
+  # The extra 400 MiB keeps GLYMURLIVE above KDE's low-space warning (200 MiB and 5%).
+  IMGMB=$(( SQMB + 1300 ))
   say "$NAME: creating ${IMGMB} MiB image (was 14336 MiB with the raw builder)"
   rm -f "$IMG"; truncate -s "${IMGMB}M" "$IMG"
   parted -s "$IMG" mklabel gpt \
@@ -227,7 +228,7 @@ mklive(){
       mkpart live ext4 701MiB 100%
   LOOP=$(losetup --find --show --partscan "$IMG") || { say "$NAME: FAIL losetup"; return 1; }
   mkfs.vfat -F32 -n LIVEESP "${LOOP}p1" >/dev/null
-  mkfs.ext4 -F -L "$LABEL" "${LOOP}p2" >/dev/null
+  mkfs.ext4 -F -m 0 -L "$LABEL" "${LOOP}p2" >/dev/null
 
   MNT=$(mktemp -d)
   mount "${LOOP}p2" "$MNT" || { say "$NAME: FAIL mount p2"; losetup -d "$LOOP"; return 1; }
