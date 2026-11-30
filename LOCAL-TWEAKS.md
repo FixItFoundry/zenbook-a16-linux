@@ -1,6 +1,6 @@
 # A16 local customizations (userspace)
 
-> **2026-11-27 current setup:** Active UX3607OA userspace files are now staged automatically by [`packaging/zenbook-a16-hooks/install-hooks.sh`](packaging/zenbook-a16-hooks/install-hooks.sh) and model-gated by [`activate-hardware.sh`](packaging/zenbook-a16-hooks/activate-hardware.sh): upstream `MM1`/`MM2`/`MM3`/`MM4`/`MM7` UCM2 (`HiFi.conf` with `Speaker`, `Mic`, `HDMI0`/`1`/`2`), scoped WirePlumber rules (`51-glymur-ucm.conf`, 2 s Speaker / 1 s HDMI idle suspend), `libcamera` IPA black-level tuning (`ov02c10.yaml`, `hm1092.yaml`, `99-glymur-leds.rules`), and DMI-gated power/deep-sleep rules (`90-asus-zenbook-a16-power.rules`, `zenbook-a16-sleep`). Legacy `glymur-audio-route`, `a16-wifi-pci`, and `glymur-resume-guard` hooks are retired. The sections below retain the 2026-07-18–11-14 bringup history.
+> **2026-11-27 current setup:** Active UX3607OA userspace files are now staged automatically by [`packaging/zenbook-a16-hooks/install-hooks.sh`](packaging/zenbook-a16-hooks/install-hooks.sh) and model-gated by [`activate-hardware.sh`](packaging/zenbook-a16-hooks/activate-hardware.sh): upstream `MM1`/`MM2`/`MM3`/`MM4`/`MM7` UCM2 (`HiFi.conf` with `Speaker`, `Mic`, `HDMI0`/`1`/`2`), scoped WirePlumber rules (`51-glymur-ucm.conf`, 2 s Speaker / 1 s HDMI idle suspend), `libcamera` IPA black-level tuning (`ov02c10.yaml`, `hm1092.yaml`, `99-glymur-leds.rules`), and DMI-gated power/deep-sleep rules (`90-asus-zenbook-a16-power.rules`, `zenbook-a16-sleep`). Legacy `glymur-audio-route`, `a16-wifi-pci`, and `glymur-resume-guard` hooks are retired. On 2026-11-30 the files nothing installs any more were deleted from `tweaks/` (they remain in Git history): `a16-wifi-pci`, `glymur-resume-guard`, `99-glymur-suspend.conf`, `99-glymur-usb-autosuspend.rules`, the `98-glymur-soundwire-early`/`99-glymur-adsp`/`99-glymur-cdsp` dracut snippets (the packaged `90zenbook-a16` dracut module now carries the DSP firmware, topology and audio modules), and the old `GLYMUR-A16`/`glymur.conf`/`*FeBe.conf` UCM aliases. The sections below retain the 2026-07-18–11-14 bringup history.
 
 Everything below was pulled from the running A16 (`loazen`, kernel `7.1.0-glymur-clean+`)
 on 2026-07-18 and is baked into every distro image by `iso/build-all.sh` via two overlays:
@@ -40,9 +40,10 @@ associate anyway. **Change `US` to your country code if not in the US.**
 The tplg makes the card *exist*; these make it *play* correctly.
 
 ### 2a. ALSA UCM2 profile — `/usr/share/alsa/ucm2/Qualcomm/glymur/`
-`glymur.conf`, `GLYMUR-A16.conf`, `HiFi.conf`, `SpeakerFeBe.conf`, `MicFeBe.conf`, plus
-enable symlinks in `/usr/share/alsa/ucm2/conf.d/glymur/`. Gives PipeWire/ALSA a named
-`GLYMUR-A16` card profile with HiFi playback + mic.
+Only `HiFi.conf` remains in the repo; the packages install it as
+`/usr/share/alsa/ucm2/Qualcomm/zenbook-a16/HiFi.conf` with their own `conf.d/glymur/` entry.
+The original `glymur.conf`, `GLYMUR-A16.conf`, `SpeakerFeBe.conf` and `MicFeBe.conf` aliases
+were deleted on 2026-11-30.
 
 ### 2b. WirePlumber — `/etc/wireplumber/wireplumber.conf.d/51-glymur-ucm.conf`
 Forces the platform-sound sink to **4 channels [FL FR RL RR] with upmix** (method `psd`).
@@ -231,10 +232,8 @@ output means s2idle is selected, not deep.
 ⚠️ Selecting s2idle alone is insufficient. The November 11–12 attended trials used
 the PCI noirq workaround, Wi-Fi removal/rescan and dock-specific USB settings;
 see [the tested procedure and limits](docs/hardware.md#attended-s2idle-workaround-november-1112-2026).
-The optional `tweaks/usr/lib/systemd/system-sleep/a16-wifi-pci` hook is not
-installed automatically. It checks the A16 compatible, PCI identity and driver
-before removing Wi-Fi. Its guarded form has host fixture coverage; the hardware
-trials used an earlier removal/rescan hook. Keep automatic sleep disabled.
+The optional `a16-wifi-pci` hook was retired once native ath12k resume worked
+(`pkg14`) and deleted on 2026-11-30; it remains in Git history.
 
 ⚠️ **Crash evidence is not collectable on this box — but not for the reason stated here
 before.** This used to blame mandatory `efi=noruntime`. Corrected 2026-07-30: the flag was

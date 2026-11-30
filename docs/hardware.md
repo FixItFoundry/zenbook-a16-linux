@@ -513,10 +513,8 @@ The tested combination was:
   driver's initial read timed out and is excluded.
 - Remove Wi-Fi at PCI `0004:01:00.0` before sleep and rescan after wake.
   This bypasses the failing native ath12k resume path. The optional
-  [A16 hook](../tweaks/usr/lib/systemd/system-sleep/a16-wifi-pci) adds machine,
-  identity and driver checks to the earlier tested hook. Install it manually
-  as `/usr/lib/systemd/system-sleep/a16-wifi-pci`, root-owned and mode 755,
-  only for attended testing. Its updated guards have not been hardware-tested.
+  `a16-wifi-pci` hook that automated this was retired once native ath12k
+  resume worked (`pkg14`) and deleted on 2026-11-30; it remains in Git history.
 - For the dock-facing `/sys/bus/platform/devices/a600000.usb` controller,
   `power/wakeup=disabled` and `power/control=on`.
 - Only the unbound VIA `2109:8888`, device class `11` Billboard function had
