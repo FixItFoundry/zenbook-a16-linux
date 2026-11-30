@@ -253,7 +253,9 @@ mklive(){
   # cut: without ignore_loglevel the kernel stops printing to tty0 at default
   # loglevel, so a failure shows nothing but the last permitted lines (systemd
   # BPF audit records), and without panic=10 a panic hangs instead of rebooting.
-  LIVEOPTS="root=live:LABEL=$LABEL rd.live.image rd.live.overlay.overlayfs=1"
+  # inst.noefi: Anaconda skips efibootmgr, whose writes fail with EIO on the A16; the firmware
+  # and shim's fallback loader register the installed disk at first boot instead.
+  LIVEOPTS="root=live:LABEL=$LABEL rd.live.image rd.live.overlay.overlayfs=1 inst.noefi"
   POLICYOPTS=$(python3 -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1]))["cmdline"]))' "$MODS/$KREL/zenbook-a16-boot.json")
   GLYMUROPTS="rw $POLICYOPTS console=tty0 ignore_loglevel rd.timeout=60 panic=10 systemd.mask=dev-tpm0.device systemd.mask=dev-tpmrm0.device"
 

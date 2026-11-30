@@ -78,6 +78,9 @@ installer bundle inside the live root filesystem, independent of the mounted ESP
 4. Resolve any error before rebooting. Missing tools, incompatible artifacts,
    failed package installation, initramfs generation or verification stop the
    script. Existing kernel entries remain available for recovery.
+5. Reboot. If the disk does not start on its own, pick it in the firmware boot
+   menu (Esc or F8), where it is listed as "Fedora (<disk model>)" or as a UEFI
+   disk entry. Fedora KDE asks for the user account on this first boot.
 
 On Fedora, `zenbook-a16-support` hides distribution kernel updates (`kernel`,
 `kernel-core`, `kernel-modules*`, `kernel-uki-*`, `kernel-devel*`) from `dnf`
@@ -86,6 +89,10 @@ they cannot boot the A16. `kernel-tools` and `kernel-headers` still update. To
 lift it, put an empty file with the same name in `/etc/dnf/libdnf5.conf.d/`.
 If a distribution kernel is installed anyway, Fedora makes it the GRUB default
 and the A16 kernel-install hook then restores the preserved A16 default.
+
+On Fedora, the live image boots with `inst.noefi`, so Anaconda does not write
+a firmware boot entry: Linux cannot write EFI variables on the A16. The
+firmware and the installed shim's fallback loader register the disk instead.
 
 For a bundle containing native packages, keep exactly the current payload,
 `zenbook-a16-support` and `zenbook-a16-kernel` packages in `rpms/` or `debs/`.

@@ -562,6 +562,7 @@ echo " Target:     $target"
 echo " Distro:     $DISTRO"
 echo "============================================================"
 echo "Unmount the target before rebooting. Hardware boot and suspend validation remain separate."
+echo "The firmware lists this disk as \"Fedora (<disk model>)\" or as a UEFI disk entry; pick it in the boot menu (Esc/F8) if it does not start."
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
