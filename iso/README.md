@@ -99,8 +99,14 @@ If a distribution kernel is installed anyway, Fedora makes it the GRUB default
 and the A16 kernel-install hook then restores the preserved A16 default.
 
 On Fedora, the live image boots with `inst.noefi`, so Anaconda does not write
-a firmware boot entry: Linux cannot write EFI variables on the A16. The
-firmware and the installed shim's fallback loader register the disk instead.
+a firmware boot entry or change the boot order (its `efibootmgr` writes failed
+on the A16). The firmware adds the "Fedora (<disk model>)" entry itself.
+
+Dual boot with Windows: Windows stays first in the firmware boot order. To boot
+Fedora by default, move it up under Boot in the firmware setup; firmware updates
+may reset this. Nothing is signed for Secure Boot, so turn it off first, and have
+the BitLocker recovery key ready if Windows is encrypted.
+
 When the live session runs the installed kernel release, the installer makes
 that kernel the GRUB default and the preserved rollback entry, because the
 distribution kernel cannot boot the A16. Installing onto an already running

@@ -15,6 +15,11 @@ establish successful firmware loading or hardware acceptance.
 | ASUS CDSP | `qcom/glymur/ASUSTeK/UX3607OA/{qccdsp8480.mbn,cdsp_dtbs.elf}` |
 | Audio topology | `qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin`, built from [`tplg/`](tplg/README.md); the `linux-firmware` link of that name points to the reference-board (CRD) file and is rejected |
 
+Fedora's `linux-firmware` `board-2.bin` has no A16 board data ([#13](https://github.com/FixItFoundry/zenbook-a16-linux/issues/13)),
+and the presence check below still passes it. Add the A16 entry from the ASUS
+package (for example with [asus-zenbook-a16-wifi-firmware-patch](https://github.com/misyltoad/asus-zenbook-a16-wifi-firmware-patch)),
+then recompress with `xz --threads=1 --check=crc32 --lzma2=dict=512KiB`.
+
 The Bluetooth files come from `linux-firmware`. The current queues load them
 through the pending QCC2072 series. Kernels built before the November 12 queues
 asked for `qca/clnbtfw10.tlv`, the Windows name, which no Linux package ships;
