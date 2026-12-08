@@ -13,7 +13,9 @@ Usage:
 --check verifies DEST (default: /lib/firmware).
 --from-linux copies from PATH, PATH/lib/firmware, or PATH/usr/lib/firmware.
 
-Checks the known firmware requests of the current A16 baseline. A successful
+Checks the known firmware requests of the current A16 baseline, that board-2.bin
+(or a board.bin fallback) carries A16 board data, and that the audio topology has
+the current layout. A successful
 check does not establish Bluetooth pairing or firmware redistribution rights.
 See firmware/README.md for board-specific sources and remaining limits.
 EOF
@@ -35,8 +37,43 @@ required=(
     qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin
 )
 
+# Count matches over the whole stream so pipefail never sees a SIGPIPE'd decompressor.
+contains() {
+    local n
+    case $1 in
+        *.xz) n=$(xz -dc -- "$1" | grep -a -c -F -- "$2") ;;
+        *.zst) n=$(zstd -dc -- "$1" | grep -a -c -F -- "$2") ;;
+        *) n=$(grep -a -c -F -- "$2" "$1") ;;
+    esac || true
+    (( ${n:-0} > 0 ))
+}
+
+# Print why a present file is still unusable for the A16; print nothing when it is fine.
+problem() {
+    local file=$1 path=$2 pcm ext
+    case $file in
+        */board-2.bin)
+            contains "$path" 'subsystem-vendor=105b,subsystem-device=e14f' && return
+            # ath12k falls back to board.bin when board-2.bin has no entry for this board.
+            for ext in "" ".xz" ".zst"; do
+                [[ -s "$dest/${file%board-2.bin}board.bin$ext" ]] && return
+            done
+            echo "no A16 board data (105b:e14f) and no board.bin; see firmware/README.md"
+            ;;
+        *-tplg.bin)
+            # The A16 UCM needs the upstream audioreach-topology PCM layout (firmware/tplg/).
+            for pcm in 'MultiMedia1 Playback' 'MultiMedia2 Capture' 'MultiMedia3 Playback' \
+                       'MultiMedia4 Playback' 'MultiMedia5 Playback' 'MultiMedia6 Capture' \
+                       'MultiMedia7 Playback'; do
+                contains "$path" "$pcm" ||
+                    { echo "stale or reference-board layout (no '$pcm'); rebuild from firmware/tplg/"; return; }
+            done
+            ;;
+    esac
+}
+
 check_all() {
-    local missing=0 file found ext
+    local missing=0 file found ext why
     echo "Checking $dest"
     for file in "${required[@]}"; do
         found=""
@@ -47,15 +84,18 @@ check_all() {
                 break
             fi
         done
-        if [[ -n "$found" ]]; then
-            printf '  OK       %s\n' "$found"
-        else
+        if [[ -z "$found" ]]; then
             printf '  MISSING  %s\n' "$file"
             missing=$((missing + 1))
+        elif why=$(problem "$file" "$dest/$found") && [[ -n "$why" ]]; then
+            printf '  WRONG    %s: %s\n' "$found" "$why"
+            missing=$((missing + 1))
+        else
+            printf '  OK       %s\n' "$found"
         fi
     done
     if (( missing )); then
-        echo "Incomplete: $missing required file(s) are missing." >&2
+        echo "Incomplete: $missing required file(s) are missing or wrong." >&2
         return 1
     fi
     echo "Complete: all known required files are present; hardware acceptance remains separate."

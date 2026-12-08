@@ -13,10 +13,10 @@ establish successful firmware loading or hardware acceptance.
 | Video (`iris`) | `qcom/glymur/ASUSTeK/UX3607OA/qcvss8480.mbn` (ASUS package, required for hardware decode/encode) |
 | ASUS ADSP | `qcom/glymur/ASUSTeK/UX3607OA/{qcadsp8480.mbn,adsp_dtbs.elf}` |
 | ASUS CDSP | `qcom/glymur/ASUSTeK/UX3607OA/{qccdsp8480.mbn,cdsp_dtbs.elf}` |
-| Audio topology | `qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin`, built from [`tplg/`](tplg/README.md); the `linux-firmware` link of that name points to the reference-board (CRD) file and is rejected |
+| Audio topology | `qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin`, built from [`tplg/`](tplg/README.md); the `linux-firmware` link of that name points to the reference-board (CRD) file and is rejected, as is a topology built before November 27 (old PCM layout) |
 
 Fedora's `linux-firmware` `board-2.bin` has no A16 board data ([#13](https://github.com/FixItFoundry/zenbook-a16-linux/issues/13)),
-and the presence check below still passes it. Add the A16 entry from the ASUS
+and the check below rejects it unless a `board.bin` is present (ath12k's fallback). Add the A16 entry from the ASUS
 package (for example with [asus-zenbook-a16-wifi-firmware-patch](https://github.com/misyltoad/asus-zenbook-a16-wifi-firmware-patch)),
 then recompress with `xz --threads=1 --check=crc32 --lzma2=dict=512KiB`.
 

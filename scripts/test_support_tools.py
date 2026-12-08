@@ -34,12 +34,17 @@ class FirmwareChecks(unittest.TestCase):
             "qcom/glymur/ASUSTeK/UX3607OA/qcvss8480.mbn",
             "qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin",
         ]
+        board = b"bus=pci,vendor=17cb,device=1112,subsystem-vendor=105b,subsystem-device=e14f,qmi-chip-id=33"
+        tplg = b"\0".join(f"MultiMedia{n} {d}".encode() for n, d in (
+            (1, "Playback"), (2, "Capture"), (3, "Playback"), (4, "Playback"),
+            (5, "Playback"), (6, "Capture"), (7, "Playback")))
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for name in required:
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(b"firmware fixture")
+                path.write_bytes(board if name.endswith("board-2.bin") else
+                                 tplg if name.endswith("-tplg.bin") else b"firmware fixture")
             def check():
                 return subprocess.run(
                     ["bash", str(REPO / "iso/glymur-fetch-firmware.sh"), "--check"],
@@ -77,8 +82,27 @@ class FirmwareChecks(unittest.TestCase):
             rampatch.touch()
             self.assertNotEqual(check().returncode, 0)
             rampatch.write_bytes(b"firmware fixture")
-            tplg = root / "qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin"
-            tplg.unlink()
+            self.assertEqual(check().returncode, 0)
+            # Stock linux-firmware board-2.bin lacks the A16 entry; board.bin is ath12k's fallback.
+            board_path = root / "ath12k/QCC2072/hw1.0/board-2.bin"
+            board_path.write_bytes(board.replace(b"e14f", b"e15a"))
+            result = check()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("WRONG    ath12k/QCC2072/hw1.0/board-2.bin: no A16 board data", result.stdout)
+            (root / "ath12k/QCC2072/hw1.0/board.bin").write_bytes(b"board data")
+            self.assertEqual(check().returncode, 0)
+            # The pre-Nov-27 repo topology fed the speakers from a MultiMedia2 playback PCM.
+            tplg_path = root / "qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin"
+            tplg_path.write_bytes(tplg.replace(b"MultiMedia2 Capture", b"MultiMedia2 Playback"))
+            result = check()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("no 'MultiMedia2 Capture'", result.stdout)
+            tplg_path.unlink()
+            tplg_xz = tplg_path.with_name(tplg_path.name + ".xz")
+            tplg_xz.write_bytes(subprocess.run(["xz", "-z", "-c"], input=tplg,
+                                               capture_output=True, check=True).stdout)
+            self.assertEqual(check().returncode, 0)
+            tplg_xz.unlink()
             (root / "qcom/glymur/GLYMUR-CRD-tplg.bin.xz").write_bytes(b"reference board")
             (root / "qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin.xz").symlink_to("GLYMUR-CRD-tplg.bin.xz")
             result = check()

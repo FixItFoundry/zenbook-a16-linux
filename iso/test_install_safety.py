@@ -436,7 +436,11 @@ class InstallSafety(unittest.TestCase):
                      'qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin'):
             path = stage / 'firmware' / name
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text('firmware')
+            # Valid board/topology content so only the cp failure below can abort the build.
+            path.write_text('subsystem-vendor=105b,subsystem-device=e14f' if name.endswith('board-2.bin') else
+                            ' '.join(f'MultiMedia{n} {d}' for n, d in ((1, 'Playback'), (2, 'Capture'),
+                                     (3, 'Playback'), (4, 'Playback'), (5, 'Playback'), (6, 'Capture'),
+                                     (7, 'Playback'))) if name.endswith('-tplg.bin') else 'firmware')
         for name in ('vmlinuz-k' , 'initramfs-live-k.img', 'k.dtb', 'systemd-bootaa64.efi'):
             (stage / name).write_text('artifact')
         stubs = self.root / 'stubs.sh'
