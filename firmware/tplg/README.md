@@ -48,4 +48,5 @@ can runtime-suspend SoundWire before `s2idle`) and uses a 1 s idle suspend
 timeout on `*HDMI*` so switching between DP/HDMI outputs releases the
 previous ADSP graph cleanly. If upgrading from an older `MM2`/`MM4` topology on
 disk, replace the installed `-tplg.bin` at the same time so topology and UCM
-match.
+match, then reboot (or run `systemctl --user restart pipewire pipewire-pulse wireplumber`)
+so PipeWire picks up the rebuilt sinks.

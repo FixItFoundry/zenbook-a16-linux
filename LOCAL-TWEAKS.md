@@ -57,8 +57,9 @@ both WSA + WSA2 macros (RX0 woofer digital vol 81, RX1 tweeter 77, comps on), al
 WSA8845 amps (COMP/BOOST/DAC/PBR on, PA Volume 6 = max), and the VA DMIC capture path.
 This is the difference between "card present" and "sound comes out."
 
-### 2d. Saved mixer state — `/var/lib/alsa/asound.state`
-alsactl restore point for the above levels.
+### 2d. Saved mixer state — `/var/lib/alsa/asound.state` *(RETIRED 2026-12-09)*
+Retired and removed from `tweaks/` (stale July `MultiMedia2` mixer state; UCM now handles
+`MultiMedia1` routing cleanly). Also removed the unused `wsa-mix-boost.service` unit.
 
 ### 2e. `/etc/modprobe.d/lpass-cap.conf.off` (DISABLED — reference only)
 Blacklists the LPASS macros. Kept as `.off` (inactive) from earlier debugging; do **not**
@@ -107,9 +108,9 @@ Both modules ship in the image (`/lib/modules/7.1.0-glymur-clean+`); this file j
 
 ---
 
-## 5. NetworkManager
-`/etc/NetworkManager/conf.d/default-wifi-powersave-on.conf` → `wifi.powersave = 3`
-(kept as captured; low impact).
+## 5. NetworkManager *(RETIRED 2026-12-09)*
+`/etc/NetworkManager/conf.d/default-wifi-powersave-on.conf` (`wifi.powersave = 3`) was unused
+by the installers and removed from `tweaks/`.
 
 ---
 
@@ -242,7 +243,7 @@ services do come up; this INSYDE firmware simply reports the **variable** subset
 unsupported (`GetVariable` → `EFI_UNSUPPORTED`, `0x8000000000000003`), so
 
 
-⚠️ **Correction (2026-07-30, later the same day):** do not treat "this firmware does not support EFI variable services" as settled. Two archived `efi_pstore` crash dumps prove variable services **worked** on this same machine and firmware under 7.1 kernels. The `EFI_UNSUPPORTED` result above is real but is specific to our 7.2-rc3 build, and the cause is **unresolved**. See [`docs/hardware.md`](docs/hardware.md).
+⚠️ **Correction (2026-07-30, later the same day):** do not treat "this firmware does not support EFI variable services" as settled. Two archived `efi_pstore` crash dumps prove variable services **worked** on this same machine and firmware under 7.1 kernels. The `EFI_UNSUPPORTED` result above is real but is specific to our 7.2-rc3 build, and the cause is **unresolved**. See [`docs/hardware.md`](docs/hardware.md). *(Update 2026-12-02: on 7.3.6 `pkg15`, efivarfs **reads** work via `qcom_qseecom` `uefisecapp`, while runtime **writes** fail with `-EIO` / `EFI_DEVICE_ERROR`.)*
 `fsopen("efivarfs")` fails `EOPNOTSUPP` and efivars-backed pstore was never there to be
 disabled. `/sys/fs/pstore` is empty after every
 panic regardless. Debugging suspend further needs `/sys/power/pm_test` stage bisection

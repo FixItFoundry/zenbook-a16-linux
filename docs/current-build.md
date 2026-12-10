@@ -47,8 +47,13 @@ Live verification of `pkg14` on boot `9f167dd9` (`tainted=0`, `failed_units=0`,
 |---|---:|---|---|---|
 | stable (`pkg15`) | 172 | `cff377d4de09f5acb809004b7b8fb710e9a0eaa5` | `7.3.6-ZenbookA16-20261129-final1-a16pkg15+` | **Promoted default (`fedora`)** 2026-11-30, boot `4fc3a319`; also verified by an unattended Fedora 45 Live install (boot `bd37e94e`) |
 | stable (`pkg14`) | 183 | `a25b51b1ceda63f568d36f0dd4847c0787dfcfaa` | `7.3.6-ZenbookA16-20261022-final1-a16pkg14+` | Fallback (`fedora-pkg14`), verified on boot `9f167dd9` |
-| stable (queue) | 170 | `0b17d8b9b3707524340fd1c01536a8db15c0e21d` | — | `0009`/`0064` retired after a live A/B/A; not yet built |
-| rc | 133 | `d7d5efecc1c385c1dd09acbb51c8dee9f23a7121` | `7.4.0-rc4-next-20261127-zenbook-a16+` | Built from the worktree and booted once (boot `27c9339f`); not packaged |
+| stable (queue) | 181 | `a1e121e1823348e59e744b1345b1587b32c497e7` | `7.3.6-ZenbookA16-20261209-final1-a16pkg16+` | `pkg16` candidate (`0009`/`0064` retired, GMU v2, `glymur-phy-v3` v7, eDP retry v2, `schedutil` boost v3, Iris UBSAN v2, SoundWire clock-stop wait v3, `qmp-combo` deadlock fix, `hid-asus` s2idle backlight, MHI `oem_pk_hash` guard, DPCD `link_info` reset); replay/CI passed, cold battery boot (`0d30f9a3`), 30/30 SoundWire PM cycles, and `cpufreq/boost` verified |
+| rc | 140 | `c1ebe3e8887da8362b09c8ca21c783e52db0206f` | `7.4.0-rc4-next-20261127-zenbook-a16+` | Synced with `pkg16` `stable` queue (earlier 133-patch tree `d7d5efecc1c3` booted once on boot `27c9339f`); rebuild & validation in progress |
+
+## Queues — 2026-12-09
+
+- **stable (`pkg16` candidate), 181 patches (`a1e121e18233`):** builds on the `0009`/`0064` SoundWire experiment retirement by swapping GMU `sync_state` v1 (`0207`–`0212`) → upstream v2 (`0217`–`0224`), swapping Glymur USB-C DP combo PHY v4 (`0162`–`0169`) → v7 (`0230`–`0240`), updating `0158` to eDP link-training retry v2, upgrading `0090` (`schedutil` boost) to v3 + DT pressure refresh, and adding Vishnu Reddy's Iris `tss[32]` UBSAN v2 (`0225`), Luke Macken's SoundWire clock-stop wait v3 (`0226`), `qmp-combo` runtime-resume deadlock fix (`0227`, registering pure-software PHY clocks before `devm_pm_runtime_enable()` and holding a runtime PM ref across `com_init`→`com_exit`), `hid-asus` `s2idle` backlight off/restore (`0228`), MHI `oem_pk_hash` NULL-deref guard (`0229`), and DPCD `link_info` reset on plug (`0241`).
+- **rc, 140 patches (`c1ebe3e8887d`) on `next-20261127`:** mirrors `stable`'s `pkg16` queue (SoundWire recovery experiment `0006`/`0030` dropped, `0043` upgraded to `schedutil` boost v3, `0078` updated to eDP retry v2, `0081`–`0088` replaced by `glymur-phy-v3` v7 `0139`–`0149`, and `0134`–`0138` + `0150` added). See [`kernel/rc`](../kernel/rc/README.md).
 
 ## Queues — 2026-11-28
 

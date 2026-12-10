@@ -25,8 +25,8 @@ Qualcomm is actively developing Snapdragon X2 (`glymur`) laptop support upstream
 
 1. **A Distro Packaging & Update Layer**: Delivers side-by-side installable **Fedora RPMs**, **Ubuntu/Debian DEBs**, and portable bundles alongside early-DSP initramfs barriers (`dracut`, `initramfs-tools`), verified DTBs (`qcom,keep-runtime-active;`), ALSA UCM2 / WirePlumber audio routing, DMI-gated power/sleep rules (`90-asus-zenbook-a16-power.rules`, `zenbook-a16-sleep`), and firmware verification tools.
 2. **A Two-Track Kernel Bridge (`stable` & `rc`)**:
-   - **`stable` ([`kernel/stable/`](kernel/stable/README.md) + [`patches/stable/`](patches/stable/README.md))**: Pinned to **Linux `v7.3.6`** (`1a0388846138eda9f6eb4258ff227a223afc2f52`) with 170 residual backported and local patches (`0b17d8b9b3707524340fd1c01536a8db15c0e21d`; package revision 15 was built from the earlier 172-patch tree `cff377d4de09`). Aligned with **`linux-omarchy 7.3.6`** and Fedora 45 ARM `7.3.6`.
-   - **`rc` ([`kernel/rc/`](kernel/rc/README.md) + [`patches/rc/`](patches/rc/README.md))**: Pinned to **Linux `v7.4-rc4` `linux-next` (`next-20261127`, `e5aad2bdbbee783611d32599f89cea3f12f9593d`)** with 133 residual patches (`d7d5efecc1c385c1dd09acbb51c8dee9f23a7121`), the same shape as `stable`. Used for validating LKML series and tracking `linux-next`.
+   - **`stable` ([`kernel/stable/`](kernel/stable/README.md) + [`patches/stable/`](patches/stable/README.md))**: Pinned to **Linux `v7.3.6`** (`1a0388846138eda9f6eb4258ff227a223afc2f52`) with 180 residual backported and local patches (`ecb6c49f56d6a76a76aec361592cfb794b4a6326`, `pkg16` candidate; promoted default `pkg15` was built from the earlier 172-patch tree `cff377d4de09`). Aligned with **`linux-omarchy 7.3.6`** and Fedora 45 ARM `7.3.6`.
+   - **`rc` ([`kernel/rc/`](kernel/rc/README.md) + [`patches/rc/`](patches/rc/README.md))**: Pinned to **Linux `v7.4-rc4` `linux-next` (`next-20261127`, `e5aad2bdbbee783611d32599f89cea3f12f9593d`)** with 139 residual patches (`0099f84d84000c6edbbe2d4eab0e816746369903`), mirroring `stable`. Used for validating LKML series and tracking `linux-next`.
 
 ---
 
@@ -41,14 +41,14 @@ Supply any Linux Git repository containing the pinned base commit (`v7.3.6` for 
 python3 scripts/ci.py --replay-only --track both --linux-git /path/to/linux.git
 
 # Build the Linux 7.3.6 Stable Track (Fedora RPMs + portable bundle):
-JOBS=4 PACKAGE_REVISION=14 ./kernel/stable/build.sh /path/to/linux.git /path/to/stable-out
+JOBS=4 PACKAGE_REVISION=16 ./kernel/stable/build.sh /path/to/linux.git /path/to/stable-out
 
 # Build Ubuntu/Debian DEBs instead:
-JOBS=4 PACKAGE_REVISION=14 BUILD_RPM=0 BUILD_DEB=1 \
+JOBS=4 PACKAGE_REVISION=16 BUILD_RPM=0 BUILD_DEB=1 \
   ./kernel/stable/build.sh /path/to/linux.git /path/to/stable-deb-out
 
 # Build the RC Development Track:
-JOBS=4 PACKAGE_REVISION=6 ./kernel/rc/build.sh /path/to/linux.git /path/to/rc-out
+JOBS=4 PACKAGE_REVISION=1 ./kernel/rc/build.sh /path/to/linux.git /path/to/rc-out
 ```
 
 If a build is interrupted, pass `--resume` before `/path/to/linux.git` to reuse the verified worktree and compiled objects. Every package revision appends `-a16pkgN+` to the kernel release so upgrades install side-by-side and never overwrite your running or rollback kernel.
@@ -98,9 +98,9 @@ For openSUSE, Michi ([@scalpel4k](https://github.com/scalpel4k)) maintains an [A
 | Path | Purpose |
 |---|---|
 | [`kernel/stable/`](kernel/stable/README.md) | **Stable Release Track (`v7.3.6`)**: `build.sh`, `replay.py`, `build.json`, Kconfig (`config`, `required.config`), and `SHA256SUMS`. |
-| [`patches/stable/`](patches/stable/README.md) | **Stable Patch Queue (170 patches)**: Ordered `git format-patch` series for `v7.3.6` plus [`port-map.json`](patches/stable/port-map.json) tracking upstream equivalents. |
+| [`patches/stable/`](patches/stable/README.md) | **Stable Patch Queue (180 patches)**: Ordered `git format-patch` series for `v7.3.6` plus [`port-map.json`](patches/stable/port-map.json) tracking upstream equivalents. |
 | [`kernel/rc/`](kernel/rc/README.md) | **RC / Upstream Development Track (`v7.4-rc4` / `next-20261127`)**: `build.sh`, `replay.py`, `build.json`, Kconfig (`config`, `required.config`), and `SHA256SUMS`. |
-| [`patches/rc/`](patches/rc/README.md) | **RC Patch Queue (133 patches)**: Ordered `git format-patch` series for `next-20261127` (`e5aad2bdbbee783611d32599f89cea3f12f9593d`) plus [`port-map.json`](patches/rc/port-map.json). |
+| [`patches/rc/`](patches/rc/README.md) | **RC Patch Queue (139 patches)**: Ordered `git format-patch` series for `next-20261127` (`e5aad2bdbbee783611d32599f89cea3f12f9593d`) plus [`port-map.json`](patches/rc/port-map.json). |
 | [`kernel/arch-7.2.10/`](kernel/arch-7.2.10/BUILD-AND-UPGRADE.txt) | **Legacy Arch Linux 7.2.10 Recipe**: Retained `PKGBUILD` generator with side-by-side UKI and header support. |
 | [`packaging/`](packaging/zenbook-a16-kernel/README.md) | Distro packager ([`zenbook-a16-kernel/`](packaging/zenbook-a16-kernel/README.md)), shared post-install hooks and boot/initramfs verifiers ([`zenbook-a16-hooks/`](packaging/zenbook-a16-hooks/)), and Arch/Omarchy packaging ([`omarchy-a16-support/`](packaging/omarchy-a16-support/)). |
 | [`iso/`](iso/README.md) | Live image builder (`build-live-images.sh`), disk installer (`zenbook-install-to-disk.sh`), and firmware presence check and copy helper (`glymur-fetch-firmware.sh`). |
@@ -124,8 +124,8 @@ A core goal of this repository is contributing back to mainline Linux (`Author:`
   - `Bluetooth: hci_qca: Add M.2 pwrseq support` (`monza-wireless` v9 1/8, `0153`, carrying `Tested-by:`) — applied to `bluetooth-next` (`7fea07497112`).
 - **Reviewed / On LKML**:
   - `drm/msm/dp` eDP 1.4 `LINK_RATE_SET` 2-patch series (`0001`, `0147`–`0149`) — `Reviewed-by: Dmitry Baryshkov` (`2026-11-27`).
-  - `drm/msm/dpu: link Glymur layer mixers 4-7 to DSPPs 4-7` (`0198`) — sent `2026-11-27` (`20261127210857.65336-1-jesse.casco@gmail.com`).
-  - `drm/msm/dp` eDP link-training fallback bandwidth floor (`0158`) — sent `2026-11-14` (`20261115000021.78869-1-jesse.casco@gmail.com`; also merged in `omacom/omarchy-pkgs#3628`).
+  - `drm/msm/dpu: link Glymur layer mixers 4-7 to DSPPs 4-7` (`0198`) — `Reviewed-by: Dmitry Baryshkov` (`2026-12-06`; `20261127210857.65336-1-jesse.casco@gmail.com`).
+  - `drm/msm/dp: retry eDP link training when no fallback can carry the mode` (`0158`) — v2 sent `2026-12-09` (`20261209122226.85817-1-jesse.casco@gmail.com`; v1 also merged in `omacom/omarchy-pkgs#3628`).
   - `clk: qcom: gdsc: unwind domains when registration fails` (`0112`), `rtc: interface` wakeup-source leak (`0145`), and `rtc: qcom-glink` read-only ops (`0146`) — sent to LKML.
 - **Local / board-specific carries** (`patches/stable/`):
   - `HID: asus` Zenbook A16 keyboard & backlight (`0004`), `q6apm` SPF fast-retry (`0011`), SoundWire `qcom,keep-runtime-active` (`0058`), M.2 Wi-Fi/BT wiring (`0154`), RGB MCLK4 6 mA (`0155`), 7.3 `hm1092` `.set_fmt` (`0156`), PMH0101 IR emitter (`0157`), HDMI HPD on `&mdss_dp2` (`0170`), `iris` timeout firmware reload (`0201`), and A16 DP/HDMI audio DAI links (`0203`, superseded upstream by Srinivas Kandagatla's `v2 6/7` posted `2026-11-27`).
@@ -133,9 +133,9 @@ A core goal of this repository is contributing back to mainline Linux (`Author:`
 
 ### Tracked Qualcomm, LKML & Community Patches Carried in `stable`
 
-- **Full `s2idle` deep sleep & power management** (*Akhil P Oommen*, *Brandon Williams*, *Birk Skyum*, *David Heinemeier Hansson / Omarchy*, *Abel Vesa*): PM hibernation/sleep fixes (`0140`–`0142`), `cluster_cl5` 1000 s s2idle-only guard (`0205`), A16 `switch-lid` wakeup fix (`0206`), Adreno GMU platform driver (`0207`–`0212`), and the QCE core/crypto split that lets `crypto@1dfa000` bind instead of being disabled (*Bartosz Golaszewski*, `0214`–`0216`).
-- **Glymur DP PHY v8 & external displays** (*Ritesh Kumar*, *Saurabh Anand*, *Yongxing Mou*, *Konrad Dybcio*, *Michi (@scalpel4k)*): DP PHY v8 PLL/programming series (`0162`–`0169`), Type-C mux delay & DP sink-request guard (`0176`–`0177`), `pmic_glink_altmode` non-USB4/orientation fixes, `ucsi_glink` mux quirk, QMP combo DP/USB3 mode switching, and `aux-hpd` boot-time replay (`0183`–`0189`).
-- **Hardware video (`iris`), SPEL, firmware declarations & USB/Wi-Fi resume** (*Michi (@scalpel4k)*, *Filippo Falezza*, *Joonhoe Kim*, *Tapas Rana*, *Prashanth K*, *Krishna Kurapati*, *Wangao Wang*, *Vishnu Reddy*): `MODULE_FIRMWARE` declarations and `hid-asus` `fnlock_default` (`0171`–`0175`), Qualcomm `qcom-7.3` `iris` / `SPEL` backports (`0178`, `0179`, `0181`, `0182`), `dwc3-qcom` / `m31-eusb2` / `ath12k` fixes (`0190`–`0197`), and `iris` suspend deadlock and output-buffer-count fixes (`0199`, `0202`).
+- **Full `s2idle` deep sleep & power management** (*Akhil P Oommen*, *Haitao Xu*, *Bartosz Golaszewski*, *David Heinemeier Hansson / Omarchy*, *Abel Vesa*, *Michi (@scalpel4k)*): PM hibernation/sleep fixes (`0140`–`0142`), `cluster_cl5` 1000 s s2idle-only guard (`0205`), A16 `switch-lid` wakeup fix (`0206`), QCE core/crypto split (`0214`–`0216`), upstream Adreno GMU `sync_state` v2 (`0217`–`0224`), `hid-asus` `s2idle` keyboard backlight off/restore (`0228`), and MHI `oem_pk_hash` NULL-deref guard (`0229`).
+- **Glymur DP PHY v8 & external displays** (*Ritesh Kumar*, *Nabige Aala*, *Saurabh Anand*, *Yongxing Mou*, *Konrad Dybcio*, *Michi (@scalpel4k)*): DP PHY v8 `glymur-phy-v3` v7 series (`0230`–`0240`), `qmp-combo` runtime-resume deadlock fix (`0227`), Type-C mux delay & DP sink-request guard (`0176`–`0177`), `pmic_glink_altmode` non-USB4/orientation fixes, `ucsi_glink` mux quirk, QMP combo DP/USB3 mode switching, and `aux-hpd` boot-time replay (`0183`–`0189`).
+- **Hardware video (`iris`), SoundWire, SPEL, firmware declarations & USB/Wi-Fi resume** (*Michi (@scalpel4k)*, *Luke Macken*, *Vishnu Reddy*, *Filippo Falezza*, *Joonhoe Kim*, *Tapas Rana*, *Prashanth K*, *Krishna Kurapati*, *Wangao Wang*): `MODULE_FIRMWARE` declarations and `hid-asus` `fnlock_default` (`0171`–`0175`), Qualcomm `qcom-7.3` `iris` / `SPEL` backports (`0178`, `0179`, `0181`, `0182`), `dwc3-qcom` / `m31-eusb2` / `ath12k` fixes (`0190`–`0197`), `iris` suspend deadlock, output-buffer-count, and `tss[32]` UBSAN v2 fixes (`0199`, `0202`, `0225`), and SoundWire clock-stop link-disconnect wait v3 (`0226`).
 - **USB3, EC, AudioReach, PCIe, Camera & QCC2072 BT** (*Konrad Dybcio*, *Zhangfei Gao*, *Fabian Renn-Giles*, *Oleg Keri*, *Qiang Yu*, *Mrinmay Sarkar*, *Nihal Kumar Gupta*, *Bryan O'Donoghue*, *Rahul Samana*, *Vivek Sahu*, *Krishna Chaitanya Chundru*, *Manivannan Sadhasivam*): `0143` USB3 PHY, `0023`–`0025` EC, `0114`–`0115`/`0121`/`0131`–`0132` audio, `0048`–`0049`/`0089` PCIe, `0100`–`0109`/`0159`–`0161` cameras, and `0150`–`0153` QCC2072 Bluetooth (`FROMLIST`).
 
 ---

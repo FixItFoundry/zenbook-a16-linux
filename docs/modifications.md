@@ -204,7 +204,11 @@ run the machine is not published — only the patches needed to build and run th
 | [`glymur-edp1-net.patch`](../patches/glymur-edp1-net.patch) | Per eDP 1.4b, `LINK_BW_SET` must be cleared before `LINK_RATE_SET` is written | 🔼 upstream candidate |
 | [`glymur-gdsc-genpd-teardown-UPSTREAM.patch`](../patches/glymur-gdsc-genpd-teardown-UPSTREAM.patch) | GDSC registration failure cleanup; successful teardown is already upstream | Local draft; fault-injection and ARM64 object compile passed, full kernel and hardware test pending |
 
-### ⛔ The DIAGNOSTIC label on the suspend patch is a trap
+### ⛔ The DIAGNOSTIC label on the suspend patch is a trap *(RETIRED 2026-11-27 in `pkg14`)*
+
+*(Update 2026-11-27: `glymur_pci_skip` was retired in `pkg14` once GMU and QCE `sync_state`
+consumers bound cleanly and native `s2idle` reached AOSD/CXSD/DDR collapse without skipping
+PCIe suspend. Historical 7.2-rc3 note kept below for reference.)*
 
 `glymur-suspend-noirq-knobs-DIAGNOSTIC.patch` is named as scaffolding but it provides
 `glymur_pci_skip`, and **the daily-driver GRUB entry boots with `glymur_pci_skip=5`.** Without

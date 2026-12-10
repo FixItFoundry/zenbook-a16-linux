@@ -11,14 +11,15 @@ LABEL="zenbook_a16_power_start"
 ACTION=="add|change", SUBSYSTEM=="devfreq", KERNEL=="ddr|ddr-qos|llcc", \
   ATTR{polling_interval}="0"
 
-# Enable runtime PM auto-suspend on idle Qualcomm USB controllers and PHYs so
+# Enable runtime PM auto-suspend on idle Qualcomm USB controllers and USB-A PHYs so
 # unused USB GDSCs (gcc_usb30_prim_gdsc, gcc_usb30_mp_gdsc, ss0/ss1 PHY GDSCs)
-# power down instead of staying active at idle.
+# power down instead of staying active at idle. Leave qcom-qmp-combo-phy at
+# upstream's pm_runtime_forbid default (dwc3-qcom does not hold a PHY RPM ref).
 ACTION=="add|bind|change", SUBSYSTEM=="platform", DRIVER=="dwc3-qcom", \
   ATTR{power/control}="auto", ATTR{power/autosuspend_delay_ms}="200"
 ACTION=="add|bind|change", SUBSYSTEM=="platform", DRIVER=="xhci-hcd", \
   ATTR{power/control}="auto"
-ACTION=="add|bind|change", SUBSYSTEM=="platform", DRIVER=="qcom-qmp-combo-phy|qcom-qmp-usb-phy", \
+ACTION=="add|bind|change", SUBSYSTEM=="platform", DRIVER=="qcom-qmp-usb-phy", \
   ATTR{power/control}="auto"
 
 # Let the internal Realtek USB3 SD card reader (0bda:0329) autosuspend and slow
