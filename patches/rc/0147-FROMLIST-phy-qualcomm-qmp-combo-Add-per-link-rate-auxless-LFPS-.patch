@@ -1,11 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 68c348ed6bb43444e62e210815029c0635359b71 Mon Sep 17 00:00:00 2001
 From: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
-Date: Tue, 8 Sep 2026 19:31:00 +0530
-Subject: [PATCH] FROMLIST: phy: qualcomm: qmp-combo: Update
- qmp_v8_configure_dp_clocks() for Glymur
-
-Remove VCO_DIV programming from qmp_v8_configure_dp_clocks() as it is
-not required for the v8 PHY.
+Date: Wed, 9 Dec 2026 14:29:32 +0530
+Subject: [PATCH] FROMLIST: phy: qualcomm: qmp-combo: Add per-link-rate
+ auxless/LFPS and drive level for Glymur
 
 Add per-link-rate auxless setup/silence cycle and LFPS period values
 instead of using fixed constants:
@@ -18,27 +15,31 @@ Add per-lane drive level lookup from the ln_drv_lvl tables based on
 the maximum voltage swing and pre-emphasis levels across all active
 lanes, replacing the hardcoded 0x1f value.
 
-Remove the duplicate LFPS_PERIOD write that was present after the
-AUXLESS_CFG1 programming.
+without this change following error can occur:
+- Link training failures or instability at higher rates (HBR2/HBR3)
+- Incorrect LFPS signaling timing, potentially breaking USB3+DP
+combo mode entry/exit
 
 Fixes: d10736db98d25 ("phy: qualcomm: qmp-combo: Add DP offsets and settings for Glymur platforms")
 Signed-off-by: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
 Signed-off-by: Mahadevan P <mahadevan.p@oss.qualcomm.com>
+Tested-by: Jeff Roach <jeff.roach0@gmail.com> # HP OmniBook X 16 (Mahua)
+Tested-by: Luke Macken <luke@phorex.org>
 Signed-off-by: Nabige Aala <nabige.aala@oss.qualcomm.com>
-Link: https://lore.kernel.org/r/20260908-glymur-phy-v3-v4-7-ff22e5150538@oss.qualcomm.com
+Link: https://lore.kernel.org/r/20261209-glymur-phy-v3-v7-9-f4fbde8755a0@oss.qualcomm.com
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
 ---
- drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 45 ++++++++++++++++-------
- 1 file changed, 32 insertions(+), 13 deletions(-)
+ drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 39 +++++++++++++++++++----
+ 1 file changed, 32 insertions(+), 7 deletions(-)
 
 diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-index 277e5bf10..c9d756775 100644
+index 9c5ae6dd9114..fd81d200f2c0 100644
 --- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 +++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-@@ -3953,48 +3953,67 @@ static void qmp_v4_configure_dp_tx(struct qmp_combo *qmp)
+@@ -3951,21 +3951,47 @@ static void qmp_v4_configure_dp_tx(struct qmp_combo *qmp)
  static int qmp_v8_configure_dp_clocks(struct qmp_combo *qmp)
  {
  	const struct phy_configure_opts_dp *dp_opts = &qmp->dp_opts;
--	u32 phy_vco_div;
 -	unsigned long pixel_freq;
  	const struct qmp_phy_cfg *cfg = qmp->cfg;
 +	unsigned long pixel_freq;
@@ -59,28 +60,24 @@ index 277e5bf10..c9d756775 100644
  
  	switch (dp_opts->link_rate) {
  	case 1620:
--		phy_vco_div = 0x4;
  		pixel_freq = 1620000000UL / 2;
 +		auxless_setup = 0x03;
 +		auxless_silence = 0x06;
 +		lfps_period = 0x00;
  		break;
  	case 2700:
--		phy_vco_div = 0x2;
  		pixel_freq = 2700000000UL / 2;
 +		auxless_setup = 0x04;
 +		auxless_silence = 0x08;
 +		lfps_period = 0x11;
  		break;
  	case 5400:
--		phy_vco_div = 0x4;
  		pixel_freq = 5400000000UL / 4;
 +		auxless_setup = 0x09;
 +		auxless_silence = 0x11;
 +		lfps_period = 0x33;
  		break;
  	case 8100:
--		phy_vco_div = 0x3;
  		pixel_freq = 8100000000UL / 6;
 +		auxless_setup = 0x0f;
 +		auxless_silence = 0x1a;
@@ -88,10 +85,7 @@ index 277e5bf10..c9d756775 100644
  		break;
  	default:
  		/* Other link rates aren't supported */
- 		return -EINVAL;
- 	}
--	writel(phy_vco_div, qmp->dp_dp_phy + cfg->regs[QPHY_DP_PHY_VCO_DIV]);
- 
+@@ -3975,18 +4001,17 @@ static int qmp_v8_configure_dp_clocks(struct qmp_combo *qmp)
  	/* disable core reset tsync */
  	writel(0x09, qmp->dp_dp_phy + QSERDES_DP_PHY_CFG);
  

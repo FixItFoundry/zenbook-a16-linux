@@ -1,0 +1,60 @@
+From 09f84d1f2bd1bc412d4c7b05c6cd0d12a069dd1e Mon Sep 17 00:00:00 2001
+From: Nabige Aala <nabige.aala@oss.qualcomm.com>
+Date: Wed, 9 Dec 2026 14:29:34 +0530
+Subject: [PATCH] FROMLIST: phy: qualcomm: qmp-combo: Fix error propagation in
+ qmp_combo_dp_power_on()
+
+The configure_dp_phy() callback can return an error (e.g. -ETIMEDOUT on
+PLL lock failure), but qmp_combo_dp_power_on() was ignoring the return
+value and always returning 0.
+
+Capture the return value, skip setting dp_powered_on on failure, and
+propagate the error to the caller.
+
+Fixes: 3ade3ede57a00 ("phy: qcom-qmp-combo: separate USB and DP power-on ops")
+Signed-off-by: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
+Signed-off-by: Mahadevan P <mahadevan.p@oss.qualcomm.com>
+Tested-by: Jeff Roach <jeff.roach0@gmail.com> # HP OmniBook X 16 (Mahua)
+Tested-by: Luke Macken <luke@phorex.org>
+Signed-off-by: Nabige Aala <nabige.aala@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261209-glymur-phy-v3-v7-11-f4fbde8755a0@oss.qualcomm.com
+[jc: adapted around local qmp_combo_dp_power_on() error path, preserving DP_PHY_PD_CTL_PSR_PWRDN on failure]
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 10 ++++------
+ 1 file changed, 4 insertions(+), 6 deletions(-)
+
+diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
+index 43a2f0be9f2c..b679d81d0977 100644
+--- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
++++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
+@@ -4425,7 +4425,7 @@ static int qmp_combo_dp_power_on(struct phy *phy)
+ 	void __iomem *tx2 = qmp->dp_tx2;
+ 	int ret;
+ 
+-	mutex_lock(&qmp->phy_mutex);
++	guard(mutex)(&qmp->phy_mutex);
+ 
+ 	qmp_combo_dp_serdes_init(qmp);
+ 
+@@ -4438,17 +4438,15 @@ static int qmp_combo_dp_power_on(struct phy *phy)
+ 	/* Configure link rate, swing, etc. */
+ 	ret = cfg->configure_dp_phy(qmp);
+ 	if (ret) {
++		dev_err(qmp->dev, "DP PHY configuration failed: %d\n", ret);
+ 		writel(DP_PHY_PD_CTL_PSR_PWRDN,
+ 		       qmp->dp_dp_phy + QSERDES_DP_PHY_PD_CTL);
+-		goto out_unlock;
++		return ret;
+ 	}
+ 
+ 	qmp->dp_powered_on = true;
+ 
+-out_unlock:
+-	mutex_unlock(&qmp->phy_mutex);
+-
+-	return ret;
++	return 0;
+ }
+ 
+ static int qmp_combo_dp_power_off(struct phy *phy)

@@ -1,6 +1,6 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 85c41ebd8e27ace94735a3e290bedbd486513b99 Mon Sep 17 00:00:00 2001
 From: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
-Date: Tue, 8 Sep 2026 19:31:01 +0530
+Date: Wed, 9 Dec 2026 14:29:33 +0530
 Subject: [PATCH] FROMLIST: phy: qualcomm: qmp-combo: Fix Glymur v8 DP PHY init
  and configure sequences
 
@@ -15,28 +15,41 @@ Update qmp_v4_configure_dp_tx():
 
 Update qmp_v8_configure_dp_phy():
 - Correct 2-lane and 4-lane driver enable values to 0x30 (was 0x10/0x34)
-- Add CLKBUF_ENABLE (0x87) programming for both TX lanes before driver
-  enable writes
+- Add CLKBUF_ENABLE 0x8f and 0x87 programming for TX and TX2 lanes
+  before driver enable writes
 - Add TSYNC_OVRD sequence (0x03 -> 0x23 -> 0x22 -> 0x3e) and
   LALB_RESET_TSYNC_EN_CTRL (0x0a) programming for proper TSYNC handling
 - Fix QPHY_DP_PHY_STATUS poll to check BIT(0) instead of BIT(1)
-- Replace post-lock TX_DRV_LVL/TX_EMP writes with two COM_CMN_STATUS
-  polls (BIT(0) and BIT(1)) to properly verify PLL lock completion
+- Remove post-lock TX_DRV_LVL/TX_EMP writes; add one COM_CMN_STATUS
+  poll on BIT(0) to properly verify PLL lock completion
+
+without this fixes following can occur:
+- Link training failures or instability at higher rates (HBR2/HBR3)
+- Incorrect LFPS signaling timing, potentially breaking USB3+DP combo
+mode entry/exit
+
+[   34.109482] [drm:msm_dp_ctrl_link_train_1_2 [msm]] *ERROR* link training #2 on phy 1 failed. ret=-110
+[   34.111460] [drm:msm_dp_ctrl_setup_main_link [msm]] *ERROR* link training of LTTPR(s) failed. ret=-110
+[   34.118118] [drm:msm_dp_display_atomic_enable [msm]] *ERROR* Failed link training (rc=-104)
+[   34.118156] [drm:msm_dp_aux_isr [msm]] *ERROR* Unexpected DP AUX IRQ 0x01000000 when not busy
 
 Fixes: d10736db98d25 ("phy: qualcomm: qmp-combo: Add DP offsets and settings for Glymur platforms")
 Signed-off-by: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
 Signed-off-by: Mahadevan P <mahadevan.p@oss.qualcomm.com>
+Tested-by: Jeff Roach <jeff.roach0@gmail.com> # HP OmniBook X 16 (Mahua)
+Tested-by: Luke Macken <luke@phorex.org>
 Signed-off-by: Nabige Aala <nabige.aala@oss.qualcomm.com>
-Link: https://lore.kernel.org/r/20260908-glymur-phy-v3-v4-8-ff22e5150538@oss.qualcomm.com
+Link: https://lore.kernel.org/r/20261209-glymur-phy-v3-v7-10-f4fbde8755a0@oss.qualcomm.com
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
 ---
- drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 53 ++++++++++++++++-------
- 1 file changed, 38 insertions(+), 15 deletions(-)
+ drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 54 +++++++++++++++--------
+ 1 file changed, 35 insertions(+), 19 deletions(-)
 
 diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-index c9d756775..cda11aad1 100644
+index fd81d200f2c0..43a2f0be9f2c 100644
 --- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 +++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-@@ -3912,12 +3912,15 @@ static void qmp_v8_dp_aux_init(struct qmp_combo *qmp)
+@@ -3910,12 +3910,15 @@ static void qmp_v8_dp_aux_init(struct qmp_combo *qmp)
  {
  	const struct qmp_phy_cfg *cfg = qmp->cfg;
  
@@ -56,7 +69,7 @@ index c9d756775..cda11aad1 100644
  
  	writel(0x00, qmp->dp_dp_phy + QSERDES_DP_PHY_AUX_CFG0);
  	writel(0x13, qmp->dp_dp_phy + QSERDES_DP_PHY_AUX_CFG1);
-@@ -3944,8 +3947,8 @@ static void qmp_v4_configure_dp_tx(struct qmp_combo *qmp)
+@@ -3942,8 +3945,8 @@ static void qmp_v4_configure_dp_tx(struct qmp_combo *qmp)
  	writel(0x27, qmp->dp_tx + cfg->regs[QPHY_TX_TX_DRV_LVL]);
  	writel(0x27, qmp->dp_tx2 + cfg->regs[QPHY_TX_TX_DRV_LVL]);
  
@@ -67,7 +80,7 @@ index c9d756775..cda11aad1 100644
  
  	qmp_combo_configure_dp_swing(qmp);
  }
-@@ -4134,20 +4137,31 @@ static int qmp_v8_configure_dp_phy(struct qmp_combo *qmp)
+@@ -4132,39 +4135,52 @@ static int qmp_v8_configure_dp_phy(struct qmp_combo *qmp)
  	} else if (dp_opts->lanes == 2) {
  		bias0_en = reverse ? 0x3f : 0x15;
  		bias1_en = reverse ? 0x15 : 0x3f;
@@ -84,7 +97,7 @@ index c9d756775..cda11aad1 100644
 +		drvr1_en = 0x30;
  	}
  
-+	writel(0x87, qmp->dp_tx + QSERDES_V8_LALB_CLKBUF_ENABLE);
++	writel(0x8f, qmp->dp_tx + QSERDES_V8_LALB_CLKBUF_ENABLE);
 +	writel(0x87, qmp->dp_tx2 + QSERDES_V8_LALB_CLKBUF_ENABLE);
  	writel(drvr0_en, qmp->dp_tx + cfg->regs[QPHY_TX_HIGHZ_DRVR_EN]);
  	writel(bias0_en, qmp->dp_tx + cfg->regs[QPHY_TX_TRANSCEIVER_BIAS_EN]);
@@ -103,34 +116,33 @@ index c9d756775..cda11aad1 100644
  	writel(0x08, qmp->dp_dp_phy + QSERDES_DP_PHY_CFG);
  	udelay(100);
  	writel(0x09, qmp->dp_dp_phy + QSERDES_DP_PHY_CFG);
-@@ -4155,16 +4169,25 @@ static int qmp_v8_configure_dp_phy(struct qmp_combo *qmp)
+ 	udelay(500);
  
- 	if (readl_poll_timeout(qmp->dp_dp_phy + cfg->regs[QPHY_DP_PHY_STATUS],
+-	if (readl_poll_timeout(qmp->dp_dp_phy + cfg->regs[QPHY_DP_PHY_STATUS],
++	ret = readl_poll_timeout(qmp->dp_dp_phy + cfg->regs[QPHY_DP_PHY_STATUS],
  			status,
 -			((status & BIT(1)) > 0),
 +			((status & BIT(0)) > 0),
  			500,
- 			10000))
- 		return -ETIMEDOUT;
+-			10000))
+-		return -ETIMEDOUT;
++			10000);
++	if (ret)
++		return ret;
  
 -	writel(0x00, qmp->dp_tx + cfg->regs[QPHY_TX_TX_DRV_LVL]);
 -	writel(0x00, qmp->dp_tx2 + cfg->regs[QPHY_TX_TX_DRV_LVL]);
  
 -	writel(0x2b, qmp->dp_tx + cfg->regs[QPHY_TX_TX_EMP_POST1_LVL]);
 -	writel(0x2b, qmp->dp_tx2 + cfg->regs[QPHY_TX_TX_EMP_POST1_LVL]);
-+	if (readl_poll_timeout(qmp->dp_serdes + cfg->regs[QPHY_COM_CMN_STATUS],
++	ret = readl_poll_timeout(qmp->dp_serdes + cfg->regs[QPHY_COM_CMN_STATUS],
 +			status,
 +			((status & BIT(0)) > 0),
 +			500,
-+			10000))
-+		return -ETIMEDOUT;
-+
-+	if (readl_poll_timeout(qmp->dp_serdes + cfg->regs[QPHY_COM_CMN_STATUS],
-+			status,
-+			((status & BIT(1)) > 0),
-+			500,
-+			10000))
-+		return -ETIMEDOUT;
++			10000);
  
- 	return 0;
+-	return 0;
++	return ret;
  }
+ 
+ static int qmp_combo_dp_configure(struct phy *phy, union phy_configure_opts *opts)

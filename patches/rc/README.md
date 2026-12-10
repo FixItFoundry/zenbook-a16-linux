@@ -1,24 +1,23 @@
 # RC / Upstream Development Patch Stack (`patches/rc`)
 
-Apply the 133 patches in [series](series), in order, to Linux `next-20261127`
+Apply the 140 patches in [series](series), in order, to Linux `next-20261127`
 (`e5aad2bdbbee783611d32599f89cea3f12f9593d`, built on mainline `v7.4-rc4`
 `b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f`). They reproduce source tree
-`d7d5efecc1c385c1dd09acbb51c8dee9f23a7121` and reverse cleanly back to base tree
+`c1ebe3e8887da8362b09c8ca21c783e52db0206f` and reverse cleanly back to base tree
 `960d008d5e3359e5e829cedbcf10f9c07e3d3341`. Use the matching
 [config, verifier, and build helper](../../kernel/rc/README.md).
 
 ## Disposition vs. the Linux 7.3.6 Stable Queue (`patches/stable`)
 
-[port-map.json](port-map.json) records the disposition of all 172 patches in
+[port-map.json](port-map.json) records the disposition of all 181 patches in
 [`patches/stable`](../stable/README.md) plus the rc-only patches:
 
 | Category | Count | Summary |
 |---|---:|---|
-| `ported` | 93 | Applied from `patches/stable/` onto `next-20261127` without changes (QCE v13 as posted). |
-| `adapted` | 30 | Reworked for `next-20261127` context and API changes; each commit message has a `[Ported to next-20261127: ...]` note (`0004`, `0009`, `0011`, `0016`, `0017`, `0019`, `0022`, `0026`, `0028`, `0054`, `0056`, `0059`, `0061`, `0063`, `0078`, `0089`, `0104`–`0108`, `0111`, `0151`, `0154`, `0157`, `0165`, `0178`, `0187`, `0188`, `0196` in stable numbering). |
+| `ported` | 105 | Applied from `patches/stable/` onto `next-20261127` without changes (including GMU v2, QCE v13, `glymur-phy-v3` v7 `0139`–`0148`, `schedutil` boost v3, Iris UBSAN v2, SoundWire clock-stop wait v3, MHI `oem_pk_hash` guard, and DPCD `link_info` reset). |
+| `adapted` | 33 | Reworked for `next-20261127` context and API changes; each commit message notes what changed. |
 | `dropped_merged` | 43 | Already in `next-20261127`, or superseded there by a reworked upstream version. |
-| `replaced` | 6 | Stable `0207`–`0212` (GMU `sync_state` v1 RFT and fixup), replaced by v2. |
-| `added_rc_only` | 10 | `0123`–`0130` (GMU `sync_state` v2), `0132` (Adreno X2-85 CLX revert), `0133` (drop `localversion-next`). |
+| `added_rc_only` | 2 | `0132` (Adreno X2-85 CLX revert) and `0133` (drop `localversion-next`). |
 
 Stable `0156` (`hm1092` `.set_fmt`) is carried with a `client_info` wrapper even
 though next's core has the `48d8b2418f55` fallback.

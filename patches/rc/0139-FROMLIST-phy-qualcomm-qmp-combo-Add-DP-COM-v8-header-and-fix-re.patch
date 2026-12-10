@@ -1,6 +1,6 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 6ef0c68d426cb3db3bfa69824a1b4c3aeabb6787 Mon Sep 17 00:00:00 2001
 From: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
-Date: Tue, 8 Sep 2026 19:30:54 +0530
+Date: Wed, 9 Dec 2026 14:29:24 +0530
 Subject: [PATCH] FROMLIST: phy: qualcomm: qmp-combo: Add DP COM v8 header and
  fix register layout
 
@@ -10,21 +10,24 @@ C_READY_STATUS and CMN_STATUS registers.
 
 Signed-off-by: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
 Signed-off-by: Mahadevan P <mahadevan.p@oss.qualcomm.com>
-Signed-off-by: Nabige Aala <nabige.aala@oss.qualcomm.com>
 Acked-by: Manivannan Sadhasivam <manivannan.sadhasivam@oss.qualcomm.com>
 Fixes: 5b289913959b ("phy: qualcomm: qmp-combo: Update QMP PHY with Glymur settings")
 Reviewed-by: Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>
 Reviewed-by: Abel Vesa <abel.vesa@oss.qualcomm.com>
-Link: https://lore.kernel.org/r/20260908-glymur-phy-v3-v4-1-ff22e5150538@oss.qualcomm.com
+Tested-by: Jeff Roach <jeff.roach0@gmail.com> # HP OmniBook X 16 (Mahua)
+Tested-by: Luke Macken <luke@phorex.org>
+Signed-off-by: Nabige Aala <nabige.aala@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261209-glymur-phy-v3-v7-1-f4fbde8755a0@oss.qualcomm.com
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
 ---
  drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 5 +++--
  1 file changed, 3 insertions(+), 2 deletions(-)
 
 diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-index 3a9a88c0c..ff86650bc 100644
+index 452c7d3f5243..60ca10918a7d 100644
 --- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 +++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-@@ -52,6 +52,7 @@
+@@ -53,6 +53,7 @@
  #include "phy-qcom-qmp-dp-phy-v5.h"
  #include "phy-qcom-qmp-dp-phy-v6.h"
  #include "phy-qcom-qmp-dp-phy-v8.h"
@@ -32,7 +35,7 @@ index 3a9a88c0c..ff86650bc 100644
  #include "phy-qcom-qmp-dp-phy-v10.h"
  
  #include "phy-qcom-qmp-usb43-pcs-v8.h"
-@@ -328,8 +329,8 @@ static const unsigned int qmp_v8_n3_usb43dpphy_regs_layout[QPHY_LAYOUT_SIZE] = {
+@@ -329,8 +330,8 @@ static const unsigned int qmp_v8_n3_usb43dpphy_regs_layout[QPHY_LAYOUT_SIZE] = {
  	[QPHY_DP_AON_TOGGLE_ENABLE]		= QPHY_V8_PCS_AON_DP_AON_TOGGLE_ENABLE,
  
  	[QPHY_COM_RESETSM_CNTRL]		= QSERDES_V8_COM_RESETSM_CNTRL,

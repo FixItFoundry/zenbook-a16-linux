@@ -1,4 +1,8 @@
-
+From af53b6f4f5f9625d55b8ba891bb05679d7aae939 Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Wed, 7 Oct 2026 17:12:27 -0400
+Subject: [PATCH] Repair GMU lifetime, SoundWire PM, I2C DMA accounting and
+ failed vote propagation
 
 [Ported to next-20261127: GMU vote/irq/force_suspend + devres unwind
  ported (qmp defer keeps upstream detach_gxpd, which now drops the MX
@@ -11,16 +15,16 @@ From: Codex <codex@local>
 Date: Wed, 7 Oct 2026 17:12:27 -0400
 Subject: [PATCH] Repair GMU lifetime, SoundWire PM, I2C DMA accounting and
  failed vote propagation
-
+[jc: qcom.c: restore the clash interrupt unconditionally; the recovery_pending guard belonged to the retired LOCAL EXPERIMENT SoundWire recovery code]
 ---
  drivers/gpu/drm/msm/adreno/a6xx_gmu.c | 128 +++++++++++++++++++-------
  drivers/gpu/drm/msm/dp/dp_ctrl.c      |  36 +++++---
  drivers/soc/qcom/rpmh.c               |   2 +-
- drivers/soundwire/qcom.c              |  26 +++++-
- 4 files changed, 142 insertions(+), 50 deletions(-)
+ drivers/soundwire/qcom.c              |  25 ++++-
+ 4 files changed, 141 insertions(+), 50 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
-index c510c49a3..c6d7d0b75 100644
+index c510c49a3905..c6d7d0b7545d 100644
 --- a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
 +++ b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
 @@ -1572,6 +1572,7 @@ static int a6xx_gmu_memory_alloc(struct a6xx_gmu *gmu, struct a6xx_gmu_bo *bo,
@@ -356,7 +360,7 @@ index c510c49a3..c6d7d0b75 100644
  	/* Drop reference taken in of_find_device_by_node */
  	put_device(gmu->dev);
 diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
-index 3dbcf8474..9bab622e4 100644
+index 3dbcf8474b6d..9bab622e4842 100644
 --- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
 +++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
 @@ -229,8 +229,8 @@ static int msm_dp_aux_link_configure(struct drm_dp_aux *aux,
@@ -461,7 +465,7 @@ index 3dbcf8474..9bab622e4 100644
  
  	for (i = ctrl->link->lttpr_count - 1; i >= 0; i--) {
 diff --git a/drivers/soc/qcom/rpmh.c b/drivers/soc/qcom/rpmh.c
-index a26579ac0..203d45762 100644
+index a26579ac05a8..203d4576264e 100644
 --- a/drivers/soc/qcom/rpmh.c
 +++ b/drivers/soc/qcom/rpmh.c
 @@ -378,7 +378,7 @@ static int flush_batch(struct rpmh_ctrlr *ctrlr)
@@ -474,10 +478,10 @@ index a26579ac0..203d45762 100644
  	}
  
 diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
-index a28baf4b8..47c2a9669 100644
+index ad28a0fa345d..d4e514df2a29 100644
 --- a/drivers/soundwire/qcom.c
 +++ b/drivers/soundwire/qcom.c
-@@ -2109,7 +2109,9 @@ static int qcom_swrm_probe(struct platform_device *pdev)
+@@ -1890,7 +1890,9 @@ static int qcom_swrm_probe(struct platform_device *pdev)
  		goto err_init;
  	}
  
@@ -488,7 +492,7 @@ index a28baf4b8..47c2a9669 100644
  
  	ctrl->dev = dev;
  	dev_set_drvdata(&pdev->dev, ctrl);
-@@ -2341,12 +2343,15 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
+@@ -2085,12 +2087,15 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
  	if (ctrl->mm_role == QCOM_SWRM_MM_DEPENDENT)
  		return clk_prepare_enable(ctrl->hclk);
  
@@ -505,7 +509,7 @@ index a28baf4b8..47c2a9669 100644
  	enable_irq(ctrl->irq);
  
  	if (ctrl->clock_stop_not_supported) {
-@@ -2413,6 +2418,7 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
+@@ -2157,6 +2162,7 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
  static int __maybe_unused swrm_runtime_suspend(struct device *dev)
  {
  	struct qcom_swrm_ctrl *ctrl = dev_get_drvdata(dev);
@@ -513,7 +517,7 @@ index a28baf4b8..47c2a9669 100644
  	int ret;
  
  	/* the primary has already stopped the bus clock */
-@@ -2435,13 +2441,13 @@ static int __maybe_unused swrm_runtime_suspend(struct device *dev)
+@@ -2179,13 +2185,13 @@ static int __maybe_unused swrm_runtime_suspend(struct device *dev)
  		ret = sdw_bus_prep_clk_stop(&ctrl->bus);
  		if (ret < 0 && ret != -ENODATA) {
  			dev_err(dev, "prepare clock stop failed %d", ret);
@@ -529,15 +533,14 @@ index a28baf4b8..47c2a9669 100644
  		}
  	}
  
-@@ -2456,6 +2462,18 @@ static int __maybe_unused swrm_runtime_suspend(struct device *dev)
+@@ -2200,6 +2206,17 @@ static int __maybe_unused swrm_runtime_suspend(struct device *dev)
  	}
  
  	return 0;
 +
 +restore_intr_mask:
 +	/* Preserve the IRQ policy when runtime PM rejects the suspend. */
-+	if (!atomic_read(&ctrl->recovery_pending))
-+		ctrl->intr_mask |= intr_mask & SWRM_INTERRUPT_STATUS_MASTER_CLASH_DET;
++	ctrl->intr_mask |= intr_mask & SWRM_INTERRUPT_STATUS_MASTER_CLASH_DET;
 +	if (ctrl->version < SWRM_VERSION_2_0_0)
 +		ctrl->reg_write(ctrl,
 +				ctrl->reg_layout[SWRM_REG_INTERRUPT_MASK_ADDR],

@@ -1,6 +1,6 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 07488396bc70d6753ed9906875e5e2360156c2d2 Mon Sep 17 00:00:00 2001
 From: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
-Date: Tue, 8 Sep 2026 19:30:59 +0530
+Date: Wed, 9 Dec 2026 14:29:30 +0530
 Subject: [PATCH] FROMLIST: phy: qualcomm: qmp-combo: Extract common DP PHY
  init sequence
 
@@ -24,26 +24,21 @@ directly instead of going through qmp_v456_configure_dp_phy().
 
 Signed-off-by: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
 Signed-off-by: Mahadevan P <mahadevan.p@oss.qualcomm.com>
-Signed-off-by: Nabige Aala <nabige.aala@oss.qualcomm.com>
 Reviewed-by: Manivannan Sadhasivam <manivannan.sadhasivam@oss.qualcomm.com>
-Link: https://lore.kernel.org/r/20260908-glymur-phy-v3-v4-6-ff22e5150538@oss.qualcomm.com
+Tested-by: Jeff Roach <jeff.roach0@gmail.com> # HP OmniBook X 16 (Mahua)
+Tested-by: Luke Macken <luke@phorex.org>
+Signed-off-by: Nabige Aala <nabige.aala@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261209-glymur-phy-v3-v7-7-f4fbde8755a0@oss.qualcomm.com
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
 ---
- drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 99 ++++++++++++++---------
- 1 file changed, 59 insertions(+), 40 deletions(-)
+ drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 98 ++++++++++++++---------
+ 1 file changed, 58 insertions(+), 40 deletions(-)
 
 diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-index 3cec915e7..277e5bf10 100644
+index 8bde0b4e1354..7e13a95f06c4 100644
 --- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 +++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-@@ -3499,6 +3499,7 @@ static const struct qmp_phy_cfg glymur_usb3dpphy_cfg = {
- 	.configure_dp_tx	= qmp_v4_configure_dp_tx,
- 	.configure_dp_clocks	= qmp_v8_configure_dp_clocks,
- 	.configure_dp_phy	= qmp_v8_configure_dp_phy,
-+
- 	.dp_aux_cfg2		= QSERDES_DP_PHY_AUX_CFG2_V8,
- 	.dp_phy_cfg1		= QSERDES_DP_PHY_CFG1_V8,
- 	.dp_mode_ignore_reverse	= true,
-@@ -3851,6 +3852,62 @@ static void qmp_v4_dp_aux_init(struct qmp_combo *qmp)
+@@ -3850,6 +3850,62 @@ static void qmp_v4_dp_aux_init(struct qmp_combo *qmp)
  	       qmp->dp_dp_phy + QSERDES_V4_DP_PHY_AUX_INTERRUPT_MASK);
  }
  
@@ -79,34 +74,34 @@ index 3cec915e7..277e5bf10 100644
 +
 +	writel(0x20, qmp->dp_serdes + cfg->regs[QPHY_COM_RESETSM_CNTRL]);
 +
-+	if (readl_poll_timeout(qmp->dp_serdes + cfg->regs[QPHY_COM_C_READY_STATUS],
++	ret = readl_poll_timeout(qmp->dp_serdes + cfg->regs[QPHY_COM_C_READY_STATUS],
 +			status,
 +			((status & BIT(0)) > 0),
 +			500,
-+			10000))
-+		return -ETIMEDOUT;
++			10000);
++	if (ret)
++		return ret;
 +
-+	if (readl_poll_timeout(qmp->dp_serdes + cfg->regs[QPHY_COM_CMN_STATUS],
++	ret = readl_poll_timeout(qmp->dp_serdes + cfg->regs[QPHY_COM_CMN_STATUS],
 +			status,
 +			((status & BIT(0)) > 0),
 +			500,
-+			10000))
-+		return -ETIMEDOUT;
++			10000);
++	if (ret)
++		return ret;
 +
-+	if (readl_poll_timeout(qmp->dp_serdes + cfg->regs[QPHY_COM_CMN_STATUS],
++	ret = readl_poll_timeout(qmp->dp_serdes + cfg->regs[QPHY_COM_CMN_STATUS],
 +			status,
 +			((status & BIT(1)) > 0),
 +			500,
-+			10000))
-+		return -ETIMEDOUT;
-+
-+	return 0;
++			10000);
++	return ret;
 +}
 +
  static void qmp_v8_dp_aux_init(struct qmp_combo *qmp)
  {
  	const struct qmp_phy_cfg *cfg = qmp->cfg;
-@@ -3951,48 +4008,10 @@ static int qmp_v456_configure_dp_phy(struct qmp_combo *qmp)
+@@ -3950,48 +4006,10 @@ static int qmp_v456_configure_dp_phy(struct qmp_combo *qmp)
  	u32 status;
  	int ret;
  
@@ -156,7 +151,7 @@ index 3cec915e7..277e5bf10 100644
  	writel(0x19, qmp->dp_dp_phy + QSERDES_DP_PHY_CFG);
  
  	if (readl_poll_timeout(qmp->dp_dp_phy + cfg->regs[QPHY_DP_PHY_STATUS],
-@@ -4021,7 +4040,7 @@ static int qmp_v4_configure_dp_phy(struct qmp_combo *qmp)
+@@ -4020,7 +4038,7 @@ static int qmp_v4_configure_dp_phy(struct qmp_combo *qmp)
  	u32 status;
  	int ret;
  

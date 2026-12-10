@@ -1,0 +1,88 @@
+From ace8f439890151574deae71b1f54e0e058cb93ef Mon Sep 17 00:00:00 2001
+From: scalpel4k <scalpel4k@gmail.com>
+Date: Sun, 29 Nov 2026 11:20:00 +0100
+Subject: [PATCH] LOCAL: HID: asus: turn the keyboard backlight off in system
+ sleep
+
+The Zenbook keyboard backlight stays on in s2idle: the keyboard does not
+switch it off, and asus::kbd_backlight is registered without
+LED_CORE_SUSPENDRESUME, so the LED class does nothing either.
+
+Add a .suspend callback that sends brightness 0 while the I2C-HID bus is
+still up. The flag is not used because the write would be queued and the
+bus may be asleep by the time it runs. The remembered brightness is left
+alone and restored on resume. i2c-hid calls reset_resume(), not resume(),
+so asus_reset_resume() restores it too.
+
+Link: https://build.opensuse.org/package/show/home:scalpel4k/kernel-qcom-laptops
+[jc: context adapted for next-20261127 asus_reset_resume() after asus_initialize_reports()]
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/hid/hid-asus.c | 33 ++++++++++++++++++++++++++++++++-
+ 1 file changed, 32 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/hid/hid-asus.c b/drivers/hid/hid-asus.c
+index 8a4ad1d467a1..62d245bbffec 100644
+--- a/drivers/hid/hid-asus.c
++++ b/drivers/hid/hid-asus.c
+@@ -1702,7 +1702,29 @@ static int asus_xgm_init(struct hid_device *hdev, struct asus_drvdata *drvdata)
+ 	return ret;
+ }
+ 
+-static int __maybe_unused asus_resume(struct hid_device *hdev)
++static int __maybe_unused asus_suspend(struct hid_device *hdev, pm_message_t message)
++{
++	struct asus_drvdata *drvdata = hid_get_drvdata(hdev);
++
++	/*
++	 * Switch the backlight off for system sleep: the keyboard does not do
++	 * it, and the LED class does not either.
++	 *
++	 * LED_CORE_SUSPENDRESUME is not set for the LED on purpose: the
++	 * request would be queued, and the bus may be asleep by the time it
++	 * runs. Send the report directly instead, which also keeps the
++	 * backlight setting that resume restores.
++	 */
++	if (drvdata->worker &&
++	    (drvdata->listener.brightness_set || drvdata->worker->own_cdev)) {
++		flush_work(&drvdata->worker->work);
++		asus_kbd_set_brightness(hdev, 0);
++	}
++
++	return 0;
++}
++
++static void asus_restore_backlight(struct hid_device *hdev)
+ {
+ 	struct asus_drvdata *drvdata = hid_get_drvdata(hdev);
+ 
+@@ -1714,6 +1736,11 @@ static int __maybe_unused asus_resume(struct hid_device *hdev)
+ 	if (drvdata->listener.brightness_set ||
+ 	    (drvdata->worker && drvdata->worker->own_cdev))
+ 		asus_kbd_backlight_set(&drvdata->listener, drvdata->kbd_backlight_brightness);
++}
++
++static int __maybe_unused asus_resume(struct hid_device *hdev)
++{
++	asus_restore_backlight(hdev);
+ 
+ 	return 0;
+ }
+@@ -1725,6 +1752,9 @@ static int __maybe_unused asus_reset_resume(struct hid_device *hdev)
+ 	if (!drvdata->tp)
+ 		asus_initialize_reports(hdev);
+ 
++	/* i2c-hid calls this instead of resume() */
++	asus_restore_backlight(hdev);
++
+ 	if (drvdata->tp)
+ 		return asus_start_multitouch(hdev);
+ 
+@@ -2161,6 +2191,7 @@ static struct hid_driver asus_driver = {
+ 	.remove			= asus_remove,
+ 	.input_mapping          = asus_input_mapping,
+ 	.input_configured       = asus_input_configured,
++	.suspend		= pm_ptr(asus_suspend),
+ 	.reset_resume           = pm_ptr(asus_reset_resume),
+ 	.resume			= pm_ptr(asus_resume),
+ 	.event			= asus_event,

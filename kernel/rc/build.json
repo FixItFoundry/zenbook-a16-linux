@@ -3,12 +3,12 @@
   "base_tag": "next-20261127",
   "mainline_rc_tag": "v7.4-rc4",
   "mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "source_tree": "d7d5efecc1c385c1dd09acbb51c8dee9f23a7121",
+  "source_tree": "c1ebe3e8887da8362b09c8ca21c783e52db0206f",
   "release": "7.4.0-rc4-next-20261127-zenbook-a16+",
-  "patch_count": 133,
+  "patch_count": 140,
   "prior_release": "7.4.0-rc1-next-20261103-zenbook-a16+",
   "prior_source_tree": "ae9780ba94c73237250a58ecc44fca2485813f8a",
-  "promotion_date": "2026-11-03",
+  "promotion_date": "2026-12-09",
   "camera_enabled": true,
-  "validation_scope": "Carries the 172-patch stable series (QCE v13, dead-code drops) forward to next-20261127: 43 patches dropped as merged, GMU sync_state v2 in place of the v1 RFT. Source replay and hardware-free checks must pass before building; the package needs an attended boot, an MLO Wi-Fi association check and an s2idle cycle before promotion."
+  "validation_scope": "Carries the 181-patch stable series (pkg16: SoundWire recovery experiment dropped, GMU sync_state v2, glymur-phy-v3 v7, edp-fallback v2, Iris UBSAN v2, SoundWire clock-stop wait v3, qmp-combo runtime-resume deadlock fix, hid-asus s2idle backlight, MHI oem_pk_hash guard) forward to next-20261127: 43 patches dropped as merged. Source replay and hardware-free checks must pass before building; the package needs an attended boot, an MLO Wi-Fi association check and an s2idle cycle before promotion."
 }

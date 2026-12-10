@@ -6,10 +6,20 @@ Upstream development and LKML validation track for the **ASUS Zenbook A16 (`UX36
 |---|---|
 | Upstream `linux-next` base | `next-20261127`, commit `e5aad2bdbbee783611d32599f89cea3f12f9593d` |
 | Underlying mainline RC | `v7.4-rc4`, commit `b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f` |
-| Ordered residual queue | [133 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
-| Patched source tree | `d7d5efecc1c385c1dd09acbb51c8dee9f23a7121` |
+| Ordered residual queue | [140 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
+| Patched source tree | `c1ebe3e8887da8362b09c8ca21c783e52db0206f` |
 | Recorded release | `7.4.0-rc4-next-20261127-zenbook-a16+` |
 | Prior release | `7.4.0-rc1-next-20261103-zenbook-a16+` (`ae9780ba94c7`, package revision 6) |
+
+## Sync with the 181-patch `pkg16` stable queue (December 9)
+
+Re-synced `rc` on `next-20261127` with the `pkg16` stable updates:
+- Dropped `0006` and `0030` (retired SoundWire recovery experiment) and rebased `0017`, `0023`, `0026`, `0027` onto upstream `drivers/soundwire/qcom.c`.
+- Upgraded `0043` (`schedutil` boost frequency handling) from v2 to v3 + DT pressure refresh (Omarchy `#4894`).
+- Updated `0078` to eDP link-training retry v2 (`20261209122226.85817-1-jesse.casco@gmail.com`).
+- Replaced Glymur USB-C DP combo PHY v4 (`0081`–`0088`) with v7 (`0139`–`0149`).
+- Added `0134`–`0138` and `0150`: Iris timestamp UBSAN v2 (`0134`), SoundWire clock-stop wait v3 (`0135`), `qmp-combo` runtime-resume deadlock fix (`0136`, registering pure-software PHY clocks before `devm_pm_runtime_enable()` so `s2idle` collapses cleanly), `hid-asus` `s2idle` backlight off/restore (`0137`), MHI `oem_pk_hash` guard (`0138`), and DPCD `link_info` reset on every plug (`0150`).
+- Both tracks now carry GMU `sync_state` v2 (`0123`–`0130` on `rc`, `0217`–`0224` on `stable`).
 
 ## Port from the 172-patch stable queue (November 28)
 

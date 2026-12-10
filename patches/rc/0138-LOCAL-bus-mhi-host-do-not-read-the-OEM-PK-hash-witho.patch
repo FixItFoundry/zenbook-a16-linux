@@ -1,0 +1,72 @@
+From 7d7cbc3d52496e195ab2af95314631260914d1c6 Mon Sep 17 00:00:00 2001
+From: scalpel4k <scalpel4k@gmail.com>
+Date: Sun, 29 Nov 2026 11:10:00 +0100
+Subject: [PATCH] LOCAL: bus: mhi: host: do not read the OEM PK hash without
+ register access
+
+Reading /sys/bus/mhi/devices/mhi0/oem_pk_hash while the controller is not
+powered up oopses. The attribute exists from mhi_register_controller()
+on, but mhi_cntrl->bhi is only set by the first power up and cleared again
+after power down. With a NULL base, mhi_read_reg() hands the bare register
+offset to the controller's read_reg(), which dereferences it:
+
+  Unable to handle kernel NULL pointer dereference at virtual address 0x64
+  pc : ath12k_mhi_op_read_reg+0xc/0x40 [ath12k]
+  lr : mhi_read_reg+0x24/0x38 [mhi]
+      oem_pk_hash_show+0x78/0x120 [mhi]
+
+An oops inside a sysfs show callback also leaves the kernfs active
+reference of the attribute behind, so removing the device later waits for
+it forever. On the Zenbook A16 this blocked the Wi-Fi removal before the
+next system sleep, with the PCI rescan lock held.
+
+Return -ENODEV unless the BHI registers are accessible. Check this with
+pm_mutex held, which keeps the power state stable against power up and
+power down.
+Link: https://build.opensuse.org/package/show/home:scalpel4k/kernel-qcom-laptops
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/bus/mhi/host/init.c | 27 ++++++++++++++++++++++-----
+ 1 file changed, 22 insertions(+), 5 deletions(-)
+
+diff --git a/drivers/bus/mhi/host/init.c b/drivers/bus/mhi/host/init.c
+index fd3050889412..a2cd9e6b7ce8 100644
+--- a/drivers/bus/mhi/host/init.c
++++ b/drivers/bus/mhi/host/init.c
+@@ -96,14 +96,31 @@ static ssize_t oem_pk_hash_show(struct device *dev,
+ 	struct mhi_device *mhi_dev = to_mhi_device(dev);
+ 	struct mhi_controller *mhi_cntrl = mhi_dev->mhi_cntrl;
+ 	u32 hash_segment[MHI_MAX_OEM_PK_HASH_SEGMENTS];
+-	int i, cnt = 0, ret;
++	int i, cnt = 0, ret = 0;
++
++	/*
++	 * The attribute exists as soon as the controller is registered, but
++	 * the BHI registers are only valid between power up and power down.
++	 * Before that mhi_cntrl->bhi is NULL, and the read goes to the
++	 * controller's read_reg() with a bogus address. The power state is
++	 * held stable by pm_mutex.
++	 */
++	mutex_lock(&mhi_cntrl->pm_mutex);
++	if (!mhi_cntrl->bhi || !MHI_REG_ACCESS_VALID(mhi_cntrl->pm_state)) {
++		mutex_unlock(&mhi_cntrl->pm_mutex);
++		return -ENODEV;
++	}
+ 
+ 	for (i = 0; i < MHI_MAX_OEM_PK_HASH_SEGMENTS; i++) {
+ 		ret = mhi_read_reg(mhi_cntrl, mhi_cntrl->bhi, BHI_OEMPKHASH(i), &hash_segment[i]);
+-		if (ret) {
+-			dev_err(dev, "Could not capture OEM PK HASH\n");
+-			return ret;
+-		}
++		if (ret)
++			break;
++	}
++	mutex_unlock(&mhi_cntrl->pm_mutex);
++
++	if (ret) {
++		dev_err(dev, "Could not capture OEM PK HASH\n");
++		return ret;
+ 	}
+ 
+ 	for (i = 0; i < MHI_MAX_OEM_PK_HASH_SEGMENTS; i++)
