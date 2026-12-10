@@ -15,10 +15,55 @@ establish successful firmware loading or hardware acceptance.
 | ASUS CDSP | `qcom/glymur/ASUSTeK/UX3607OA/{qccdsp8480.mbn,cdsp_dtbs.elf}` |
 | Audio topology | `qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin`, built from [`tplg/`](tplg/README.md); the `linux-firmware` link of that name points to the reference-board (CRD) file and is rejected, as is a topology built before November 27 (old PCM layout) |
 
-Fedora's `linux-firmware` `board-2.bin` has no A16 board data ([#13](https://github.com/FixItFoundry/zenbook-a16-linux/issues/13)),
+Fedora's `atheros-firmware` / `linux-firmware` `board-2.bin` has no A16 board data ([#13](https://github.com/FixItFoundry/zenbook-a16-linux/issues/13)),
 and the check below rejects it unless a `board.bin` is present (ath12k's fallback). Add the A16 entry from the ASUS
-package (for example with [asus-zenbook-a16-wifi-firmware-patch](https://github.com/misyltoad/asus-zenbook-a16-wifi-firmware-patch)),
-then recompress with `xz --threads=1 --check=crc32 --lzma2=dict=512KiB`.
+package (for example with [asus-zenbook-a16-wifi-firmware-patch](https://github.com/misyltoad/asus-zenbook-a16-wifi-firmware-patch))
+and leave the resulting `board-2.bin` **uncompressed** under `/lib/firmware/updates/ath12k/QCC2072/hw1.0/board-2.bin`.
+
+### Update-proof `/lib/firmware/updates/` overrides
+
+Linux's `firmware_loader` searches compression suffixes as the outer loop (uncompressed, then `.zst`, then `.xz`) and
+`/lib/firmware/updates/` before `/lib/firmware/` within each pass. Placing A16 board overrides **uncompressed** under
+`/lib/firmware/updates/` ensures they win across Fedora (`.xz`), Ubuntu/Debian (`.zst` or raw), and future kernel
+updates while leaving RPM/DEB-owned files under `/lib/firmware/` untouched:
+
+- `/lib/firmware/updates/ath12k/QCC2072/hw1.0/board-2.bin` (or `board.bin` fallback)
+- `/lib/firmware/updates/qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin`
+
+Do **not** compress overrides in `/lib/firmware/updates/` as `.xz` or `.zst`, because an uncompressed or `.zst` distro
+file under `/lib/firmware/` will shadow a `.xz` file in `updates/`. Stock upstream files (`firmware-2.bin`, `qca/orn*`,
+`qcom/gen80100_*`) stay in `/lib/firmware/` so distro updates continue to apply normally.
+
+### Recovering Wi-Fi after an `atheros-firmware` / `linux-firmware` update
+
+If a package upgrade overwrote `/lib/firmware/ath12k/QCC2072/hw1.0/board-2.bin.xz` and `dmesg` shows
+`ath12k_wifi7_pci ... qmi failed to load board data file:-2`:
+
+1. **Offline from the A16 live USB bundle** (`--install-updates` takes a firmware directory root, not a bare `.bin` file):
+
+   ```sh
+   sudo /usr/lib/zenbook-a16/check-firmware --install-updates /path/to/bundle/firmware
+   ```
+
+2. **Or from a patched uncompressed `board-2.bin`** (built with `asus-zenbook-a16-wifi-firmware-patch` — skip any `xz` step):
+
+   ```sh
+   sudo mkdir -p /lib/firmware/updates/ath12k/QCC2072/hw1.0
+   sudo install -m 644 board-2.bin /lib/firmware/updates/ath12k/QCC2072/hw1.0/board-2.bin
+   sudo rm -f /lib/firmware/updates/ath12k/QCC2072/hw1.0/board-2.bin.{xz,zst}
+   ```
+
+3. **Verify and reload Wi-Fi** (or reboot if PCI/MHI needs a clean reset):
+
+   ```sh
+   sudo /usr/lib/zenbook-a16/check-firmware --check
+   sudo modprobe -r ath12k_wifi7 && sudo modprobe ath12k_wifi7
+   ```
+
+If `GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin` was also overwritten before an initramfs build, restore it uncompressed
+at `/lib/firmware/updates/qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin` and rebuild the initramfs
+(`sudo dracut --force --no-hostonly --kver "$(uname -r)"` on Fedora; `sudo update-initramfs -u -k "$(uname -r)"` on
+Ubuntu).
 
 The Bluetooth files come from `linux-firmware`. The current queues load them
 through the pending QCC2072 series. Kernels built before the November 12 queues

@@ -39,6 +39,11 @@ DEST="$STAGE/firmware" iso/glymur-fetch-firmware.sh --from-linux /path/to/firmwa
 
 See [firmware requirements](../firmware/README.md). The source must contain the
 actual A16 firmware requests; older Bluetooth filenames do not satisfy them.
+`build-live-images.sh` and `zenbook-install-to-disk.sh` install A16 Wi-Fi
+(`board-2.bin` or `board.bin`) and audio topology (`GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin`)
+overrides uncompressed under `/lib/firmware/updates/` without overwriting
+distro-owned files in `/lib/firmware/`, so `dnf upgrade` / `apt upgrade` of
+`atheros-firmware` or `linux-firmware` preserves them across both Fedora and Ubuntu.
 Build a non-host-only live initramfs with `dmsquash-live` (from `dracut-live` on
 Fedora), matching modules and
 the installed A16 DSP hook, and stage `systemd-bootaa64.efi` (from
@@ -102,10 +107,11 @@ On Fedora, the live image boots with `inst.noefi`, so Anaconda does not write
 a firmware boot entry or change the boot order (its `efibootmgr` writes failed
 on the A16). The firmware adds the "Fedora (<disk model>)" entry itself.
 
-Dual boot with Windows: Windows stays first in the firmware boot order. To boot
-Fedora by default, move it up under Boot in the firmware setup; firmware updates
-may reset this. Nothing is signed for Secure Boot, so turn it off first, and have
-the BitLocker recovery key ready if Windows is encrypted.
+Dual boot with Windows: Windows stays first in the firmware boot order, and
+the A16 firmware setup does not expose a boot-order list. Use the Esc boot
+menu to pick Fedora (or adjust the boot order from Windows / UEFI fallback);
+firmware updates may reset this. Nothing is signed for Secure Boot, so turn it
+off first, and have the BitLocker recovery key ready if Windows is encrypted.
 
 When the live session runs the installed kernel release, the installer makes
 that kernel the GRUB default and the preserved rollback entry, because the

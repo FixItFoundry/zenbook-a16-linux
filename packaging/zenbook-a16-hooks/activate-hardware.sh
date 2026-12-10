@@ -128,3 +128,22 @@ else
     ln -sfn /dev/null "$ROOT/etc/systemd/system/dev-tpm0.device"
     ln -sfn /dev/null "$ROOT/etc/systemd/system/dev-tpmrm0.device"
 fi
+
+# 4. Migrate existing valid A16 firmware overrides into /lib/firmware/updates/ uncompressed
+if [[ -d "$ROOT/lib/firmware" ]]; then
+    SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+    FW_HELPER=""
+    for cand in \
+        "$ROOT/usr/lib/zenbook-a16/check-firmware" \
+        "$SCRIPT_DIR/check-firmware" \
+        "$SCRIPT_DIR/../../iso/glymur-fetch-firmware.sh"; do
+        if [[ -r "$cand" ]]; then
+            FW_HELPER="$cand"
+            break
+        fi
+    done
+    if [[ -n "$FW_HELPER" ]]; then
+        DEST="$ROOT/lib/firmware" bash "$FW_HELPER" --migrate-updates || \
+            echo "warning: A16 firmware override migration failed" >&2
+    fi
+fi

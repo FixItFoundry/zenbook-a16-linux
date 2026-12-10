@@ -83,14 +83,50 @@ addmods(){
   rm -rf "$destination/build" "$destination/source"
 }
 addfw(){
-  local root=$1
-  mkdir -p "$root/lib/firmware"
-  local sub
+  local root=$1 dest_fw="$1/lib/firmware" sub src_file rel stem cand
+  mkdir -p "$dest_fw"
   for sub in ath12k qca qcom audio; do
-    if [ -d "$FW/$sub" ]; then
-      cp -a "$FW/$sub" "$root/lib/firmware/"
-    fi
+    [[ -d "$FW/$sub" ]] || continue
+    while IFS= read -r -d '' src_file; do
+      rel=${src_file#"$FW/"}
+      case "$rel" in
+        ath12k/QCC2072/hw1.0/board-2.bin|ath12k/QCC2072/hw1.0/board-2.bin.*|\
+        ath12k/QCC2072/hw1.0/board.bin|ath12k/QCC2072/hw1.0/board.bin.*|\
+        qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin|\
+        qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin.*)
+          continue
+          ;;
+        qcom/glymur/ASUSTeK/UX3607OA/*|qcom/vpu/*|audio/*)
+          ;;
+        *)
+          stem=${rel%.xz}
+          stem=${stem%.zst}
+          if [[ (-f "$dest_fw/$stem" && -s "$dest_fw/$stem") || \
+                (-f "$dest_fw/$stem.zst" && -s "$dest_fw/$stem.zst") || \
+                (-f "$dest_fw/$stem.xz" && -s "$dest_fw/$stem.xz") ]]; then
+            continue
+          fi
+          ;;
+      esac
+      mkdir -p "$(dirname "$dest_fw/$rel")"
+      cp -a "$src_file" "$dest_fw/$rel"
+    done < <(find "$FW/$sub" \( -type f -o -type l \) -print0)
   done
+  DEST="$dest_fw" bash "$REPO/iso/glymur-fetch-firmware.sh" --install-updates "$FW"
+  if [[ ! -f "$dest_fw/updates/ath12k/QCC2072/hw1.0/board-2.bin" || ! -s "$dest_fw/updates/ath12k/QCC2072/hw1.0/board-2.bin" ]] &&
+     [[ ! (-f "$dest_fw/ath12k/QCC2072/hw1.0/board-2.bin" && -s "$dest_fw/ath12k/QCC2072/hw1.0/board-2.bin") && \
+        ! (-f "$dest_fw/ath12k/QCC2072/hw1.0/board-2.bin.zst" && -s "$dest_fw/ath12k/QCC2072/hw1.0/board-2.bin.zst") && \
+        ! (-f "$dest_fw/ath12k/QCC2072/hw1.0/board-2.bin.xz" && -s "$dest_fw/ath12k/QCC2072/hw1.0/board-2.bin.xz") ]]; then
+    for cand in \
+      "$FW/ath12k/QCC2072/hw1.0/board-2.bin" "$FW/ath12k/QCC2072/hw1.0/board-2.bin.zst" "$FW/ath12k/QCC2072/hw1.0/board-2.bin.xz" \
+      "$FW/updates/ath12k/QCC2072/hw1.0/board-2.bin" "$FW/updates/ath12k/QCC2072/hw1.0/board-2.bin.zst" "$FW/updates/ath12k/QCC2072/hw1.0/board-2.bin.xz"; do
+      if [[ -f "$cand" && -s "$cand" ]]; then
+        mkdir -p "$dest_fw/ath12k/QCC2072/hw1.0"
+        cp -a "$cand" "$dest_fw/ath12k/QCC2072/hw1.0/"
+        break
+      fi
+    done
+  fi
 }
 
 stage_bundle_rootfs(){
@@ -113,9 +149,10 @@ stage_bundle_rootfs(){
   fi
   mkdir -p "$bdir/usr/share/doc/linux-zenbook-a16"
   printf '%s\n' "$KREL" > "$bdir/usr/share/doc/linux-zenbook-a16/kernel-release"
+  rm -rf "$bdir/firmware"
   if [ -d "$FW" ]; then
     mkdir -p "$bdir/firmware"
-    cp -a "$FW"/* "$bdir/firmware/"
+    cp -a "$FW/." "$bdir/firmware/"
   fi
   if [ -d "$REPO/tweaks" ]; then
     mkdir -p "$bdir/tweaks"

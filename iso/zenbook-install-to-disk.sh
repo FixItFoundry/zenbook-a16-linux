@@ -33,6 +33,55 @@ copy_modules() {
     rm -rf "$destination/build" "$destination/source"
 }
 
+install_firmware() {
+    local root=${1:-$target} fw_src=${2:-$FW_SRC} fw_helper=${3:-$BUNDLE/glymur-fetch-firmware.sh}
+    local dest_fw="$root/lib/firmware" sub src_file rel stem cand
+    [[ -n "$fw_src" && -d "$fw_src" ]] || die "A16 firmware source directory is required"
+    mkdir -p "$dest_fw"
+    for sub in "ath12k/QCC2072" "qca" "qcom"; do
+        [[ -d "$fw_src/$sub" ]] || continue
+        while IFS= read -r -d '' src_file; do
+            rel=${src_file#"$fw_src/"}
+            case "$rel" in
+                ath12k/QCC2072/hw1.0/board-2.bin|ath12k/QCC2072/hw1.0/board-2.bin.*|\
+                ath12k/QCC2072/hw1.0/board.bin|ath12k/QCC2072/hw1.0/board.bin.*|\
+                qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin|\
+                qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin.*)
+                    continue
+                    ;;
+                qcom/glymur/ASUSTeK/UX3607OA/*|qcom/vpu/*)
+                    ;;
+                *)
+                    stem=${rel%.xz}
+                    stem=${stem%.zst}
+                    if [[ (-f "$dest_fw/$stem" && -s "$dest_fw/$stem") || \
+                          (-f "$dest_fw/$stem.zst" && -s "$dest_fw/$stem.zst") || \
+                          (-f "$dest_fw/$stem.xz" && -s "$dest_fw/$stem.xz") ]]; then
+                        continue
+                    fi
+                    ;;
+            esac
+            mkdir -p "$(dirname "$dest_fw/$rel")"
+            cp -a "$src_file" "$dest_fw/$rel"
+        done < <(find "$fw_src/$sub" \( -type f -o -type l \) -print0)
+    done
+    DEST="$dest_fw" bash "$fw_helper" --install-updates "$fw_src"
+    if [[ ! -f "$dest_fw/updates/ath12k/QCC2072/hw1.0/board-2.bin" || ! -s "$dest_fw/updates/ath12k/QCC2072/hw1.0/board-2.bin" ]] &&
+       [[ ! (-f "$dest_fw/ath12k/QCC2072/hw1.0/board-2.bin" && -s "$dest_fw/ath12k/QCC2072/hw1.0/board-2.bin") && \
+          ! (-f "$dest_fw/ath12k/QCC2072/hw1.0/board-2.bin.zst" && -s "$dest_fw/ath12k/QCC2072/hw1.0/board-2.bin.zst") && \
+          ! (-f "$dest_fw/ath12k/QCC2072/hw1.0/board-2.bin.xz" && -s "$dest_fw/ath12k/QCC2072/hw1.0/board-2.bin.xz") ]]; then
+        for cand in \
+            "$fw_src/ath12k/QCC2072/hw1.0/board-2.bin" "$fw_src/ath12k/QCC2072/hw1.0/board-2.bin.zst" "$fw_src/ath12k/QCC2072/hw1.0/board-2.bin.xz" \
+            "$fw_src/updates/ath12k/QCC2072/hw1.0/board-2.bin" "$fw_src/updates/ath12k/QCC2072/hw1.0/board-2.bin.zst" "$fw_src/updates/ath12k/QCC2072/hw1.0/board-2.bin.xz"; do
+            if [[ -f "$cand" && -s "$cand" ]]; then
+                mkdir -p "$dest_fw/ath12k/QCC2072/hw1.0"
+                cp -a "$cand" "$dest_fw/ath12k/QCC2072/hw1.0/"
+                break
+            fi
+        done
+    fi
+}
+
 read_target_cmdline() {
     python3 - "$target" <<'PY_CMDLINE'
 from pathlib import Path
@@ -500,15 +549,7 @@ fi
 
 # 5. Install Firmware
 echo "Updating firmware in $target/lib/firmware..."
-mkdir -p "$target/lib/firmware"
-if [[ -n "$FW_SRC" ]]; then
-    for sub in "ath12k/QCC2072" "qca" "qcom"; do
-        if [[ -d "$FW_SRC/$sub" ]]; then
-            mkdir -p "$target/lib/firmware/$(dirname "$sub")"
-            cp -a "$FW_SRC/$sub" "$target/lib/firmware/$(dirname "$sub")/"
-        fi
-    done
-fi
+install_firmware "$target" "$FW_SRC" "$BUNDLE/glymur-fetch-firmware.sh"
 
 # 6. Install Power and Platform Tweaks
 echo "Installing platform tweaks..."

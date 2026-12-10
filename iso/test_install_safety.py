@@ -520,6 +520,131 @@ class InstallSafety(unittest.TestCase):
         self.assertFalse((stage / 'fed_sqroot.partial').exists())
         self.assertFalse((stage / 'fed_sqroot/stale-from-earlier-build').exists())
 
+    def _populate_firmware_stage(self, fw_dir, board_bytes, tplg_bytes, board_ext='.xz', tplg_ext='', board_bin=None):
+        def enc(data, ext):
+            if ext == '.xz':
+                return subprocess.run(['xz', '-z', '-c'], input=data, capture_output=True, check=True).stdout
+            if ext == '.zst':
+                return subprocess.run(['zstd', '-q', '-c'], input=data, capture_output=True, check=True).stdout
+            return data
+
+        for rel in (
+            'ath12k/QCC2072/hw1.0/firmware-2.bin',
+            'qca/ornbtfw11.tlv', 'qca/ornnv11.bin', 'qca/ornbcscal11.bin',
+            'qcom/gen80100_sqe.fw', 'qcom/gen80100_gmu.bin',
+            'qcom/glymur/ASUSTeK/UX3607OA/qcadsp8480.mbn',
+            'qcom/glymur/ASUSTeK/UX3607OA/adsp_dtbs.elf',
+            'qcom/glymur/ASUSTeK/UX3607OA/qccdsp8480.mbn',
+            'qcom/glymur/ASUSTeK/UX3607OA/cdsp_dtbs.elf',
+            'qcom/glymur/ASUSTeK/UX3607OA/qcvss8480.mbn',
+        ):
+            p = fw_dir / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(b'staged-' + rel.encode())
+        b2 = fw_dir / f'ath12k/QCC2072/hw1.0/board-2.bin{board_ext}'
+        b2.write_bytes(enc(board_bytes, board_ext))
+        if board_bin is not None:
+            (fw_dir / f'ath12k/QCC2072/hw1.0/board.bin{board_ext}').write_bytes(enc(board_bin, board_ext))
+        tp = fw_dir / f'qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin{tplg_ext}'
+        tp.parent.mkdir(parents=True, exist_ok=True)
+        tp.write_bytes(enc(tplg_bytes, tplg_ext))
+
+    def test_addfw_and_install_firmware_survive_distro_firmware_upgrades(self):
+        a16_board = b'bus=pci,vendor=17cb,device=1112,subsystem-vendor=105b,subsystem-device=e14f,qmi-chip-id=33'
+        stock_board = a16_board.replace(b'e14f', b'e15a')
+        good_tplg = b'\0'.join(f'MultiMedia{n} {d}'.encode() for n, d in (
+            (1, 'Playback'), (2, 'Capture'), (3, 'Playback'), (4, 'Playback'),
+            (5, 'Playback'), (6, 'Capture'), (7, 'Playback')))
+        fw_src = self.root / 'fw-src'
+        self._populate_firmware_stage(fw_src, a16_board, good_tplg, board_ext='.xz', tplg_ext='.xz')
+
+        for mode in ('addfw', 'install_firmware'):
+            for distro, distro_ext in (('fedora', '.xz'), ('ubuntu-zst', '.zst'), ('ubuntu-raw', '')):
+                with self.subTest(mode=mode, distro=distro):
+                    target = self.root / f'{mode}-{distro}'
+                    distro_b2 = target / f'lib/firmware/ath12k/QCC2072/hw1.0/board-2.bin{distro_ext}'
+                    distro_fw2 = target / f'lib/firmware/ath12k/QCC2072/hw1.0/firmware-2.bin{distro_ext}'
+                    distro_crd = target / f'lib/firmware/qcom/glymur/GLYMUR-CRD-tplg.bin{distro_ext}'
+                    distro_tp = target / f'lib/firmware/qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin{distro_ext}'
+                    distro_b2.parent.mkdir(parents=True, exist_ok=True)
+                    distro_crd.parent.mkdir(parents=True, exist_ok=True)
+                    distro_b2.write_bytes(b'distro-owned-board-2')
+                    distro_fw2.write_bytes(b'distro-owned-fw-2')
+                    distro_crd.write_bytes(b'crd-tplg')
+                    distro_tp.symlink_to(distro_crd.name)
+
+                    if mode == 'addfw':
+                        res = self.shell('build-live-images.sh',
+                                         'FW="$1"; REPO="$2"; addfw "$3"', fw_src, ISO.parent, target)
+                    else:
+                        res = self.shell('zenbook-install-to-disk.sh',
+                                         'install_firmware "$1" "$2" "$3"',
+                                         target, fw_src, ISO / 'glymur-fetch-firmware.sh')
+                    self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+
+                    # Distro-owned files untouched and non-override firmware not shadowed (AC2, AC4).
+                    self.assertEqual(distro_b2.read_bytes(), b'distro-owned-board-2')
+                    self.assertEqual(distro_fw2.read_bytes(), b'distro-owned-fw-2')
+                    if distro_ext:
+                        self.assertFalse((target / 'lib/firmware/ath12k/QCC2072/hw1.0/firmware-2.bin').exists())
+                    self.assertTrue(distro_tp.is_symlink())
+
+                    # Uncompressed overrides placed in updates/ (AC1, AC2).
+                    self.assertEqual((target / 'lib/firmware/updates/ath12k/QCC2072/hw1.0/board-2.bin').read_bytes(), a16_board)
+                    self.assertEqual((target / 'lib/firmware/updates/qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin').read_bytes(), good_tplg)
+
+                    # Simulate dnf/apt upgrade replacing distro board-2.bin with stock lacking 105b:e14f (AC1, AC2).
+                    if distro_ext == '.xz':
+                        upgraded = subprocess.run(['xz', '-z', '-c'], input=stock_board, capture_output=True, check=True).stdout
+                    elif distro_ext == '.zst':
+                        upgraded = subprocess.run(['zstd', '-q', '-c'], input=stock_board, capture_output=True, check=True).stdout
+                    else:
+                        upgraded = stock_board
+                    distro_b2.write_bytes(upgraded)
+                    check = subprocess.run(['bash', str(ISO / 'glymur-fetch-firmware.sh'), '--check'],
+                                           env={**os.environ, 'DEST': str(target / 'lib/firmware')},
+                                           capture_output=True, text=True)
+                    self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+                    self.assertIn('OK       updates/ath12k/QCC2072/hw1.0/board-2.bin', check.stdout)
+                    self.assertIn('OK       updates/qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin', check.stdout)
+
+    def test_board_bin_fallback_retains_base_board2_and_bundle_clears_stale_fw(self):
+        stock_board = b'bus=pci,vendor=17cb,device=1112,subsystem-vendor=105b,subsystem-device=e15a,qmi-chip-id=33'
+        good_tplg = b'\0'.join(f'MultiMedia{n} {d}'.encode() for n, d in (
+            (1, 'Playback'), (2, 'Capture'), (3, 'Playback'), (4, 'Playback'),
+            (5, 'Playback'), (6, 'Capture'), (7, 'Playback')))
+        fw_src = self.root / 'fw-fallback'
+        self._populate_firmware_stage(fw_src, stock_board, good_tplg, board_ext='.xz', tplg_ext='', board_bin=b'a16-board-bin')
+        target = self.root / 'minimal-target'
+        res = self.shell('zenbook-install-to-disk.sh',
+                         'install_firmware "$1" "$2" "$3"',
+                         target, fw_src, ISO / 'glymur-fetch-firmware.sh')
+        self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+        self.assertEqual((target / 'lib/firmware/updates/ath12k/QCC2072/hw1.0/board.bin').read_bytes(), b'a16-board-bin')
+        self.assertTrue((target / 'lib/firmware/ath12k/QCC2072/hw1.0/board-2.bin.xz').is_file())
+        check = subprocess.run(['bash', str(ISO / 'glymur-fetch-firmware.sh'), '--check'],
+                               env={**os.environ, 'DEST': str(target / 'lib/firmware')},
+                               capture_output=True, text=True)
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+        # stage_bundle_rootfs removes stale firmware left by an earlier build (AC6).
+        self.modules()
+        for name in ('Image', 'board.dtb'):
+            (self.root / name).write_text(name)
+        (self.root / 'r/iso').mkdir(parents=True)
+        shutil.copy(ISO / 'glymur-fetch-firmware.sh', self.root / 'r/iso')
+        stale = self.root / 'live-fw/usr/share/zenbook-a16/bundle/firmware/stale-file'
+        stale.parent.mkdir(parents=True)
+        stale.write_text('stale')
+        res = self.shell('build-live-images.sh', '''
+            MODS="$1/modules"; KREL=k; VM="$1/Image"; DTB="$1/board.dtb"
+            FW="$2"; REPO="$1/r"; STAGE="$1/s"
+            stage_bundle_rootfs "$1/live-fw"
+        ''', self.root, fw_src)
+        self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+        self.assertFalse(stale.exists())
+        self.assertTrue((self.root / 'live-fw/usr/share/zenbook-a16/bundle/firmware/ath12k/QCC2072/hw1.0/board.bin.xz').is_file())
+
 
 if __name__ == '__main__':
     unittest.main()

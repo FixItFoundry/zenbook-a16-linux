@@ -347,6 +347,84 @@ if installkernel; then exit 86; fi
             self.assertFalse((root / 'etc/systemd/system/dev-tpm0.device').exists())
             self.assertFalse((root / 'etc/systemd/system/dev-tpmrm0.device').exists())
 
+    def test_activate_hardware_migrates_firmware_overrides_with_model_gate(self):
+        a16_board = b'bus=pci,vendor=17cb,device=1112,subsystem-vendor=105b,subsystem-device=e14f,qmi-chip-id=33'
+        stock_board = a16_board.replace(b'e14f', b'e15a')
+        good_tplg = b'\0'.join(f'MultiMedia{n} {d}'.encode() for n, d in (
+            (1, 'Playback'), (2, 'Capture'), (3, 'Playback'), (4, 'Playback'),
+            (5, 'Playback'), (6, 'Capture'), (7, 'Playback')))
+        xz = lambda b: subprocess.run(['xz', '-z', '-c'], input=b, capture_output=True, check=True).stdout
+        zst = lambda b: subprocess.run(['zstd', '-q', '-c'], input=b, capture_output=True, check=True).stdout
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            compat = root / 'compatible'
+            # 1. Non-A16 board does not touch firmware.
+            compat.write_bytes(b'qcom,glymur\0')
+            b2 = root / 'lib/firmware/ath12k/QCC2072/hw1.0/board-2.bin.xz'
+            b2.parent.mkdir(parents=True)
+            b2.write_bytes(xz(a16_board))
+            subprocess.run(['bash', str(HERE / 'activate-hardware.sh'),
+                            '--root', str(root), '--compatible-file', str(compat)], check=True)
+            self.assertFalse((root / 'lib/firmware/updates').exists())
+
+            # 2. A16 board with stock board-2.bin.xz + CRD symlink does NOT poison updates/.
+            compat.write_bytes(b'asus,zenbook-a16-ux3607oa\0qcom,glymur\0')
+            b2.write_bytes(xz(stock_board))
+            crd = root / 'lib/firmware/qcom/glymur/GLYMUR-CRD-tplg.bin.xz'
+            crd.parent.mkdir(parents=True)
+            crd.write_bytes(xz(b'crd'))
+            tp = root / 'lib/firmware/qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin.xz'
+            tp.symlink_to(crd.name)
+            subprocess.run(['bash', str(HERE / 'activate-hardware.sh'),
+                            '--root', str(root), '--compatible-file', str(compat)], check=True)
+            self.assertFalse((root / 'lib/firmware/updates').exists())
+
+            # 3. A16 board with valid .xz board-2.bin + topology migrates uncompressed, cleans siblings, is idempotent.
+            b2.write_bytes(xz(a16_board))
+            tp.unlink()
+            tp.write_bytes(xz(good_tplg))
+            stale = root / 'lib/firmware/updates/ath12k/QCC2072/hw1.0/board-2.bin.zst'
+            stale.parent.mkdir(parents=True)
+            stale.write_bytes(b'stale')
+            subprocess.run(['bash', str(HERE / 'activate-hardware.sh'),
+                            '--root', str(root), '--compatible-file', str(compat)], check=True)
+            upd_b2 = root / 'lib/firmware/updates/ath12k/QCC2072/hw1.0/board-2.bin'
+            upd_tp = root / 'lib/firmware/updates/qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin'
+            self.assertEqual(upd_b2.read_bytes(), a16_board)
+            self.assertEqual(upd_tp.read_bytes(), good_tplg)
+            self.assertFalse(stale.exists())
+            subprocess.run(['bash', str(HERE / 'activate-hardware.sh'),
+                            '--root', str(root), '--compatible-file', str(compat)], check=True)
+            self.assertEqual(upd_b2.read_bytes(), a16_board)
+
+            # 4. Shadowed compressed updates/board-2.bin.xz next to stock .zst in base is rescued.
+            upd_b2.unlink()
+            b2.unlink()
+            (root / 'lib/firmware/ath12k/QCC2072/hw1.0/board-2.bin.zst').write_bytes(zst(stock_board))
+            shadowed = root / 'lib/firmware/updates/ath12k/QCC2072/hw1.0/board-2.bin.xz'
+            shadowed.write_bytes(xz(a16_board))
+            subprocess.run(['bash', str(HERE / 'activate-hardware.sh'),
+                            '--root', str(root), '--compatible-file', str(compat)], check=True)
+            self.assertEqual(upd_b2.read_bytes(), a16_board)
+            self.assertFalse(shadowed.exists())
+
+            # 5. board.bin.xz fallback migrates when board-2.bin is stock; corrupt archive warns without failing %post.
+            upd_b2.unlink()
+            b1 = root / 'lib/firmware/ath12k/QCC2072/hw1.0/board.bin.xz'
+            b1.write_bytes(b'corrupt xz data')
+            res = subprocess.run(['bash', str(HERE / 'activate-hardware.sh'),
+                                  '--root', str(root), '--compatible-file', str(compat)],
+                                 capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertIn('warning:', res.stderr)
+            self.assertEqual(list((root / 'lib/firmware').rglob('.tmp.*')), [])
+            b1.write_bytes(xz(b'a16-bdf-fallback'))
+            subprocess.run(['bash', str(HERE / 'activate-hardware.sh'),
+                            '--root', str(root), '--compatible-file', str(compat)], check=True)
+            self.assertEqual((root / 'lib/firmware/updates/ath12k/QCC2072/hw1.0/board.bin').read_bytes(),
+                             b'a16-bdf-fallback')
+
     def test_zenbook_a16_sleep_hook_pre_post_and_dmi_gate(self):
         hook = REPO / 'tweaks/usr/lib/systemd/system-sleep/zenbook-a16-sleep'
         with tempfile.TemporaryDirectory() as directory:
