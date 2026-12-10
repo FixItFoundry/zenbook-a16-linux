@@ -1,48 +1,52 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Akhil P Oommen <akhilpo@oss.qualcomm.com>
-Date: Wed, 13 May 2026 02:22:59 +0530
-Subject: [PATCH 210/213] drm/msm: Always use component model for standalone
- GPU
+Date: Fri, 30 Oct 2026 22:39:26 +0530
+Subject: [PATCH] drm/msm: Always use component model for standalone GPU
 
-When separate_gpu_kms=1 (or the device is compatible with "amd,imageon"),
-msm_gpu_no_components() evaluates true and adreno_probe() bypasses the
-component framework by calling msm_gpu_probe() directly. In this case,
-we skip creating components and directly bind the GPU.
+To prepare for adding the GMU as a peer component, turn the GPU pdev into
+both a component master and the sole component of itself in this path.
+A follow up patch will introduce GMU as a component device.
 
-That shortcut makes it impossible to add a second sibling on the GPU
-master without introducing ad-hoc plumbing. To prepare for adding the
-GMU as a peer component on this master, turn the GPU pdev into both a
-component master and the sole component of itself in this path. A follow
-up patch will introduce GMU as a component device.
+[Adapted for Linux 7.3.6.
+ Uses msm_gpu_no_components() where v2 uses
+ msm_separate_gpu_kms_components(): 7.3.6 has no separate_gpu_kms
+ auto mode, and both give a single DRM device on Glymur (one GPU,
+ one MDSS).]
 
 Signed-off-by: Akhil P Oommen <akhilpo@oss.qualcomm.com>
+Link: https://patch.msgid.link/20261030-gmu-sync-state-fix-v2-5-89d3082d97af@oss.qualcomm.com
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
 ---
- drivers/gpu/drm/msm/adreno/adreno_device.c | 20 +++++++++----
+ drivers/gpu/drm/msm/adreno/adreno_device.c | 26 +++++++++-------
  drivers/gpu/drm/msm/msm_drv.c              | 35 ++++++++++++++++++----
  drivers/gpu/drm/msm/msm_drv.h              |  6 ++--
- 3 files changed, 45 insertions(+), 16 deletions(-)
+ 3 files changed, 47 insertions(+), 20 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/adreno/adreno_device.c b/drivers/gpu/drm/msm/adreno/adreno_device.c
-index a45638f63..9eda18d49 100644
+index daac14634..f0945fed2 100644
 --- a/drivers/gpu/drm/msm/adreno/adreno_device.c
 +++ b/drivers/gpu/drm/msm/adreno/adreno_device.c
-@@ -271,18 +271,26 @@ static const struct component_ops a3xx_ops = {
+@@ -271,24 +271,30 @@ static const struct component_ops a3xx_ops = {
  
  static int adreno_probe(struct platform_device *pdev)
  {
--	if (msm_gpu_use_separate_drm_dev(pdev))
+-	if (msm_gpu_no_components())
 -		return msm_gpu_probe(pdev, &a3xx_ops);
 +	int ret;
++
++	if (!msm_gpu_no_components())
++		return component_add(&pdev->dev, &a3xx_ops);
+ 
+ 	if (!adreno_has_gpu(pdev->dev.of_node))
+ 		return -ENODEV;
  
 -	return component_add(&pdev->dev, &a3xx_ops);
-+	if (msm_gpu_use_separate_drm_dev(pdev)) {
-+		ret = msm_gpu_probe(pdev);
-+		if (ret)
-+			return ret;
-+	}
++	ret = msm_gpu_probe(pdev);
++	if (ret)
++		return ret;
 +
 +	ret = component_add(&pdev->dev, &a3xx_ops);
-+	if (ret && msm_gpu_use_separate_drm_dev(pdev))
++	if (ret)
 +		msm_gpu_remove(pdev);
 +
 +	return ret;
@@ -50,20 +54,24 @@ index a45638f63..9eda18d49 100644
  
  static void adreno_remove(struct platform_device *pdev)
  {
-+	component_del(&pdev->dev, &a3xx_ops);
- 	if (msm_gpu_use_separate_drm_dev(pdev))
+-	struct device_node *node = pdev->dev.of_node;
+-
+-	if (of_device_is_compatible(node, "amd,imageon") ||
+-	    (msm_gpu_no_components() && adreno_has_gpu(node)))
 -		msm_gpu_remove(pdev, &a3xx_ops);
 -	else
 -		component_del(&pdev->dev, &a3xx_ops);
++	component_del(&pdev->dev, &a3xx_ops);
++	if (msm_gpu_no_components())
 +		msm_gpu_remove(pdev);
  }
  
  static void adreno_shutdown(struct platform_device *pdev)
 diff --git a/drivers/gpu/drm/msm/msm_drv.c b/drivers/gpu/drm/msm/msm_drv.c
-index 8e0f4a80d..66b38399a 100644
+index e063ee877..4e566d4f4 100644
 --- a/drivers/gpu/drm/msm/msm_drv.c
 +++ b/drivers/gpu/drm/msm/msm_drv.c
-@@ -1102,10 +1102,25 @@ int msm_drv_probe(struct device *master_dev,
+@@ -1109,10 +1109,25 @@ int msm_drv_probe(struct device *master_dev,
  	return 0;
  }
  
@@ -90,8 +98,8 @@ index 8e0f4a80d..66b38399a 100644
 +	struct component_match *match = NULL;
  	int ret;
  
- 	priv = devm_kzalloc(&pdev->dev, sizeof(*priv), GFP_KERNEL);
-@@ -1121,13 +1136,21 @@ int msm_gpu_probe(struct platform_device *pdev,
+ 	priv = devres_alloc(msm_drm_priv_release, sizeof(*priv), GFP_KERNEL);
+@@ -1128,13 +1143,21 @@ int msm_gpu_probe(struct platform_device *pdev,
  	if (ret)
  		return ret;
  
@@ -118,10 +126,10 @@ index 8e0f4a80d..66b38399a 100644
  
  static int __init msm_drm_register(void)
 diff --git a/drivers/gpu/drm/msm/msm_drv.h b/drivers/gpu/drm/msm/msm_drv.h
-index 9e0d3a8b9..4fc9e61c7 100644
+index 1f20fd020..cba41ebea 100644
 --- a/drivers/gpu/drm/msm/msm_drv.h
 +++ b/drivers/gpu/drm/msm/msm_drv.h
-@@ -523,10 +523,8 @@ extern const struct component_master_ops msm_drm_ops;
+@@ -525,10 +525,8 @@ struct msm_drm_private *msm_drm_get_priv(struct device *dev);
  int msm_kms_pm_prepare(struct device *dev);
  void msm_kms_pm_complete(struct device *dev);
  

@@ -1,0 +1,93 @@
+From a91824c1e09c1d15c5a47433a0dbd95781d1b11f Mon Sep 17 00:00:00 2001
+From: Luke Macken <luke@phorex.org>
+Date: Fri, 4 Dec 2026 12:52:10 -0700
+Subject: [PATCH] soundwire: qcom: wait for the link to stop before gating the
+ clock
+
+swrm_runtime_suspend() gates hclk after sdw_bus_clk_stop() returns
+without checking that the frame generator has stopped. On the ThinkPad
+T14s Gen 7 (v3.1.0 controller) hclk comes from the LPASS WSA macro, and
+gating it turns off the macro's SoundWire clock. A trace shows that the
+frame generator can still be enabled when sdw_bus_clk_stop() returns.
+
+On this laptop the speakers sometimes stay silent when playback starts
+after a runtime suspend. A failure may leave one or both of these in
+the log:
+
+  qcom-soundwire 6c80000.soundwire: qcom_swrm_irq_handler: SWR bus clsh detected
+  wsa884x-codec sdw:1:0:0217:0204:00:1: Parity error detected
+
+Qualcomm's downstream driver sleeps 100 us after ClockStopNow, then on
+newer controllers polls the link status until the frame generator has
+stopped [1]. Do the same. If the poll times out, warn and gate the clock
+anyway.
+
+Before this change playback was silent in 34 out of 120 tries, each
+after a runtime suspend. With it, playback was never silent and neither
+message appeared.
+
+Link: https://git.codelinaro.org/clo/la/platform/vendor/opensource/audio-kernel/-/blob/5adf8aa04e8f4d987a398c8be3e3d3cfd2feb9f9/soc/swr-mstr-ctrl.c#L2886-2895 # [1]
+Fixes: 74e79da9fd46 ("soundwire: qcom: add runtime pm support")
+Assisted-by: LLM
+Signed-off-by: Luke Macken <luke@phorex.org>
+Link: https://lore.kernel.org/r/20261204195210.3952887-1-luke@phorex.org
+[jc: context adapted for local qcom.c swrm_wait_for_frame_gen_enabled return type and restore_intr_mask label]
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/soundwire/qcom.c | 29 +++++++++++++++++++++++++++++
+ 1 file changed, 29 insertions(+)
+
+diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
+index 85aa723c10d3..58fec55ac4c2 100644
+--- a/drivers/soundwire/qcom.c
++++ b/drivers/soundwire/qcom.c
+@@ -29,6 +29,7 @@
+ #define SWRM_FRM_GEN_ENABLED					BIT(0)
+ #define SWRM_VERSION_1_3_0					0x01030000
+ #define SWRM_VERSION_1_5_1					0x01050001
++#define SWRM_VERSION_1_6_0					0x01060000
+ #define SWRM_VERSION_1_7_0					0x01070000
+ #define SWRM_VERSION_2_0_0					0x02000000
+ #define SWRM_VERSION_3_1_0					0x03010000
+@@ -863,6 +864,30 @@ static irqreturn_t qcom_swrm_irq_handler(int irq, void *dev_id)
+ 	return ret;
+ }
+ 
++static void swrm_wait_for_frame_gen_disabled(struct qcom_swrm_ctrl *ctrl)
++{
++	int retry = SWRM_LINK_STATUS_RETRY_CNT;
++	u32 comp_sts;
++
++	/*
++	 * Downstream only checks the link status from v1.6 on, where HCLK
++	 * and MCLK are decoupled.
++	 */
++	if (ctrl->version < SWRM_VERSION_1_6_0)
++		return;
++
++	do {
++		ctrl->reg_read(ctrl, ctrl->reg_layout[SWRM_REG_FRAME_GEN_ENABLED],
++			       &comp_sts);
++		if (!(comp_sts & SWRM_FRM_GEN_ENABLED))
++			return;
++
++		usleep_range(500, 510);
++	} while (retry--);
++
++	dev_warn_ratelimited(ctrl->dev, "link failed to disconnect\n");
++}
++
+ static int swrm_wait_for_frame_gen_enabled(struct qcom_swrm_ctrl *ctrl)
+ {
+ 	int retry = SWRM_LINK_STATUS_RETRY_CNT;
+@@ -1927,6 +1952,10 @@ static int __maybe_unused swrm_runtime_suspend(struct device *dev)
+ 			dev_err(dev, "bus clock stop failed %d", ret);
+ 			goto restore_intr_mask;
+ 		}
++
++		/* Let the link stop before its clock is gated */
++		usleep_range(100, 105);
++		swrm_wait_for_frame_gen_disabled(ctrl);
+ 	}
+ 
+ 	disable_irq(ctrl->irq);

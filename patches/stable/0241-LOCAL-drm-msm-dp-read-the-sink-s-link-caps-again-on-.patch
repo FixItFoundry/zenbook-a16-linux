@@ -1,0 +1,47 @@
+From 064b8b93e390311b08d4d8ef7c2d94f5eb648e4e Mon Sep 17 00:00:00 2001
+From: scalpel4k <scalpel4k@gmail.com>
+Date: Sat, 5 Dec 2026 10:00:00 +0100
+Subject: [PATCH] LOCAL: drm/msm/dp: read the sink's link caps again on every
+ plug
+
+msm_dp_panel_read_dpcd() takes the link rate from the sink's DPCD only
+while link_info->rate is zero. After the first plug the rate stays what
+the first read gave, whatever the sink reports later. Seen on the Zenbook
+A16 with a Lenovo P40w-40: the sink reported MAX_LINK_RATE 0x0a (HBR)
+while the driver still used the HBR2 from an earlier plug, so the link
+trained against a rate the sink had not announced.
+
+Clear rate, rate_set, use_rate_set, supported_rates and capabilities at
+the start of each read, so they always come from the sink that is plugged
+in now. A flag set for one sink (enhanced framing) no longer carries over
+to the next one.
+
+Signed-off-by: scalpel4k <scalpel4k@gmail.com>
+Link: https://build.opensuse.org/package/show/home:scalpel4k/kernel-qcom-laptops
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/gpu/drm/msm/dp/dp_panel.c | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.c b/drivers/gpu/drm/msm/dp/dp_panel.c
+index e76dad0f6663..7b4caebfe680 100644
+--- a/drivers/gpu/drm/msm/dp/dp_panel.c
++++ b/drivers/gpu/drm/msm/dp/dp_panel.c
+@@ -101,6 +101,14 @@ static int msm_dp_panel_read_dpcd(struct msm_dp_panel *msm_dp_panel)
+ 
+ 	msm_dp_panel->vsc_sdp_supported = drm_dp_vsc_sdp_supported(panel->aux, dpcd);
+ 	link_info = &msm_dp_panel->link_info;
++
++	/* what an earlier read reported must not outlive it */
++	link_info->rate = 0;
++	link_info->rate_set = 0;
++	link_info->use_rate_set = false;
++	memset(link_info->supported_rates, 0, sizeof(link_info->supported_rates));
++	link_info->capabilities = 0;
++
+ 	link_info->revision = dpcd[DP_DPCD_REV];
+ 	major = (link_info->revision >> 4) & 0x0f;
+ 	minor = link_info->revision & 0x0f;
+-- 
+2.56.1
+

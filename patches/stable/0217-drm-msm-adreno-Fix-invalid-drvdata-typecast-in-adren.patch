@@ -1,38 +1,48 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Akhil P Oommen <akhilpo@oss.qualcomm.com>
-Date: Wed, 13 May 2026 02:22:58 +0530
-Subject: [PATCH 209/213] drm/msm/adreno: Fix invalid drvdata typecast in
+Date: Fri, 30 Oct 2026 22:39:22 +0530
+Subject: [PATCH] drm/msm/adreno: Fix invalid drvdata typecast in
  adreno_remove()
 
 adreno_remove() decides between component_del() and msm_gpu_remove()
 based on platform_get_drvdata(pdev), interpreted as a struct
 msm_drm_private *. That dereference is wrong because msm_gpu_init()
 overwrites the GPU pdev's drvdata with adreno_smmu_priv pointer.
+Use an alternate check similar to adreno_probe() that avoids this.
 
-Fix this by using msm_gpu_use_separate_drm_dev() instead of relying on
-drvdata.
+[Adapted for Linux 7.3.6.
+ Uses msm_gpu_no_components() where v2 uses
+ msm_separate_gpu_kms_components(): 7.3.6 has no separate_gpu_kms
+ auto mode, and both give a single DRM device on Glymur (one GPU,
+ one MDSS).]
 
 Fixes: 643515a9cd09 ("drm/msm: rework binding of Imageon GPUs")
 Signed-off-by: Akhil P Oommen <akhilpo@oss.qualcomm.com>
 Reviewed-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Reviewed-by: Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>
+Tested-by: David Heidelberg <david@ixit.cz>
+Link: https://patch.msgid.link/20261030-gmu-sync-state-fix-v2-1-89d3082d97af@oss.qualcomm.com
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
 ---
- drivers/gpu/drm/msm/adreno/adreno_device.c | 8 +++-----
- 1 file changed, 3 insertions(+), 5 deletions(-)
+ drivers/gpu/drm/msm/adreno/adreno_device.c | 9 +++++----
+ 1 file changed, 5 insertions(+), 4 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/adreno/adreno_device.c b/drivers/gpu/drm/msm/adreno/adreno_device.c
-index e59df71fd..a45638f63 100644
+index 5c44c394a..b63d3a687 100644
 --- a/drivers/gpu/drm/msm/adreno/adreno_device.c
 +++ b/drivers/gpu/drm/msm/adreno/adreno_device.c
-@@ -279,12 +279,10 @@ static int adreno_probe(struct platform_device *pdev)
+@@ -280,12 +280,13 @@ static int adreno_probe(struct platform_device *pdev)
  
  static void adreno_remove(struct platform_device *pdev)
  {
 -	struct msm_drm_private *priv = platform_get_drvdata(pdev);
--
++	struct device_node *node = pdev->dev.of_node;
+ 
 -	if (priv->kms_init)
 -		component_del(&pdev->dev, &a3xx_ops);
 -	else
-+	if (msm_gpu_use_separate_drm_dev(pdev))
++	if (of_device_is_compatible(node, "amd,imageon") ||
++	    (msm_gpu_no_components() && adreno_has_gpu(node)))
  		msm_gpu_remove(pdev, &a3xx_ops);
 +	else
 +		component_del(&pdev->dev, &a3xx_ops);

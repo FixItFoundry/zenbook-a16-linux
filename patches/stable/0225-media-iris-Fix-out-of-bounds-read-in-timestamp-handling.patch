@@ -1,0 +1,70 @@
+From 03b73a8924646c86d650565d634fbdfb72836ce8 Mon Sep 17 00:00:00 2001
+From: Vishnu Reddy <busanna.reddy@oss.qualcomm.com>
+Date: Tue, 17 Nov 2026 17:13:57 +0530
+Subject: [PATCH] media: iris: Fix out-of-bounds read in timestamp metadata
+ fallback
+
+inst->tss[] has VIDEO_MAX_FRAME (32) entries, so valid indexes are 0
+through 31. iris_set_ts_metadata() writes at metadata_idx and then
+increments it, wrapping only on the next call. After the 32nd input
+buffer, metadata_idx is 32 until the next input buffer is queued.
+
+If iris_get_ts_metadata() finds no matching timestamp in that window,
+its fallback reads inst->tss[32], one entry past the end of the array.
+UBSAN reports this as an array-index-out-of-bounds error.
+
+Advance metadata_idx before the write instead, starting from the last
+slot so the first write still lands in slot 0. The index then always
+refers to the last written entry and is never out of range, so the
+fallback read needs no special handling.
+
+Fixes: 17f2a485ca67 ("media: iris: implement vb2 ops for buf_queue and firmware response")
+Cc: stable@vger.kernel.org
+Tested-by: Birk Skyum <birk.skyum@pm.me> # Lenovo Yoga Slim 7x (X1E80100)
+Tested-by: Deepa Madivalara <deepa.madivalara@oss.qualcomm.com>
+Signed-off-by: Vishnu Reddy <busanna.reddy@oss.qualcomm.com>
+Reviewed-by: Bryan O'Donoghue <bryan.odonoghue@linaro.org>
+Reviewed-by: Vikash Garodia <vikash.garodia@oss.qualcomm.com>
+Tested-by: Deepa Madivalara<deepa.madivalara@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261117-fix-oob-tss-v2-1-8bbf753a4ee0@oss.qualcomm.com
+[jc: context adapted for 7.3.6 iris_open() without kref_init]
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/media/platform/qcom/iris/iris_common.c | 4 ++--
+ drivers/media/platform/qcom/iris/iris_vidc.c   | 1 +
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/media/platform/qcom/iris/iris_common.c b/drivers/media/platform/qcom/iris/iris_common.c
+index abea6807a59e..2a4db064e80c 100644
+--- a/drivers/media/platform/qcom/iris/iris_common.c
++++ b/drivers/media/platform/qcom/iris/iris_common.c
+@@ -33,6 +33,8 @@ void iris_set_ts_metadata(struct iris_inst *inst, struct vb2_v4l2_buffer *vbuf)
+ 	struct vb2_buffer *vb = &vbuf->vb2_buf;
+ 	u64 ts_us = vb->timestamp;
+ 
++	inst->metadata_idx++;
++
+ 	if (inst->metadata_idx >= ARRAY_SIZE(inst->tss))
+ 		inst->metadata_idx = 0;
+ 
+@@ -42,8 +44,6 @@ void iris_set_ts_metadata(struct iris_inst *inst, struct vb2_v4l2_buffer *vbuf)
+ 	inst->tss[inst->metadata_idx].tc = vbuf->timecode;
+ 	inst->tss[inst->metadata_idx].ts_us = ts_us;
+ 	inst->tss[inst->metadata_idx].ts_ns = vb->timestamp;
+-
+-	inst->metadata_idx++;
+ }
+ 
+ int iris_set_core_id(struct iris_inst *inst)
+diff --git a/drivers/media/platform/qcom/iris/iris_vidc.c b/drivers/media/platform/qcom/iris/iris_vidc.c
+index 2944084683f0..b3802266db4c 100644
+--- a/drivers/media/platform/qcom/iris/iris_vidc.c
++++ b/drivers/media/platform/qcom/iris/iris_vidc.c
+@@ -172,6 +172,7 @@ int iris_open(struct file *filp)
+ 	inst->domain = session_type;
+ 	inst->session_id = hash32_ptr(inst);
+ 	inst->state = IRIS_INST_DEINIT;
++	inst->metadata_idx = ARRAY_SIZE(inst->tss) - 1;
+ 
+ 	mutex_init(&inst->lock);
+ 	mutex_init(&inst->ctx_q_lock);

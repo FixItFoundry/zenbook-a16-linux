@@ -1,8 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 2b77bcfccf457b08df1bd08c012914cd52748f76 Mon Sep 17 00:00:00 2001
 From: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
-Date: Tue, 8 Sep 2026 19:30:58 +0530
-Subject: [PATCH] FROMLIST: phy: qualcomm: qmp-combo: Add v8 PCS-level drive level tables
- for Glymur
+Date: Wed, 9 Dec 2026 14:29:29 +0530
+Subject: [PATCH] FROMLIST: phy: qualcomm: qmp-combo: Add v8 PCS-level drive
+ level tables for Glymur
 
 Add PCS-level drive level tables for the Glymur (V8) DP PHY:
 - qmp_dp_v8_ln_drv_lvl_hbr3_hbr2: LN0/LN1_DRV_LVL settings for HBR3/HBR2
@@ -16,23 +16,31 @@ qmp_phy_cfg to allow per-platform PCS drive level table selection.
 Wire the new tables into glymur_usb3dpphy_cfg, replacing the previously
 used qmp_dp_v6_pre_emphasis_hbr_rbr with the corrected v8 table.
 
+without the correct v8 table following issue can occur:
+- Link training failures or instability at higher rates (HBR2/HBR3)
+- Incorrect LFPS signaling timing, potentially breaking USB3+DP combo
+mode entry/exit
+
+Fixes: d10736db98d25 ("phy: qualcomm: qmp-combo: Add DP offsets and settings for Glymur platforms")
 Signed-off-by: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
 Signed-off-by: Mahadevan P <mahadevan.p@oss.qualcomm.com>
+Tested-by: Jeff Roach <jeff.roach0@gmail.com> # HP OmniBook X 16 (Mahua)
+Tested-by: Luke Macken <luke@phorex.org>
 Signed-off-by: Nabige Aala <nabige.aala@oss.qualcomm.com>
-Link: https://lore.kernel.org/r/20260908-glymur-phy-v3-v4-5-ff22e5150538@oss.qualcomm.com
+Link: https://lore.kernel.org/r/20261209-glymur-phy-v3-v7-6-f4fbde8755a0@oss.qualcomm.com
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
 ---
- drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 33 ++++++++++++++++++++++-
- 1 file changed, 32 insertions(+), 1 deletion(-)
+ drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 30 ++++++++++++++++++++++-
+ 1 file changed, 29 insertions(+), 1 deletion(-)
 
 diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-index 53fc1d1e849..0ec382aebe2 100644
+index 45cf36c5b9e7..bcb62231ac35 100644
 --- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 +++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-@@ -2456,6 +2456,30 @@ static const u8 qmp_dp_v6_pre_emphasis_hbr_rbr[4][4] = {
+@@ -2457,6 +2457,27 @@ static const u8 qmp_dp_v6_pre_emphasis_hbr_rbr[4][4] = {
  	{ 0x22, 0xff, 0xff, 0xff }
  };
  
-+/* HBR3 & HBR2: DP2_LN0/LN1_DRV_LVL swing settings (PCS level) */
 +static const u8 qmp_dp_v8_ln_drv_lvl_hbr3_hbr2[4][4] = {
 +	{ 0x02, 0x12, 0x16, 0x1a },
 +	{ 0x09, 0x19, 0x1f, 0xff },
@@ -40,7 +48,6 @@ index 53fc1d1e849..0ec382aebe2 100644
 +	{ 0x1f, 0xff, 0xff, 0xff }
 +};
 +
-+/* HBR & RBR: DP2_LN0/LN1_DRV_LVL swing settings (PCS level) */
 +static const u8 qmp_dp_v8_ln_drv_lvl_hbr_rbr[4][4] = {
 +	{ 0x07, 0x0f, 0x16, 0x1f },
 +	{ 0x11, 0x1e, 0x1f, 0xff },
@@ -48,7 +55,6 @@ index 53fc1d1e849..0ec382aebe2 100644
 +	{ 0x1f, 0xff, 0xff, 0xff }
 +};
 +
-+/* HBR & RBR: TX_EMP_POST1_LVL emphasis settings */
 +static const u8 qmp_dp_v8_pre_emphasis_hbr_rbr[4][4] = {
 +	{ 0x20, 0x2d, 0x34, 0x3b },
 +	{ 0x20, 0x2e, 0x35, 0xff },
@@ -59,7 +65,7 @@ index 53fc1d1e849..0ec382aebe2 100644
  struct qmp_combo_lane_mapping {
  	unsigned int lanes_count;
  	enum typec_orientation orientation;
-@@ -2542,6 +2566,10 @@ struct qmp_phy_cfg {
+@@ -2543,6 +2564,10 @@ struct qmp_phy_cfg {
  	const u8 (*pre_emphasis_hbr_rbr)[4][4];
  	const u8 (*pre_emphasis_hbr3_hbr2)[4][4];
  
@@ -70,7 +76,7 @@ index 53fc1d1e849..0ec382aebe2 100644
  	/* DP PHY callbacks */
  	int (*configure_dp_clocks)(struct qmp_combo *qmp);
  	int (*configure_dp_phy)(struct qmp_combo *qmp);
-@@ -3420,10 +3448,13 @@ static const struct qmp_phy_cfg glymur_usb3dpphy_cfg = {
+@@ -3421,10 +3446,13 @@ static const struct qmp_phy_cfg glymur_usb3dpphy_cfg = {
  	.serdes_tbl_hbr3_num	= ARRAY_SIZE(qmp_v8_dp_serdes_tbl_hbr3),
  
  	.swing_hbr_rbr		= &qmp_dp_v6_voltage_swing_hbr_rbr,
@@ -85,6 +91,3 @@ index 53fc1d1e849..0ec382aebe2 100644
  	.dp_aux_init		= qmp_v8_dp_aux_init,
  	.configure_dp_tx	= qmp_v4_configure_dp_tx,
  	.configure_dp_clocks	= qmp_v8_configure_dp_clocks,
--- 
-2.56.0
-

@@ -1,20 +1,25 @@
 # Linux 7.3.6 A16/Qualcomm stable track
 
 Local source port of the full A16 stack to **Linux v7.3.6**. The current
-170-patch queue (`0b17d8b9b370`) is package revision 15's 172-patch queue
-(`cff377d4de09`, the promoted default) without the SoundWire recovery
-experiment `0009` and its follow-up `0064` (see below). Revision 15 replaced the
-QCE crypto-engine disable (`0213`) with Bartosz Golaszewski's QCE core/crypto
-split (`0214`–`0216`) and dropped 13 patches whose code never ran on the A16. Native package
+181-patch queue (`a1e121e18233`, package revision 16 candidate) carries forward
+package revision 15 (`cff377d4de09`, the promoted default) without the SoundWire
+recovery experiment (`0009`, `0064`), replaces the GMU `sync_state` v1 RFT
+(`0207`–`0212`) with upstream v2 (`0217`–`0224`), upgrades the Glymur USB-C DP
+combo PHY series from v4 (`0162`–`0169`) to v7 (`0230`–`0240`), updates `0158`
+to eDP link-training retry v2 and `0090` to `schedutil` boost v3 + DT pressure
+refresh, and adds the Iris timestamp UBSAN fix (`0225`), SoundWire clock-stop
+wait (`0226`), `qmp-combo` runtime-resume deadlock fix (`0227`), `hid-asus`
+`s2idle` keyboard backlight off/restore (`0228`), MHI `oem_pk_hash` NULL-deref
+guard (`0229`), and DPCD link-cap reset on plug (`0241`). Native package
 transactions and long-term stability acceptance remain open; nothing here
 installs or selects a kernel.
 
 | Identity | Value |
 |---|---|
 | Upstream base | `v7.3.6`, commit `1a0388846138eda9f6eb4258ff227a223afc2f52` |
-| Ordered residual queue | [170 patches](../../patches/stable/README.md) |
-| Patched source tree | `0b17d8b9b3707524340fd1c01536a8db15c0e21d` |
-| Recorded release | `7.3.6-ZenbookA16-20261129-final1+` (date = `promotion_date`; set both when promoting) |
+| Ordered residual queue | [181 patches](../../patches/stable/README.md) |
+| Patched source tree | `a1e121e1823348e59e744b1345b1587b32c497e7` |
+| Recorded release | `7.3.6-ZenbookA16-20261209-final1+` (date = `promotion_date`; set both when promoting) |
 | Package revision 6 | `7.3.0-ZenbookA16-20261022-final1-a16pkg6+` (`bd1327aac6e1`, prior to `0156`–`0158`) |
 | Package revision 7 | `7.3.0-ZenbookA16-20261022-final1-a16pkg7+` (`f5b887e39ef7`) |
 | Package revision 8 | `7.3.0-ZenbookA16-20261022-final1-a16pkg8+` (`e6413608c546`) |
@@ -37,7 +42,7 @@ see [upstream credits](../../UPSTREAM-CREDITS.md).
 python3 kernel/stable/replay.py /path/to/linux-git
 ```
 
-The verifier checks the manifest and applies all 170 patches in a temporary Git
+The verifier checks the manifest and applies all 181 patches in a temporary Git
 index, requiring the exact source tree above. It leaves HEAD, the normal index
 and working files alone. It creates Git tree/blob objects, not commits.
 
@@ -173,3 +178,12 @@ Verified on `loazen` (boot `6c95f197`, `pkg13` + signed `msm.ko`/DTB from `0207`
 - `0058` (`qcom,keep-runtime-active` on the speaker SoundWire buses) was retested and is still required: without it the first stream after a runtime suspend hits a bus clash, startup returns `-EAGAIN`, and WirePlumber drops the whole built-in card.
 
 The 172-patch queue passed `ci.py`, built as a package revision 15 candidate with 0 AER, and booted on the A16 (boot `21c2d030`): `tainted=0`, 0 failed units, `unsynced_count=0`, `qce-core` bound, SPEL present, NVMe Gen4 x4 AER 0/0, Wi-Fi, Bluetooth, four built-in sound sinks and the GPU. With the out-of-tree `qce-core` module on revision 14, `s2idle` reached 92.7–94.8% CXSD/AOSD/DDR residency in 145–178 s cycles against 96.3% for a revision 14 control; the test boots used a verbose console cmdline, so that difference is not yet attributed.
+
+## Revision 16 queue updates, December 9
+
+- **GMU `sync_state` v2 (`0217`–`0224`)** replaces the v1 RFT (`0207`–`0212`), matching the `rc` track (`Akhil P Oommen` / `Haitao Xu`, adapted for 7.3.6).
+- **Glymur USB-C DP combo PHY v7 (`0230`–`0240`)** replaces v4 (`0162`–`0169`, `Ritesh Kumar` / `Nabige Aala`): fixes v4's `dp_mode_ignore_reverse` over-suppression of 2-lane `PD_CTL` orientation flip (`0233`), sets `dp_tx` `QSERDES_V8_LALB_CLKBUF_ENABLE` to `0x8f` and drops the redundant `COM_CMN_STATUS BIT(1)` poll (`0239`), and propagates `configure_dp_phy()` errors in `qmp_combo_dp_power_on()` while preserving `DP_PHY_PD_CTL_PSR_PWRDN` on error (`0240`).
+- **eDP link-training retry v2 (`0158`)**: updated to the v2 patch sent to LKML (`20261209122226.85817-1-jesse.casco@gmail.com`).
+- **`schedutil` boost frequency handling v3 + DT pressure refresh (`0090`)**: upgraded from v2 (`capacity_freq_ref` only) to Roman Stingler / Ananthu C V / Sibi Sankar's combined fix (Omarchy `#4894`), so disabling `cpufreq/boost` drops `scaling_max_freq` back to the non-boost ceiling and boot-time cpufreq pressure refreshes after `cpu_scale` normalization.
+- **Media, SoundWire, Type-C, HID, MHI, DP fixes (`0225`–`0229`, `0241`)**: Vishnu Reddy's Iris `tss[32]` UBSAN OOB v2 fix (`0225`), Luke Macken's SoundWire clock-stop link-disconnect wait v3 (`0226`), `phy-qcom-qmp-combo` runtime-resume self-deadlock fix (`0227`, based on `@scalpel4k`'s `0808` and reworked to register pure-software PHY clocks before `devm_pm_runtime_enable()` and hold a runtime PM ref while initialized so `dwc3` probe never races `power/control=auto` while `pipe_clk` still unprepares across `s2idle`), `hid-asus` keyboard backlight off during `s2idle` and restore on `resume`/`reset_resume` (`0228`), MHI `oem_pk_hash` sysfs NULL-deref guard (`0229`), and DPCD `link_info` reset on every plug (`0241`, `@scalpel4k` `0812`).
+- Rebuilt `pkg16` (`a1e121e18233`) is in progress for final cold-boot validation alongside the already-verified 30/30 SoundWire `power/control=auto` cycles, Type-C plug/flip, and keyboard backlight `s2idle` checks.

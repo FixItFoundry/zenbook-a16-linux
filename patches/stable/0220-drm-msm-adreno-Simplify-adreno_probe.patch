@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Akhil P Oommen <akhilpo@oss.qualcomm.com>
+Date: Fri, 30 Oct 2026 22:39:25 +0530
+Subject: [PATCH] drm/msm/adreno: Simplify adreno_probe()
+
+Now that it is possible to auto detect and create separate drm device
+for a "GPU + no display" case, drop the special check for "amd,imageon"
+compatible string in adreno_probe().
+
+[Adapted for Linux 7.3.6.
+ Uses msm_gpu_no_components() where v2 uses
+ msm_separate_gpu_kms_components(): 7.3.6 has no separate_gpu_kms
+ auto mode, and both give a single DRM device on Glymur (one GPU,
+ one MDSS).
+ The msm_separate_gpu_kms_auto() hunk is dropped (no auto mode in
+ 7.3.6); the adreno_probe() hunk is applied by hand.]
+
+Signed-off-by: Akhil P Oommen <akhilpo@oss.qualcomm.com>
+Link: https://patch.msgid.link/20261030-gmu-sync-state-fix-v2-4-89d3082d97af@oss.qualcomm.com
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/gpu/drm/msm/adreno/adreno_device.c | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/adreno/adreno_device.c b/drivers/gpu/drm/msm/adreno/adreno_device.c
+index 223e8db36..daac14634 100644
+--- a/drivers/gpu/drm/msm/adreno/adreno_device.c
++++ b/drivers/gpu/drm/msm/adreno/adreno_device.c
+@@ -271,10 +271,12 @@ static const struct component_ops a3xx_ops = {
+ 
+ static int adreno_probe(struct platform_device *pdev)
+ {
+-	if (of_device_is_compatible(pdev->dev.of_node, "amd,imageon") ||
+-	    msm_gpu_no_components())
++	if (msm_gpu_no_components())
+ 		return msm_gpu_probe(pdev, &a3xx_ops);
+ 
++	if (!adreno_has_gpu(pdev->dev.of_node))
++		return -ENODEV;
++
+ 	return component_add(&pdev->dev, &a3xx_ops);
+ }
+ 

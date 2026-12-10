@@ -1,0 +1,143 @@
+From 2a756e672fd217e0d4a7d79dee6caeb60594ec60 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Wed, 9 Dec 2026 20:22:28 -0500
+Subject: [PATCH] LOCAL: phy: qualcomm: qmp-combo: fix the runtime resume
+ deadlock
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+When the combo PHY is runtime suspended while initialised (power/control
+set to auto), the next runtime resume deadlocks on the global clk
+prepare lock: qmp_combo_probe() calls devm_pm_runtime_enable() before
+qmp_combo_register_clocks(), so clk_pm_runtime_init() sets
+core->rpm_enabled = true on the pure-software 125 MHz pipe_clk_fixed
+clock. Because pipe_clk's parent is pipe_clk_fixed,
+clk_prepare(pipe_clk) inside qmp_combo_runtime_resume() calls
+clk_pm_runtime_get() back onto the PHY while it is already in
+RPM_RESUMING, waiting on itself while holding the prepare lock.
+
+Leaving pipe_clk prepared across runtime suspend (clk_disable() instead
+of clk_disable_unprepare()) avoids the deadlock, but also leaves
+pipe_clk prepared across s2idle because qmp_combo_pm_suspend() calls
+qmp_combo_runtime_suspend(). On the other hand, merely clearing
+core->rpm_enabled on pipe_clk_fixed allows power/control=auto to
+runtime-suspend the PHY as soon as phy_init() drops its temporary RPM
+reference, gating pipe_clk before dwc3_core_soft_reset() runs and
+failing dwc3-qcom probe (-ETIMEDOUT).
+
+Fix the root cause cleanly across runtime PM, boot, and s2idle:
+
+- Register the pure-software PHY clocks (pipe_clk_fixed, dp_link_hw,
+  dp_pixel_hw — none perform MMIO) before devm_pm_runtime_enable(dev),
+  so core->rpm_enabled == false and clk_prepare_enable() /
+  clk_disable_unprepare() in runtime resume/suspend work without a
+  circular runtime PM dependency.
+- Hold a runtime PM reference across qmp_combo_com_init() ->
+  qmp_combo_com_exit() (when !force, i.e., init_count 0->1 / 1->0) so an
+  initialized PHY cannot runtime-suspend out from under dwc3 even when
+  power/control=auto, while qmp_combo_pm_suspend() still unprepares
+  pipe_clk during s2idle.
+- Acquire a runtime PM reference in qmp_combo_typec_switch_set() and
+  qmp_combo_typec_mux_set() before taking phy_mutex so com_exit/com_init
+  never touch clocks on a runtime-suspended PHY.
+
+Based on scalpel4k's 0808 runtime-PM deadlock fix, reworked to register
+the clocks before devm_pm_runtime_enable() and keep the PHY active while
+initialized.
+
+Link: https://build.opensuse.org/package/show/home:scalpel4k/kernel-qcom-laptops
+Signed-off-by: scalpel4k <scalpel4k@gmail.com>
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 32 ++++++++++++++++++++---
+ 1 file changed, 28 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
+index 2c712ca8d231..105a1eb441d2 100644
+--- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
++++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
+@@ -16,6 +16,7 @@
+ #include <linux/of_graph.h>
+ #include <linux/phy/phy.h>
+ #include <linux/platform_device.h>
++#include <linux/pm_runtime.h>
+ #include <linux/regulator/consumer.h>
+ #include <linux/reset.h>
+ #include <linux/slab.h>
+@@ -4104,6 +4105,10 @@ static int qmp_combo_com_init(struct qmp_combo *qmp, bool force)
+ 	qphy_setbits(qmp->pcs, cfg->regs[QPHY_PCS_POWER_DOWN_CONTROL],
+ 			SW_PWRDN);
+ 
++	/* Keep the PHY active while initialized so pipe_clk stays on for dwc3 */
++	if (!force)
++		pm_runtime_get_noresume(qmp->dev);
++
+ 	return 0;
+ 
+ err_disable_clocks:
+@@ -4133,6 +4138,9 @@ static int qmp_combo_com_exit(struct qmp_combo *qmp, bool force)
+ 
+ 	regulator_bulk_disable(cfg->num_vregs, qmp->vregs);
+ 
++	if (!force)
++		pm_runtime_put(qmp->dev);
++
+ 	return 0;
+ }
+ 
+@@ -4815,6 +4823,11 @@ static int qmp_combo_typec_switch_set(struct typec_switch_dev *sw,
+ 	struct qmp_combo *qmp = typec_switch_get_drvdata(sw);
+ 	const struct qmp_phy_cfg *cfg = qmp->cfg;
+ 
++	/* com_exit/com_init below need the clocks running, not runtime suspended */
++	PM_RUNTIME_ACQUIRE(qmp->dev, pm);
++	if (PM_RUNTIME_ACQUIRE_ERR(&pm))
++		return -ENXIO;
++
+ 	guard(mutex)(&qmp->phy_mutex);
+ 
+ 	if (orientation == qmp->orientation || orientation == TYPEC_ORIENTATION_NONE)
+@@ -4865,6 +4878,11 @@ static int qmp_combo_typec_mux_set(struct typec_mux_dev *mux, struct typec_mux_s
+ 	enum qmpphy_mode new_mode;
+ 	unsigned int svid;
+ 
++	/* com_exit/com_init below need the clocks running, not runtime suspended */
++	PM_RUNTIME_ACQUIRE(qmp->dev, pm);
++	if (PM_RUNTIME_ACQUIRE_ERR(&pm))
++		return -ENXIO;
++
+ 	guard(mutex)(&qmp->phy_mutex);
+ 
+ 	if (state->alt)
+@@ -5361,6 +5379,16 @@ static int qmp_combo_probe(struct platform_device *pdev)
+ 	if (ret)
+ 		goto err_node_put;
+ 
++	/*
++	 * Register the pure-software PHY clocks before enabling runtime PM so
++	 * they do not acquire a circular runtime PM dependency on this device
++	 * (pipe_clk's parent is pipe_clk_fixed, so clk_prepare(pipe_clk) inside
++	 * qmp_combo_runtime_resume() would otherwise deadlock on rpm_resume()).
++	 */
++	ret = qmp_combo_register_clocks(qmp, usb_np, dp_np);
++	if (ret)
++		goto err_node_put;
++
+ 	/*
+ 	 * Enable runtime PM before creating the PHYs, phy_create() only enables
+ 	 * it on the PHY devices if already enabled on the parent. Hold a usage
+@@ -5377,10 +5405,6 @@ static int qmp_combo_probe(struct platform_device *pdev)
+ 	 */
+ 	pm_runtime_forbid(dev);
+ 
+-	ret = qmp_combo_register_clocks(qmp, usb_np, dp_np);
+-	if (ret)
+-		goto err_pm_put;
+-
+ 	qmp->usb_phy = devm_phy_create(dev, usb_np, &qmp_combo_usb_phy_ops);
+ 	if (IS_ERR(qmp->usb_phy)) {
+ 		ret = PTR_ERR(qmp->usb_phy);
+-- 
+2.56.1
+
