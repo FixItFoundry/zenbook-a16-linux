@@ -24,9 +24,11 @@ new fixes (`0112`–`0143`) from in-repo overlays, LKML, `qcom-next`, and
 overlap), plus the November 12 RPMh/RTC fixes (`0144`–`0146`) and nine carried-forward patches (`0147`–`0155`). Its [patch map](patches/stable/port-map.json) preserves original
 provenance and authorship trailers on every patch.
 
-## December 11, 2026 — Speaker tuning (`60-zenbook-a16-speakers.conf`)
+## December 11, 2026 — Speaker tuning (`60-zenbook-a16-speakers.conf`) & community references
 
 - **Dolby DAX3 (`16D41043` music profile) + measured per-driver speaker PipeWire filter-chain (`tweaks/etc/pipewire/pipewire.conf.d/60-zenbook-a16-speakers.conf`)**: **William Mantly (`@wmantly`)**, MIT-licensed ([`github.com/wmantly/asus-zenbook-a16`](https://github.com/wmantly/asus-zenbook-a16), `config/audio/90-tuning.conf`, commit `4366f8e`, contributed via [#18](https://github.com/FixItFoundry/zenbook-a16-linux/issues/18)). Adapted from his user-level service into a model-gated system-wide PipeWire drop-in (`filter.smart = true`, `flags = [ nofail ]`, keeping `51-glymur-ucm.conf`'s 2 s suspend timeout for `s2idle` and the stock `81`/`77` WSA digital volume cap without `wsa-unlimit`).
+- **Community NixOS flakes & camera calibration (referenced via [#21](https://github.com/FixItFoundry/zenbook-a16-linux/issues/21))**: **Burke Cates** ([`github.com/burk3/glymur-flake`](https://github.com/burk3/glymur-flake), `libcamera-a16` 0.8.0 patch stack and CC0-1.0 OV02C10 ColorChecker/LSC calibration) and **Dmitry Alekhine (`@dmfrpro`)** ([`github.com/dmfrpro/glymur-hardware`](https://github.com/dmfrpro/glymur-hardware)).
+- **VA-API Iris backend (referenced via [#23](https://github.com/FixItFoundry/zenbook-a16-linux/issues/23))**: **Radxa / Xilin Wu** ([`github.com/radxa-pkg/qcom-va-driver`](https://github.com/radxa-pkg/qcom-va-driver), MIT-licensed userspace backend; all five companion Iris HFI Gen2 kernel patches are already included via `0178`).
 
 ## November 28, 2026 — QCE core split (`0214`–`0216`) and the `next-20261127` rc track
 

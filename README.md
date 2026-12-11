@@ -149,13 +149,28 @@ See [`docs/current-build.md`](docs/current-build.md) and [`docs/omarchy-status.m
 | **Boot, NVMe & Btrfs** | **Working**: early-DSP (`qcadsp8480.mbn`, `qccdsp8480.mbn`) pre-root initramfs barrier (`pre-root-v1`), clean cmdline without `clk_ignore_unused`/`pd_ignore_unused`/`glymur_pci_skip=5`. |
 | **Built-in 3K OLED eDP Display** | **Working**: native 2880x1800 @ 120 Hz (`phy-qcom-edp` v8 + `drm/msm/dp` `LINK_RATE_SET` and eDP fallback fixes). Open minor item: rare marginal-pass link training can cause black-screen flicker until a DPMS off/on cycle retrains cleanly (`ret=-110` failures already self-retry via `0158`). |
 | **External Displays (HDMI / USB-C DP)** | **Working**: 3 simultaneous displays (`eDP-1` 2880x1800@120 + `HDMI-A-1` 1920x1080@60 + `DP-1` 1920x1080@120) from power-on and across DPMS cycles (`0162`–`0170`, `0176`–`0177`, `0183`–`0189`, `0198`). |
-| **Hardware Video Codec (`iris`)** | **Working**: bit-exact H264/HEVC/VP9 decode (60/60 GStreamer), H264 encode (20/20 FFmpeg), and 5/5 forced firmware-hang recovery with clean runtime suspend (`0178`–`0179`, `0199`, `0201`–`0202`). |
+| **Hardware Video Codec (`iris`)** | **Working**: bit-exact H264/HEVC/VP9 decode (60/60 GStreamer), H264 encode (20/20 FFmpeg), and 5/5 forced firmware-hang recovery with clean runtime suspend (`0178`–`0179`, `0199`, `0201`–`0202`). Already includes the five Iris HFI Gen2 patches required by [`radxa-pkg/qcom-va-driver`](#optional-userspace-va-api--community-flakes). |
 | **Speakers, DMICs & HDMI/DP Audio** | **Working**: 4× WSA884x speakers (`MM1`), internal DMICs (`MM2`), and HDMI/USB-C DP audio (`MM3`/`MM4`/`MM7` via `0203` + UCM `HDMI0`/`1`/`2` + scoped WirePlumber rules) on upstream `audioreach-topology` (`31eaaac0`). 3.5 mm WCD9378 headset jack pending upstream `v2 5/7`. |
-| **Cameras (OV02C10 RGB / HM1092 IR)** | **Working**: full X1E80100 CSID/VFE tables (`0159`–`0161`), 6 mA RGB MCLK4 (`0155`), ganged PMH0101 IR emitter (`0157`), and `libcamera` `simple` IPA black-level tuning. |
+| **Cameras (OV02C10 RGB / HM1092 IR)** | **Working**: full X1E80100 CSID/VFE tables (`0159`–`0161`), 6 mA RGB MCLK4 (`0155`), ganged PMH0101 IR emitter (`0157`), and `libcamera` `simple` IPA black-level tuning. See [Optional Userspace](#optional-userspace-va-api--community-flakes) for NixOS flakes and `libcamera 0.8.0` calibration work. |
 | **Keyboard, Backlight & Touchpad** | **Working**: `hid-asus` UX3607OA I2C HID feature reports (`fnlock_default` via `0175`) and `i2c_hid_of`. |
 | **Wi-Fi 7 & Bluetooth (QCC2072)** | **Working**: mainline M.2 connector (`0150`–`0154`), `board-2.bin`/`firmware-2.bin`, and `linux-firmware` `qca/orn*`; both survive full `s2idle` CX collapse cleanly. |
 | **Power, EC Fan & `s2idle` Deep Sleep** | **Working**: USB-PD, `asus_glymur_ec` fan profile 2, `SPEL`, `cluster_cl5` 1000 s runtime guard, and **full `APSS + CXSD + AOSD + DDR` `s2idle` collapse** (97.7% residency verified on `loazen`, clean NVMe/Wi-Fi/BT/speaker resume via `90-asus-zenbook-a16-power.rules` + `zenbook-a16-sleep`). |
 | **USB-C / USB3 (`usb0`, `usb1`)** | **Working**: `0143` + `0176`/`0187`/`0188` SuperSpeed verified; USB4 host-router DT nodes and heavy-load VIA PD-hub resets remain open. |
+
+### Optional Userspace: VA-API & Community Flakes
+
+- **VA-API hardware video decode/encode ([`radxa-pkg/qcom-va-driver`](https://github.com/radxa-pkg/qcom-va-driver))**: `pkg16` already carries all five Iris HFI Gen2 kernel patches required by `qcom-va-driver` (`0178`), so no extra kernel patches are needed. To build it from source without CDSP/Hexagon SDK downloads:
+  ```sh
+  meson setup build --buildtype=release --prefix=/usr -Dcdsp_vpp=disabled
+  meson compile -C build
+  # Test uninstalled before installing system-wide:
+  LIBVA_DRIVERS_PATH="$PWD/build" LIBVA_DRIVER_NAME=qcom vainfo --display drm --device /dev/dri/renderD128
+  LIBVA_DRIVERS_PATH="$PWD/build" LIBVA_DRIVER_NAME=qcom mpv --hwdec=vaapi clip.mp4
+  ```
+  For GStreamer VA elements, also set `GST_VA_ALL_DRIVERS=1`. Install with `sudo meson install -C build` once verified (installs `qcom_drv_video.so` plus the `msm` alias; pass `-Dv4l2_symlink=false` to skip the legacy `v4l2` symlink).
+- **Community NixOS flakes & `libcamera 0.8.0` tuning**:
+  - [`burk3/glymur-flake`](https://github.com/burk3/glymur-flake) (Burke Cates): NixOS UX3607OA flake including [`pkgs/libcamera-a16`](https://github.com/burk3/glymur-flake/tree/main/pkgs/libcamera-a16) (`libcamera 0.8.0` monochrome softISP / HM1092 IR patches and a CC0-1.0 ColorChecker-calibrated `ov02c10.yaml` with lens shading). Note that its `Lsc` section requires `libcamera 0.8.0+` under `ipa/softisp/` and fails with `-EINVAL` on stock `0.7.x` `ipa/simple/`.
+  - [`dmfrpro/glymur-hardware`](https://github.com/dmfrpro/glymur-hardware) (Dmitry Alekhine): NixOS hardware flake with UX3607OA support.
 
 ## Reference
 
