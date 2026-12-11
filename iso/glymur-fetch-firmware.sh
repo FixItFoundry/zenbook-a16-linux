@@ -55,6 +55,18 @@ contains() {
     (( ${n:-0} > 0 ))
 }
 
+# Require a non-variant A16 entry: BIOS 314 dropped SMBIOS type 248 (BDF_UX3407Q),
+# and ath12k falls back from variant to the bare entry on BIOS <= 312 automatically.
+has_a16_board2() {
+    local n
+    case $1 in
+        *.xz)  n=$(xz -dc -- "$1" 2>/dev/null | LC_ALL=C tr -c '[:print:]' '\n' | LC_ALL=C grep -F 'subsystem-vendor=105b,subsystem-device=e14f' | LC_ALL=C grep -c -v ',variant=') ;;
+        *.zst) n=$(zstd -dc -- "$1" 2>/dev/null | LC_ALL=C tr -c '[:print:]' '\n' | LC_ALL=C grep -F 'subsystem-vendor=105b,subsystem-device=e14f' | LC_ALL=C grep -c -v ',variant=') ;;
+        *)     n=$(LC_ALL=C tr -c '[:print:]' '\n' < "$1" 2>/dev/null | LC_ALL=C grep -F 'subsystem-vendor=105b,subsystem-device=e14f' | LC_ALL=C grep -c -v ',variant=') ;;
+    esac || true
+    (( ${n:-0} > 0 ))
+}
+
 is_crd_topology() {
     local path=$1 target
     if [[ -L "$path" ]]; then
@@ -85,10 +97,14 @@ problem() {
     local file=$1 path=$2 pcm
     case $file in
         */board-2.bin)
-            contains "$path" 'subsystem-vendor=105b,subsystem-device=e14f' && return
-            # ath12k falls back to board.bin when board-2.bin has no entry for this board.
+            has_a16_board2 "$path" && return
+            # ath12k falls back to board.bin when board-2.bin has no matching entry.
             [[ -n "$(find_firmware "$dest" "${file%board-2.bin}board.bin")" ]] && return
-            echo "no A16 board data (105b:e14f) and no board.bin; see firmware/README.md"
+            if contains "$path" 'subsystem-vendor=105b,subsystem-device=e14f'; then
+                echo "only variant-tagged A16 board data (breaks on BIOS 314+); add bare qmi-board-id=255 entry or board.bin; see firmware/README.md"
+            else
+                echo "no A16 board data (105b:e14f) and no board.bin; see firmware/README.md"
+            fi
             ;;
         *-tplg.bin)
             # The A16 UCM needs the upstream audioreach-topology PCM layout (firmware/tplg/).
@@ -171,14 +187,14 @@ install_updates() {
     source=$(resolve_source "$input") || return 1
 
     found=$(find_firmware "$source" "$b2")
-    if [[ -n "$found" ]] && contains "$source/$found" 'subsystem-vendor=105b,subsystem-device=e14f'; then
+    if [[ -n "$found" ]] && has_a16_board2 "$source/$found"; then
         write_uncompressed "$source/$found" "$dest/updates/$b2" || rc=1
     else
         bfound=$(find_firmware "$source" "$b1")
         if [[ -n "$bfound" ]]; then
             write_uncompressed "$source/$bfound" "$dest/updates/$b1" || rc=1
         else
-            echo "error: no valid A16 board-2.bin (105b:e14f) or board.bin in $source" >&2
+            echo "error: no BIOS-314-safe A16 board-2.bin (non-variant 105b:e14f) or board.bin in $source" >&2
             rc=1
         fi
     fi
@@ -198,14 +214,14 @@ migrate_updates() {
     local b2_dst="$dest/updates/$b2_rel" b1_dst="$dest/updates/$b1_rel" tplg_dst="$dest/updates/$tplg_rel"
     local cand migrated_wifi=0
 
-    if [[ -f "$b2_dst" && -s "$b2_dst" ]] && contains "$b2_dst" 'subsystem-vendor=105b,subsystem-device=e14f'; then
+    if [[ -f "$b2_dst" && -s "$b2_dst" ]] && has_a16_board2 "$b2_dst"; then
         rm -f "$b2_dst.xz" "$b2_dst.zst" || true
         migrated_wifi=1
     else
         for cand in \
             "$dest/updates/$b2_rel.zst" "$dest/updates/$b2_rel.xz" \
             "$dest/$b2_rel" "$dest/$b2_rel.zst" "$dest/$b2_rel.xz"; do
-            if [[ -f "$cand" && -s "$cand" ]] && contains "$cand" 'subsystem-vendor=105b,subsystem-device=e14f'; then
+            if [[ -f "$cand" && -s "$cand" ]] && has_a16_board2 "$cand"; then
                 if ! write_uncompressed "$cand" "$b2_dst"; then
                     echo "warning: failed to migrate $cand to $b2_dst" >&2
                 fi

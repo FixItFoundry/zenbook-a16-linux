@@ -368,14 +368,19 @@ if installkernel; then exit 86; fi
                             '--root', str(root), '--compatible-file', str(compat)], check=True)
             self.assertFalse((root / 'lib/firmware/updates').exists())
 
-            # 2. A16 board with stock board-2.bin.xz + CRD symlink does NOT poison updates/.
+            # 2. A16 board with stock or BIOS-312-only variant board-2.bin.xz + CRD symlink does NOT poison updates/.
             compat.write_bytes(b'asus,zenbook-a16-ux3607oa\0qcom,glymur\0')
-            b2.write_bytes(xz(stock_board))
+            variant_only = a16_board + b',qmi-board-id=255,variant=UX3407Q\0'
+            b2.write_bytes(xz(variant_only))
             crd = root / 'lib/firmware/qcom/glymur/GLYMUR-CRD-tplg.bin.xz'
             crd.parent.mkdir(parents=True)
             crd.write_bytes(xz(b'crd'))
             tp = root / 'lib/firmware/qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin.xz'
             tp.symlink_to(crd.name)
+            subprocess.run(['bash', str(HERE / 'activate-hardware.sh'),
+                            '--root', str(root), '--compatible-file', str(compat)], check=True)
+            self.assertFalse((root / 'lib/firmware/updates').exists())
+            b2.write_bytes(xz(stock_board))
             subprocess.run(['bash', str(HERE / 'activate-hardware.sh'),
                             '--root', str(root), '--compatible-file', str(compat)], check=True)
             self.assertFalse((root / 'lib/firmware/updates').exists())

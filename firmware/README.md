@@ -15,10 +15,15 @@ establish successful firmware loading or hardware acceptance.
 | ASUS CDSP | `qcom/glymur/ASUSTeK/UX3607OA/{qccdsp8480.mbn,cdsp_dtbs.elf}` |
 | Audio topology | `qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin`, built from [`tplg/`](tplg/README.md); the `linux-firmware` link of that name points to the reference-board (CRD) file and is rejected, as is a topology built before November 27 (old PCM layout) |
 
-Fedora's `atheros-firmware` / `linux-firmware` `board-2.bin` has no A16 board data ([#13](https://github.com/FixItFoundry/zenbook-a16-linux/issues/13)),
-and the check below rejects it unless a `board.bin` is present (ath12k's fallback). Add the A16 entry from the ASUS
-package (for example with [asus-zenbook-a16-wifi-firmware-patch](https://github.com/misyltoad/asus-zenbook-a16-wifi-firmware-patch))
-and leave the resulting `board-2.bin` **uncompressed** under `/lib/firmware/updates/ath12k/QCC2072/hw1.0/board-2.bin`.
+Fedora's `atheros-firmware` / `linux-firmware` `board-2.bin` has no A16 board data ([#13](https://github.com/FixItFoundry/zenbook-a16-linux/issues/13)).
+In addition, **BIOS `UX3607OA.314`** removed SMBIOS Type 248 (`BDF_UX3407Q`), so `ath12k` no longer queries `,variant=UX3407Q` and instead looks up the bare name:
+`bus=pci,vendor=17cb,device=1112,subsystem-vendor=105b,subsystem-device=e14f,qmi-chip-id=33,qmi-board-id=255`.
+An older `,variant=UX3407Q`-only patched `board-2.bin` (such as the original [asus-zenbook-a16-wifi-firmware-patch](https://github.com/misyltoad/asus-zenbook-a16-wifi-firmware-patch) patch) stops matching on BIOS 314 and is rejected by `--check`.
+
+Two options work across **BIOS ≤ 312, BIOS 314, and future BIOS revisions** (and keep upstream `regdb` from the distro `board-2.bin`):
+
+1. **Simplest (`board.bin` fallback, no `board-2.bin` repacking needed):** install the A16 BDF (`bdwlan_qcc2072_1p0_ncm820A.elf` from the ASUS package) **uncompressed** at `/lib/firmware/updates/ath12k/QCC2072/hw1.0/board.bin`. `ath12k` falls back to `board.bin` for the BDF regardless of SMBIOS variant while still loading `regdb` (`bus=pci`) from the stock distro `board-2.bin`.
+2. **Or a patched `board-2.bin` with the bare non-variant entry:** add `bus=pci,vendor=17cb,device=1112,subsystem-vendor=105b,subsystem-device=e14f,qmi-chip-id=33,qmi-board-id=255` (without `,variant=UX3407Q`; `ath12k_core_create_fallback_board_name()` automatically falls back to it on BIOS ≤ 312 too) and install the resulting `board-2.bin` **uncompressed** at `/lib/firmware/updates/ath12k/QCC2072/hw1.0/board-2.bin`.
 
 ### Update-proof `/lib/firmware/updates/` overrides
 
@@ -27,25 +32,34 @@ Linux's `firmware_loader` searches compression suffixes as the outer loop (uncom
 `/lib/firmware/updates/` ensures they win across Fedora (`.xz`), Ubuntu/Debian (`.zst` or raw), and future kernel
 updates while leaving RPM/DEB-owned files under `/lib/firmware/` untouched:
 
-- `/lib/firmware/updates/ath12k/QCC2072/hw1.0/board-2.bin` (or `board.bin` fallback)
+- `/lib/firmware/updates/ath12k/QCC2072/hw1.0/board.bin` (recommended fallback) or `/lib/firmware/updates/ath12k/QCC2072/hw1.0/board-2.bin` (with bare non-variant `105b:e14f` entry)
 - `/lib/firmware/updates/qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin`
 
 Do **not** compress overrides in `/lib/firmware/updates/` as `.xz` or `.zst`, because an uncompressed or `.zst` distro
 file under `/lib/firmware/` will shadow a `.xz` file in `updates/`. Stock upstream files (`firmware-2.bin`, `qca/orn*`,
-`qcom/gen80100_*`) stay in `/lib/firmware/` so distro updates continue to apply normally.
+`qcom/gen80100_*`, and distro `board-2.bin` when using the `board.bin` fallback) stay in `/lib/firmware/` so distro updates continue to apply normally.
 
-### Recovering Wi-Fi after an `atheros-firmware` / `linux-firmware` update
+### Recovering Wi-Fi after a BIOS 314 or `atheros-firmware` / `linux-firmware` update
 
-If a package upgrade overwrote `/lib/firmware/ath12k/QCC2072/hw1.0/board-2.bin.xz` and `dmesg` shows
-`ath12k_wifi7_pci ... qmi failed to load board data file:-2`:
+If BIOS 314 dropped `variant=UX3407Q` or a package upgrade overwrote `/lib/firmware/ath12k/QCC2072/hw1.0/board-2.bin.xz` and `dmesg` shows
+`ath12k_wifi7_pci ... failed to fetch board data for bus=pci,...,qmi-board-id=255`:
 
-1. **Offline from the A16 live USB bundle** (`--install-updates` takes a firmware directory root, not a bare `.bin` file):
+1. **Recommended (`board.bin` fallback, works on all BIOS versions):**
+
+   ```sh
+   sudo mkdir -p /lib/firmware/updates/ath12k/QCC2072/hw1.0
+   sudo install -m 644 bdwlan_qcc2072_1p0_ncm820A.elf /lib/firmware/updates/ath12k/QCC2072/hw1.0/board.bin
+   # Remove any stale BIOS-312-only board-2.bin override if present:
+   sudo rm -f /lib/firmware/updates/ath12k/QCC2072/hw1.0/board-2.bin*
+   ```
+
+2. **Or offline from an updated A16 live USB bundle** (`--install-updates` takes a firmware directory root, not a bare `.bin` file):
 
    ```sh
    sudo /usr/lib/zenbook-a16/check-firmware --install-updates /path/to/bundle/firmware
    ```
 
-2. **Or from a patched uncompressed `board-2.bin`** (built with `asus-zenbook-a16-wifi-firmware-patch` — skip any `xz` step):
+3. **Or from a patched uncompressed `board-2.bin`** containing the bare `qmi-board-id=255` entry (skip any `xz` step):
 
    ```sh
    sudo mkdir -p /lib/firmware/updates/ath12k/QCC2072/hw1.0
@@ -53,7 +67,7 @@ If a package upgrade overwrote `/lib/firmware/ath12k/QCC2072/hw1.0/board-2.bin.x
    sudo rm -f /lib/firmware/updates/ath12k/QCC2072/hw1.0/board-2.bin.{xz,zst}
    ```
 
-3. **Verify and reload Wi-Fi** (or reboot if PCI/MHI needs a clean reset):
+4. **Verify and reload Wi-Fi** (or reboot if PCI/MHI needs a clean reset):
 
    ```sh
    sudo /usr/lib/zenbook-a16/check-firmware --check

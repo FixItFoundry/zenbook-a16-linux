@@ -645,6 +645,61 @@ class InstallSafety(unittest.TestCase):
         self.assertFalse(stale.exists())
         self.assertTrue((self.root / 'live-fw/usr/share/zenbook-a16/bundle/firmware/ath12k/QCC2072/hw1.0/board.bin.xz').is_file())
 
+    def test_bios314_variant_only_board2_rejected_and_bare_or_board_bin_accepted(self):
+        good_tplg = b'\0'.join(f'MultiMedia{n} {d}'.encode() for n, d in (
+            (1, 'Playback'), (2, 'Capture'), (3, 'Playback'), (4, 'Playback'),
+            (5, 'Playback'), (6, 'Capture'), (7, 'Playback')))
+        variant_only = (
+            b'\xff\xfeQCA-ATH12K-BOARD\0\x01\x00\x00\x00'
+            b'bus=pci,vendor=17cb,device=1112,subsystem-vendor=105b,subsystem-device=e14f,'
+            b'qmi-chip-id=33,qmi-board-id=255,variant=UX3407Q\0\x00\x80\xff'
+        )
+        bare_board = (
+            b'\xff\xfeQCA-ATH12K-BOARD\0\x01\x00\x00\x00'
+            b'bus=pci,vendor=17cb,device=1112,subsystem-vendor=105b,subsystem-device=e14f,'
+            b'qmi-chip-id=33,qmi-board-id=255\0\x00\x80\xff'
+        )
+        dual_board = variant_only + bare_board
+
+        # 1. BIOS-312-only variant=UX3407Q board-2.bin without board.bin is rejected.
+        fw_vonly = self.root / 'fw-variant-only'
+        self._populate_firmware_stage(fw_vonly, variant_only, good_tplg, board_ext='.xz', tplg_ext='')
+        check = subprocess.run(['bash', str(ISO / 'glymur-fetch-firmware.sh'), '--check'],
+                               env={**os.environ, 'DEST': str(fw_vonly)}, capture_output=True, text=True)
+        self.assertNotEqual(check.returncode, 0)
+        self.assertIn('BIOS 314+', check.stdout)
+        inst = subprocess.run(['bash', str(ISO / 'glymur-fetch-firmware.sh'), '--install-updates', str(fw_vonly)],
+                              env={**os.environ, 'DEST': str(self.root / 'dest-vonly')}, capture_output=True, text=True)
+        self.assertNotEqual(inst.returncode, 0)
+
+        # 2. Variant-only board-2.bin WITH board.bin fallback passes and installs updates/board.bin.
+        fw_vfall = self.root / 'fw-variant-fallback'
+        self._populate_firmware_stage(fw_vfall, variant_only, good_tplg, board_ext='.xz', tplg_ext='',
+                                      board_bin=b'a16-bdf-bios314')
+        check = subprocess.run(['bash', str(ISO / 'glymur-fetch-firmware.sh'), '--check'],
+                               env={**os.environ, 'DEST': str(fw_vfall)}, capture_output=True, text=True)
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+        dest_vfall = self.root / 'dest-vfall'
+        inst = subprocess.run(['bash', str(ISO / 'glymur-fetch-firmware.sh'), '--install-updates', str(fw_vfall)],
+                              env={**os.environ, 'DEST': str(dest_vfall)}, capture_output=True, text=True)
+        self.assertEqual(inst.returncode, 0, inst.stdout + inst.stderr)
+        self.assertEqual((dest_vfall / 'updates/ath12k/QCC2072/hw1.0/board.bin').read_bytes(), b'a16-bdf-bios314')
+        self.assertFalse((dest_vfall / 'updates/ath12k/QCC2072/hw1.0/board-2.bin').exists())
+
+        # 3. Bare non-variant and dual-name board-2.bin pass --check and install updates/board-2.bin.
+        for label, payload in (('bare', bare_board), ('dual', dual_board)):
+            with self.subTest(label=label):
+                fw_ok = self.root / f'fw-{label}'
+                self._populate_firmware_stage(fw_ok, payload, good_tplg, board_ext='.xz', tplg_ext='')
+                check = subprocess.run(['bash', str(ISO / 'glymur-fetch-firmware.sh'), '--check'],
+                                       env={**os.environ, 'DEST': str(fw_ok)}, capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+                dest_ok = self.root / f'dest-{label}'
+                inst = subprocess.run(['bash', str(ISO / 'glymur-fetch-firmware.sh'), '--install-updates', str(fw_ok)],
+                                      env={**os.environ, 'DEST': str(dest_ok)}, capture_output=True, text=True)
+                self.assertEqual(inst.returncode, 0, inst.stdout + inst.stderr)
+                self.assertEqual((dest_ok / 'updates/ath12k/QCC2072/hw1.0/board-2.bin').read_bytes(), payload)
+
 
 if __name__ == '__main__':
     unittest.main()
