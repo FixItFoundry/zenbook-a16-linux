@@ -298,6 +298,7 @@ if installkernel; then exit 86; fi
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for rel in ('usr/share/zenbook-a16/51-glymur-ucm.conf',
+                        'usr/share/zenbook-a16/60-zenbook-a16-speakers.conf',
                         'usr/share/zenbook-a16/battery-baseline.conf',
                         'usr/share/zenbook-a16/glymur-s2idle.conf',
                         'usr/share/zenbook-a16/libcamera/ipa/simple/ov02c10.yaml',
@@ -314,6 +315,7 @@ if installkernel; then exit 86; fi
             subprocess.run(['bash', str(HERE / 'activate-hardware.sh'),
                             '--root', str(root), '--compatible-file', str(compat)], check=True)
             self.assertFalse((root / 'etc/wireplumber/wireplumber.conf.d/51-glymur-ucm.conf').exists())
+            self.assertFalse((root / 'etc/pipewire/pipewire.conf.d/60-zenbook-a16-speakers.conf').exists())
             self.assertFalse((root / 'etc/libcamera/ipa/simple/ov02c10.yaml').exists())
             self.assertFalse((root / 'etc/libcamera/ipa/simple/hm1092.yaml').exists())
             self.assertFalse((root / 'etc/udev/rules.d/99-glymur-leds.rules').exists())
@@ -330,6 +332,7 @@ if installkernel; then exit 86; fi
                             '--root', str(root), '--compatible-file', str(compat),
                             '--kernel-release', '7.3-a16pkg1+'], check=True)
             self.assertTrue((root / 'etc/wireplumber/wireplumber.conf.d/51-glymur-ucm.conf').is_symlink())
+            self.assertTrue((root / 'etc/pipewire/pipewire.conf.d/60-zenbook-a16-speakers.conf').is_symlink())
             self.assertTrue((root / 'etc/libcamera/ipa/simple/ov02c10.yaml').is_symlink())
             self.assertTrue((root / 'etc/libcamera/ipa/simple/hm1092.yaml').is_symlink())
             self.assertTrue((root / 'etc/udev/rules.d/99-glymur-leds.rules').is_symlink())

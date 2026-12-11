@@ -139,6 +139,10 @@ if [[ -s "$REPO_ROOT/tweaks/etc/wireplumber/wireplumber.conf.d/51-glymur-ucm.con
     install -Dm644 "$REPO_ROOT/tweaks/etc/wireplumber/wireplumber.conf.d/51-glymur-ucm.conf" \
         "$TARGET/usr/share/zenbook-a16/51-glymur-ucm.conf"
 fi
+if [[ -s "$REPO_ROOT/tweaks/etc/pipewire/pipewire.conf.d/60-zenbook-a16-speakers.conf" ]]; then
+    install -Dm644 "$REPO_ROOT/tweaks/etc/pipewire/pipewire.conf.d/60-zenbook-a16-speakers.conf" \
+        "$TARGET/usr/share/zenbook-a16/60-zenbook-a16-speakers.conf"
+fi
 if [[ -s "$REPO_ROOT/tweaks/etc/modules-load.d/battery-baseline.conf" ]]; then
     install -Dm644 "$REPO_ROOT/tweaks/etc/modules-load.d/battery-baseline.conf" \
         "$TARGET/usr/share/zenbook-a16/battery-baseline.conf"

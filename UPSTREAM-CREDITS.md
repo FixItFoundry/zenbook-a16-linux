@@ -24,6 +24,10 @@ new fixes (`0112`–`0143`) from in-repo overlays, LKML, `qcom-next`, and
 overlap), plus the November 12 RPMh/RTC fixes (`0144`–`0146`) and nine carried-forward patches (`0147`–`0155`). Its [patch map](patches/stable/port-map.json) preserves original
 provenance and authorship trailers on every patch.
 
+## December 11, 2026 — Speaker tuning (`60-zenbook-a16-speakers.conf`)
+
+- **Dolby DAX3 (`16D41043` music profile) + measured per-driver speaker PipeWire filter-chain (`tweaks/etc/pipewire/pipewire.conf.d/60-zenbook-a16-speakers.conf`)**: **William Mantly (`@wmantly`)**, MIT-licensed ([`github.com/wmantly/asus-zenbook-a16`](https://github.com/wmantly/asus-zenbook-a16), `config/audio/90-tuning.conf`, commit `4366f8e`, contributed via [#18](https://github.com/FixItFoundry/zenbook-a16-linux/issues/18)). Adapted from his user-level service into a model-gated system-wide PipeWire drop-in (`filter.smart = true`, `flags = [ nofail ]`, keeping `51-glymur-ucm.conf`'s 2 s suspend timeout for `s2idle` and the stock `81`/`77` WSA digital volume cap without `wsa-unlimit`).
+
 ## November 28, 2026 — QCE core split (`0214`–`0216`) and the `next-20261127` rc track
 
 - **QCE core/crypto split (`0214`–`0216`)**: **Bartosz Golaszewski**, LKML `[PATCH v12 0/2] crypto: qce - fixes for the BROKEN label` and `[PATCH v13] crypto: qce - split the crypto driver into core and crypto parts` (`20261127-qce-fix-self-tests-v13-1-80b601792901@oss.qualcomm.com`); v13 context adapted for Linux `7.3.6`. Replaces **Birk Skyum**'s crypto-disable workaround (`0213`, retired).

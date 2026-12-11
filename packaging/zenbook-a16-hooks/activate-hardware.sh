@@ -92,9 +92,11 @@ if [[ "$FORCE" -ne 1 ]] && ! is_zenbook_a16; then
     exit 0
 fi
 
-# 1. Link staged WirePlumber SoundWire keep-awake policy and platform drop-ins
+# 1. Link staged WirePlumber, PipeWire speaker tuning, and platform drop-ins
 link_config "usr/share/zenbook-a16/51-glymur-ucm.conf" \
     "etc/wireplumber/wireplumber.conf.d/51-glymur-ucm.conf"
+link_config "usr/share/zenbook-a16/60-zenbook-a16-speakers.conf" \
+    "etc/pipewire/pipewire.conf.d/60-zenbook-a16-speakers.conf"
 link_config "usr/share/zenbook-a16/battery-baseline.conf" \
     "etc/modules-load.d/battery-baseline.conf"
 link_config "usr/share/zenbook-a16/glymur-s2idle.conf" \

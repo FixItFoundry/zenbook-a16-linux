@@ -88,6 +88,7 @@ class Packages(unittest.TestCase):
                 self.assertTrue((roots['support'] / 'usr/lib/zenbook-a16/package-kernel').is_file())
                 self.assertTrue((roots['support'] / 'usr/lib/zenbook-a16/activate-hardware').is_file())
                 self.assertTrue((roots['support'] / 'usr/share/zenbook-a16/51-glymur-ucm.conf').is_file())
+                self.assertTrue((roots['support'] / 'usr/share/zenbook-a16/60-zenbook-a16-speakers.conf').is_file())
                 self.assertTrue((roots['support'] / 'usr/share/zenbook-a16/remoteproc-blacklist.conf').is_file())
                 self.assertFalse((roots['support'] / 'usr/share/omarchy-a16').exists())
                 self.assertFalse((roots['support'] / 'usr/share/alsa/ucm2/Qualcomm/omarchy-a16').exists())
@@ -107,6 +108,7 @@ class Packages(unittest.TestCase):
                 if distro == 'fedora':
                     recipe = package.rpm_spec(roots, name, release, version)
                     self.assertIn('Requires(pre): zenbook-a16-support >= %{version}', recipe)
+                    self.assertIn('Recommends: lsp-plugins-lv2, pipewire-module-filter-chain-lv2', recipe)
                     self.assertIn('Provides: installonlypkg(kernel)', recipe)
                     self.assertIn('Provides: zenbook-a16-dsp-abi = 1', recipe)
                     self.assertNotIn('omarchy-a16-dsp-abi', recipe)
@@ -142,6 +144,7 @@ class Packages(unittest.TestCase):
                     for script in ('preinst', 'postinst'):
                         subprocess.run(['sh', '-n', str(roots['support'] / 'DEBIAN' / script)], check=True)
                     self.assertIn('bash -s -- --check', (roots['support'] / 'DEBIAN/preinst').read_text())
+                    self.assertIn('Recommends: lsp-plugins-lv2, libspa-0.2-modules-extra', (roots['support'] / 'DEBIAN/control').read_text())
                     self.assertIn('/usr/lib/zenbook-a16/migrate-hooks && /usr/lib/zenbook-a16/activate-hardware', (roots['support'] / 'DEBIAN/postinst').read_text())
 
     def test_release_date_must_match_promotion_date(self):

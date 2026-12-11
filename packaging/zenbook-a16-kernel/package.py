@@ -158,6 +158,7 @@ Build-identified A16 kernel. Installing it preserves existing kernel versions.
 Summary: Zenbook A16 boot integration and verification
 AutoReqProv: no
 Requires: bash, coreutils, python3, kmod, util-linux, dtc, dracut, systemd, systemd-udev, grubby, grub2-tools, xz, zstd
+Recommends: lsp-plugins-lv2, pipewire-module-filter-chain-lv2
 Requires(pre): bash, coreutils
 
 %description -n zenbook-a16-support
@@ -219,7 +220,7 @@ def debian_controls(roots, name, release, version):
         control_dir = roots[kind] / 'DEBIAN'
         control_dir.mkdir()
         relations = {'kernel': f'Pre-Depends: zenbook-a16-support (>= {version})\nProvides: zenbook-a16-dsp-abi (= 1)\n',
-                     'support': 'Depends: bash, coreutils, python3, kmod, util-linux, device-tree-compiler, initramfs-tools, udev, grub-common, grub2-common, xz-utils, zstd\n',
+                     'support': 'Depends: bash, coreutils, python3, kmod, util-linux, device-tree-compiler, initramfs-tools, udev, grub-common, grub2-common, xz-utils, zstd\nRecommends: lsp-plugins-lv2, libspa-0.2-modules-extra\n',
                      'tracking': f'Depends: {name} (= {version})\n'}[kind]
         (control_dir / 'control').write_text(
             f'Package: {pkg}\nVersion: {version}\nArchitecture: arm64\n'
