@@ -1,4 +1,4 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From b9b065643744a437f7c5dfdab2d484c259f85a0c Mon Sep 17 00:00:00 2001
 From: Local Build <local-build@localhost>
 Date: Mon, 12 Oct 2026 19:44:05 -0400
 Subject: [PATCH] Integrate 16 private A16 review source fixes
@@ -18,9 +18,9 @@ Subject: [PATCH] Integrate 16 private A16 review source fixes
  drivers/soc/qcom/rpmh-rsc.c               |  19 ++-
  drivers/soundwire/amd_manager.c           |  13 +-
  drivers/soundwire/bus.c                   |  23 ++-
- drivers/soundwire/qcom.c                  | 181 ++++++++++++++++------
+ drivers/soundwire/qcom.c                  | 182 ++++++++++++++++------
  drivers/usb/core/message.c                |   3 +-
- 15 files changed, 264 insertions(+), 104 deletions(-)
+ 15 files changed, 265 insertions(+), 104 deletions(-)
 
 diff --git a/drivers/firmware/efi/vars.c b/drivers/firmware/efi/vars.c
 index 3700e9869767..f9c28fbdb26d 100644
@@ -585,7 +585,7 @@ index 12087cbd87b7..17f38c891b80 100644
  EXPORT_SYMBOL(sdw_bus_exit_clk_stop);
  
 diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
-index 0ce8666e31db..7465db227472 100644
+index bdbeea784b68..a3f5945b1e33 100644
 --- a/drivers/soundwire/qcom.c
 +++ b/drivers/soundwire/qcom.c
 @@ -863,16 +863,19 @@ static irqreturn_t qcom_swrm_irq_handler(int irq, void *dev_id)
@@ -778,7 +778,7 @@ index 0ce8666e31db..7465db227472 100644
  	int ret;
  
  	ret = clk_prepare_enable(ctrl->hclk);
-@@ -1755,61 +1803,98 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
+@@ -1755,63 +1803,101 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
  		return ret;
  
  	if (ctrl->wake_irq > 0) {
@@ -788,6 +788,8 @@ index 0ce8666e31db..7465db227472 100644
 +			wake_irq_disabled = true;
 +		}
  	}
+ 
+ 	enable_irq(ctrl->irq);
  
  	if (ctrl->clock_stop_not_supported) {
  		reinit_completion(&ctrl->enumeration);
@@ -889,6 +891,7 @@ index 0ce8666e31db..7465db227472 100644
  	return 0;
 +
 +err_clk:
++	disable_irq(ctrl->irq);
 +	dev_err(dev, "runtime resume failed: %d\n", ret);
 +	clk_disable_unprepare(ctrl->hclk);
 +	if (wake_irq_disabled)

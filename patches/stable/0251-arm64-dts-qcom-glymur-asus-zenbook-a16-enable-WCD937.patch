@@ -1,0 +1,136 @@
+From 9700d90057db4f945a603cd77bd8511ddc4bc0e4 Mon Sep 17 00:00:00 2001
+From: Srinivas Kandagatla <srinivas.kandagatla@oss.qualcomm.com>
+Date: Fri, 27 Nov 2026 15:55:18 +0000
+Subject: [PATCH] arm64: dts: qcom: glymur-asus-zenbook-a16: enable WCD9378
+ headset codec
+
+Enable the WCD9378 SDCA-compliant headset codec on SoundWire,
+matching the Glymur CRD wiring.  Adds vreg_bob1_e0 as the MICBIAS
+rail.
+
+Signed-off-by: Srinivas Kandagatla <srinivas.kandagatla@oss.qualcomm.com>
+Link: https://patch.msgid.link/20261127155520.358909-6-srinivas.kandagatla@oss.qualcomm.com
+Signed-off-by: Bjorn Andersson <andersson@kernel.org>
+
+[Backported from qcom-arm64-for-7.5-2 53f4e92d1cd9: uses v7.3.8 regulator labels vreg_l15b_e0/vreg_l18b_e0 and existing vreg_bob1_e0.]
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ .../qcom/glymur-asus-zenbook-a16-ux3607oa.dts | 84 ++++++++++++++++++-
+ 1 file changed, 83 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts b/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
+index c7255dfffd96..010702c0ca97 100644
+--- a/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
++++ b/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
+@@ -290,7 +290,10 @@ sound {
+ 				"WooferRight IN", "WSA2 WSA_SPK1 OUT",
+ 				"TweeterRight IN", "WSA2 WSA_SPK2 OUT",
+ 				"VA DMIC0", "vdd-micb",
+-				"VA DMIC1", "vdd-micb";
++				"VA DMIC1", "vdd-micb",
++				"IT 41 Playback", "HPHL_OUT",
++				"IT 41 Playback", "HPHR_OUT",
++				"TX SWR_INPUT1", "OT 36 Capture";
+ 
+ 		va-dai-link {
+ 			link-name = "VA Capture";
+@@ -326,6 +329,38 @@ platform {
+ 				sound-dai = <&q6apm>;
+ 			};
+ 		};
++
++		wcd-playback-dai-link {
++			link-name = "WCD Playback";
++
++			cpu {
++				sound-dai = <&q6apmbedai RX_CODEC_DMA_RX_0>;
++			};
++
++			codec {
++				sound-dai = <&wcd9378c 0>, <&swr2 0>, <&lpass_rxmacro 0>;
++			};
++
++			platform {
++				sound-dai = <&q6apm>;
++			};
++		};
++
++		wcd-capture-dai-link {
++			link-name = "WCD Capture";
++
++			cpu {
++				sound-dai = <&q6apmbedai TX_CODEC_DMA_TX_3>;
++			};
++
++			codec {
++				sound-dai = <&wcd9378c 18>, <&swr2 1>, <&lpass_txmacro 0>;
++			};
++
++			platform {
++				sound-dai = <&q6apm>;
++			};
++		};
+ 	};
+ 
+ 	wlan-connector {
+@@ -1174,6 +1209,45 @@ left_tweeter: speaker@0,1 {
+ 	};
+ };
+ 
++/* WCD9378 multi-master: swr2 primary + swr1 dependent (DATA lanes 2/3). */
++&swr1 {
++	num-lanes = <2>;
++
++	qcom,multi-master-mode = "dependent";
++	qcom,multi-master-peer = <&swr2 0>;
++
++	status = "okay";
++};
++
++&swr2 {
++	num-lanes = <2>;
++
++	qcom,multi-master-mode = "primary";
++	qcom,multi-master-peer = <&swr1 5>;
++
++	status = "okay";
++
++	wcd9378c: codec@0,3 {
++		compatible = "sdw20217011000";
++		reg = <0 3>;
++
++		pinctrl-0 = <&wcd_default>;
++		pinctrl-names = "default";
++
++		reset-gpios = <&tlmm 191 GPIO_ACTIVE_LOW>;
++
++		vdd-buck-supply = <&vreg_l15b_e0>;
++		vdd-rxtx-supply = <&vreg_l15b_e0>;
++		vdd-io-supply = <&vreg_l18b_e0>;
++		vdd-mic-bias-supply = <&vreg_bob1_e0>;
++
++		#sound-dai-cells = <1>;
++
++		qcom,sdca-compliant;
++		qcom,port-mapping = <2 2 3 4 5 6 7 8>;
++	};
++};
++
+ &swr3 {
+ 	status = "okay";
+ 
+@@ -1398,6 +1472,14 @@ wake-n-pins {
+ 			bias-pull-up;
+ 		};
+ 	};
++
++	wcd_default: wcd-reset-n-active-state {
++		pins = "gpio191";
++		function = "gpio";
++		drive-strength = <16>;
++		bias-disable;
++		output-low;
++	};
+ };
+ 
+ &uart14 {

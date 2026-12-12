@@ -1,4 +1,4 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 79f9415a1318b53b93adeda507bd9f3f85cce10c Mon Sep 17 00:00:00 2001
 From: scalpel4k <scalpel4k@gmail.com>
 Date: Thu, 19 Nov 2026 18:46:57 +0100
 Subject: [PATCH] LOCAL: usb: typec: ucsi: glink: leave the mux to
@@ -20,10 +20,10 @@ Add a UCSI_NO_MODE_SET quirk and set it for Glymur.
  3 files changed, 18 insertions(+), 5 deletions(-)
 
 diff --git a/drivers/usb/typec/ucsi/ucsi.c b/drivers/usb/typec/ucsi/ucsi.c
-index 9e453d216..d1621938f 100644
+index 78c3d8105522..2c0dba4d8f1d 100644
 --- a/drivers/usb/typec/ucsi/ucsi.c
 +++ b/drivers/usb/typec/ucsi/ucsi.c
-@@ -1308,12 +1308,20 @@ static int ucsi_register_partner(struct ucsi_connector *con)
+@@ -1315,12 +1315,20 @@ static int ucsi_register_partner(struct ucsi_connector *con)
  	return 0;
  }
  
@@ -45,7 +45,7 @@ index 9e453d216..d1621938f 100644
  	if (con->ucsi->ops->remove_partner_altmodes)
  		con->ucsi->ops->remove_partner_altmodes(con);
  
-@@ -1350,14 +1358,14 @@ static void ucsi_partner_change(struct ucsi_connector *con)
+@@ -1357,15 +1365,15 @@ static void ucsi_partner_change(struct ucsi_connector *con)
  	if (UCSI_CONSTAT(con, CONNECTED)) {
  		switch (UCSI_CONSTAT(con, PARTNER_TYPE)) {
  		case UCSI_CONSTAT_PARTNER_TYPE_DEBUG:
@@ -57,14 +57,15 @@ index 9e453d216..d1621938f 100644
 +			ucsi_set_mode(con, TYPEC_MODE_AUDIO);
  			break;
  		default:
- 			if (UCSI_CONSTAT(con, PARTNER_FLAG_USB))
+ 			if (UCSI_CONSTAT(con, PARTNER_FLAG_USB) &&
+ 			    !UCSI_CONSTAT(con, PARTNER_FLAG_ALT_MODE))
 -				typec_set_mode(con->port, TYPEC_STATE_USB);
 +				ucsi_set_mode(con, TYPEC_STATE_USB);
  		}
  
  		if (((con->ucsi->version >= UCSI_VERSION_3_0 &&
 diff --git a/drivers/usb/typec/ucsi/ucsi.h b/drivers/usb/typec/ucsi/ucsi.h
-index c695b7e74..470808cb4 100644
+index c695b7e7420d..470808cb4659 100644
 --- a/drivers/usb/typec/ucsi/ucsi.h
 +++ b/drivers/usb/typec/ucsi/ucsi.h
 @@ -512,6 +512,9 @@ struct ucsi {
@@ -78,7 +79,7 @@ index c695b7e74..470808cb4 100644
  
  #define UCSI_MAX_DATA_LENGTH(u) (((u)->version < UCSI_VERSION_2_0) ? 0x10 : 0xff)
 diff --git a/drivers/usb/typec/ucsi/ucsi_glink.c b/drivers/usb/typec/ucsi/ucsi_glink.c
-index 9b91e859b..bc766d9fc 100644
+index 9b91e859b10e..bc766d9fceb3 100644
 --- a/drivers/usb/typec/ucsi/ucsi_glink.c
 +++ b/drivers/usb/typec/ucsi/ucsi_glink.c
 @@ -385,9 +385,11 @@ static unsigned long quirk_sc8180x = UCSI_NO_PARTNER_PDOS;

@@ -1,4 +1,4 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 0edff4042219927493d747c86671fd8ee1727a9b Mon Sep 17 00:00:00 2001
 From: scalpel4k <scalpel4k@gmail.com>
 Date: Sun, 15 Nov 2026 22:00:00 +0100
 Subject: [PATCH] drm/msm/adreno: declare gen80100 firmware
@@ -13,11 +13,11 @@ Upstream candidate (would need all Adreno generations).
  1 file changed, 4 insertions(+)
 
 diff --git a/drivers/gpu/drm/msm/adreno/adreno_device.c b/drivers/gpu/drm/msm/adreno/adreno_device.c
-index b91b32e61..861296344 100644
+index 489e4a50daab..ce013c26514b 100644
 --- a/drivers/gpu/drm/msm/adreno/adreno_device.c
 +++ b/drivers/gpu/drm/msm/adreno/adreno_device.c
-@@ -453,3 +453,7 @@ void __exit adreno_unregister(void)
- 
+@@ -456,3 +456,7 @@ void __exit adreno_unregister(void)
+ 	adreno_gmu_unregister();
  	platform_driver_unregister(&adreno_driver);
  }
 +

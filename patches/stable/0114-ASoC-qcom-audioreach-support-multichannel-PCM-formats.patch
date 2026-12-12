@@ -1,3 +1,4 @@
+From 43e4b4d192390ff98318f0689af2bfece25c35e3 Mon Sep 17 00:00:00 2001
 From: Zhangfei Gao <zhangfei.gao@oss.qualcomm.com>
 Date: Wed, 28 Oct 2026 10:47:20 +0800
 Subject: [PATCH] ASoC: qcom: audioreach: support multichannel PCM formats
@@ -16,12 +17,14 @@ Reviewed-by: Prasad Kumpatla <prasad.kumpatla@oss.qualcomm.com>
 Reviewed-by: Srinivas Kandagatla <srinivas.kandagatla@oss.qualcomm.com>
 Link: https://lore.kernel.org/r/20261028024720.981971-1-zhangfei.gao@oss.qualcomm.com
 ---
-Local rc5 backport draft: remove the existing default-helper memset together
-with the helper; q6dsp_map_channels() already clears the full map. Context
-rebased onto the camera/microphone overlay. No other semantic changes.
+ sound/soc/qcom/qdsp6/audioreach.c       | 37 ++++---------------------
+ sound/soc/qcom/qdsp6/audioreach.h       |  5 ++--
+ sound/soc/qcom/qdsp6/q6apm-dai.c        | 12 ++++++--
+ sound/soc/qcom/qdsp6/q6apm-lpass-dais.c | 11 ++++++--
+ 4 files changed, 24 insertions(+), 41 deletions(-)
 
 diff --git a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.c
-index b27adc7b22..fb9a96c9d1 100644
+index 322d0657e22f..21a8d23f87ad 100644
 --- a/sound/soc/qcom/qdsp6/audioreach.c
 +++ b/sound/soc/qcom/qdsp6/audioreach.c
 @@ -306,23 +306,6 @@ void *audioreach_alloc_apm_cmd_pkt(int pkt_size, uint32_t opcode, uint32_t token
@@ -78,16 +81,16 @@ index b27adc7b22..fb9a96c9d1 100644
  	payload_size = APM_PCM_MODULE_FMT_CMD_PSIZE(num_channels);
  
  	struct gpr_pkt *pkt __free(kfree) =
-@@ -1229,7 +1207,7 @@ static int audioreach_pcm_set_media_format(struct q6apm_graph *graph,
- 	media_cfg->q_factor = mcfg->bit_width - 1;
- 	media_cfg->bits_per_sample = mcfg->bit_width;
+@@ -1234,7 +1212,7 @@ static int audioreach_pcm_set_media_format(struct q6apm_graph *graph,
+ 	 */
+ 	media_cfg->bits_per_sample = mcfg->bit_width == 24 ? 32 : mcfg->bit_width;
  	/* Convert the physical mapping to a logical mapping of the channels */
 -	for (i = 0, j = 0; i < AR_PCM_MAX_NUM_CHANNEL && j < mcfg->num_channels; i++) {
 +	for (i = 0, j = 0; i < PCM_MAX_NUM_CHANNEL && j < mcfg->num_channels; i++) {
  		if (!mcfg->channel_map[i])
  			continue;
  		media_cfg->channel_mapping[j++] = mcfg->channel_map[i];
-@@ -1286,11 +1264,6 @@ static int audioreach_shmem_set_media_format(struct q6apm_graph *graph,
+@@ -1291,11 +1269,6 @@ static int audioreach_shmem_set_media_format(struct q6apm_graph *graph,
  	int i, j;
  	void *p;
  
@@ -99,7 +102,7 @@ index b27adc7b22..fb9a96c9d1 100644
  	payload_size = APM_SHMEM_FMT_CFG_PSIZE(num_channels) + APM_MODULE_PARAM_DATA_SIZE;
  
  	struct gpr_pkt *pkt __free(kfree) =
-@@ -1324,7 +1297,7 @@ static int audioreach_shmem_set_media_format(struct q6apm_graph *graph,
+@@ -1330,7 +1303,7 @@ static int audioreach_shmem_set_media_format(struct q6apm_graph *graph,
  		cfg->endianness = PCM_LITTLE_ENDIAN;
  		cfg->num_channels = mcfg->num_channels;
  		/* Convert the physical mapping to a logical mapping of the channels */
@@ -108,7 +111,7 @@ index b27adc7b22..fb9a96c9d1 100644
  			if (!mcfg->channel_map[i])
  				continue;
  			cfg->channel_mapping[j++] = mcfg->channel_map[i];
-@@ -1447,7 +1420,7 @@ static int audioreach_speaker_protection_vi(struct q6apm_graph *graph,
+@@ -1453,7 +1426,7 @@ static int audioreach_speaker_protection_vi(struct q6apm_graph *graph,
  
  	cm_cfg->cfg.num_channels = num_channels * 2;
  	/* Convert the physical mapping to a logical mapping of the channels */
@@ -118,7 +121,7 @@ index b27adc7b22..fb9a96c9d1 100644
  			continue;
  		/*
 diff --git a/sound/soc/qcom/qdsp6/audioreach.h b/sound/soc/qcom/qdsp6/audioreach.h
-index b3e5c8c185..6becde9344 100644
+index b3e5c8c185db..6becde9344d5 100644
 --- a/sound/soc/qcom/qdsp6/audioreach.h
 +++ b/sound/soc/qcom/qdsp6/audioreach.h
 @@ -6,6 +6,7 @@
@@ -153,7 +156,7 @@ index b3e5c8c185..6becde9344 100644
  			       uint32_t token, uint32_t src_port,
  			       uint32_t dest_port);
 diff --git a/sound/soc/qcom/qdsp6/q6apm-dai.c b/sound/soc/qcom/qdsp6/q6apm-dai.c
-index 033197bdd8..a8bdb26ae6 100644
+index f7c41f611994..6613a58e349c 100644
 --- a/sound/soc/qcom/qdsp6/q6apm-dai.c
 +++ b/sound/soc/qcom/qdsp6/q6apm-dai.c
 @@ -16,6 +16,7 @@
@@ -176,7 +179,7 @@ index 033197bdd8..a8bdb26ae6 100644
  	if (prtd->state) {
  		/* clear the previous setup if any  */
  		q6apm_graph_stop(prtd->graph);
-@@ -840,8 +844,10 @@ static int q6apm_dai_compr_set_params(struct snd_soc_component *component,
+@@ -847,8 +851,10 @@ static int q6apm_dai_compr_set_params(struct snd_soc_component *component,
  		cfg.num_channels = 2;
  		cfg.bit_width = prtd->bits_per_sample;
  		cfg.fmt = codec->id;
@@ -190,7 +193,7 @@ index 033197bdd8..a8bdb26ae6 100644
  
  		ret = q6apm_graph_media_format_shmem(prtd->graph, &cfg);
 diff --git a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c b/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c
-index e204fd59e5..dac631923d 100644
+index e204fd59e512..dac631923d98 100644
 --- a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c
 +++ b/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c
 @@ -94,7 +94,7 @@ static int q6dma_set_channel_map(struct snd_soc_dai *dai,

@@ -1,0 +1,52 @@
+From 79de98977f6cae63089a5aeafb7b9cbdca732e9c Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Fri, 11 Dec 2026 19:33:00 -0500
+Subject: [PATCH] LOCAL: drm/msm/dp: balance runtime PM references in
+ msm_dp_bridge_detect
+
+msm_dp_bridge_detect() unconditionally calls pm_runtime_resume_and_get()
+and leaves the reference held whenever priv->plugged is true, while
+msm_dp_hpd_unplug_handle() only drops a single reference. Repeated
+connector probes while a sink is plugged therefore leak a runtime PM
+usage count on every call, and a probe that transitions priv->plugged
+from true to false drops only the probe's temporary reference.
+
+Track whether priv->plugged was already set under priv->plugged_lock so
+that priv->plugged == true always owns exactly one runtime PM reference.
+
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/gpu/drm/msm/dp/dp_display.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index 965f1051b3ac..7291d222a8da 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -1040,6 +1040,7 @@ enum drm_connector_status msm_dp_bridge_detect(struct drm_bridge *bridge,
+ 	u8 dpcd[DP_RECEIVER_CAP_SIZE];
+ 	struct drm_dp_desc desc;
+ 	bool phy_deinit;
++	bool was_plugged;
+ 	int ret;
+ 
+ 	dp = to_dp_bridge(bridge)->msm_dp_display;
+@@ -1047,6 +1048,7 @@ enum drm_connector_status msm_dp_bridge_detect(struct drm_bridge *bridge,
+ 	priv = container_of(dp, struct msm_dp_display_private, msm_dp_display);
+ 
+ 	guard(mutex)(&priv->plugged_lock);
++	was_plugged = priv->plugged;
+ 	ret = pm_runtime_resume_and_get(&dp->pdev->dev);
+ 	if (ret) {
+ 		DRM_ERROR("failed to pm_runtime_resume\n");
+@@ -1102,6 +1104,10 @@ enum drm_connector_status msm_dp_bridge_detect(struct drm_bridge *bridge,
+ 			msm_dp_display_host_phy_exit(priv);
+ 		}
+ 
++		if (was_plugged)
++			pm_runtime_put_sync(&dp->pdev->dev);
++		pm_runtime_put_sync(&dp->pdev->dev);
++	} else if (was_plugged) {
+ 		pm_runtime_put_sync(&dp->pdev->dev);
+ 	}
+ 

@@ -1,0 +1,83 @@
+From 912e791a86411bd660441b6096b6af2c1920cd53 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Fri, 11 Dec 2026 19:03:00 -0500
+Subject: [PATCH] LOCAL: drm/msm/dp: balance runtime PM references across
+ plugged transitions
+
+msm_dp_hpd_plug_handle() and msm_dp_bridge_detect() unconditionally call
+pm_runtime_resume_and_get() and leave the reference held whenever
+dp->plugged is true, while msm_dp_hpd_unplug_handle() only drops a
+single reference. Repeated connector probes or duplicate HPD plug
+notifications therefore leak a runtime PM usage count on every call,
+and a probe that transitions priv->plugged from true to false drops
+only the probe's temporary reference while leaking the plugged
+reference.
+
+Track whether dp->plugged was already set under dp->plugged_lock so
+that dp->plugged == true always owns exactly one runtime PM reference:
+  - false -> true: keep the acquired reference (+1)
+  - true  -> true: release the temporary reference (0)
+  - false -> false: release the temporary reference (0)
+  - true  -> false: release both temporary and plugged references (-1)
+
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/gpu/drm/msm/dp/dp_display.c | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index d5198a22270e..41364fdbcb31 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -414,6 +414,7 @@ static int msm_dp_display_handle_irq_hpd(struct msm_dp_display_private *dp)
+ static int msm_dp_hpd_plug_handle(struct msm_dp_display_private *dp)
+ {
+ 	int ret;
++	bool was_plugged;
+ 	struct platform_device *pdev = dp->msm_dp_display.pdev;
+ 
+ 	drm_dbg_dp(dp->drm_dev, "Before, type=%d sink_count=%d\n",
+@@ -422,6 +423,7 @@ static int msm_dp_hpd_plug_handle(struct msm_dp_display_private *dp)
+ 
+ 	guard(mutex)(&dp->plugged_lock);
+ 
++	was_plugged = dp->plugged;
+ 	ret = pm_runtime_resume_and_get(&pdev->dev);
+ 	if (ret) {
+ 		DRM_ERROR("failed to pm_runtime_resume\n");
+@@ -439,6 +441,8 @@ static int msm_dp_hpd_plug_handle(struct msm_dp_display_private *dp)
+ 			dp->link->sink_count);
+ 
+ 	dp->plugged = true;
++	if (was_plugged)
++		pm_runtime_put_sync(&pdev->dev);
+ 
+ 	return ret;
+ };
+@@ -972,6 +976,7 @@ enum drm_connector_status msm_dp_bridge_detect(struct drm_bridge *bridge,
+ 	u8 dpcd[DP_RECEIVER_CAP_SIZE];
+ 	struct drm_dp_desc desc;
+ 	bool phy_deinit;
++	bool was_plugged;
+ 	int ret;
+ 
+ 	dp = to_dp_bridge(bridge)->msm_dp_display;
+@@ -979,6 +984,7 @@ enum drm_connector_status msm_dp_bridge_detect(struct drm_bridge *bridge,
+ 	priv = container_of(dp, struct msm_dp_display_private, msm_dp_display);
+ 
+ 	guard(mutex)(&priv->plugged_lock);
++	was_plugged = priv->plugged;
+ 	ret = pm_runtime_resume_and_get(&dp->pdev->dev);
+ 	if (ret) {
+ 		DRM_ERROR("failed to pm_runtime_resume\n");
+@@ -1034,6 +1040,10 @@ enum drm_connector_status msm_dp_bridge_detect(struct drm_bridge *bridge,
+ 			msm_dp_display_host_phy_exit(priv);
+ 		}
+ 
++		if (was_plugged)
++			pm_runtime_put_sync(&dp->pdev->dev);
++		pm_runtime_put_sync(&dp->pdev->dev);
++	} else if (was_plugged) {
+ 		pm_runtime_put_sync(&dp->pdev->dev);
+ 	}
+ 

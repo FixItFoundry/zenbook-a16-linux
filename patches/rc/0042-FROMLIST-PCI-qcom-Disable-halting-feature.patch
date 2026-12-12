@@ -1,4 +1,4 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From cbbb280bdb99b1f06552fc200d4aea6f4fa7a02a Mon Sep 17 00:00:00 2001
 From: Krishna Chaitanya Chundru <krishna.chundru@oss.qualcomm.com>
 Date: Fri, 9 Oct 2026 18:25:27 +0530
 Subject: [PATCH] FROMLIST: PCI: qcom: Disable halting feature
@@ -26,7 +26,7 @@ Signed-off-by: Krishna Chaitanya Chundru <krishna.chundru@oss.qualcomm.com>
  1 file changed, 34 insertions(+), 3 deletions(-)
 
 diff --git a/drivers/pci/controller/dwc/pcie-qcom.c b/drivers/pci/controller/dwc/pcie-qcom.c
-index 5c7e81fe1..8b2695176 100644
+index 32db41d81739..f2d437db5e87 100644
 --- a/drivers/pci/controller/dwc/pcie-qcom.c
 +++ b/drivers/pci/controller/dwc/pcie-qcom.c
 @@ -54,6 +54,7 @@
@@ -45,7 +45,7 @@ index 5c7e81fe1..8b2695176 100644
  #define PARF_ATU_BASE_ADDR			0x634
  #define PARF_ATU_BASE_ADDR_HI			0x638
  #define PARF_DEVICE_TYPE			0x1000
-@@ -153,6 +155,9 @@
+@@ -155,6 +157,9 @@
  /* PARF_AXI_MSTR_WR_ADDR_HALT register fields */
  #define EN					BIT(31)
  
@@ -55,7 +55,7 @@ index 5c7e81fe1..8b2695176 100644
  /* PARF_LTSSM register fields */
  #define LTSSM_EN				BIT(8)
  #define PARF_LTSSM_STATE_MASK			GENMASK(5, 0)
-@@ -168,6 +173,9 @@
+@@ -170,6 +175,9 @@
  #define WR_NO_SNOOP_OVERRIDE_EN			BIT(1)
  #define RD_NO_SNOOP_OVERRIDE_EN			BIT(3)
  
@@ -65,25 +65,25 @@ index 5c7e81fe1..8b2695176 100644
  /* PARF_DEVICE_TYPE register fields */
  #define DEVICE_TYPE_RC				0x4
  
-@@ -294,6 +302,9 @@ struct qcom_pcie_ops {
-   * @override_no_snoop: Override NO_SNOOP attribute in TLP to enable cache
-   * snooping
+@@ -298,6 +306,9 @@ struct qcom_pcie_ops {
    * @firmware_managed: Set if the Root Complex is firmware managed
+   * @mask_int_all_3: Mask PARF_INT_ALL_3 events, which are unmasked by default
+   * and are not handled by the driver
 +  * @no_l0s: Set if the Root Complex does not support L0s
 +  * @noc_ensures_ordering: Set if the NoC preserves the ordering of inbound
 +  * transactions from the controller.
    */
  struct qcom_pcie_cfg {
  	const struct qcom_pcie_ops *ops;
-@@ -301,6 +312,7 @@ struct qcom_pcie_cfg {
- 	bool firmware_managed;
+@@ -306,6 +317,7 @@ struct qcom_pcie_cfg {
  	bool no_l0s;
  	bool disable_cgc;
+ 	bool mask_int_all_3;
 +	bool noc_ensures_ordering;
  };
  
  struct qcom_pcie_perst {
-@@ -1123,9 +1135,23 @@ static int qcom_pcie_init_2_7_0(struct qcom_pcie *pcie)
+@@ -1128,9 +1140,23 @@ static int qcom_pcie_init_2_7_0(struct qcom_pcie *pcie)
  
  	pci->l1ss_support = true;
  
@@ -110,7 +110,7 @@ index 5c7e81fe1..8b2695176 100644
  
  	return 0;
  err_disable_clocks:
-@@ -1700,12 +1726,14 @@ static const struct qcom_pcie_cfg cfg_1_0_0 = {
+@@ -1715,12 +1741,14 @@ static const struct qcom_pcie_cfg cfg_1_0_0 = {
  
  static const struct qcom_pcie_cfg cfg_1_9_0 = {
  	.ops = &ops_1_9_0,
@@ -125,7 +125,7 @@ index 5c7e81fe1..8b2695176 100644
  };
  
  static const struct qcom_pcie_cfg cfg_2_1_0 = {
-@@ -1727,10 +1755,12 @@ static const struct qcom_pcie_cfg cfg_2_4_0 = {
+@@ -1742,10 +1770,12 @@ static const struct qcom_pcie_cfg cfg_2_4_0 = {
  
  static const struct qcom_pcie_cfg cfg_2_7_0 = {
  	.ops = &ops_2_7_0,
@@ -138,7 +138,7 @@ index 5c7e81fe1..8b2695176 100644
  };
  
  static const struct qcom_pcie_cfg cfg_nord = {
-@@ -1743,6 +1773,7 @@ static const struct qcom_pcie_cfg cfg_nord = {
+@@ -1759,6 +1789,7 @@ static const struct qcom_pcie_cfg cfg_nord = {
  static const struct qcom_pcie_cfg cfg_sc8280xp = {
  	.ops = &ops_1_21_0,
  	.no_l0s = true,

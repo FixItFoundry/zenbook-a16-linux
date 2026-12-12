@@ -1,4 +1,4 @@
-From cbd638e6ccab7e3dac9309d9c62218e91bd781b9 Mon Sep 17 00:00:00 2001
+From d4362afe7398a0b251a77f373b7d3ccdf42b37c5 Mon Sep 17 00:00:00 2001
 From: Local Build <local-build@localhost>
 Date: Mon, 12 Oct 2026 19:44:05 -0400
 Subject: [PATCH] Integrate 16 private A16 review source fixes
@@ -19,7 +19,6 @@ Subject: [PATCH] Integrate 16 private A16 review source fixes
  drivers/gpu/drm/msm/dp/dp_aux.c        |  26 +++--
  drivers/net/wireless/ath/ath12k/mhi.c  |   1 +
  drivers/pci/controller/dwc/pcie-qcom.c |  16 ++-
- drivers/power/supply/qcom_battmgr.c    |   2 +
  drivers/remoteproc/qcom_q6v5.c         |   4 +-
  drivers/remoteproc/qcom_sysmon.c       |   2 +-
  drivers/rtc/rtc-pm8xxx.c               |   1 +
@@ -28,10 +27,10 @@ Subject: [PATCH] Integrate 16 private A16 review source fixes
  drivers/soundwire/bus.c                |  23 +++-
  drivers/soundwire/qcom.c               | 149 ++++++++++++++++++-------
  drivers/usb/core/message.c             |   3 +-
- 13 files changed, 236 insertions(+), 88 deletions(-)
+ 12 files changed, 234 insertions(+), 88 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
-index def152f8652c..b690acdf1a64 100644
+index 0db74f9585d8..c4e284d25b5d 100644
 --- a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
 +++ b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
 @@ -1669,12 +1669,17 @@ static int a6xx_gmu_rpmh_bw_votes_init(struct adreno_gpu *adreno_gpu,
@@ -53,7 +52,7 @@ index def152f8652c..b690acdf1a64 100644
  		bcm_count++;
  	}
  
-@@ -1974,13 +1979,18 @@ static int a6xx_gmu_build_freq_table(struct device *dev, unsigned long *freqs,
+@@ -1975,13 +1980,18 @@ static int a6xx_gmu_build_freq_table(struct device *dev, unsigned long *freqs,
  	int i, index = 0;
  	unsigned long freq = 1;
  
@@ -74,7 +73,7 @@ index def152f8652c..b690acdf1a64 100644
  		count = size - 1;
  
  	/* Set the "off" frequency */
-@@ -1988,14 +1998,17 @@ static int a6xx_gmu_build_freq_table(struct device *dev, unsigned long *freqs,
+@@ -1989,14 +1999,17 @@ static int a6xx_gmu_build_freq_table(struct device *dev, unsigned long *freqs,
  
  	for (i = 0; i < count; i++) {
  		opp = dev_pm_opp_find_freq_ceil(dev, &freq);
@@ -95,7 +94,7 @@ index def152f8652c..b690acdf1a64 100644
  }
  
  static int a6xx_gmu_build_bw_table(struct device *dev, unsigned long *bandwidths,
-@@ -2006,13 +2019,18 @@ static int a6xx_gmu_build_bw_table(struct device *dev, unsigned long *bandwidths
+@@ -2007,13 +2020,18 @@ static int a6xx_gmu_build_bw_table(struct device *dev, unsigned long *bandwidths
  	int i, index = 0;
  	unsigned int bandwidth = 1;
  
@@ -116,7 +115,7 @@ index def152f8652c..b690acdf1a64 100644
  		count = size - 1;
  
  	/* Set the "off" bandwidth */
-@@ -2020,8 +2038,11 @@ static int a6xx_gmu_build_bw_table(struct device *dev, unsigned long *bandwidths
+@@ -2021,8 +2039,11 @@ static int a6xx_gmu_build_bw_table(struct device *dev, unsigned long *bandwidths
  
  	for (i = 0; i < count; i++) {
  		opp = dev_pm_opp_find_bw_ceil(dev, &bandwidth, 0);
@@ -130,7 +129,7 @@ index def152f8652c..b690acdf1a64 100644
  
  		dev_pm_opp_put(opp);
  		bandwidths[index++] = bandwidth++;
-@@ -2049,15 +2070,21 @@ static int a6xx_gmu_pwrlevels_probe(struct a6xx_gmu *gmu)
+@@ -2050,15 +2071,21 @@ static int a6xx_gmu_pwrlevels_probe(struct a6xx_gmu *gmu)
  		return ret;
  	}
  
@@ -156,7 +155,7 @@ index def152f8652c..b690acdf1a64 100644
  
  	gmu->current_perf_index = gmu->nr_gpu_freqs - 1;
  
-@@ -2065,9 +2092,13 @@ static int a6xx_gmu_pwrlevels_probe(struct a6xx_gmu *gmu)
+@@ -2066,9 +2093,13 @@ static int a6xx_gmu_pwrlevels_probe(struct a6xx_gmu *gmu)
  	 * The GMU also handles GPU Interconnect Votes so build a list
  	 * of DDR bandwidths from the GPU OPP table
  	 */
@@ -174,7 +173,7 @@ index def152f8652c..b690acdf1a64 100644
  	/* Build the list of RPMh votes that we'll send to the GMU */
  	return a6xx_gmu_rpmh_votes_init(gmu);
 diff --git a/drivers/gpu/drm/msm/dp/dp_aux.c b/drivers/gpu/drm/msm/dp/dp_aux.c
-index b52393dcc067..76d8276b8797 100644
+index f46d96b0e4b3..00661e3df470 100644
 --- a/drivers/gpu/drm/msm/dp/dp_aux.c
 +++ b/drivers/gpu/drm/msm/dp/dp_aux.c
 @@ -268,16 +268,17 @@ static void msm_dp_aux_update_offset_and_segment(struct msm_dp_aux_private *aux,
@@ -257,10 +256,10 @@ index b52393dcc067..76d8276b8797 100644
  		if (aux->native) {
  			aux->retry_cnt++;
 diff --git a/drivers/net/wireless/ath/ath12k/mhi.c b/drivers/net/wireless/ath/ath12k/mhi.c
-index 56e697fbdad5..f191e491405d 100644
+index 90b7774ae6e8..c1185dcfd72b 100644
 --- a/drivers/net/wireless/ath/ath12k/mhi.c
 +++ b/drivers/net/wireless/ath/ath12k/mhi.c
-@@ -271,6 +271,7 @@ int ath12k_mhi_register(struct ath12k_pci *ab_pci)
+@@ -273,6 +273,7 @@ int ath12k_mhi_register(struct ath12k_pci *ab_pci)
  	return 0;
  
  free_controller:
@@ -269,11 +268,11 @@ index 56e697fbdad5..f191e491405d 100644
  	ab_pci->mhi_ctrl = NULL;
  	return ret;
 diff --git a/drivers/pci/controller/dwc/pcie-qcom.c b/drivers/pci/controller/dwc/pcie-qcom.c
-index eba1b2cb30f0..5c7e81fe1a2f 100644
+index 863a3161e4d9..32db41d81739 100644
 --- a/drivers/pci/controller/dwc/pcie-qcom.c
 +++ b/drivers/pci/controller/dwc/pcie-qcom.c
-@@ -2470,7 +2470,7 @@ static int qcom_pcie_probe(struct platform_device *pdev)
- static int qcom_pcie_suspend_noirq(struct device *dev)
+@@ -2515,7 +2515,7 @@ static void qcom_pcie_shutdown(struct platform_device *pdev)
+ static int qcom_pcie_suspend(struct device *dev, bool force)
  {
  	struct qcom_pcie *pcie;
 -	int ret = 0;
@@ -281,7 +280,7 @@ index eba1b2cb30f0..5c7e81fe1a2f 100644
  	const struct qcom_pcie_cfg *pcie_cfg = of_device_get_match_data(dev);
  
  	if (pcie_cfg && pcie_cfg->firmware_managed)
-@@ -2493,8 +2493,11 @@ static int qcom_pcie_suspend_noirq(struct device *dev)
+@@ -2538,8 +2538,11 @@ static int qcom_pcie_suspend(struct device *dev, bool force)
  		if (ret)
  			dev_err(dev, "Failed to disable CPU-PCIe interconnect path: %d\n", ret);
  
@@ -295,7 +294,7 @@ index eba1b2cb30f0..5c7e81fe1a2f 100644
  	} else {
  		/*
  		 * Set minimum bandwidth required to keep data path
-@@ -2522,8 +2525,11 @@ static int qcom_pcie_suspend_noirq(struct device *dev)
+@@ -2567,8 +2570,11 @@ static int qcom_pcie_suspend(struct device *dev, bool force)
  				dev_err(dev, "Failed to disable CPU-PCIe interconnect path: %d\n",
  					ret);
  
@@ -309,20 +308,6 @@ index eba1b2cb30f0..5c7e81fe1a2f 100644
  		}
  	}
  	return ret;
-diff --git a/drivers/power/supply/qcom_battmgr.c b/drivers/power/supply/qcom_battmgr.c
-index 69473ea753f6..f80cbe90a9a3 100644
---- a/drivers/power/supply/qcom_battmgr.c
-+++ b/drivers/power/supply/qcom_battmgr.c
-@@ -1748,7 +1748,9 @@ static void qcom_battmgr_enable_worker(struct work_struct *work)
- 	};
- 	int ret;
- 
-+	mutex_lock(&battmgr->lock);
- 	ret = qcom_battmgr_request(battmgr, &req, sizeof(req));
-+	mutex_unlock(&battmgr->lock);
- 	if (ret)
- 		dev_err(battmgr->dev, "failed to request power notifications\n");
- }
 diff --git a/drivers/remoteproc/qcom_q6v5.c b/drivers/remoteproc/qcom_q6v5.c
 index fe148b4b3775..71b79ab827e6 100644
 --- a/drivers/remoteproc/qcom_q6v5.c
@@ -821,7 +806,7 @@ index a273fcfa42d5..e97f44983f46 100644
  
  static int __maybe_unused swrm_runtime_suspend(struct device *dev)
 diff --git a/drivers/usb/core/message.c b/drivers/usb/core/message.c
-index a738d03c23ea..78f56cf2deac 100644
+index 67ae10862088..3ebdcc86e145 100644
 --- a/drivers/usb/core/message.c
 +++ b/drivers/usb/core/message.c
 @@ -1230,7 +1230,8 @@ int usb_get_status(struct usb_device *dev, int recip, int type, int target,

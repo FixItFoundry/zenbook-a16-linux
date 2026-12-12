@@ -1,61 +1,32 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From a5ecc1a92df5f7a944b3325112f4c7594f0f1c04 Mon Sep 17 00:00:00 2001
 From: Bartosz Golaszewski <bartosz.golaszewski@oss.qualcomm.com>
-Date: Fri, 27 Nov 2026 18:38:35 +0100
+Date: Wed, 9 Dec 2026 10:48:44 +0100
 Subject: [PATCH] crypto: qce - split the crypto driver into core and crypto
  parts
 
-Most users don't want to enable the crypto features of the Qualcomm
-Crypto Engine driver. However, they still want it to scale down the
-interconnect votes to 0 when unused. Additionally, more features for
-this IP will be supported in the future (for instance: for secure media
-playback use-cases) but this functionality will most likely require a
-new in-kernel API.
+[Context adapted for Linux 7.3.8: devm_kzalloc() instead of
+ devm_kzalloc_obj(), drivers/soc/qcom/Makefile and defconfig
+ neighbours; functional changes match v17 2/2.]
 
-The best course of action in this case is to split the driver into its
-core part and sub-modules providing additional functionalities
-registered with different kernel subsystems.
-
-This patch does several things at once but it's necessary to do this
-together in order to retain bisectability.
-
-First: convert the existing crypto driver from its platform bus
-implementation to using the auxiliary bus.
-
-Next: add a new SOC driver that serves as the core module for controlling
-the QCE IP - its purpose is to bind to the QCE devicetree node, request
-an interconnect handle and enable runtime power-management so that it can
-be scaled down by the kernel. Its other feature is registering the
-auxiliary child devices: for now just the crypto device but the list will
-be extended as we add support for more "logical" modules.
-
-Finally: update the relevant defconfig entries: enable the QCE core
-driver by default and disable the crypto module.
-
-[Context adapted for Linux 7.3.6 (on top of v12 "qce-fixes-broken-label"):
- devm_kzalloc() instead of devm_kzalloc_obj() in qce_crypto_probe(), no
- qmi_tmd line in drivers/soc/qcom/Makefile, defconfig neighbours. Added
- and removed lines are unchanged from v13.]
-
-Signed-off-by: Bartosz Golaszewski <bartosz.golaszewski@oss.qualcomm.com>
-Link: https://patch.msgid.link/20261127-qce-fix-self-tests-v13-1-80b601792901@oss.qualcomm.com
+Link: https://patch.msgid.link/20261209-qce-fix-self-tests-v17-2-2@oss.qualcomm.com
 Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
 ---
  arch/arm/configs/multi_v7_defconfig |   2 +-
  arch/arm64/configs/defconfig        |   2 +-
- drivers/crypto/Kconfig              |   2 +
- drivers/crypto/qce/aead.c           |  12 ++--
- drivers/crypto/qce/core.c           | 100 +++++++++++++---------------
+ drivers/crypto/Kconfig              |   4 +-
+ drivers/crypto/qce/aead.c           |  12 +--
+ drivers/crypto/qce/core.c           |  98 +++++++++++-----------
  drivers/crypto/qce/core.h           |   5 +-
- drivers/crypto/qce/sha.c            |  12 ++--
- drivers/crypto/qce/skcipher.c       |  12 ++--
- drivers/soc/qcom/Kconfig            |  11 +++
+ drivers/crypto/qce/sha.c            |  12 +--
+ drivers/crypto/qce/skcipher.c       |  12 +--
+ drivers/soc/qcom/Kconfig            |  12 +++
  drivers/soc/qcom/Makefile           |   1 +
- drivers/soc/qcom/qce-core.c         |  92 +++++++++++++++++++++++++
- 11 files changed, 175 insertions(+), 76 deletions(-)
+ drivers/soc/qcom/qce-core.c         | 121 ++++++++++++++++++++++++++++
+ 11 files changed, 210 insertions(+), 71 deletions(-)
  create mode 100644 drivers/soc/qcom/qce-core.c
 
 diff --git a/arch/arm/configs/multi_v7_defconfig b/arch/arm/configs/multi_v7_defconfig
-index 2d6292f8c..9e20aca21 100644
+index 2d6292f8cab3..9e20aca211e7 100644
 --- a/arch/arm/configs/multi_v7_defconfig
 +++ b/arch/arm/configs/multi_v7_defconfig
 @@ -1152,6 +1152,7 @@ CONFIG_QCOM_SMSM=y
@@ -75,7 +46,7 @@ index 2d6292f8c..9e20aca21 100644
  CONFIG_CRYPTO_DEV_STM32_HASH=m
  CONFIG_CRYPTO_DEV_STM32_CRYP=m
 diff --git a/arch/arm64/configs/defconfig b/arch/arm64/configs/defconfig
-index e80927f87..760f9e9fb 100644
+index e80927f87ff2..760f9e9fb2ae 100644
 --- a/arch/arm64/configs/defconfig
 +++ b/arch/arm64/configs/defconfig
 @@ -1663,6 +1663,7 @@ CONFIG_QCOM_SMD_RPM=y
@@ -95,12 +66,15 @@ index e80927f87..760f9e9fb 100644
  CONFIG_CRYPTO_DEV_ZYNQMP_AES=m
  CONFIG_CRYPTO_DEV_ZYNQMP_SHA3=m
 diff --git a/drivers/crypto/Kconfig b/drivers/crypto/Kconfig
-index adcbe1585..b3fa1f613 100644
+index adcbe1585189..299dfff8ed5e 100644
 --- a/drivers/crypto/Kconfig
 +++ b/drivers/crypto/Kconfig
-@@ -530,6 +530,8 @@ config CRYPTO_DEV_QCE
+@@ -528,8 +528,10 @@ source "drivers/crypto/intel/Kconfig"
+ 
+ config CRYPTO_DEV_QCE
  	tristate "Qualcomm crypto engine offloader"
- 	depends on ARCH_QCOM || COMPILE_TEST
+-	depends on ARCH_QCOM || COMPILE_TEST
++	depends on QCOM_CRYPTO_CORE || COMPILE_TEST
  	depends on HAS_IOMEM
 +	depends on PM
 +	select AUXILIARY_BUS
@@ -108,7 +82,7 @@ index adcbe1585..b3fa1f613 100644
  	  This driver supports Qualcomm crypto engine offloader hardware. To
  	  compile this driver as a module, choose M here. The module will be
 diff --git a/drivers/crypto/qce/aead.c b/drivers/crypto/qce/aead.c
-index a9642c67f..97a1ddc8e 100644
+index a9642c67f476..97a1ddc8e932 100644
 --- a/drivers/crypto/qce/aead.c
 +++ b/drivers/crypto/qce/aead.c
 @@ -44,9 +44,9 @@ static void qce_aead_done(void *data)
@@ -153,7 +127,7 @@ index a9642c67f..97a1ddc8e 100644
  	if (IS_CCM(rctx->flags) && rctx->assoclen) {
  		sg_free_table(&rctx->src_tbl);
 diff --git a/drivers/crypto/qce/core.c b/drivers/crypto/qce/core.c
-index 2cf2d3441..3824095b8 100644
+index 2cf2d34416a2..36f91d7e63e5 100644
 --- a/drivers/crypto/qce/core.c
 +++ b/drivers/crypto/qce/core.c
 @@ -3,15 +3,16 @@
@@ -184,78 +158,53 @@ index 2cf2d3441..3824095b8 100644
  static const struct qce_algo_ops *qce_ops[] = {
  #ifdef CONFIG_CRYPTO_DEV_QCE_SKCIPHER
  	&skcipher_ops,
-@@ -92,12 +91,7 @@ static int qce_handle_queue(struct qce_device *qce,
- 			    struct crypto_async_request *req)
- {
- 	struct crypto_async_request *async_req, *backlog;
--	int ret, err;
--
--	PM_RUNTIME_ACQUIRE_AUTOSUSPEND(qce->dev, pm);
--	ret = PM_RUNTIME_ACQUIRE_ERR(&pm);
--	if (ret)
--		return ret;
-+	int ret = 0, err;
- 
- 	scoped_guard(mutex, &qce->lock) {
- 		if (req)
-@@ -121,8 +115,21 @@ static int qce_handle_queue(struct qce_device *qce,
- 			crypto_request_complete(backlog, -EINPROGRESS);
- 	}
- 
-+	/*
-+	 * Hold the device resumed across that whole window instead of just
-+	 * across this function, or autosuspend could gate the engine clocks
-+	 * while the DMA is still in flight.
-+	 */
-+	err = pm_runtime_resume_and_get(qce->dev);
-+	if (err) {
-+		qce->result = err;
-+		schedule_work(&qce->done_work);
-+		return ret;
-+	}
-+
- 	err = qce_handle_request(async_req);
- 	if (err) {
-+		pm_runtime_put_autosuspend(qce->dev);
- 		qce->result = err;
- 		schedule_work(&qce->done_work);
- 	}
-@@ -155,6 +162,7 @@ static int qce_async_request_enqueue(struct qce_device *qce,
- 
- static void qce_async_request_done(struct qce_device *qce, int ret)
- {
-+	pm_runtime_put_autosuspend(qce->dev);
- 	qce->result = ret;
- 	schedule_work(&qce->done_work);
- }
-@@ -195,10 +203,12 @@ static int qce_check_version(struct qce_device *qce)
+@@ -195,24 +194,50 @@ static int qce_check_version(struct qce_device *qce)
  	return 0;
  }
  
 -static int qce_crypto_probe(struct platform_device *pdev)
++static void qce_put_parent_module(void *data)
++{
++	module_put(data);
++}
++
 +static int qce_crypto_probe(struct auxiliary_device *auxdev,
 +			    const struct auxiliary_device_id *id)
  {
 -	struct device *dev = &pdev->dev;
 +	struct device *dev = &auxdev->dev;
++	struct module *parent;
  	struct qce_device *qce;
 +	struct resource res;
  	int ret;
  
++	/*
++	 * Registered algorithms only pin this module. Pin the parent driver's
++	 * module too, so that it can't be unloaded - taking this device and
++	 * the algorithms with it - while transforms are still in use.
++	 */
++	parent = dev->parent->driver->owner;
++	if (!try_module_get(parent))
++		return -ENODEV;
++
++	ret = devm_add_action_or_reset(dev, qce_put_parent_module, parent);
++	if (ret)
++		return ret;
++
  	qce = devm_kzalloc(dev, sizeof(*qce), GFP_KERNEL);
-@@ -206,13 +216,18 @@ static int qce_crypto_probe(struct platform_device *pdev)
+ 	if (!qce)
  		return -ENOMEM;
  
  	qce->dev = dev;
 -	platform_set_drvdata(pdev, qce);
 +	qce->dma_dev = dev->parent;
 +	auxiliary_set_drvdata(auxdev, qce);
-+
+ 
+-	qce->base = devm_platform_ioremap_resource(pdev, 0);
 +	ret = of_address_to_resource(dev->of_node, 0, &res);
 +	if (ret)
 +		return ret;
- 
--	qce->base = devm_platform_ioremap_resource(pdev, 0);
++
 +	qce->base = devm_ioremap_resource(dev, &res);
  	if (IS_ERR(qce->base))
  		return PTR_ERR(qce->base);
@@ -265,7 +214,7 @@ index 2cf2d3441..3824095b8 100644
  	if (ret < 0)
  		return ret;
  
-@@ -228,20 +243,18 @@ static int qce_crypto_probe(struct platform_device *pdev)
+@@ -228,20 +253,18 @@ static int qce_crypto_probe(struct platform_device *pdev)
  	if (IS_ERR(qce->bus))
  		return PTR_ERR(qce->bus);
  
@@ -292,7 +241,7 @@ index 2cf2d3441..3824095b8 100644
  	ret = PM_RUNTIME_ACQUIRE_ERR(&pm);
  	if (ret)
  		return ret;
-@@ -270,31 +283,17 @@ static int qce_crypto_probe(struct platform_device *pdev)
+@@ -270,31 +293,17 @@ static int qce_crypto_probe(struct platform_device *pdev)
  			return ret;
  	}
  
@@ -324,7 +273,7 @@ index 2cf2d3441..3824095b8 100644
  	return 0;
  }
  
-@@ -303,14 +302,9 @@ static int qce_runtime_resume(struct device *dev)
+@@ -303,14 +312,9 @@ static int qce_runtime_resume(struct device *dev)
  	struct qce_device *qce = dev_get_drvdata(dev);
  	int ret;
  
@@ -340,7 +289,7 @@ index 2cf2d3441..3824095b8 100644
  
  	ret = clk_prepare_enable(qce->iface);
  	if (ret)
-@@ -326,8 +320,7 @@ static int qce_runtime_resume(struct device *dev)
+@@ -326,8 +330,7 @@ static int qce_runtime_resume(struct device *dev)
  	clk_disable_unprepare(qce->iface);
  err_iface:
  	clk_disable_unprepare(qce->core);
@@ -350,7 +299,7 @@ index 2cf2d3441..3824095b8 100644
  	return ret;
  }
  
-@@ -336,25 +329,22 @@ static const struct dev_pm_ops qce_crypto_pm_ops = {
+@@ -336,25 +339,22 @@ static const struct dev_pm_ops qce_crypto_pm_ops = {
  	SYSTEM_SLEEP_PM_OPS(pm_runtime_force_suspend, pm_runtime_force_resume)
  };
  
@@ -384,7 +333,7 @@ index 2cf2d3441..3824095b8 100644
 -MODULE_ALIAS("platform:" KBUILD_MODNAME);
  MODULE_AUTHOR("The Linux Foundation");
 diff --git a/drivers/crypto/qce/core.h b/drivers/crypto/qce/core.h
-index eb6fa7a8b..6eda6e617 100644
+index eb6fa7a8b64a..6eda6e617b81 100644
 --- a/drivers/crypto/qce/core.h
 +++ b/drivers/crypto/qce/core.h
 @@ -20,6 +20,9 @@
@@ -408,7 +357,7 @@ index eb6fa7a8b..6eda6e617 100644
  	int burst_size;
  	unsigned int pipe_pair_id;
 diff --git a/drivers/crypto/qce/sha.c b/drivers/crypto/qce/sha.c
-index eb8a5b0c4..17d2abec5 100644
+index eb8a5b0c4173..17d2abec5fa5 100644
 --- a/drivers/crypto/qce/sha.c
 +++ b/drivers/crypto/qce/sha.c
 @@ -47,8 +47,8 @@ static void qce_ahash_done(void *data)
@@ -451,7 +400,7 @@ index eb8a5b0c4..17d2abec5 100644
  }
  
 diff --git a/drivers/crypto/qce/skcipher.c b/drivers/crypto/qce/skcipher.c
-index 4931b064f..5c2645d56 100644
+index 4931b064f10e..5c2645d5673b 100644
 --- a/drivers/crypto/qce/skcipher.c
 +++ b/drivers/crypto/qce/skcipher.c
 @@ -47,8 +47,8 @@ static void qce_skcipher_done(void *data)
@@ -495,15 +444,16 @@ index 4931b064f..5c2645d56 100644
  	sg_free_table(&rctx->dst_tbl);
  	return ret;
 diff --git a/drivers/soc/qcom/Kconfig b/drivers/soc/qcom/Kconfig
-index 2b524154d..859835a3d 100644
+index 2b524154d9fb..5d3b132dec2a 100644
 --- a/drivers/soc/qcom/Kconfig
 +++ b/drivers/soc/qcom/Kconfig
-@@ -122,6 +122,17 @@ config QCOM_PMIC_GLINK
+@@ -122,6 +122,18 @@ config QCOM_PMIC_GLINK
  	  Say yes here to support USB-C and battery status on modern Qualcomm
  	  platforms.
  
 +config QCOM_CRYPTO_CORE
 +	tristate "Qualcomm Crypto Engine core driver"
++	default m if ARCH_QCOM
 +	depends on PM
 +	select AUXILIARY_BUS
 +	help
@@ -517,7 +467,7 @@ index 2b524154d..859835a3d 100644
  	tristate "Qualcomm Ramp Controller driver"
  	help
 diff --git a/drivers/soc/qcom/Makefile b/drivers/soc/qcom/Makefile
-index 798643be3..33dfef07e 100644
+index 798643be3590..33dfef07e7db 100644
 --- a/drivers/soc/qcom/Makefile
 +++ b/drivers/soc/qcom/Makefile
 @@ -14,6 +14,7 @@ obj-$(CONFIG_QCOM_PMIC_GLINK)	+= pmic_glink.o
@@ -530,10 +480,10 @@ index 798643be3..33dfef07e 100644
  obj-$(CONFIG_QCOM_RAMP_CTRL)	+= ramp_controller.o
 diff --git a/drivers/soc/qcom/qce-core.c b/drivers/soc/qcom/qce-core.c
 new file mode 100644
-index 000000000..1f249a22e
+index 000000000000..d4b97a541d07
 --- /dev/null
 +++ b/drivers/soc/qcom/qce-core.c
-@@ -0,0 +1,92 @@
+@@ -0,0 +1,121 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Copyright (c) 2026 Qualcomm Technologies, Inc. and/or its subsidiaries
@@ -550,21 +500,39 @@ index 000000000..1f249a22e
 +
 +#define QCE_DEFAULT_MEM_BANDWIDTH 393600
 +
-+static const char *const qce_core_aux_devs[] = { "crypto", NULL };
++static const char *const qce_core_aux_devs[] = { "crypto" };
++
++#define QCE_CORE_NUM_SUBDEVS ARRAY_SIZE(qce_core_aux_devs)
++
++struct qce_core_data {
++	struct icc_path *mem_path;
++	struct auxiliary_device *subdevs[QCE_CORE_NUM_SUBDEVS];
++};
++
++static void qce_core_destroy_subdevs(struct qce_core_data *data)
++{
++	for (int i = QCE_CORE_NUM_SUBDEVS - 1; i >= 0; i--) {
++		if (data->subdevs[i])
++			auxiliary_device_destroy(data->subdevs[i]);
++	}
++}
 +
 +static int qce_core_probe(struct platform_device *pdev)
 +{
 +	struct auxiliary_device *auxdev;
 +	struct device *dev = &pdev->dev;
-+	struct icc_path *mem_path;
-+	const char *const *subdev;
++	struct qce_core_data *data;
 +	int ret;
 +
-+	mem_path = devm_of_icc_get(&pdev->dev, "memory");
-+	if (IS_ERR(mem_path))
-+		return PTR_ERR(mem_path);
++	data = devm_kzalloc(dev, sizeof(*data), GFP_KERNEL);
++	if (!data)
++		return -ENOMEM;
 +
-+	dev_set_drvdata(dev, mem_path);
++	data->mem_path = devm_of_icc_get(dev, "memory");
++	if (IS_ERR(data->mem_path))
++		return PTR_ERR(data->mem_path);
++
++	platform_set_drvdata(pdev, data);
 +
 +	ret = devm_pm_runtime_enable(dev);
 +	if (ret)
@@ -575,27 +543,38 @@ index 000000000..1f249a22e
 +	if (ret)
 +		return ret;
 +
-+	for (subdev = qce_core_aux_devs; *subdev; subdev++) {
-+		auxdev = __devm_auxiliary_device_create(dev, "qce", *subdev, NULL, 0);
-+		if (!auxdev)
++	for (int i = 0; i < QCE_CORE_NUM_SUBDEVS; i++) {
++		auxdev = auxiliary_device_create(dev, "qce", qce_core_aux_devs[i], NULL, 0);
++		if (!auxdev) {
++			qce_core_destroy_subdevs(data);
 +			return -ENOMEM;
++		}
++
++		data->subdevs[i] = auxdev;
 +	}
 +
 +	return 0;
 +}
 +
++static void qce_core_remove(struct platform_device *pdev)
++{
++	struct qce_core_data *data = platform_get_drvdata(pdev);
++
++	qce_core_destroy_subdevs(data);
++}
++
 +static int qce_core_runtime_suspend(struct device *dev)
 +{
-+	struct icc_path *mem_path = dev_get_drvdata(dev);
++	struct qce_core_data *data = dev_get_drvdata(dev);
 +
-+	return icc_set_bw(mem_path, 0, 0);
++	return icc_set_bw(data->mem_path, 0, 0);
 +}
 +
 +static int qce_core_runtime_resume(struct device *dev)
 +{
-+	struct icc_path *mem_path = dev_get_drvdata(dev);
++	struct qce_core_data *data = dev_get_drvdata(dev);
 +
-+	return icc_set_bw(mem_path, QCE_DEFAULT_MEM_BANDWIDTH,
++	return icc_set_bw(data->mem_path, QCE_DEFAULT_MEM_BANDWIDTH,
 +			  QCE_DEFAULT_MEM_BANDWIDTH);
 +}
 +
@@ -614,6 +593,7 @@ index 000000000..1f249a22e
 +
 +static struct platform_driver qce_core_driver = {
 +	.probe = qce_core_probe,
++	.remove = qce_core_remove,
 +	.driver = {
 +		.name = KBUILD_MODNAME,
 +		.of_match_table = qce_core_of_match,
@@ -624,5 +604,4 @@ index 000000000..1f249a22e
 +
 +MODULE_LICENSE("GPL");
 +MODULE_DESCRIPTION("Qualcomm crypto engine core driver");
-+MODULE_ALIAS("platform:" KBUILD_MODNAME);
 +MODULE_AUTHOR("Bartosz Golaszewski <bartosz.golaszewski@oss.qualcomm.com>");

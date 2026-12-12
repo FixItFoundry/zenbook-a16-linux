@@ -1,0 +1,33 @@
+From 22e82a570e503fe841881631b82c874fcd5c6fed Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Fri, 11 Dec 2026 19:02:00 -0500
+Subject: [PATCH] LOCAL: drm/msm/dp: propagate link retrain error from
+ prepare_stream_on
+
+msm_dp_ctrl_prepare_stream_on() discards the return value of
+msm_dp_ctrl_link_retrain() and returns 0. When a forced link train or
+retrain fails after channel EQ loss, msm_dp_display_prepare_link()
+treats link preparation as successful, proceeds to enable the stream on
+an untrained link, and never reports the failure through link-status.
+
+Propagate the return value of msm_dp_ctrl_link_retrain() to the caller
+after clearing the training pattern.
+
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/gpu/drm/msm/dp/dp_ctrl.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+index 43b81c79c384..d9e4b7f05318 100644
+--- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
++++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+@@ -2982,7 +2982,7 @@ int msm_dp_ctrl_prepare_stream_on(struct msm_dp_ctrl *msm_dp_ctrl,
+ 	}
+ 
+ 	if (force_link_train || !msm_dp_ctrl_channel_eq_ok(ctrl))
+-		msm_dp_ctrl_link_retrain(ctrl, panel);
++		ret = msm_dp_ctrl_link_retrain(ctrl, panel);
+ 
+ 	/* stop txing train pattern to end link training */
+ 	msm_dp_ctrl_clear_training_pattern(ctrl, panel, DP_PHY_DPRX);

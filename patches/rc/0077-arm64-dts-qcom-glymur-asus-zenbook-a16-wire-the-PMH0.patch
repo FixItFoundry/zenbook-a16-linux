@@ -1,8 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From f9745a207cb9ced887b12883efc56a2fa33fb5b4 Mon Sep 17 00:00:00 2001
 From: Jesse Casco <jesse.casco@gmail.com>
 Date: Sat, 14 Nov 2026 06:42:12 -0500
-Subject: [PATCH] arm64: dts: qcom: glymur-asus-zenbook-a16: wire the PMH0101
- IR emitter
+Subject: [PATCH] arm64: dts: qcom: glymur-asus-zenbook-a16: wire BOB1 supplies
+ and IR flash-leds
 
 On the Zenbook A16 (UX3607OA), the Windows Hello near-infrared emitter
 is driven by PMH0101 MVFLASH channels 1 and 4 ganged in parallel
@@ -22,15 +22,17 @@ registers the ancillary IR illuminator subdev.
  the vreg_bob1_e0 label]
 
 Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+
+[Rebased onto next-20261211: pmh0101_flash/ir_led and vreg_bob1_e0 landed upstream; retain AOP OTP bounds, LDO parent supplies, and camera@24 flash-leds.]
 ---
- .../qcom/glymur-asus-zenbook-a16-ux3607oa.dts | 28 ++++++++++++++++++-
- 1 file changed, 27 insertions(+), 1 deletion(-)
+ .../dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts    | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
 
 diff --git a/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts b/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
-index 4ab0a2afd..6c0bd8b90 100644
+index 1375ddb481cc..14f53c9e351d 100644
 --- a/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
 +++ b/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
-@@ -352,6 +352,17 @@ m2_e_uart_ep: endpoint@0 {
+@@ -435,10 +435,14 @@ m2_e_uart_ep: endpoint@0 {
  };
  
  &rpmh_vregs_b_e0 {
@@ -38,17 +40,16 @@ index 4ab0a2afd..6c0bd8b90 100644
 +	vdd-l8-l9-supply = <&vreg_bob1_e0>;
 +
 +	/* B2B_E0 (bob2) is unpopulated on UX3607OA; never define it. */
-+	vreg_bob1_e0: bob1 {
-+		regulator-name = "vreg_bob1_e0";
+ 	vreg_bob1_e0: bob1 {
+ 		regulator-name = "vreg_bob1_e0";
+-		regulator-min-microvolt = <2200000>;
+-		regulator-max-microvolt = <4224000>;
 +		regulator-min-microvolt = <3384000>;
 +		regulator-max-microvolt = <3512000>;
-+		regulator-initial-mode = <RPMH_REGULATOR_MODE_AUTO>;
-+	};
-+
- 	/* Unused */
- 	vreg_l2b0: ldo2 {
- 		regulator-name = "vreg_l2b0";
-@@ -444,6 +455,7 @@ camera@24 {
+ 		regulator-initial-mode = <RPMH_REGULATOR_MODE_AUTO>;
+ 	};
+ 
+@@ -534,6 +538,7 @@ camera@24 {
  
  		reset-gpios = <&tlmm 109 GPIO_ACTIVE_LOW>;
  
@@ -56,7 +57,7 @@ index 4ab0a2afd..6c0bd8b90 100644
  		leds = <&privacy_led>;
  		led-names = "privacy";
  
-@@ -605,7 +617,8 @@ pm8010: pmic@8 {
+@@ -695,7 +700,8 @@ pm8010: pmic@8 {
  		reset-gpios = <&tlmm 106 GPIO_ACTIVE_LOW>;
  
  
@@ -66,23 +67,3 @@ index 4ab0a2afd..6c0bd8b90 100644
  
  		regulators {
  			/* L1/L2 are unused */
-@@ -879,6 +892,19 @@ &pcie5_port0 {
- 	wake-gpios = <&tlmm 154 GPIO_ACTIVE_LOW>;
- };
- 
-+&pmh0101_flash {
-+	status = "okay";
-+
-+	ir_led: led-0 {
-+		function = LED_FUNCTION_FLASH;
-+		color = <LED_COLOR_ID_IR>;
-+		led-sources = <1>, <4>;
-+		led-max-microamp = <350000>;
-+		flash-max-microamp = <700000>;
-+		flash-max-timeout-us = <1280000>;
-+	};
-+};
-+
- &pmh0101_gpios {
- 	nvme_reg_en: nvme-reg-en-state {
- 		pins = "gpio14";

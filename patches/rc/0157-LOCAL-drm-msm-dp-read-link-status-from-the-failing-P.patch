@@ -1,0 +1,141 @@
+From 28f2a64fee0912a1b8d836fd768c1e5bceac6e89 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Fri, 11 Dec 2026 19:01:00 -0500
+Subject: [PATCH] LOCAL: drm/msm/dp: read link status from the failing PHY
+ during link training
+
+When link training fails on an LTTPR repeater (such as USB-C docks or
+external retimer chains), msm_dp_ctrl_on_link() unconditionally reads
+DP_LANE0_1_STATUS from the sink (DP_PHY_DPRX) via
+drm_dp_dpcd_read_link_status() and ignores the return value. That leaves
+the rate/lane fallback heuristic acting on stale or uninitialized bytes
+instead of the failing LTTPR PHY status.
+
+Return the failing drm_dp_phy from msm_dp_ctrl_link_train() and
+msm_dp_ctrl_setup_main_link(), query that PHY with
+drm_dp_dpcd_read_phy_link_status(), abort the retry loop if the DPCD
+read fails, and only clear the DPRX training pattern when DPRX was the
+failing PHY (LTTPR training patterns are already cleared in the LTTPR
+loop).
+
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+
+[Context adapted for next-20261211 dp_ctrl.c.]
+---
+ drivers/gpu/drm/msm/dp/dp_ctrl.c | 30 ++++++++++++++++++++----------
+ 1 file changed, 20 insertions(+), 10 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+index 4a0f7b7847be..43b81c79c384 100644
+--- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
++++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+@@ -1875,7 +1875,8 @@ static int msm_dp_ctrl_link_train_1_2(struct msm_dp_ctrl_private *ctrl,
+ 
+ static int msm_dp_ctrl_link_train(struct msm_dp_ctrl_private *ctrl,
+ 			struct msm_dp_panel *panel,
+-			int *training_step)
++			int *training_step,
++			enum drm_dp_phy *training_phy)
+ {
+ 	int i;
+ 	int ret = 0;
+@@ -1920,8 +1921,11 @@ static int msm_dp_ctrl_link_train(struct msm_dp_ctrl_private *ctrl,
+ 		ret = msm_dp_ctrl_link_train_1_2(ctrl, panel, training_step, dp_phy);
+ 		msm_dp_ctrl_clear_training_pattern(ctrl, panel, dp_phy);
+ 
+-		if (ret)
++		if (ret) {
++			if (training_phy)
++				*training_phy = dp_phy;
+ 			break;
++		}
+ 	}
+ 
+ 	if (ret) {
+@@ -1932,6 +1936,8 @@ static int msm_dp_ctrl_link_train(struct msm_dp_ctrl_private *ctrl,
+ 
+ 	ret = msm_dp_ctrl_link_train_1_2(ctrl, panel, training_step, DP_PHY_DPRX);
+ 	if (ret) {
++		if (training_phy)
++			*training_phy = DP_PHY_DPRX;
+ 		drm_dbg_dp(ctrl->drm_dev,
+ 			   "link training on sink failed. ret=%d\n", ret);
+ 		goto end;
+@@ -1945,7 +1951,8 @@ static int msm_dp_ctrl_link_train(struct msm_dp_ctrl_private *ctrl,
+ 
+ static int msm_dp_ctrl_setup_main_link(struct msm_dp_ctrl_private *ctrl,
+ 			struct msm_dp_panel *panel,
+-			int *training_step)
++			int *training_step,
++			enum drm_dp_phy *training_phy)
+ {
+ 	int ret = 0;
+ 
+@@ -1960,7 +1967,7 @@ static int msm_dp_ctrl_setup_main_link(struct msm_dp_ctrl_private *ctrl,
+ 	 * a link training pattern, we have to first do soft reset.
+ 	 */
+ 
+-	ret = msm_dp_ctrl_link_train(ctrl, panel, training_step);
++	ret = msm_dp_ctrl_link_train(ctrl, panel, training_step, training_phy);
+ 
+ 	return ret;
+ }
+@@ -2310,7 +2317,7 @@ static int msm_dp_ctrl_link_maintenance(struct msm_dp_ctrl_private *ctrl,
+ 	ctrl->link->phy_params.p_level = 0;
+ 	ctrl->link->phy_params.v_level = 0;
+ 
+-	ret = msm_dp_ctrl_setup_main_link(ctrl, panel, &training_step);
++	ret = msm_dp_ctrl_setup_main_link(ctrl, panel, &training_step, NULL);
+ 	if (ret)
+ 		goto end;
+ 
+@@ -2658,9 +2665,11 @@ int msm_dp_ctrl_on_link(struct msm_dp_ctrl *msm_dp_ctrl,
+ 		return rc;
+ 
+ 	while (--link_train_max_retries) {
++		enum drm_dp_phy training_phy = DP_PHY_DPRX;
++
+ 		prev_params = *params;
+ 		training_step = DP_TRAINING_NONE;
+-		rc = msm_dp_ctrl_setup_main_link(ctrl, panel, &training_step);
++		rc = msm_dp_ctrl_setup_main_link(ctrl, panel, &training_step, &training_phy);
+ 		if (rc == 0) {
+ 			/* training completed successfully */
+ 			break;
+@@ -2678,7 +2687,7 @@ int msm_dp_ctrl_on_link(struct msm_dp_ctrl *msm_dp_ctrl,
+ 			 * Gating the retry on it therefore skipped the entire
+ 			 * rate/lane fallback on those boards.
+ 			 */
+-			if (drm_dp_dpcd_read_link_status(ctrl->aux, link_status) < 0)
++			if (drm_dp_dpcd_read_phy_link_status(ctrl->aux, training_phy, link_status) < 0)
+ 				break;
+ 
+ 			rc = msm_dp_ctrl_link_rate_down_shift(ctrl);
+@@ -2701,7 +2710,7 @@ int msm_dp_ctrl_on_link(struct msm_dp_ctrl *msm_dp_ctrl,
+ 			}
+ 		} else if (training_step == DP_TRAINING_2) {
+ 			/* link train_2 failed; same reasoning as above */
+-			if (drm_dp_dpcd_read_link_status(ctrl->aux, link_status) < 0)
++			if (drm_dp_dpcd_read_phy_link_status(ctrl->aux, training_phy, link_status) < 0)
+ 				break;
+ 
+ 			if (!drm_dp_clock_recovery_ok(link_status,
+@@ -2716,7 +2725,8 @@ int msm_dp_ctrl_on_link(struct msm_dp_ctrl *msm_dp_ctrl,
+ 			}
+ 
+ 			/* stop link training before start re training  */
+-			msm_dp_ctrl_clear_training_pattern(ctrl, panel, DP_PHY_DPRX);
++			if (training_phy == DP_PHY_DPRX)
++				msm_dp_ctrl_clear_training_pattern(ctrl, panel, DP_PHY_DPRX);
+ 		}
+ 
+ 		/*
+@@ -2779,7 +2789,7 @@ static int msm_dp_ctrl_link_retrain(struct msm_dp_ctrl_private *ctrl,
+ {
+ 	int training_step = DP_TRAINING_NONE;
+ 
+-	return msm_dp_ctrl_setup_main_link(ctrl, panel, &training_step);
++	return msm_dp_ctrl_setup_main_link(ctrl, panel, &training_step, NULL);
+ }
+ 
+ static void msm_dp_ctrl_config_msa(struct msm_dp_ctrl_private *ctrl,

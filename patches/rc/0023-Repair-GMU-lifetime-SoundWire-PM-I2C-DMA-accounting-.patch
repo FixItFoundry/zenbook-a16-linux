@@ -1,4 +1,4 @@
-From af53b6f4f5f9625d55b8ba891bb05679d7aae939 Mon Sep 17 00:00:00 2001
+From 229621fc30a27310840e0f19986844234fd56bc1 Mon Sep 17 00:00:00 2001
 From: Codex <codex@local>
 Date: Wed, 7 Oct 2026 17:12:27 -0400
 Subject: [PATCH] Repair GMU lifetime, SoundWire PM, I2C DMA accounting and
@@ -17,14 +17,14 @@ Subject: [PATCH] Repair GMU lifetime, SoundWire PM, I2C DMA accounting and
  failed vote propagation
 [jc: qcom.c: restore the clash interrupt unconditionally; the recovery_pending guard belonged to the retired LOCAL EXPERIMENT SoundWire recovery code]
 ---
- drivers/gpu/drm/msm/adreno/a6xx_gmu.c | 128 +++++++++++++++++++-------
- drivers/gpu/drm/msm/dp/dp_ctrl.c      |  36 +++++---
+ drivers/gpu/drm/msm/adreno/a6xx_gmu.c | 101 ++++++++++++++++++--------
+ drivers/gpu/drm/msm/dp/dp_ctrl.c      |  32 +++++---
  drivers/soc/qcom/rpmh.c               |   2 +-
- drivers/soundwire/qcom.c              |  25 ++++-
- 4 files changed, 141 insertions(+), 50 deletions(-)
+ drivers/soundwire/qcom.c              |  25 ++++++-
+ 4 files changed, 114 insertions(+), 46 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
-index c510c49a3905..c6d7d0b7545d 100644
+index 72d909f88e02..c7a834614d48 100644
 --- a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
 +++ b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
 @@ -1572,6 +1572,7 @@ static int a6xx_gmu_memory_alloc(struct a6xx_gmu *gmu, struct a6xx_gmu_bo *bo,
@@ -120,7 +120,7 @@ index c510c49a3905..c6d7d0b7545d 100644
  		FIELD_MODIFY(GMU_BX_MASK, &votes[i], bx);
  	}
  
-@@ -1927,16 +1945,23 @@ static int a6xx_gmu_rpmh_votes_init(struct a6xx_gmu *gmu)
+@@ -1928,16 +1946,23 @@ static int a6xx_gmu_rpmh_votes_init(struct a6xx_gmu *gmu)
  	ret = a6xx_gmu_rpmh_arc_votes_init(&gpu->pdev->dev, gmu->gx_arc_votes,
  		gmu->gpu_freqs, gmu->nr_gpu_freqs, "gfx.lvl", sec_id);
  
@@ -147,7 +147,7 @@ index c510c49a3905..c6d7d0b7545d 100644
  
  	return ret;
  }
-@@ -2142,6 +2167,8 @@ static int a6xx_gmu_get_irq(struct a6xx_gmu *gmu, struct platform_device *pdev,
+@@ -2143,6 +2168,8 @@ static int a6xx_gmu_get_irq(struct a6xx_gmu *gmu, struct platform_device *pdev,
  	int irq, ret;
  
  	irq = platform_get_irq_byname(pdev, name);
@@ -156,7 +156,7 @@ index c510c49a3905..c6d7d0b7545d 100644
  
  	ret = request_irq(irq, handler, IRQF_TRIGGER_HIGH | IRQF_NO_AUTOEN, name, gmu);
  	if (ret) {
-@@ -2184,6 +2211,7 @@ void a6xx_gmu_remove(struct a6xx_gpu *a6xx_gpu)
+@@ -2179,6 +2206,7 @@ static void a6xx_gmu_destroy(struct a6xx_gpu *a6xx_gpu)
  {
  	struct adreno_gpu *adreno_gpu = &a6xx_gpu->base;
  	struct a6xx_gmu *gmu = &a6xx_gpu->gmu;
@@ -164,7 +164,7 @@ index c510c49a3905..c6d7d0b7545d 100644
  
  	mutex_lock(&gmu->lock);
  	if (!gmu->initialized) {
-@@ -2195,7 +2223,10 @@ void a6xx_gmu_remove(struct a6xx_gpu *a6xx_gpu)
+@@ -2190,7 +2218,10 @@ static void a6xx_gmu_destroy(struct a6xx_gpu *a6xx_gpu)
  
  	mutex_unlock(&gmu->lock);
  
@@ -176,16 +176,7 @@ index c510c49a3905..c6d7d0b7545d 100644
  
  	/*
  	 * Since cxpd is a virt device, the devlink with gmu-dev will be removed
-@@ -2226,6 +2257,8 @@ void a6xx_gmu_remove(struct a6xx_gpu *a6xx_gpu)
- 		free_irq(gmu->hfi_irq, gmu);
- 	}
- 
-+	devres_release_group(gmu->dev, gmu);
-+
- 	/* Drop reference taken in of_find_device_by_node */
- 	put_device(gmu->dev);
- }
-@@ -2269,6 +2302,7 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+@@ -2261,6 +2292,7 @@ static int a6xx_gmu_wrapper_pdev_bind(struct a6xx_gpu *a6xx_gpu, struct device *
  	struct adreno_gpu *adreno_gpu = &a6xx_gpu->base;
  	struct msm_gpu *gpu = &adreno_gpu->base;
  	struct a6xx_gmu *gmu = &a6xx_gpu->gmu;
@@ -193,40 +184,20 @@ index c510c49a3905..c6d7d0b7545d 100644
  	resource_size_t start;
  	struct resource *res;
  	int ret;
-@@ -2280,7 +2314,12 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+@@ -2281,10 +2313,8 @@ static int a6xx_gmu_wrapper_pdev_bind(struct a6xx_gpu *a6xx_gpu, struct device *
  
- 	ret = of_dma_configure(gmu->dev, node, true);
- 	if (ret)
--		return ret;
-+		goto err_put_device;
-+
-+	if (!devres_open_group(gmu->dev, gmu, GFP_KERNEL)) {
-+		ret = -ENOMEM;
-+		goto err_put_device;
-+	}
- 
- 	pm_runtime_enable(gmu->dev);
- 
-@@ -2298,7 +2337,7 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+ 	/* Map the GMU registers */
  	gmu->mmio = a6xx_gmu_get_mmio(pdev, &start);
- 	if (IS_ERR(gmu->mmio)) {
- 		ret = PTR_ERR(gmu->mmio);
+-	if (IS_ERR(gmu->mmio)) {
+-		ret = PTR_ERR(gmu->mmio);
 -		goto err_mmio;
-+		goto err_clk;
- 	}
+-	}
++	if (IS_ERR(gmu->mmio))
++		return PTR_ERR(gmu->mmio);
  
  	res = platform_get_resource_byname(gpu->pdev, IORESOURCE_MEM, "kgsl_3d0_reg_memory");
-@@ -2316,7 +2355,8 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
- 		goto err_mmio;
- 	}
- 
--	if (!device_link_add(gmu->dev, gmu->cxpd, DL_FLAG_PM_RUNTIME)) {
-+	link = device_link_add(gmu->dev, gmu->cxpd, DL_FLAG_PM_RUNTIME);
-+	if (!link) {
- 		ret = -ENODEV;
- 		goto detach_cxpd;
- 	}
-@@ -2329,13 +2369,17 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+ 	if (!res) {
+@@ -2315,7 +2345,7 @@ static int a6xx_gmu_wrapper_pdev_bind(struct a6xx_gpu *a6xx_gpu, struct device *
  	gmu->gxpd = dev_pm_domain_attach_by_name(gmu->dev, "gx");
  	if (IS_ERR(gmu->gxpd)) {
  		ret = PTR_ERR(gmu->gxpd);
@@ -234,8 +205,8 @@ index c510c49a3905..c6d7d0b7545d 100644
 +		goto del_link;
  	}
  
-+	devres_close_group(gmu->dev, gmu);
- 	gmu->initialized = true;
+ 	mutex_init(&gmu->lock);
+@@ -2324,6 +2354,9 @@ static int a6xx_gmu_wrapper_pdev_bind(struct a6xx_gpu *a6xx_gpu, struct device *
  
  	return 0;
  
@@ -245,45 +216,7 @@ index c510c49a3905..c6d7d0b7545d 100644
  detach_cxpd:
  	dev_pm_domain_detach(gmu->cxpd, false);
  
-@@ -2343,6 +2387,9 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
- 	iounmap(gmu->mmio);
- 
- err_clk:
-+	pm_runtime_disable(gmu->dev);
-+	devres_release_group(gmu->dev, gmu);
-+err_put_device:
- 	/* Drop reference taken in of_find_device_by_node */
- 	put_device(gmu->dev);
- 
-@@ -2368,7 +2415,12 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
- 
- 	ret = of_dma_configure(gmu->dev, node, true);
- 	if (ret)
--		return ret;
-+		goto err_put_device;
-+
-+	if (!devres_open_group(gmu->dev, gmu, GFP_KERNEL)) {
-+		ret = -ENOMEM;
-+		goto err_put_device;
-+	}
- 
- 	/* Set GMU idle level */
- 	gmu->idle_level = (adreno_gpu->info->quirks & ADRENO_QUIRK_IFPC) ?
-@@ -2379,11 +2431,11 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
- 	/* Get the list of clocks */
- 	ret = a6xx_gmu_clocks_probe(gmu);
- 	if (ret)
--		goto err_put_device;
-+		goto err_resources;
- 
- 	ret = a6xx_gmu_memory_probe(adreno_gpu->base.dev, gmu);
- 	if (ret)
--		goto err_put_device;
-+		goto err_resources;
- 
- 
- 	/* A660 now requires handling "prealloc requests" in GMU firmware
-@@ -2474,7 +2526,7 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+@@ -2451,7 +2484,7 @@ static int a6xx_gmu_pdev_bind(struct a6xx_gpu *a6xx_gpu, struct device *dev)
  	    adreno_is_a7xx(adreno_gpu)) {
  		gmu->rscc = devm_platform_ioremap_resource_byname(pdev, "rscc");
  		if (IS_ERR(gmu->rscc)) {
@@ -292,7 +225,7 @@ index c510c49a3905..c6d7d0b7545d 100644
  			goto err_mmio;
  		}
  	} else if (adreno_is_a8xx(adreno_gpu)) {
-@@ -2490,17 +2542,21 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+@@ -2467,17 +2500,21 @@ static int a6xx_gmu_pdev_bind(struct a6xx_gpu *a6xx_gpu, struct device *dev)
  
  	/* Get the HFI and GMU interrupts */
  	gmu->hfi_irq = a6xx_gmu_get_irq(gmu, pdev, "hfi", a6xx_hfi_irq);
@@ -318,8 +251,8 @@ index c510c49a3905..c6d7d0b7545d 100644
 +		goto err_gmu_irq;
  	}
  
- 	cx_link = device_link_add(gmu->dev, gmu->cxpd, DL_FLAG_PM_RUNTIME);
-@@ -2542,7 +2598,9 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+ 	cx_link = device_link_add(gmu->dev, gmu->cxpd,
+@@ -2520,7 +2557,9 @@ static int a6xx_gmu_pdev_bind(struct a6xx_gpu *a6xx_gpu, struct device *dev)
  	gmu->gxpd = dev_pm_domain_attach_by_name(gmu->dev, "gx");
  
  	/* Get the power levels for the GMU and GPU */
@@ -330,15 +263,7 @@ index c510c49a3905..c6d7d0b7545d 100644
  
  	ret = a6xx_gmu_acd_probe(gmu);
  	if (ret)
-@@ -2554,6 +2612,7 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
- 	/* Initialize RPMh */
- 	a6xx_gmu_rpmh_init(gmu);
- 
-+	devres_close_group(gmu->dev, gmu);
- 	gmu->initialized = true;
- 
- 	return 0;
-@@ -2578,13 +2637,18 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+@@ -2557,10 +2596,12 @@ static int a6xx_gmu_pdev_bind(struct a6xx_gpu *a6xx_gpu, struct device *dev)
  detach_cxpd:
  	dev_pm_domain_detach(gmu->cxpd, false);
  
@@ -353,17 +278,11 @@ index c510c49a3905..c6d7d0b7545d 100644
  
  err_memory:
  	a6xx_gmu_memory_free(gmu);
-+err_resources:
-+	pm_runtime_disable(gmu->dev);
-+	devres_release_group(gmu->dev, gmu);
- err_put_device:
- 	/* Drop reference taken in of_find_device_by_node */
- 	put_device(gmu->dev);
 diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
-index 3dbcf8474b6d..9bab622e4842 100644
+index 160832be72b2..1b59c2f2c76f 100644
 --- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
 +++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
-@@ -229,8 +229,8 @@ static int msm_dp_aux_link_configure(struct drm_dp_aux *aux,
+@@ -240,8 +240,8 @@ static int msm_dp_aux_link_configure(struct drm_dp_aux *aux,
  		lane_count |= DP_LANE_COUNT_ENHANCED_FRAME_EN;
  
  	err = drm_dp_dpcd_writeb(aux, DP_LANE_COUNT_SET, lane_count);
@@ -373,19 +292,8 @@ index 3dbcf8474b6d..9bab622e4842 100644
 +		return err < 0 ? err : -EIO;
  
  	if (link->use_rate_set) {
- 		/*
-@@ -243,8 +243,8 @@ static int msm_dp_aux_link_configure(struct drm_dp_aux *aux,
- 		 * leaves DP_LINK_BW_5_4 there).
- 		 */
- 		err = drm_dp_dpcd_writeb(aux, DP_LINK_BW_SET, 0);
--		if (err < 0)
--			return err;
-+		if (err != 1)
-+			return err < 0 ? err : -EIO;
- 
  		DRM_DEBUG_DP("using LINK_RATE_SET: 0x%02x", link->rate_set);
- 		err = drm_dp_dpcd_writeb(aux, DP_LINK_RATE_SET, link->rate_set);
-@@ -254,7 +254,7 @@ static int msm_dp_aux_link_configure(struct drm_dp_aux *aux,
+@@ -252,7 +252,7 @@ static int msm_dp_aux_link_configure(struct drm_dp_aux *aux,
  		err = drm_dp_dpcd_writeb(aux, DP_LINK_BW_SET, bw_code);
  	}
  
@@ -393,8 +301,8 @@ index 3dbcf8474b6d..9bab622e4842 100644
 +	return err == 1 ? 0 : (err < 0 ? err : -EIO);
  }
  
- /*
-@@ -1457,7 +1457,7 @@ static int msm_dp_ctrl_update_phy_vx_px(struct msm_dp_ctrl_private *ctrl,
+ int msm_dp_ctrl_mst_send_act(struct msm_dp_ctrl *msm_dp_ctrl,
+@@ -1598,7 +1598,7 @@ static int msm_dp_ctrl_update_phy_vx_px(struct msm_dp_ctrl_private *ctrl,
  	return ret;
  }
  
@@ -403,7 +311,7 @@ index 3dbcf8474b6d..9bab622e4842 100644
  		u8 pattern, enum drm_dp_phy dp_phy)
  {
  	u8 buf;
-@@ -1477,7 +1477,7 @@ static bool msm_dp_ctrl_train_pattern_set(struct msm_dp_ctrl_private *ctrl,
+@@ -1618,7 +1618,7 @@ static bool msm_dp_ctrl_train_pattern_set(struct msm_dp_ctrl_private *ctrl,
  		reg = DP_TRAINING_PATTERN_SET_PHY_REPEATER(dp_phy);
  
  	ret = drm_dp_dpcd_writeb(ctrl->aux, reg, buf);
@@ -412,7 +320,7 @@ index 3dbcf8474b6d..9bab622e4842 100644
  }
  
  static int msm_dp_ctrl_set_pattern_state_bit(struct msm_dp_ctrl_private *ctrl,
-@@ -1523,8 +1523,10 @@ static int msm_dp_ctrl_link_train_1(struct msm_dp_ctrl_private *ctrl,
+@@ -1664,8 +1664,10 @@ static int msm_dp_ctrl_link_train_1(struct msm_dp_ctrl_private *ctrl,
  	ret = msm_dp_ctrl_set_pattern_state_bit(ctrl, 1);
  	if (ret)
  		return ret;
@@ -424,7 +332,7 @@ index 3dbcf8474b6d..9bab622e4842 100644
  
  	msm_dp_link_reset_phy_params_vx_px(ctrl->link);
  	ret = msm_dp_ctrl_update_phy_vx_px(ctrl, dp_phy);
-@@ -1662,7 +1664,9 @@ static int msm_dp_ctrl_link_train_2(struct msm_dp_ctrl_private *ctrl,
+@@ -1809,7 +1811,9 @@ static int msm_dp_ctrl_link_train_2(struct msm_dp_ctrl_private *ctrl,
  	if (ret)
  		return ret;
  
@@ -435,7 +343,7 @@ index 3dbcf8474b6d..9bab622e4842 100644
  
  	for (tries = 0; tries <= maximum_retries; tries++) {
  		fsleep(delay_us);
-@@ -1729,18 +1733,24 @@ static int msm_dp_ctrl_link_train(struct msm_dp_ctrl_private *ctrl,
+@@ -1878,18 +1882,24 @@ static int msm_dp_ctrl_link_train(struct msm_dp_ctrl_private *ctrl,
  	link_info.use_rate_set = ctrl->link->link_params.use_rate_set;
  	link_info.capabilities = DP_LINK_CAP_ENHANCED_FRAMING;
  

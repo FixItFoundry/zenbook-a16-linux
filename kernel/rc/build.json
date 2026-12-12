@@ -1,14 +1,14 @@
 {
-  "base": "e5aad2bdbbee783611d32599f89cea3f12f9593d",
-  "base_tag": "next-20261127",
-  "mainline_rc_tag": "v7.4-rc4",
+  "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
+  "base_tag": "next-20261211",
+  "mainline_rc_tag": "v7.4-rc6",
   "mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "source_tree": "c1ebe3e8887da8362b09c8ca21c783e52db0206f",
-  "release": "7.4.0-rc4-next-20261127-zenbook-a16+",
-  "patch_count": 140,
+  "source_tree": "4f07d506c40dc7a1114034d668489d34cb278de9",
+  "release": "7.4.0-rc6-next-20261211-zenbook-a16+",
+  "patch_count": 126,
   "prior_release": "7.4.0-rc1-next-20261103-zenbook-a16+",
   "prior_source_tree": "ae9780ba94c73237250a58ecc44fca2485813f8a",
-  "promotion_date": "2026-12-09",
+  "promotion_date": "2026-12-11",
   "camera_enabled": true,
   "validation_scope": "Carries the 181-patch stable series (pkg16: SoundWire recovery experiment dropped, GMU sync_state v2, glymur-phy-v3 v7, edp-fallback v2, Iris UBSAN v2, SoundWire clock-stop wait v3, qmp-combo runtime-resume deadlock fix, hid-asus s2idle backlight, MHI oem_pk_hash guard) forward to next-20261127: 43 patches dropped as merged. Source replay and hardware-free checks must pass before building; the package needs an attended boot, an MLO Wi-Fi association check and an s2idle cycle before promotion."
 }

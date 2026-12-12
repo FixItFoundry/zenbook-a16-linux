@@ -1,4 +1,4 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 2708a1b22cf6f5d3c360fa907fbae2644ac396b4 Mon Sep 17 00:00:00 2001
 From: Filippo Falezza <effeffe99@gmail.com>
 Date: Tue, 27 Oct 2026 01:21:42 +0000
 Subject: [PATCH] BACKPORT: usb: dwc3: qcom: Restore UTMI PIPE clock on resume
@@ -34,10 +34,10 @@ Signed-off-by: Tapas Rana <tapas.rana@oss.qualcomm.com>
  1 file changed, 28 insertions(+), 17 deletions(-)
 
 diff --git a/drivers/usb/dwc3/dwc3-qcom.c b/drivers/usb/dwc3/dwc3-qcom.c
-index eb4b22f7b..6fa8772b3 100644
+index 850e377aaab6..3f492b531041 100644
 --- a/drivers/usb/dwc3/dwc3-qcom.c
 +++ b/drivers/usb/dwc3/dwc3-qcom.c
-@@ -81,6 +81,7 @@ struct dwc3_qcom {
+@@ -83,6 +83,7 @@ struct dwc3_qcom {
  	enum usb_dr_mode	mode;
  	bool			is_suspended;
  	bool			pm_suspended;
@@ -45,7 +45,7 @@ index eb4b22f7b..6fa8772b3 100644
  	struct icc_path		*icc_path_ddr;
  	struct icc_path		*icc_path_apps;
  
-@@ -356,6 +357,23 @@ static void dwc3_qcom_enable_interrupts(struct dwc3_qcom *qcom)
+@@ -357,6 +358,23 @@ static void dwc3_qcom_enable_interrupts(struct dwc3_qcom *qcom)
  		dwc3_qcom_enable_port_interrupts(qcom, i);
  }
  
@@ -66,10 +66,10 @@ index eb4b22f7b..6fa8772b3 100644
 +			  PIPE_UTMI_CLK_DIS);
 +}
 +
- static int dwc3_qcom_suspend(struct dwc3_qcom *qcom, bool wakeup)
- {
- 	u32 val;
-@@ -417,6 +435,15 @@ static int dwc3_qcom_resume(struct dwc3_qcom *qcom, bool wakeup)
+ /*
+  * For runtime PM, always enable wakeup.
+  * For system PM, check device wakeup capability.
+@@ -437,6 +455,15 @@ static int dwc3_qcom_resume(struct dwc3_qcom *qcom, pm_message_t msg)
  	if (ret)
  		dev_warn(qcom->dev, "failed to enable interconnect: %d\n", ret);
  
@@ -85,7 +85,7 @@ index eb4b22f7b..6fa8772b3 100644
  	/* Clear existing events from PHY related to L2 in/out */
  	for (i = 0; i < qcom->num_ports; i++) {
  		dwc3_qcom_setbits(qcom->qscratch_base,
-@@ -448,23 +475,6 @@ static irqreturn_t qcom_dwc3_resume_irq(int irq, void *data)
+@@ -468,23 +495,6 @@ static irqreturn_t qcom_dwc3_resume_irq(int irq, void *data)
  	return IRQ_HANDLED;
  }
  
@@ -109,7 +109,7 @@ index eb4b22f7b..6fa8772b3 100644
  static int dwc3_qcom_request_irq(struct dwc3_qcom *qcom, int irq,
  				 const char *name)
  {
-@@ -710,6 +720,7 @@ static int dwc3_qcom_probe(struct platform_device *pdev)
+@@ -761,6 +771,7 @@ static int dwc3_qcom_probe(struct platform_device *pdev)
  	 */
  	ignore_pipe_clk = device_property_read_bool(dev,
  				"qcom,select-utmi-as-pipe-clk");

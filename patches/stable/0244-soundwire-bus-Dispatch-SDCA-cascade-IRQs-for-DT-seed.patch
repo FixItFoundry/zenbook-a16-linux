@@ -1,0 +1,43 @@
+From 612b2e402fe6d868bfc5d168421a417e5bd9ee4d Mon Sep 17 00:00:00 2001
+From: Bill Burton <bburton@mail.com>
+Date: Fri, 11 Dec 2026 19:00:00 -0500
+Subject: [PATCH] soundwire: bus: Dispatch SDCA cascade IRQs for DT-seeded SDCA
+ slaves
+
+`sdw_handle_slave_alerts()` gated reading `SDW_DP0_INT` /
+`SDW_DP0_SDCA_CASCADE` on `slave->id.class_id != 0`. Qualcomm WCD9378
+("Tambora") enumerates on SoundWire with `class_id == 0` and seeds its
+SDCA SimpleJack function statically via `slave->sdca_data.num_functions`,
+so SDCA jack-detection interrupts were never dispatched.
+
+Also check `slave->sdca_data.num_functions` alongside `slave->id.class_id`
+so DT-seeded SDCA peripherals receive `SDW_DP0_SDCA_CASCADE` alerts.
+
+Signed-off-by: Bill Burton <bburton@mail.com>
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/soundwire/bus.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/soundwire/bus.c b/drivers/soundwire/bus.c
+index 17f38c891b80..510859c38984 100644
+--- a/drivers/soundwire/bus.c
++++ b/drivers/soundwire/bus.c
+@@ -1692,7 +1692,7 @@ static int sdw_handle_slave_alerts(struct sdw_slave *slave)
+ 		goto io_err;
+ 	}
+ 
+-	if (slave->id.class_id) {
++	if (slave->id.class_id || slave->sdca_data.num_functions) {
+ 		ret = sdw_read_no_pm(slave, SDW_DP0_INT);
+ 		if (ret < 0) {
+ 			dev_err(&slave->dev,
+@@ -1832,7 +1832,7 @@ static int sdw_handle_slave_alerts(struct sdw_slave *slave)
+ 			goto io_err;
+ 		}
+ 
+-		if (slave->id.class_id) {
++		if (slave->id.class_id || slave->sdca_data.num_functions) {
+ 			ret = sdw_read_no_pm(slave, SDW_DP0_INT);
+ 			if (ret < 0) {
+ 				dev_err(&slave->dev,

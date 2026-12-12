@@ -1,4 +1,4 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 897067e7e7848a4f71bd224b36ef52e79d1bc4a3 Mon Sep 17 00:00:00 2001
 From: Joonhoe Kim <26rote@gmail.com>
 Date: Tue, 17 Nov 2026 15:45:51 +0530
 Subject: [PATCH] BACKPORT: usb: dwc3: qcom: Use the UTMI clock as PIPE clock
@@ -51,7 +51,7 @@ Signed-off-by: Tapas Rana <tapas.rana@oss.qualcomm.com>
  2 files changed, 138 insertions(+), 18 deletions(-)
 
 diff --git a/drivers/usb/dwc3/Kconfig b/drivers/usb/dwc3/Kconfig
-index 18169727a..282f366de 100644
+index 18169727a413..282f366de9af 100644
 --- a/drivers/usb/dwc3/Kconfig
 +++ b/drivers/usb/dwc3/Kconfig
 @@ -132,6 +132,7 @@ config USB_DWC3_QCOM
@@ -63,7 +63,7 @@ index 18169727a..282f366de 100644
  	help
  	  Some Qualcomm SoCs use DesignWare Core IP for USB2/3
 diff --git a/drivers/usb/dwc3/dwc3-qcom.c b/drivers/usb/dwc3/dwc3-qcom.c
-index 6fa8772b3..0fb184836 100644
+index 3f492b531041..99bcb844823b 100644
 --- a/drivers/usb/dwc3/dwc3-qcom.c
 +++ b/drivers/usb/dwc3/dwc3-qcom.c
 @@ -19,6 +19,9 @@
@@ -76,7 +76,7 @@ index 6fa8772b3..0fb184836 100644
  #include "core.h"
  #include "glue.h"
  
-@@ -82,6 +85,13 @@ struct dwc3_qcom {
+@@ -84,6 +87,13 @@ struct dwc3_qcom {
  	bool			is_suspended;
  	bool			pm_suspended;
  	bool			utmi_as_pipe_clk;
@@ -90,7 +90,7 @@ index 6fa8772b3..0fb184836 100644
  	struct icc_path		*icc_path_ddr;
  	struct icc_path		*icc_path_apps;
  
-@@ -357,16 +367,19 @@ static void dwc3_qcom_enable_interrupts(struct dwc3_qcom *qcom)
+@@ -358,16 +368,19 @@ static void dwc3_qcom_enable_interrupts(struct dwc3_qcom *qcom)
  		dwc3_qcom_enable_port_interrupts(qcom, i);
  }
  
@@ -114,7 +114,7 @@ index 6fa8772b3..0fb184836 100644
  
  	usleep_range(100, 1000);
  
-@@ -374,6 +387,38 @@ static void dwc3_qcom_select_utmi_clk(struct dwc3_qcom *qcom)
+@@ -375,6 +388,38 @@ static void dwc3_qcom_select_utmi_clk(struct dwc3_qcom *qcom)
  			  PIPE_UTMI_CLK_DIS);
  }
  
@@ -150,10 +150,10 @@ index 6fa8772b3..0fb184836 100644
 +	dwc3_qcom_update_pipe_clk(qcom);
 +}
 +
- static int dwc3_qcom_suspend(struct dwc3_qcom *qcom, bool wakeup)
- {
- 	u32 val;
-@@ -442,7 +487,10 @@ static int dwc3_qcom_resume(struct dwc3_qcom *qcom, bool wakeup)
+ /*
+  * For runtime PM, always enable wakeup.
+  * For system PM, check device wakeup capability.
+@@ -462,7 +507,10 @@ static int dwc3_qcom_resume(struct dwc3_qcom *qcom, pm_message_t msg)
  	 * clock ("failed to enable ep0out").
  	 */
  	if (qcom->utmi_as_pipe_clk)
@@ -165,7 +165,7 @@ index 6fa8772b3..0fb184836 100644
  
  	/* Clear existing events from PHY related to L2 in/out */
  	for (i = 0; i < qcom->num_ports; i++) {
-@@ -475,6 +523,52 @@ static irqreturn_t qcom_dwc3_resume_irq(int irq, void *data)
+@@ -495,6 +543,52 @@ static irqreturn_t qcom_dwc3_resume_irq(int irq, void *data)
  	return IRQ_HANDLED;
  }
  
@@ -218,7 +218,7 @@ index 6fa8772b3..0fb184836 100644
  static int dwc3_qcom_request_irq(struct dwc3_qcom *qcom, int irq,
  				 const char *name)
  {
-@@ -654,7 +748,6 @@ static int dwc3_qcom_probe(struct platform_device *pdev)
+@@ -705,7 +799,6 @@ static int dwc3_qcom_probe(struct platform_device *pdev)
  	struct resource		res;
  	struct resource		*r;
  	int			ret;
@@ -226,7 +226,7 @@ index 6fa8772b3..0fb184836 100644
  	bool			wakeup_source;
  	struct phy		*phy;
  
-@@ -718,11 +811,10 @@ static int dwc3_qcom_probe(struct platform_device *pdev)
+@@ -769,11 +862,10 @@ static int dwc3_qcom_probe(struct platform_device *pdev)
  	 * Disable pipe_clk requirement if specified. Used when dwc3
  	 * operates without SSPHY and only HS/FS/LS modes are supported.
  	 */
@@ -242,7 +242,7 @@ index 6fa8772b3..0fb184836 100644
  
  	phy = devm_of_phy_get_by_index(dev, dev->of_node, 0);
  	if (IS_ERR(phy)) {
-@@ -750,6 +842,10 @@ static int dwc3_qcom_probe(struct platform_device *pdev)
+@@ -801,6 +893,10 @@ static int dwc3_qcom_probe(struct platform_device *pdev)
  			qcom->current_role = USB_ROLE_DEVICE;
  	}
  
@@ -253,7 +253,7 @@ index 6fa8772b3..0fb184836 100644
  	qcom->dwc.glue_ops = &dwc3_qcom_glue_ops;
  
  	qcom->dwc.dev = dev;
-@@ -768,6 +864,10 @@ static int dwc3_qcom_probe(struct platform_device *pdev)
+@@ -819,6 +915,10 @@ static int dwc3_qcom_probe(struct platform_device *pdev)
  	if (ret)
  		goto remove_core;
  
@@ -264,7 +264,7 @@ index 6fa8772b3..0fb184836 100644
  	wakeup_source = of_property_read_bool(dev->of_node, "wakeup-source");
  	device_init_wakeup(&pdev->dev, wakeup_source);
  
-@@ -775,6 +875,8 @@ static int dwc3_qcom_probe(struct platform_device *pdev)
+@@ -826,6 +926,8 @@ static int dwc3_qcom_probe(struct platform_device *pdev)
  
  	return 0;
  
@@ -273,7 +273,7 @@ index 6fa8772b3..0fb184836 100644
  remove_core:
  	dwc3_core_remove(&qcom->dwc);
  clk_disable:
-@@ -791,6 +893,10 @@ static void dwc3_qcom_remove(struct platform_device *pdev)
+@@ -842,6 +944,10 @@ static void dwc3_qcom_remove(struct platform_device *pdev)
  	if (pm_runtime_resume_and_get(qcom->dev) < 0)
  		return;
  
@@ -284,8 +284,8 @@ index 6fa8772b3..0fb184836 100644
  	dwc3_core_remove(&qcom->dwc);
  	clk_bulk_disable_unprepare(qcom->num_clocks, qcom->clks);
  	dwc3_qcom_interconnect_exit(qcom);
-@@ -805,17 +911,23 @@ static int dwc3_qcom_pm_suspend(struct device *dev)
- 	bool wakeup = device_may_wakeup(dev);
+@@ -855,17 +961,23 @@ static int dwc3_qcom_pm_suspend(struct device *dev)
+ 	struct dwc3_qcom *qcom = to_dwc3_qcom(dwc);
  	int ret;
  
 +	dwc3_qcom_defer_mux(qcom);
@@ -295,7 +295,7 @@ index 6fa8772b3..0fb184836 100644
 -		return ret;
 +		goto undefer;
  
- 	ret = dwc3_qcom_suspend(qcom, wakeup);
+ 	ret = dwc3_qcom_suspend(qcom, PMSG_SUSPEND);
  	if (ret)
 -		return ret;
 +		goto undefer;
@@ -310,7 +310,7 @@ index 6fa8772b3..0fb184836 100644
  }
  
  static int dwc3_qcom_pm_resume(struct device *dev)
-@@ -832,10 +944,10 @@ static int dwc3_qcom_pm_resume(struct device *dev)
+@@ -881,10 +993,10 @@ static int dwc3_qcom_pm_resume(struct device *dev)
  	qcom->pm_suspended = false;
  
  	ret = dwc3_pm_resume(&qcom->dwc);
@@ -324,7 +324,7 @@ index 6fa8772b3..0fb184836 100644
  }
  
  static void dwc3_qcom_complete(struct device *dev)
-@@ -858,9 +970,13 @@ static int dwc3_qcom_runtime_suspend(struct device *dev)
+@@ -907,9 +1019,13 @@ static int dwc3_qcom_runtime_suspend(struct device *dev)
  	struct dwc3_qcom *qcom = to_dwc3_qcom(dwc);
  	int ret;
  
@@ -337,9 +337,9 @@ index 6fa8772b3..0fb184836 100644
  		return ret;
 +	}
  
- 	return dwc3_qcom_suspend(qcom, true);
+ 	return dwc3_qcom_suspend(qcom, PMSG_AUTO_SUSPEND);
  }
-@@ -875,7 +991,10 @@ static int dwc3_qcom_runtime_resume(struct device *dev)
+@@ -924,7 +1040,10 @@ static int dwc3_qcom_runtime_resume(struct device *dev)
  	if (ret)
  		return ret;
  

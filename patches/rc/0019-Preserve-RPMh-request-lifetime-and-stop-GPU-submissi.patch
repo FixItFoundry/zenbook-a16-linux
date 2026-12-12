@@ -1,27 +1,28 @@
-
+From d541d81c24507fd00172397b19acbf77e98df7f0 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Fri, 11 Dec 2026 19:30:00 -0500
+Subject: [PATCH] None
 
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Codex <codex@localhost>
 Date: Tue, 6 Oct 2026 15:45:08 -0400
 Subject: [PATCH] Preserve RPMh request lifetime and stop GPU submission after
  failed power votes
-
 ---
  drivers/gpu/drm/msm/adreno/a6xx_gmu.c |  12 ++-
  drivers/gpu/drm/msm/msm_gpu.c         |  14 +++-
  drivers/gpu/drm/msm/msm_gpu.h         |   2 +-
  drivers/gpu/drm/msm/msm_ringbuffer.c  |   7 +-
- drivers/interconnect/qcom/icc-rpmh.c  |   4 +-
  drivers/soc/qcom/rpmh-internal.h      |   8 ++
  drivers/soc/qcom/rpmh-rsc.c           |  17 ++--
  drivers/soc/qcom/rpmh.c               | 109 +++++++++++++++++---------
- 8 files changed, 118 insertions(+), 55 deletions(-)
+ 7 files changed, 117 insertions(+), 52 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
-index a1561ca41..cc0983a3a 100644
+index 48f61b62b58a..a4f7a0ab87b6 100644
 --- a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
 +++ b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
-@@ -1203,17 +1203,19 @@ static void a6xx_gmu_set_initial_freq(struct msm_gpu *gpu, struct a6xx_gmu *gmu)
+@@ -1200,17 +1200,19 @@ static void a6xx_gmu_set_initial_freq(struct msm_gpu *gpu, struct a6xx_gmu *gmu)
  	dev_pm_opp_put(gpu_opp);
  }
  
@@ -44,7 +45,7 @@ index a1561ca41..cc0983a3a 100644
  }
  
  static int a6xx_gmu_secure_init(struct a6xx_gpu *a6xx_gpu)
-@@ -1362,7 +1364,9 @@ int a6xx_gmu_resume(struct a6xx_gpu *a6xx_gpu)
+@@ -1361,7 +1363,9 @@ int a6xx_gmu_resume(struct a6xx_gpu *a6xx_gpu)
  	a8xx_gpu_get_slice_info(gpu);
  
  	/* Set the bus quota to a reasonable value for boot */
@@ -56,10 +57,10 @@ index a1561ca41..cc0983a3a 100644
  	/* Enable the GMU interrupt */
  	gmu_write(gmu, REG_A6XX_GMU_AO_HOST_INTERRUPT_CLR, ~0);
 diff --git a/drivers/gpu/drm/msm/msm_gpu.c b/drivers/gpu/drm/msm/msm_gpu.c
-index 831911904..7483c4594 100644
+index 1fa22d3d185a..18a452bc840e 100644
 --- a/drivers/gpu/drm/msm/msm_gpu.c
 +++ b/drivers/gpu/drm/msm/msm_gpu.c
-@@ -790,16 +790,23 @@ void msm_gpu_retire(struct msm_gpu *gpu)
+@@ -835,16 +835,23 @@ void msm_gpu_retire(struct msm_gpu *gpu)
  }
  
  /* add bo's to gpu's ring, and kick gpu: */
@@ -86,19 +87,19 @@ index 831911904..7483c4594 100644
  
  	submit->seqno = submit->hw_fence->seqno;
  
-@@ -827,6 +834,7 @@ void msm_gpu_submit(struct msm_gpu *gpu, struct msm_gem_submit *submit)
+@@ -872,6 +879,7 @@ void msm_gpu_submit(struct msm_gpu *gpu, struct msm_gem_submit *submit)
  
  	pm_runtime_put(&gpu->pdev->dev);
- 	hangcheck_timer_reset(gpu);
+ 	hangcheck_ring_timer_reset(gpu, submit->ring);
 +	return 0;
  }
  
  /*
 diff --git a/drivers/gpu/drm/msm/msm_gpu.h b/drivers/gpu/drm/msm/msm_gpu.h
-index bc5b31eb1..8ac26b6ca 100644
+index bbf8a42076c6..8b263980f2da 100644
 --- a/drivers/gpu/drm/msm/msm_gpu.h
 +++ b/drivers/gpu/drm/msm/msm_gpu.h
-@@ -739,7 +739,7 @@ void msm_devfreq_idle(struct msm_gpu *gpu);
+@@ -770,7 +770,7 @@ void msm_devfreq_idle(struct msm_gpu *gpu);
  int msm_gpu_hw_init(struct msm_gpu *gpu);
  
  void msm_gpu_retire(struct msm_gpu *gpu);
@@ -108,7 +109,7 @@ index bc5b31eb1..8ac26b6ca 100644
  int msm_gpu_init(struct drm_device *drm, struct platform_device *pdev,
  		struct msm_gpu *gpu, const struct msm_gpu_funcs *funcs,
 diff --git a/drivers/gpu/drm/msm/msm_ringbuffer.c b/drivers/gpu/drm/msm/msm_ringbuffer.c
-index 38e1e6866..835126530 100644
+index 38e1e6866301..835126530a24 100644
 --- a/drivers/gpu/drm/msm/msm_ringbuffer.c
 +++ b/drivers/gpu/drm/msm/msm_ringbuffer.c
 @@ -18,7 +18,7 @@ static struct dma_fence *msm_job_run(struct drm_sched_job *job)
@@ -137,23 +138,8 @@ index 38e1e6866..835126530 100644
  	return dma_fence_get(submit->hw_fence);
  }
  
-diff --git a/drivers/interconnect/qcom/icc-rpmh.c b/drivers/interconnect/qcom/icc-rpmh.c
-index 73977f4f8..88ee1fce5 100644
---- a/drivers/interconnect/qcom/icc-rpmh.c
-+++ b/drivers/interconnect/qcom/icc-rpmh.c
-@@ -130,9 +130,7 @@ int qcom_icc_set(struct icc_node *src, struct icc_node *dst)
- 
- 	qp = to_qcom_provider(node->provider);
- 
--	qcom_icc_bcm_voter_commit(qp->voter);
--
--	return 0;
-+	return qcom_icc_bcm_voter_commit(qp->voter);
- }
- EXPORT_SYMBOL_GPL(qcom_icc_set);
- 
 diff --git a/drivers/soc/qcom/rpmh-internal.h b/drivers/soc/qcom/rpmh-internal.h
-index 39441a25a..550779188 100644
+index 39441a25af9b..5507791883b0 100644
 --- a/drivers/soc/qcom/rpmh-internal.h
 +++ b/drivers/soc/qcom/rpmh-internal.h
 @@ -8,6 +8,8 @@
@@ -186,7 +172,7 @@ index 39441a25a..550779188 100644
  
  /**
 diff --git a/drivers/soc/qcom/rpmh-rsc.c b/drivers/soc/qcom/rpmh-rsc.c
-index 02b74c510..913e5a0e3 100644
+index 02b74c510c3f..913e5a0e3635 100644
 --- a/drivers/soc/qcom/rpmh-rsc.c
 +++ b/drivers/soc/qcom/rpmh-rsc.c
 @@ -643,7 +643,7 @@ static int claim_tcs_for_req(struct rsc_drv *drv, struct tcs_group *tcs,
@@ -234,7 +220,7 @@ index 02b74c510..913e5a0e3 100644
  	tcs->req[tcs_id - tcs->offset] = msg;
  	set_bit(tcs_id, drv->tcs_in_use);
 diff --git a/drivers/soc/qcom/rpmh.c b/drivers/soc/qcom/rpmh.c
-index 360242a31..a26579ac0 100644
+index 360242a315e3..a26579ac05a8 100644
 --- a/drivers/soc/qcom/rpmh.c
 +++ b/drivers/soc/qcom/rpmh.c
 @@ -59,12 +59,14 @@ struct cache_req {

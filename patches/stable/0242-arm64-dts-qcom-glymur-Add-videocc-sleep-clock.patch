@@ -1,0 +1,38 @@
+From b1862f34dcc7a3ec4cf3c8791e08d2f4c1adf9fd Mon Sep 17 00:00:00 2001
+From: Shawn Guo <shengchao.guo@oss.qualcomm.com>
+Date: Sat, 17 Oct 2026 12:58:15 +0800
+Subject: [PATCH] arm64: dts: qcom: glymur: Add videocc sleep clock
+
+The video clock controller binding describes three clock inputs for
+Glymur: the board XO, the active-only board XO and the 32 kHz sleep
+clock. The videocc node passes only the first two.
+
+Pass the board sleep clock as the third input. No functional change,
+the video sleep clock keeps the rate left by the bootloader and has no
+rate consumer.
+
+Reviewed-by: Abel Vesa <abel.vesa@oss.qualcomm.com>
+Reviewed-by: Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>
+Signed-off-by: Shawn Guo <shengchao.guo@oss.qualcomm.com>
+Reviewed-by: Bartosz Golaszewski <bartosz.golaszewski@oss.qualcomm.com>
+Link: https://patch.msgid.link/20261017045817.1506961-3-shengchao.guo@oss.qualcomm.com
+Signed-off-by: Bjorn Andersson <andersson@kernel.org>
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ arch/arm64/boot/dts/qcom/glymur.dtsi | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/glymur.dtsi b/arch/arm64/boot/dts/qcom/glymur.dtsi
+index c8ba6d72f63a..62fd8a978440 100644
+--- a/arch/arm64/boot/dts/qcom/glymur.dtsi
++++ b/arch/arm64/boot/dts/qcom/glymur.dtsi
+@@ -5958,7 +5958,8 @@ videocc: clock-controller@aaf0000 {
+ 			compatible = "qcom,glymur-videocc";
+ 			reg = <0x0 0x0aaf0000 0x0 0x10000>;
+ 			clocks = <&rpmhcc RPMH_CXO_CLK>,
+-				 <&rpmhcc RPMH_CXO_CLK_A>;
++				 <&rpmhcc RPMH_CXO_CLK_A>,
++				 <&sleep_clk>;
+ 
+ 			power-domains = <&rpmhpd RPMHPD_MMCX>,
+ 					<&rpmhpd RPMHPD_MXC>;

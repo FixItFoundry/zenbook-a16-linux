@@ -1,4 +1,7 @@
-
+From 195f17b4d06fdc4c8ab942f327e1163a90958a1a Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Fri, 11 Dec 2026 19:30:00 -0500
+Subject: [PATCH] None
 
 [Ported to next-20261127: geni: explicit msg_xfer_cnt ported onto
  upstream unmap(..., peripheral) signature; GMU/DP hunks unchanged]
@@ -8,7 +11,6 @@ From: Codex <codex@local>
 Date: Wed, 7 Oct 2026 17:15:12 -0400
 Subject: [PATCH] Keep pending I2C mappings owned until completion or
  termination
-
 ---
  drivers/gpu/drm/msm/adreno/a6xx_gmu.c |  4 ++--
  drivers/gpu/drm/msm/dp/dp_ctrl.c      |  2 +-
@@ -16,10 +18,10 @@ Subject: [PATCH] Keep pending I2C mappings owned until completion or
  3 files changed, 10 insertions(+), 9 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
-index c6d7d0b75..def152f86 100644
+index c7a834614d48..0db74f9585d8 100644
 --- a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
 +++ b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
-@@ -1949,13 +1949,13 @@ static int a6xx_gmu_rpmh_votes_init(struct a6xx_gmu *gmu)
+@@ -1950,13 +1950,13 @@ static int a6xx_gmu_rpmh_votes_init(struct a6xx_gmu *gmu)
  		return ret;
  
  	ret = a6xx_gmu_rpmh_dep_votes_init(&gpu->pdev->dev, gmu->dep_arc_votes,
@@ -36,10 +38,10 @@ index c6d7d0b75..def152f86 100644
  		return ret;
  
 diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
-index fb668833f..530a493a7 100644
+index 4e2d208a1f6d..de2f26978374 100644
 --- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
 +++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
-@@ -1458,7 +1458,7 @@ static int msm_dp_ctrl_update_phy_vx_px(struct msm_dp_ctrl_private *ctrl,
+@@ -1599,7 +1599,7 @@ static int msm_dp_ctrl_update_phy_vx_px(struct msm_dp_ctrl_private *ctrl,
  }
  
  static int msm_dp_ctrl_train_pattern_set(struct msm_dp_ctrl_private *ctrl,
@@ -49,10 +51,10 @@ index fb668833f..530a493a7 100644
  	u8 buf;
  	int reg;
 diff --git a/drivers/i2c/busses/i2c-qcom-geni.c b/drivers/i2c/busses/i2c-qcom-geni.c
-index ef48ab3e8..153177c7e 100644
+index 6779719bbefa..4c04ebcf5fb6 100644
 --- a/drivers/i2c/busses/i2c-qcom-geni.c
 +++ b/drivers/i2c/busses/i2c-qcom-geni.c
-@@ -647,15 +647,14 @@ static void geni_i2c_gpi_unmap(struct geni_i2c_dev *gi2c, struct i2c_msg *msg,
+@@ -649,15 +649,14 @@ static void geni_i2c_gpi_unmap(struct geni_i2c_dev *gi2c, struct i2c_msg *msg,
   * @gi2c: I2C dev handle
   * @msgs: Array of I2C  messages
   * @peripheral: Pointer to gpi_i2c_config
@@ -71,17 +73,17 @@ index ef48ab3e8..153177c7e 100644
  	/* Unmap the processed DMA buffers based on the received interrupt count */
  	for (; tx_multi_xfer->unmap_msg_cnt < msg_xfer_cnt; tx_multi_xfer->unmap_msg_cnt++) {
  		wr_idx = tx_multi_xfer->unmap_msg_cnt;
-@@ -976,7 +975,8 @@ static int geni_i2c_gpi_xfer(struct geni_i2c_dev *gi2c, struct i2c_msg msgs[], i
- 		if (!gi2c->is_tx_multi_desc_xfer)
- 			geni_i2c_gpi_unmap(gi2c, &msgs[i], tx_buf, tx_addr, rx_buf, rx_addr);
- 		else if (tx_multi_xfer->unmap_msg_cnt != tx_multi_xfer->irq_cnt)
+@@ -979,7 +978,8 @@ static int geni_i2c_gpi_xfer(struct geni_i2c_dev *gi2c, struct i2c_msg msgs[], i
+ 			tx_buf = NULL;
+ 			rx_buf = NULL;
+ 		} else if (tx_multi_xfer->unmap_msg_cnt != tx_multi_xfer->irq_cnt) {
 -			geni_i2c_gpi_multi_desc_unmap(gi2c, msgs, &peripheral);
 +			geni_i2c_gpi_multi_desc_unmap(gi2c, msgs, &peripheral,
 +						      READ_ONCE(tx_multi_xfer->irq_cnt));
+ 		}
  	}
  
- 	return num;
-@@ -986,7 +986,8 @@ static int geni_i2c_gpi_xfer(struct geni_i2c_dev *gi2c, struct i2c_msg msgs[], i
+@@ -990,7 +990,8 @@ static int geni_i2c_gpi_xfer(struct geni_i2c_dev *gi2c, struct i2c_msg msgs[], i
  	dmaengine_terminate_sync(gi2c->rx_c);
  	dmaengine_terminate_sync(gi2c->tx_c);
  	if (gi2c->is_tx_multi_desc_xfer)

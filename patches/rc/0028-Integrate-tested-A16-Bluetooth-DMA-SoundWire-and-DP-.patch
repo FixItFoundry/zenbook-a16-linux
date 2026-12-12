@@ -1,4 +1,7 @@
-
+From 72b3d9f9ff3a616ac050af3ad5ab50153ccd8bb9 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Fri, 11 Dec 2026 19:30:00 -0500
+Subject: [PATCH] None
 
 [Ported to next-20261127: dp_ctrl: phy_powered_on added next to upstream
  MST stream_clks_on[] array]
@@ -8,17 +11,16 @@ From: Codex <codex@local.invalid>
 Date: Tue, 13 Oct 2026 20:37:57 -0400
 Subject: [PATCH] Integrate tested A16 Bluetooth, DMA, SoundWire and DP
  candidate fixes
-
 ---
  drivers/bluetooth/btqca.c                 | 35 ++++++++++++--
  drivers/dma/qcom/gpi.c                    |  1 +
  drivers/gpu/drm/msm/dp/dp_ctrl.c          | 58 ++++++++++++++++++-----
- drivers/gpu/drm/msm/dp/dp_display.c       | 19 ++++++--
+ drivers/gpu/drm/msm/dp/dp_display.c       |  9 +++-
  drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 11 ++++-
- 5 files changed, 104 insertions(+), 20 deletions(-)
+ 5 files changed, 96 insertions(+), 18 deletions(-)
 
 diff --git a/drivers/bluetooth/btqca.c b/drivers/bluetooth/btqca.c
-index 2b186de8f..54a820394 100644
+index 2b186de8f64d..54a820394f76 100644
 --- a/drivers/bluetooth/btqca.c
 +++ b/drivers/bluetooth/btqca.c
 @@ -713,6 +713,16 @@ static int qca_check_bdaddr(struct hci_dev *hdev, const struct qca_fw_config *co
@@ -85,7 +87,7 @@ index 2b186de8f..54a820394 100644
  		default:
  			snprintf(config.fwname, sizeof(config.fwname),
 diff --git a/drivers/dma/qcom/gpi.c b/drivers/dma/qcom/gpi.c
-index f2a2f653c..02f641eed 100644
+index f2a2f653cc0b..02f641eedd6b 100644
 --- a/drivers/dma/qcom/gpi.c
 +++ b/drivers/dma/qcom/gpi.c
 @@ -2023,6 +2023,7 @@ static void gpi_free_chan_resources(struct dma_chan *chan)
@@ -97,18 +99,18 @@ index f2a2f653c..02f641eed 100644
  	write_lock_irq(&gpii->pm_lock);
  	gchan->pm_state = DISABLE_STATE;
 diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
-index 530a493a7..e9686fa70 100644
+index de2f26978374..989d6f009b7e 100644
 --- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
 +++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
-@@ -142,6 +142,7 @@ struct msm_dp_ctrl_private {
- 	bool core_clks_on;
+@@ -153,6 +153,7 @@ struct msm_dp_ctrl_private {
  	bool link_clks_on;
  	bool stream_clks_on[DP_STREAM_MAX];
+ 	bool mst_mode;
 +	bool phy_powered_on;
  };
  
  static inline u32 msm_dp_read_ahb(const struct msm_dp_ctrl_private *ctrl, u32 offset)
-@@ -1886,6 +1887,9 @@ static void msm_dp_ctrl_link_clk_disable(struct msm_dp_ctrl *msm_dp_ctrl)
+@@ -2037,6 +2038,9 @@ static void msm_dp_ctrl_link_clk_disable(struct msm_dp_ctrl *msm_dp_ctrl)
  
  	ctrl = container_of(msm_dp_ctrl, struct msm_dp_ctrl_private, msm_dp_ctrl);
  
@@ -118,7 +120,7 @@ index 530a493a7..e9686fa70 100644
  	clk_bulk_disable_unprepare(ctrl->num_link_clks, ctrl->link_clks);
  
  	ctrl->link_clks_on = false;
-@@ -1897,6 +1901,20 @@ static void msm_dp_ctrl_link_clk_disable(struct msm_dp_ctrl *msm_dp_ctrl)
+@@ -2048,6 +2052,20 @@ static void msm_dp_ctrl_link_clk_disable(struct msm_dp_ctrl *msm_dp_ctrl)
  		   str_on_off(ctrl->core_clks_on));
  }
  
@@ -139,7 +141,7 @@ index 530a493a7..e9686fa70 100644
  static int msm_dp_ctrl_enable_mainlink_clocks(struct msm_dp_ctrl_private *ctrl,
  					      struct msm_dp_panel *panel)
  {
-@@ -1908,13 +1926,23 @@ static int msm_dp_ctrl_enable_mainlink_clocks(struct msm_dp_ctrl_private *ctrl,
+@@ -2059,13 +2077,23 @@ static int msm_dp_ctrl_enable_mainlink_clocks(struct msm_dp_ctrl_private *ctrl,
  	ctrl->phy_opts.dp.link_rate = ctrl->link->link_params.rate / 100;
  	ctrl->phy_opts.dp.ssc = drm_dp_max_downspread(dpcd);
  
@@ -166,7 +168,7 @@ index 530a493a7..e9686fa70 100644
  
  	drm_dbg_dp(ctrl->drm_dev, "link rate=%d\n", ctrl->link->link_params.rate);
  
-@@ -2055,12 +2083,13 @@ void msm_dp_ctrl_phy_exit(struct msm_dp_ctrl *msm_dp_ctrl)
+@@ -2206,12 +2234,13 @@ void msm_dp_ctrl_phy_exit(struct msm_dp_ctrl *msm_dp_ctrl)
  static int msm_dp_ctrl_reinitialize_mainlink(struct msm_dp_ctrl_private *ctrl,
  					     struct msm_dp_panel *panel)
  {
@@ -182,7 +184,7 @@ index 530a493a7..e9686fa70 100644
  
  	/*
  	 * Disable and re-enable the mainlink clock since the
-@@ -2069,7 +2098,9 @@ static int msm_dp_ctrl_reinitialize_mainlink(struct msm_dp_ctrl_private *ctrl,
+@@ -2220,7 +2249,9 @@ static int msm_dp_ctrl_reinitialize_mainlink(struct msm_dp_ctrl_private *ctrl,
  	 */
  	msm_dp_ctrl_link_clk_disable(&ctrl->msm_dp_ctrl);
  
@@ -193,7 +195,7 @@ index 530a493a7..e9686fa70 100644
  	/* hw recommended delay before re-enabling clocks */
  	msleep(20);
  
-@@ -2086,6 +2117,7 @@ static int msm_dp_ctrl_deinitialize_mainlink(struct msm_dp_ctrl_private *ctrl,
+@@ -2237,6 +2268,7 @@ static int msm_dp_ctrl_deinitialize_mainlink(struct msm_dp_ctrl_private *ctrl,
  					     struct msm_dp_panel *panel)
  {
  	struct phy *phy;
@@ -201,7 +203,7 @@ index 530a493a7..e9686fa70 100644
  
  	phy = ctrl->phy;
  
-@@ -2095,7 +2127,9 @@ static int msm_dp_ctrl_deinitialize_mainlink(struct msm_dp_ctrl_private *ctrl,
+@@ -2246,7 +2278,9 @@ static int msm_dp_ctrl_deinitialize_mainlink(struct msm_dp_ctrl_private *ctrl,
  
  	msm_dp_ctrl_link_clk_disable(&ctrl->msm_dp_ctrl);
  
@@ -212,7 +214,7 @@ index 530a493a7..e9686fa70 100644
  
  	/* aux channel down, reinit phy */
  	phy_exit(phy);
-@@ -2515,7 +2549,8 @@ int msm_dp_ctrl_on_link(struct msm_dp_ctrl *msm_dp_ctrl,
+@@ -2672,7 +2706,8 @@ int msm_dp_ctrl_on_link(struct msm_dp_ctrl *msm_dp_ctrl,
  		rc = msm_dp_ctrl_reinitialize_mainlink(ctrl, panel);
  		if (rc) {
  			DRM_ERROR("Failed to reinitialize mainlink. rc=%d\n", rc);
@@ -222,7 +224,7 @@ index 530a493a7..e9686fa70 100644
  		}
  	}
  
-@@ -2728,10 +2763,9 @@ void msm_dp_ctrl_off_link(struct msm_dp_ctrl *msm_dp_ctrl,
+@@ -2995,10 +3030,9 @@ void msm_dp_ctrl_off_link(struct msm_dp_ctrl *msm_dp_ctrl,
  			  struct msm_dp_panel *panel)
  {
  	struct msm_dp_ctrl_private *ctrl;
@@ -233,8 +235,8 @@ index 530a493a7..e9686fa70 100644
 -	phy = ctrl->phy;
  
  	msm_dp_ctrl_mainlink_disable(ctrl);
- 
-@@ -2739,7 +2773,9 @@ void msm_dp_ctrl_off_link(struct msm_dp_ctrl *msm_dp_ctrl,
+ 	msm_dp_ctrl_mst_config(ctrl, false);
+@@ -3009,7 +3043,9 @@ void msm_dp_ctrl_off_link(struct msm_dp_ctrl *msm_dp_ctrl,
  
  	msm_dp_ctrl_link_clk_disable(&ctrl->msm_dp_ctrl);
  
@@ -244,55 +246,50 @@ index 530a493a7..e9686fa70 100644
 +		DRM_ERROR("Failed to power off DP PHY. ret=%d\n", ret);
  }
  
- irqreturn_t msm_dp_ctrl_isr(struct msm_dp_ctrl *msm_dp_ctrl,
+ void msm_dp_ctrl_mst_timeslot_setup(struct msm_dp_ctrl *msm_dp_ctrl,
 diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
-index c0c150e2c..af9ccdb4d 100644
+index 3493cffb989a..82e3572ae6fe 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.c
 +++ b/drivers/gpu/drm/msm/dp/dp_display.c
-@@ -634,6 +634,8 @@ static int msm_dp_display_prepare_link(struct msm_dp_display_private *dp)
- 	struct msm_dp *msm_dp_display = &dp->msm_dp_display;
+@@ -650,6 +650,8 @@ int msm_dp_display_prepare_link(struct msm_dp *msm_dp_display)
+ 	struct msm_dp_display_private *dp;
  	int rc = 0;
  	bool force_link_train = false;
 +	bool phy_deinit = false;
 +	bool link_prepared = false;
  
- 	drm_dbg_dp(dp->drm_dev, "sink_count=%d\n", dp->link->sink_count);
+ 	dp = container_of(msm_dp_display, struct msm_dp_display_private, msm_dp_display);
  
-@@ -650,7 +652,7 @@ static int msm_dp_display_prepare_link(struct msm_dp_display_private *dp)
- 		return -ENOTCONN;
+@@ -669,7 +671,7 @@ int msm_dp_display_prepare_link(struct msm_dp *msm_dp_display)
+ 	}
  
- 	if (!msm_dp_display->power_on) {
+ 	if (!msm_dp_display->active_stream_mask) {
 -		msm_dp_display_host_phy_init(dp);
 +		phy_deinit = msm_dp_display_host_phy_init(dp);
  		force_link_train = true;
+ 
+ 		rc = msm_dp_ctrl_on_link(dp->ctrl, dp->panel);
+@@ -678,6 +680,7 @@ int msm_dp_display_prepare_link(struct msm_dp *msm_dp_display)
+ 			// TODO: schedule drm_connector_set_link_status_property()
+ 			goto err_pm_put;
+ 		}
++		link_prepared = true;
  	}
  
-@@ -658,10 +660,21 @@ static int msm_dp_display_prepare_link(struct msm_dp_display_private *dp)
- 	if (rc) {
- 		DRM_ERROR("Failed link training (rc=%d)\n", rc);
- 		// TODO: schedule drm_connector_set_link_status_property()
--		return rc;
-+		goto error;
- 	}
+ 	rc = msm_dp_ctrl_prepare_stream_on(dp->ctrl, dp->panel, force_link_train);
+@@ -689,6 +692,10 @@ int msm_dp_display_prepare_link(struct msm_dp *msm_dp_display)
+ 	return 0;
  
--	return msm_dp_ctrl_prepare_stream_on(dp->ctrl, dp->panel, force_link_train);
-+	link_prepared = !msm_dp_display->power_on;
-+	rc = msm_dp_ctrl_prepare_stream_on(dp->ctrl, dp->panel, force_link_train);
-+	if (!rc)
-+		return 0;
-+
-+error:
+ err_pm_put:
 +	if (link_prepared)
 +		msm_dp_ctrl_off_link(dp->ctrl, dp->panel);
 +	if (phy_deinit)
 +		msm_dp_display_host_phy_exit(dp);
-+
-+	return rc;
- }
+ 	pm_runtime_put_sync(&msm_dp_display->pdev->dev);
  
- static int msm_dp_display_enable(struct msm_dp_display_private *dp,
+ 	return rc;
 diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-index e4272dcd7..51d1a2335 100644
+index e4272dcd77f6..51d1a23350c0 100644
 --- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 +++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 @@ -4293,6 +4293,7 @@ static int qmp_combo_dp_power_on(struct phy *phy)
