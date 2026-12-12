@@ -1,0 +1,848 @@
+From 7857bd7eaf2d0ea600678dd6900a3e8218aed234 Mon Sep 17 00:00:00 2001
+From: Srinivas Kandagatla <srinivas.kandagatla@oss.qualcomm.com>
+Date: Mon, 23 Nov 2026 17:14:11 +0000
+Subject: [PATCH] soundwire: qcom: add Glymur multi-master and port parameter
+ fixes
+
+Backport Qualcomm Glymur SoundWire multi-master controller support and
+related port-parameter fixes from Srinivas Kandagatla's glymur series
+onto v7.3.8:
+- Multi-master primary/dependent support (swr2 + swr1), MM_SYNC
+  programming, broadcast fan-out, and SSP period programming so the
+  dependent 6a80000.soundwire (swr1) controller probes and pairs with
+  the primary 7630000.soundwire (swr2) controller instead of failing
+  with -EINVAL.
+- Validate master port numbers and always set master port_params.num in
+  qcom_swrm_compute_params(), and skip SWRM_DPn_BLOCK_CTRL_1 writes in
+  qcom_swrm_port_params() when bps is unset (PDM ports), preventing
+  WARN_ON_ONCE(!port_num) in qcom_swrm_port_target().
+- Skip programming offset2 when qcom,ports-offset2 is SWR_INVALID_PARAM.
+
+Link: https://lore.kernel.org/all/20261123171411.444381-1-srinivas.kandagatla@oss.qualcomm.com/
+Link: https://github.com/Srinivas-Kandagatla/linux/tree/glymur
+Signed-off-by: Srinivas Kandagatla <srinivas.kandagatla@oss.qualcomm.com>
+
+[Backported to v7.3.8: kept kcalloc/devm_kcalloc/devm_kzalloc,
+ qcom,keep-runtime-active, and disable_irq() on swrm_runtime_resume err_clk.]
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/soundwire/qcom.c | 466 ++++++++++++++++++++++++++++++++++-----
+ 1 file changed, 410 insertions(+), 56 deletions(-)
+
+diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
+index 4edb77500210..43090775212a 100644
+--- a/drivers/soundwire/qcom.c
++++ b/drivers/soundwire/qcom.c
+@@ -10,6 +10,7 @@
+ #include <linux/debugfs.h>
+ #include <linux/of.h>
+ #include <linux/of_irq.h>
++#include <linux/of_platform.h>
+ #include <linux/pm_runtime.h>
+ #include <linux/regmap.h>
+ #include <linux/reset.h>
+@@ -25,7 +26,9 @@
+ #define SWRM_COMP_SW_RESET					0x008
+ #define SWRM_COMP_STATUS					0x014
+ #define SWRM_LINK_MANAGER_EE					0x018
+-#define SWRM_EE_CPU						1
++#define SWRM_EE_CPU0						0
++#define SWRM_EE_CPU1						1
++#define SWRM_EE_CPU						SWRM_EE_CPU1
+ #define SWRM_FRM_GEN_ENABLED					BIT(0)
+ #define SWRM_VERSION_1_3_0					0x01030000
+ #define SWRM_VERSION_1_5_1					0x01050001
+@@ -46,6 +49,18 @@
+ #define SWRM_V3_COMP_PARAMS_RD_FIFO_DEPTH			GENMASK(23, 18)
+ 
+ #define SWRM_COMP_MASTER_ID					0x104
++
++#define SWRM_V3_MM_SYNC_CONFIG					0x108
++#define SWRM_V3_MM_SYNC_CONNECTED_MASTER_MASK			GENMASK(15, 0)
++#define SWRM_V3_MM_SYNC_IS_DEPENDENT_MASTER			BIT(16)
++#define SWRM_V3_MM_SYNC_MASK_CONTROL_BITS			BIT(17)
++
++#define SWRM_V3_COMP_FEATURE_CFG				0x10
++#define  SWRM_V3_COMP_FEATURE_CFG_BASE				0x00E
++#define  SWRM_V3_COMP_FEATURE_CFG_FORCE_MODE_EN			BIT(9)
++#define  SWRM_V3_COMP_FEATURE_CFG_CLK_PIN_AVAIL			BIT(10)
++#define  SWRM_V3_COMP_FEATURE_CFG_CLK_STOP_EXEC_ON_CMD_IGNORE	BIT(12)
++
+ #define SWRM_V1_3_INTERRUPT_STATUS				0x200
+ #define SWRM_V2_0_INTERRUPT_STATUS				0x5000
+ #define SWRM_INTERRUPT_STATUS_RMSK				GENMASK(16, 0)
+@@ -112,6 +127,7 @@
+ #define SWRM_DPn_PORT_HCTRL_BANK(offset,  n, m)	(offset + 0x100 * (n - 1) + 0x40 * m)
+ #define SWRM_DPn_BLOCK_CTRL3_BANK(offset, n, m)	(offset + 0x100 * (n - 1) + 0x40 * m)
+ #define SWRM_DPn_SAMPLECTRL2_BANK(offset, n, m)	(offset + 0x100 * (n - 1) + 0x40 * m)
++#define SWRM_DPn_SLOT_STRIDE			0x100
+ 
+ #define SWR_V1_3_MSTR_MAX_REG_ADDR				0x1740
+ #define SWR_V2_0_MSTR_MAX_REG_ADDR				0x50ac
+@@ -119,6 +135,7 @@
+ #define SWRM_V2_0_CLK_CTRL					0x5060
+ #define SWRM_V2_0_CLK_CTRL_CLK_START				BIT(0)
+ #define SWRM_V2_0_LINK_STATUS					0x5064
++#define SWRM_V2_REG_EE_STRIDE					0x1000
+ 
+ #define SWRM_DP_PORT_CTRL_EN_CHAN_SHFT				0x18
+ #define SWRM_DP_PORT_CTRL_OFFSET2_SHFT				0x10
+@@ -185,6 +202,12 @@ enum {
+ 	SWRM_OFFSET_DP_SAMPLECTRL2_BANK,
+ };
+ 
++enum qcom_swrm_mm_role {
++	QCOM_SWRM_MM_NONE,
++	QCOM_SWRM_MM_PRIMARY,
++	QCOM_SWRM_MM_DEPENDENT,
++};
++
+ struct qcom_swrm_ctrl {
+ 	struct sdw_bus bus;
+ 	struct device *dev;
+@@ -193,6 +216,12 @@ struct qcom_swrm_ctrl {
+ 	const unsigned int *reg_layout;
+ 	void __iomem *mmio;
+ 	struct reset_control *audio_cgcr;
++	u8 num_lanes;
++	struct qcom_swrm_ctrl *peer_ctrl;
++	u8 peer_first_lane;
++	u8 num_peer_lanes;
++	enum qcom_swrm_mm_role mm_role;
++	u32 peer_dpn_offset;
+ #ifdef CONFIG_DEBUG_FS
+ 	struct dentry *debugfs;
+ #endif
+@@ -202,6 +231,7 @@ struct qcom_swrm_ctrl {
+ 	struct mutex port_lock;
+ 	struct clk *hclk;
+ 	int irq;
++	u32 ee;
+ 	unsigned int version;
+ 	int wake_irq;
+ 	int num_din_ports;
+@@ -225,6 +255,7 @@ struct qcom_swrm_ctrl {
+ 	/* Per-Slave SCP_ADDRPAGE1/2 shadow; -1 = unknown. */
+ 	s16 page1_cache[SDW_MAX_DEVICES + 1];
+ 	s16 page2_cache[SDW_MAX_DEVICES + 1];
++	unsigned int reg_layout_local[SWRM_OFFSET_DP_SAMPLECTRL2_BANK + 1];
+ };
+ 
+ struct qcom_swrm_data {
+@@ -233,6 +264,7 @@ struct qcom_swrm_data {
+ 	bool sw_clk_gate_required;
+ 	u32 max_reg;
+ 	const unsigned int *reg_layout;
++	u32 ee;
+ };
+ 
+ static const unsigned int swrm_v1_3_reg_layout[] = {
+@@ -259,6 +291,7 @@ static const struct qcom_swrm_data swrm_v1_3_data = {
+ 	.default_cols = 16,
+ 	.max_reg = SWR_V1_3_MSTR_MAX_REG_ADDR,
+ 	.reg_layout = swrm_v1_3_reg_layout,
++	.ee = SWRM_EE_CPU,
+ };
+ 
+ static const struct qcom_swrm_data swrm_v1_5_data = {
+@@ -266,6 +299,7 @@ static const struct qcom_swrm_data swrm_v1_5_data = {
+ 	.default_cols = 16,
+ 	.max_reg = SWR_V1_3_MSTR_MAX_REG_ADDR,
+ 	.reg_layout = swrm_v1_3_reg_layout,
++	.ee = SWRM_EE_CPU,
+ };
+ 
+ static const struct qcom_swrm_data swrm_v1_6_data = {
+@@ -274,6 +308,7 @@ static const struct qcom_swrm_data swrm_v1_6_data = {
+ 	.sw_clk_gate_required = true,
+ 	.max_reg = SWR_V1_3_MSTR_MAX_REG_ADDR,
+ 	.reg_layout = swrm_v1_3_reg_layout,
++	.ee = SWRM_EE_CPU,
+ };
+ 
+ static const unsigned int swrm_v2_0_reg_layout[] = {
+@@ -301,6 +336,7 @@ static const struct qcom_swrm_data swrm_v2_0_data = {
+ 	.sw_clk_gate_required = true,
+ 	.max_reg = SWR_V2_0_MSTR_MAX_REG_ADDR,
+ 	.reg_layout = swrm_v2_0_reg_layout,
++	.ee = SWRM_EE_CPU,
+ };
+ 
+ static const unsigned int swrm_v3_0_reg_layout[] = {
+@@ -328,9 +364,51 @@ static const struct qcom_swrm_data swrm_v3_0_data = {
+ 	.sw_clk_gate_required = true,
+ 	.max_reg = SWR_V2_0_MSTR_MAX_REG_ADDR,
+ 	.reg_layout = swrm_v3_0_reg_layout,
++	.ee = SWRM_EE_CPU,
++};
++
++static const struct qcom_swrm_data swrm_shikra_data = {
++	.default_rows = 50,
++	.default_cols = 16,
++	.sw_clk_gate_required = true,
++	.max_reg = SWR_V2_0_MSTR_MAX_REG_ADDR,
++	.reg_layout = swrm_v3_0_reg_layout,
++	.ee = SWRM_EE_CPU0,
+ };
+ #define to_qcom_sdw(b)	container_of(b, struct qcom_swrm_ctrl, bus)
+ 
++static void qcom_swrm_set_ee_register_layout(struct qcom_swrm_ctrl *ctrl,
++					     const struct qcom_swrm_data *data)
++{
++	int ee_offset;
++
++	memcpy(ctrl->reg_layout_local, data->reg_layout,
++	       sizeof(ctrl->reg_layout_local));
++	ctrl->reg_layout = ctrl->reg_layout_local;
++
++	if (ctrl->version < SWRM_VERSION_2_0_0)
++		return;
++
++	/*
++	 * The register layout constants are defined for EE1 (the default for
++	 * most Qualcomm SoCs). For SoCs where the SoundWire master is assigned
++	 * to EE0, the interrupt, FIFO and status register windows are shifted
++	 * by one EE stride (0x1000) relative to the EE1 base addresses.
++	 */
++	ee_offset = ((int)ctrl->ee - SWRM_EE_CPU) * SWRM_V2_REG_EE_STRIDE;
++	if (!ee_offset)
++		return;
++
++	ctrl->reg_layout_local[SWRM_REG_FRAME_GEN_ENABLED] += ee_offset;
++	ctrl->reg_layout_local[SWRM_REG_INTERRUPT_STATUS] += ee_offset;
++	ctrl->reg_layout_local[SWRM_REG_INTERRUPT_CLEAR] += ee_offset;
++	ctrl->reg_layout_local[SWRM_REG_INTERRUPT_CPU_EN] += ee_offset;
++	ctrl->reg_layout_local[SWRM_REG_CMD_FIFO_WR_CMD] += ee_offset;
++	ctrl->reg_layout_local[SWRM_REG_CMD_FIFO_RD_CMD] += ee_offset;
++	ctrl->reg_layout_local[SWRM_REG_CMD_FIFO_STATUS] += ee_offset;
++	ctrl->reg_layout_local[SWRM_REG_CMD_FIFO_RD_FIFO_ADDR] += ee_offset;
++}
++
+ static int qcom_swrm_ahb_reg_read(struct qcom_swrm_ctrl *ctrl, int reg,
+ 				  u32 *val)
+ {
+@@ -911,6 +989,43 @@ static int swrm_wait_for_frame_gen_enabled(struct qcom_swrm_ctrl *ctrl)
+ 	return -ETIMEDOUT;
+ }
+ 
++static void qcom_swrm_program_mm_sync(struct qcom_swrm_ctrl *ctrl)
++{
++	struct qcom_swrm_ctrl *peer = ctrl->peer_ctrl;
++	u32 conn_mask;
++
++	if (!peer)
++		return;
++
++	if (peer->bus.controller_id < 1) {
++		dev_warn_once(ctrl->dev,
++			      "multi-master peer has no qcom,controller-id; MM_SYNC skipped\n");
++		return;
++	}
++
++	conn_mask = BIT(peer->bus.controller_id - 1) &
++		    SWRM_V3_MM_SYNC_CONNECTED_MASTER_MASK;
++
++	if (ctrl->mm_role == QCOM_SWRM_MM_PRIMARY) {
++		ctrl->reg_write(ctrl, SWRM_V3_MM_SYNC_CONFIG, conn_mask);
++		ctrl->reg_write(ctrl, SWRM_V3_COMP_FEATURE_CFG,
++				SWRM_V3_COMP_FEATURE_CFG_BASE |
++				SWRM_V3_COMP_FEATURE_CFG_FORCE_MODE_EN |
++				SWRM_V3_COMP_FEATURE_CFG_CLK_PIN_AVAIL |
++				SWRM_V3_COMP_FEATURE_CFG_CLK_STOP_EXEC_ON_CMD_IGNORE);
++		return;
++	}
++
++	ctrl->reg_write(ctrl, SWRM_V3_MM_SYNC_CONFIG,
++			SWRM_V3_MM_SYNC_IS_DEPENDENT_MASTER |
++			SWRM_V3_MM_SYNC_MASK_CONTROL_BITS | conn_mask);
++
++	ctrl->reg_write(ctrl, SWRM_V3_COMP_FEATURE_CFG,
++			SWRM_V3_COMP_FEATURE_CFG_BASE |
++			SWRM_V3_COMP_FEATURE_CFG_FORCE_MODE_EN |
++			SWRM_V3_COMP_FEATURE_CFG_CLK_STOP_EXEC_ON_CMD_IGNORE);
++}
++
+ static int qcom_swrm_init(struct qcom_swrm_ctrl *ctrl)
+ {
+ 	u32 val;
+@@ -933,7 +1048,9 @@ static int qcom_swrm_init(struct qcom_swrm_ctrl *ctrl)
+ 	if (ret)
+ 		return ret;
+ 
+-	ctrl->intr_mask = SWRM_INTERRUPT_STATUS_RMSK;
++	/* dependent has no sdw_bus; keep IRQ dispatch masked */
++	if (ctrl->mm_role != QCOM_SWRM_MM_DEPENDENT)
++		ctrl->intr_mask = SWRM_INTERRUPT_STATUS_RMSK;
+ 	/* Mask soundwire interrupts */
+ 	if (ctrl->version < SWRM_VERSION_2_0_0) {
+ 		ret = ctrl->reg_write(ctrl, ctrl->reg_layout[SWRM_REG_INTERRUPT_MASK_ADDR],
+@@ -951,19 +1068,16 @@ static int qcom_swrm_init(struct qcom_swrm_ctrl *ctrl)
+ 	if (ret)
+ 		return ret;
+ 
++	qcom_swrm_program_mm_sync(ctrl);
++
+ 	if (ctrl->version == SWRM_VERSION_1_7_0) {
+-		ret = ctrl->reg_write(ctrl, SWRM_LINK_MANAGER_EE, SWRM_EE_CPU);
+-		if (ret)
+-			return ret;
+-		ret = ctrl->reg_write(ctrl, SWRM_MCP_BUS_CTRL,
+-				SWRM_MCP_BUS_CLK_START << SWRM_EE_CPU);
+-		if (ret)
+-			return ret;
++		ctrl->reg_write(ctrl, SWRM_LINK_MANAGER_EE, ctrl->ee);
++		ctrl->reg_write(ctrl, SWRM_MCP_BUS_CTRL,
++				SWRM_MCP_BUS_CLK_START << ctrl->ee);
+ 	} else if (ctrl->version >= SWRM_VERSION_2_0_0) {
+-		ret = ctrl->reg_write(ctrl, SWRM_LINK_MANAGER_EE, SWRM_EE_CPU);
+-		if (ret)
+-			return ret;
+-		ret = ctrl->reg_write(ctrl, SWRM_V2_0_CLK_CTRL,
++		ctrl->reg_write(ctrl, SWRM_LINK_MANAGER_EE, ctrl->ee);
++		ctrl->reg_write(ctrl, SWRM_V2_0_CLK_CTRL +
++				((int)ctrl->ee - SWRM_EE_CPU) * SWRM_V2_REG_EE_STRIDE,
+ 				SWRM_V2_0_CLK_CTRL_CLK_START);
+ 		if (ret)
+ 			return ret;
+@@ -1003,9 +1117,9 @@ static int qcom_swrm_init(struct qcom_swrm_ctrl *ctrl)
+ 	if (ret)
+ 		return ret;
+ 
+-	/* enable CPU IRQs */
+-	if (ctrl->mmio) {
+-		ret = ctrl->reg_write(ctrl, ctrl->reg_layout[SWRM_REG_INTERRUPT_CPU_EN],
++	/* enable CPU IRQs for the selected EE window; dependent has no sdw_bus */
++	if (ctrl->mmio && ctrl->mm_role != QCOM_SWRM_MM_DEPENDENT) {
++		ctrl->reg_write(ctrl, ctrl->reg_layout[SWRM_REG_INTERRUPT_CPU_EN],
+ 				SWRM_INTERRUPT_STATUS_RMSK);
+ 		if (ret)
+ 			return ret;
+@@ -1110,9 +1224,48 @@ static int qcom_swrm_pre_bank_switch(struct sdw_bus *bus)
+ 	u32p_replace_bits(&val, ctrl->cols_index, SWRM_MCP_FRAME_CTRL_BANK_COL_CTRL_BMSK);
+ 	u32p_replace_bits(&val, ctrl->rows_index, SWRM_MCP_FRAME_CTRL_BANK_ROW_CTRL_BMSK);
+ 
++	if (ctrl->peer_ctrl)
++		ctrl->peer_ctrl->reg_write(ctrl->peer_ctrl, reg, val);
++
+ 	return ctrl->reg_write(ctrl, reg, val);
+ }
+ 
++static struct qcom_swrm_ctrl *
++qcom_swrm_port_target(struct qcom_swrm_ctrl *ctrl, u8 port_num, u32 *reg)
++{
++	u8 lane;
++
++	if (WARN_ON_ONCE(!port_num || port_num > ctrl->nports))
++		return ctrl;
++
++	lane = ctrl->pconfig[port_num].lane_control;
++
++	if (ctrl->peer_ctrl && lane >= ctrl->peer_first_lane &&
++	    lane < ctrl->peer_first_lane + ctrl->num_peer_lanes) {
++		if (WARN_ON_ONCE(*reg < ctrl->peer_dpn_offset))
++			return ctrl;
++		*reg -= ctrl->peer_dpn_offset;
++		return ctrl->peer_ctrl;
++	}
++	return ctrl;
++}
++
++static int qcom_swrm_port_reg_write(struct qcom_swrm_ctrl *ctrl, u8 port_num,
++				    u32 reg, u32 val)
++{
++	struct qcom_swrm_ctrl *tgt = qcom_swrm_port_target(ctrl, port_num, &reg);
++
++	return tgt->reg_write(tgt, reg, val);
++}
++
++static int qcom_swrm_port_reg_read(struct qcom_swrm_ctrl *ctrl, u8 port_num,
++				   u32 reg, u32 *val)
++{
++	struct qcom_swrm_ctrl *tgt = qcom_swrm_port_target(ctrl, port_num, &reg);
++
++	return tgt->reg_read(tgt, reg, val);
++}
++
+ static int qcom_swrm_port_params(struct sdw_bus *bus,
+ 				 struct sdw_port_params *p_params,
+ 				 unsigned int bank)
+@@ -1120,8 +1273,12 @@ static int qcom_swrm_port_params(struct sdw_bus *bus,
+ 	struct qcom_swrm_ctrl *ctrl = to_qcom_sdw(bus);
+ 	u32 offset = ctrl->reg_layout[SWRM_OFFSET_DP_BLOCK_CTRL_1];
+ 
+-	return ctrl->reg_write(ctrl, SWRM_DPn_BLOCK_CTRL_1(offset, p_params->num),
+-				p_params->bps - 1);
++	if (!p_params->bps)
++		return 0;
++
++	return qcom_swrm_port_reg_write(ctrl, p_params->num,
++					SWRM_DPn_BLOCK_CTRL_1(offset, p_params->num),
++					p_params->bps - 1);
+ }
+ 
+ static int qcom_swrm_transport_params(struct sdw_bus *bus,
+@@ -1139,10 +1296,13 @@ static int qcom_swrm_transport_params(struct sdw_bus *bus,
+ 	pcfg = &ctrl->pconfig[params->port_num];
+ 
+ 	value = pcfg->off1 << SWRM_DP_PORT_CTRL_OFFSET1_SHFT;
+-	value |= pcfg->off2 << SWRM_DP_PORT_CTRL_OFFSET2_SHFT;
++
++	if (pcfg->off2 != SWR_INVALID_PARAM)
++		value |= pcfg->off2 << SWRM_DP_PORT_CTRL_OFFSET2_SHFT;
++
+ 	value |= pcfg->si & 0xff;
+ 
+-	ret = ctrl->reg_write(ctrl, reg, value);
++	ret = qcom_swrm_port_reg_write(ctrl, params->port_num, reg, value);
+ 	if (ret)
+ 		goto err;
+ 
+@@ -1151,7 +1311,7 @@ static int qcom_swrm_transport_params(struct sdw_bus *bus,
+ 		value = (pcfg->si >> 8) & 0xff;
+ 		reg = SWRM_DPn_SAMPLECTRL2_BANK(offset, params->port_num, bank);
+ 
+-		ret = ctrl->reg_write(ctrl, reg, value);
++		ret = qcom_swrm_port_reg_write(ctrl, params->port_num, reg, value);
+ 		if (ret)
+ 			goto err;
+ 	}
+@@ -1161,7 +1321,10 @@ static int qcom_swrm_transport_params(struct sdw_bus *bus,
+ 		reg = SWRM_DPn_PORT_CTRL_2_BANK(offset, params->port_num, bank);
+ 
+ 		value = pcfg->lane_control;
+-		ret = ctrl->reg_write(ctrl, reg, value);
++		if (ctrl->peer_ctrl && value >= ctrl->peer_first_lane &&
++		    value < ctrl->peer_first_lane + ctrl->num_peer_lanes)
++			value -= ctrl->peer_first_lane;
++		ret = qcom_swrm_port_reg_write(ctrl, params->port_num, reg, value);
+ 		if (ret)
+ 			goto err;
+ 	}
+@@ -1172,7 +1335,7 @@ static int qcom_swrm_transport_params(struct sdw_bus *bus,
+ 		reg = SWRM_DPn_BLOCK_CTRL2_BANK(offset, params->port_num, bank);
+ 
+ 		value = pcfg->blk_group_count;
+-		ret = ctrl->reg_write(ctrl, reg, value);
++		ret = qcom_swrm_port_reg_write(ctrl, params->port_num, reg, value);
+ 		if (ret)
+ 			goto err;
+ 	}
+@@ -1182,10 +1345,10 @@ static int qcom_swrm_transport_params(struct sdw_bus *bus,
+ 
+ 	if (pcfg->hstart != SWR_INVALID_PARAM && pcfg->hstop != SWR_INVALID_PARAM) {
+ 		value = (pcfg->hstop << 4) | pcfg->hstart;
+-		ret = ctrl->reg_write(ctrl, reg, value);
++		ret = qcom_swrm_port_reg_write(ctrl, params->port_num, reg, value);
+ 	} else {
+ 		value = (SWR_HSTOP_MAX_VAL << 4) | SWR_HSTART_MIN_VAL;
+-		ret = ctrl->reg_write(ctrl, reg, value);
++		ret = qcom_swrm_port_reg_write(ctrl, params->port_num, reg, value);
+ 	}
+ 
+ 	if (ret)
+@@ -1194,7 +1357,8 @@ static int qcom_swrm_transport_params(struct sdw_bus *bus,
+ 	if (pcfg->bp_mode != SWR_INVALID_PARAM) {
+ 		offset = ctrl->reg_layout[SWRM_OFFSET_DP_BLOCK_CTRL3_BANK];
+ 		reg = SWRM_DPn_BLOCK_CTRL3_BANK(offset, params->port_num, bank);
+-		ret = ctrl->reg_write(ctrl, reg, pcfg->bp_mode);
++		ret = qcom_swrm_port_reg_write(ctrl, params->port_num, reg,
++					       pcfg->bp_mode);
+ 	}
+ 
+ err:
+@@ -1212,14 +1376,14 @@ static int qcom_swrm_port_enable(struct sdw_bus *bus,
+ 
+ 	reg = SWRM_DPn_PORT_CTRL_BANK(offset, enable_ch->port_num, bank);
+ 
+-	ctrl->reg_read(ctrl, reg, &val);
++	qcom_swrm_port_reg_read(ctrl, enable_ch->port_num, reg, &val);
+ 
+ 	if (enable_ch->enable)
+ 		val |= (enable_ch->ch_mask << SWRM_DP_PORT_CTRL_EN_CHAN_SHFT);
+ 	else
+ 		val &= ~(0xff << SWRM_DP_PORT_CTRL_EN_CHAN_SHFT);
+ 
+-	return ctrl->reg_write(ctrl, reg, val);
++	return qcom_swrm_port_reg_write(ctrl, enable_ch->port_num, reg, val);
+ }
+ 
+ static const struct sdw_master_port_ops qcom_swrm_port_ops = {
+@@ -1247,15 +1411,17 @@ static int qcom_swrm_compute_params(struct sdw_bus *bus, struct sdw_stream_runti
+ 
+ 	list_for_each_entry(m_rt, &bus->m_rt_list, bus_node) {
+ 		list_for_each_entry(p_rt, &m_rt->port_list, port_node) {
++			if (p_rt->num == 0 || p_rt->num > ctrl->nports) {
++				dev_err(ctrl->dev, "master port %d out of range\n", p_rt->num);
++				return -EINVAL;
++			}
+ 			pcfg = &ctrl->pconfig[p_rt->num];
+ 			p_rt->transport_params.port_num = p_rt->num;
+-			if (pcfg->word_length != SWR_INVALID_PARAM) {
+-				sdw_fill_port_params(&p_rt->port_params,
+-					     p_rt->num,  pcfg->word_length + 1,
+-					     SDW_PORT_FLOW_MODE_ISOCH,
+-					     SDW_PORT_DATA_MODE_NORMAL);
+-			}
+-
++			p_rt->port_params.num = p_rt->num;
++			p_rt->port_params.flow_mode = SDW_PORT_FLOW_MODE_ISOCH;
++			p_rt->port_params.data_mode = SDW_PORT_DATA_MODE_NORMAL;
++			if (pcfg->word_length != SWR_INVALID_PARAM)
++				p_rt->port_params.bps = pcfg->word_length + 1;
+ 		}
+ 
+ 		list_for_each_entry(s_rt, &m_rt->slave_rt_list, m_rt_node) {
+@@ -1325,11 +1491,11 @@ static int qcom_swrm_stream_alloc_ports(struct qcom_swrm_ctrl *ctrl,
+ 	struct sdw_slave_runtime *s_rt;
+ 	struct sdw_port_runtime *p_rt;
+ 	struct sdw_slave *slave;
+-	unsigned long *port_mask;
++	unsigned long *port_mask, allocated = 0;
+ 	int maxport, pn, nports = 0;
+ 	unsigned int m_port;
+-	struct sdw_port_config *pconfig __free(kfree) = kzalloc_objs(*pconfig,
+-								     ctrl->nports);
++	struct sdw_port_config *pconfig __free(kfree) = kcalloc(ctrl->nports,
++								sizeof(*pconfig), GFP_KERNEL);
+ 	if (!pconfig)
+ 		return -ENOMEM;
+ 
+@@ -1369,11 +1535,13 @@ static int qcom_swrm_stream_alloc_ports(struct qcom_swrm_ctrl *ctrl,
+ 				else
+ 					pn = find_first_zero_bit(port_mask, maxport);
+ 
+-				if (pn >= maxport) {
++				if (pn >= maxport || nports >= maxport) {
+ 					dev_err(ctrl->dev, "All ports busy\n");
++					*port_mask &= ~allocated;
+ 					return -EBUSY;
+ 				}
+-				set_bit(pn, port_mask);
++				if (!test_and_set_bit(pn, port_mask))
++					__set_bit(pn, &allocated);
+ 				pconfig[nports].num = pn;
+ 				pconfig[nports].ch_mask = p_rt->ch_mask;
+ 				nports++;
+@@ -1549,7 +1717,7 @@ static int qcom_swrm_get_port_config(struct qcom_swrm_ctrl *ctrl)
+ 	ctrl->nports = ctrl->num_dout_ports + ctrl->num_din_ports;
+ 
+ 	ctrl->pconfig = devm_kcalloc(ctrl->dev, ctrl->nports + 1,
+-					sizeof(*ctrl->pconfig), GFP_KERNEL);
++				     sizeof(*ctrl->pconfig), GFP_KERNEL);
+ 	if (!ctrl->pconfig)
+ 		return -ENOMEM;
+ 
+@@ -1632,6 +1800,103 @@ static int swrm_reg_show(struct seq_file *s_file, void *data)
+ DEFINE_SHOW_ATTRIBUTE(swrm_reg);
+ #endif
+ 
++static int qcom_swrm_multi_master_setup(struct qcom_swrm_ctrl *ctrl)
++{
++	struct of_phandle_args args;
++	struct qcom_swrm_ctrl *peer;
++	struct platform_device *pdev;
++	u32 offset;
++	int ret;
++
++	if (ctrl->peer_ctrl) {
++		dev_err(ctrl->dev, "multi-master peer already paired\n");
++		return -EBUSY;
++	}
++
++	ret = of_parse_phandle_with_fixed_args(ctrl->dev->of_node,
++					       "qcom,multi-master-peer",
++					       1, 0, &args);
++	if (ret)
++		return -EINVAL;
++
++	pdev = of_find_device_by_node(args.np);
++	of_node_put(args.np);
++	if (!pdev)
++		return -EPROBE_DEFER;
++
++	/*
++	 * Lock the peer device while we inspect its driver binding and
++	 * drvdata. This prevents a concurrent sysfs unbind from dropping
++	 * pdev->dev.driver between the check below and the drvdata read;
++	 * it also covers the mid-probe case: if the peer has not finished
++	 * binding yet, pdev->dev.driver is NULL and we defer so driver
++	 * core reprobes us once it is bound.
++	 */
++	device_lock(&pdev->dev);
++
++	if (!pdev->dev.driver) {
++		ret = -EPROBE_DEFER;
++		goto out_unlock;
++	}
++
++	if (pdev->dev.driver != ctrl->dev->driver) {
++		ret = -EINVAL;
++		goto out_unlock;
++	}
++
++	peer = platform_get_drvdata(pdev);
++	if (!peer || peer->mm_role != QCOM_SWRM_MM_DEPENDENT) {
++		ret = -EPROBE_DEFER;
++		goto out_unlock;
++	}
++
++	if (peer->peer_ctrl) {
++		dev_err(ctrl->dev, "multi-master peer %s already claimed\n",
++			dev_name(&pdev->dev));
++		ret = -EBUSY;
++		goto out_unlock;
++	}
++
++	if (!ctrl->num_lanes || !peer->num_lanes ||
++	    ctrl->num_lanes + peer->num_lanes > SDW_MAX_LANES) {
++		ret = -EINVAL;
++		goto out_unlock;
++	}
++
++	offset = args.args[0];
++	if (offset < ctrl->num_lanes) {
++		dev_err(ctrl->dev, "qcom,multi-master-peer: offset %u < num-lanes %u\n",
++			offset, ctrl->num_lanes);
++		ret = -EINVAL;
++		goto out_unlock;
++	}
++
++	/*
++	 * The dependent's hclk is gated from its own runtime PM; keep it
++	 * active while the primary is, and resume it now as the rest of
++	 * probe programs the peer's registers.
++	 */
++	if (!device_link_add(ctrl->dev, &pdev->dev,
++			     DL_FLAG_AUTOREMOVE_CONSUMER | DL_FLAG_PM_RUNTIME |
++			     DL_FLAG_RPM_ACTIVE)) {
++		ret = -EINVAL;
++		goto out_unlock;
++	}
++
++	ctrl->peer_first_lane = ctrl->num_lanes;
++	ctrl->num_peer_lanes = peer->num_lanes;
++	ctrl->peer_dpn_offset = offset * SWRM_DPn_SLOT_STRIDE;
++	/* publish the cross-refs last so readers never see partial state */
++	ctrl->peer_ctrl = peer;
++	peer->peer_ctrl = ctrl;
++
++	ret = 0;
++out_unlock:
++	device_unlock(&pdev->dev);
++	put_device(&pdev->dev);
++	return ret;
++}
++
+ static int qcom_swrm_probe(struct platform_device *pdev)
+ {
+ 	struct device *dev = &pdev->dev;
+@@ -1646,10 +1911,14 @@ static int qcom_swrm_probe(struct platform_device *pdev)
+ 	if (!ctrl)
+ 		return -ENOMEM;
+ 
++	if (!of_property_read_u32(dev->of_node, "num-lanes", &val))
++		ctrl->num_lanes = val;
++
+ 	memset(ctrl->page1_cache, 0xff, sizeof(ctrl->page1_cache));
+ 	memset(ctrl->page2_cache, 0xff, sizeof(ctrl->page2_cache));
+ 
+ 	data = of_device_get_match_data(dev);
++	ctrl->ee = data->ee;
+ 	ctrl->max_reg = data->max_reg;
+ 	ctrl->reg_layout = data->reg_layout;
+ 	ctrl->rows_index = sdw_find_row_index(data->default_rows);
+@@ -1708,9 +1977,19 @@ static int qcom_swrm_probe(struct platform_device *pdev)
+ 	ctrl->bus.compute_params = &qcom_swrm_compute_params;
+ 	ctrl->bus.clk_stop_timeout = 300;
+ 
+-	ret = qcom_swrm_get_port_config(ctrl);
+-	if (ret)
+-		goto err_clk;
++	if (of_property_match_string(dev->of_node, "qcom,multi-master-mode",
++				     "dependent") < 0) {
++		ret = qcom_swrm_get_port_config(ctrl);
++		if (ret)
++			goto err_clk;
++	}
++
++	if (of_property_match_string(dev->of_node, "qcom,multi-master-mode", "primary") >= 0) {
++		ctrl->mm_role = QCOM_SWRM_MM_PRIMARY;
++		ret = qcom_swrm_multi_master_setup(ctrl);
++		if (ret)
++			goto err_clk;
++	}
+ 
+ 	params = &ctrl->bus.params;
+ 	params->max_dr_freq = DEFAULT_CLK_FREQ;
+@@ -1731,6 +2010,7 @@ static int qcom_swrm_probe(struct platform_device *pdev)
+ 	prop->default_row = data->default_rows;
+ 
+ 	ctrl->reg_read(ctrl, SWRM_COMP_HW_VERSION, &ctrl->version);
++	qcom_swrm_set_ee_register_layout(ctrl, data);
+ 
+ 	ret = devm_request_threaded_irq(dev, ctrl->irq, NULL,
+ 					qcom_swrm_irq_handler,
+@@ -1761,6 +2041,19 @@ static int qcom_swrm_probe(struct platform_device *pdev)
+ 		ctrl->bus.controller_id = val;
+ 	}
+ 
++	if (of_property_match_string(dev->of_node, "qcom,multi-master-mode", "dependent") >= 0) {
++		ctrl->mm_role = QCOM_SWRM_MM_DEPENDENT;
++		dev_dbg(dev,
++			"Qualcomm SoundWire multi-master dependent v%x.%x.%x registered (%u lanes)\n",
++			(ctrl->version >> 24) & 0xff,
++			(ctrl->version >> 16) & 0xff,
++			ctrl->version & 0xffff, ctrl->num_lanes);
++		/* runtime PM is driven by the primary through the device link */
++		pm_runtime_set_active(dev);
++		pm_runtime_enable(dev);
++		return 0;
++	}
++
+ 	ret = sdw_bus_master_add(&ctrl->bus, dev, dev->fwnode);
+ 	if (ret) {
+ 		dev_err(dev, "Failed to register Soundwire controller (%d)\n",
+@@ -1771,6 +2064,15 @@ static int qcom_swrm_probe(struct platform_device *pdev)
+ 	ret = qcom_swrm_init(ctrl);
+ 	if (ret)
+ 		goto err_master_add;
++
++	if (ctrl->mm_role == QCOM_SWRM_MM_PRIMARY && ctrl->peer_ctrl) {
++		ret = qcom_swrm_init(ctrl->peer_ctrl);
++		if (ret) {
++			dev_err(dev, "peer init failed: %d\n", ret);
++			goto err_master_add;
++		}
++	}
++
+ 	wait_for_completion_timeout(&ctrl->enumeration,
+ 				    msecs_to_jiffies(TIMEOUT_MS));
+ 	ret = qcom_swrm_register_dais(ctrl);
+@@ -1804,6 +2106,17 @@ static int qcom_swrm_probe(struct platform_device *pdev)
+ err_master_add:
+ 	sdw_bus_master_delete(&ctrl->bus);
+ err_clk:
++	/* tear down cross-link + mask peer IRQs before devres frees us */
++	if (ctrl->mm_role == QCOM_SWRM_MM_PRIMARY && ctrl->peer_ctrl) {
++		struct qcom_swrm_ctrl *peer = ctrl->peer_ctrl;
++
++		peer->reg_write(peer,
++				peer->reg_layout[SWRM_REG_INTERRUPT_CPU_EN], 0);
++		/* disable peer SWRM; releases shared SWR_CLK */
++		peer->reg_write(peer, SWRM_COMP_CFG_ADDR, 0);
++		peer->peer_ctrl = NULL;
++		ctrl->peer_ctrl = NULL;
++	}
+ 	clk_disable_unprepare(ctrl->hclk);
+ err_init:
+ 	return ret;
+@@ -1813,7 +2126,35 @@ static void qcom_swrm_remove(struct platform_device *pdev)
+ {
+ 	struct qcom_swrm_ctrl *ctrl = dev_get_drvdata(&pdev->dev);
+ 
++	if (ctrl->mm_role == QCOM_SWRM_MM_DEPENDENT) {
++		pm_runtime_disable(&pdev->dev);
++		if (!pm_runtime_status_suspended(&pdev->dev))
++			clk_disable_unprepare(ctrl->hclk);
++		return;
++	}
++
++	/* delete bus before dropping peer_ctrl; in-flight ops deref it */
+ 	sdw_bus_master_delete(&ctrl->bus);
++
++	if (ctrl->mm_role == QCOM_SWRM_MM_PRIMARY && ctrl->peer_ctrl) {
++		struct qcom_swrm_ctrl *peer = ctrl->peer_ctrl;
++		int ret;
++
++		/* peer hclk may be gated by runtime PM */
++		ret = pm_runtime_resume_and_get(peer->dev);
++		if (ret < 0) {
++			dev_err(&pdev->dev, "peer resume failed on remove: %d\n", ret);
++		} else {
++			peer->reg_write(peer,
++					peer->reg_layout[SWRM_REG_INTERRUPT_CPU_EN], 0);
++			/* disable peer SWRM; releases shared SWR_CLK */
++			peer->reg_write(peer, SWRM_COMP_CFG_ADDR, 0);
++			pm_runtime_put(peer->dev);
++		}
++		peer->peer_ctrl = NULL;
++		ctrl->peer_ctrl = NULL;
++	}
++
+ 	clk_disable_unprepare(ctrl->hclk);
+ }
+ 
+@@ -1823,6 +2164,10 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
+ 	bool wake_irq_disabled = false;
+ 	int ret;
+ 
++	/* no bus of its own; the primary restarts the link */
++	if (ctrl->mm_role == QCOM_SWRM_MM_DEPENDENT)
++		return clk_prepare_enable(ctrl->hclk);
++
+ 	ret = clk_prepare_enable(ctrl->hclk);
+ 	if (ret)
+ 		return ret;
+@@ -1865,19 +2210,20 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
+ 		if (ret)
+ 			goto err_clk;
+ 
++		qcom_swrm_program_mm_sync(ctrl);
++		/* dependent was resumed first via the device link */
++		if (ctrl->mm_role == QCOM_SWRM_MM_PRIMARY && ctrl->peer_ctrl)
++			qcom_swrm_program_mm_sync(ctrl->peer_ctrl);
++
+ 		if (ctrl->version == SWRM_VERSION_1_7_0) {
+-			ret = ctrl->reg_write(ctrl, SWRM_LINK_MANAGER_EE, SWRM_EE_CPU);
+-			if (ret)
+-				goto err_clk;
+-			ret = ctrl->reg_write(ctrl, SWRM_MCP_BUS_CTRL,
+-					SWRM_MCP_BUS_CLK_START << SWRM_EE_CPU);
+-			if (ret)
+-				goto err_clk;
++			ctrl->reg_write(ctrl, SWRM_LINK_MANAGER_EE, ctrl->ee);
++			ctrl->reg_write(ctrl, SWRM_MCP_BUS_CTRL,
++					SWRM_MCP_BUS_CLK_START << ctrl->ee);
+ 		} else if (ctrl->version >= SWRM_VERSION_2_0_0) {
+-			ret = ctrl->reg_write(ctrl, SWRM_LINK_MANAGER_EE, SWRM_EE_CPU);
+-			if (ret)
+-				goto err_clk;
+-			ret = ctrl->reg_write(ctrl, SWRM_V2_0_CLK_CTRL,
++			ctrl->reg_write(ctrl, SWRM_LINK_MANAGER_EE, ctrl->ee);
++			ctrl->reg_write(ctrl, SWRM_V2_0_CLK_CTRL +
++					((int)ctrl->ee - SWRM_EE_CPU) *
++					SWRM_V2_REG_EE_STRIDE,
+ 					SWRM_V2_0_CLK_CTRL_CLK_START);
+ 			if (ret)
+ 				goto err_clk;
+@@ -1886,7 +2232,8 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
+ 			if (ret)
+ 				goto err_clk;
+ 		}
+-		ret = ctrl->reg_write(ctrl, ctrl->reg_layout[SWRM_REG_INTERRUPT_CLEAR],
++
++		ctrl->reg_write(ctrl, ctrl->reg_layout[SWRM_REG_INTERRUPT_CLEAR],
+ 			SWRM_INTERRUPT_STATUS_MASTER_CLASH_DET);
+ 		if (ret)
+ 			goto err_clk;
+@@ -1931,6 +2278,12 @@ static int __maybe_unused swrm_runtime_suspend(struct device *dev)
+ 	u32 intr_mask = ctrl->intr_mask;
+ 	int ret;
+ 
++	/* the primary has already stopped the bus clock */
++	if (ctrl->mm_role == QCOM_SWRM_MM_DEPENDENT) {
++		clk_disable_unprepare(ctrl->hclk);
++		return 0;
++	}
++
+ 	swrm_wait_for_wr_fifo_done(ctrl);
+ 	if (!ctrl->clock_stop_not_supported) {
+ 		/* Mask bus clash interrupt */
+@@ -1994,6 +2347,7 @@ static const struct of_device_id qcom_swrm_of_match[] = {
+ 	{ .compatible = "qcom,soundwire-v1.7.0", .data = &swrm_v1_5_data },
+ 	{ .compatible = "qcom,soundwire-v2.0.0", .data = &swrm_v2_0_data },
+ 	{ .compatible = "qcom,soundwire-v3.1.0", .data = &swrm_v3_0_data },
++	{ .compatible = "qcom,shikra-soundwire", .data = &swrm_shikra_data },
+ 	{/* sentinel */},
+ };
+ 

@@ -1,4 +1,4 @@
-From f39ce1597ede35c31de53adad2df347b61b7f420 Mon Sep 17 00:00:00 2001
+From 8a483ce3b928a333996a191b026432483700434a Mon Sep 17 00:00:00 2001
 From: Bill Burton <bburton@mail.com>
 Date: Tue, 8 Dec 2026 00:00:00 -0500
 Subject: [PATCH] ASoC: codecs: lpass-tx-macro: Disable ADPT filter on Glymur
@@ -25,7 +25,7 @@ Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
  1 file changed, 62 insertions(+), 2 deletions(-)
 
 diff --git a/sound/soc/codecs/lpass-tx-macro.c b/sound/soc/codecs/lpass-tx-macro.c
-index 143b5ecbd365..10a00300e49c 100644
+index 5ff0892c45e9..406ee1e7bd71 100644
 --- a/sound/soc/codecs/lpass-tx-macro.c
 +++ b/sound/soc/codecs/lpass-tx-macro.c
 @@ -186,6 +186,17 @@
@@ -145,9 +145,9 @@ index 143b5ecbd365..10a00300e49c 100644
  	if (IS_ERR(tx->regmap)) {
  		ret = PTR_ERR(tx->regmap);
  		goto err;
-@@ -2510,6 +2569,7 @@ static const struct tx_macro_data lpass_ver_11_glymur = {
- 	.flags                  = LPASS_MACRO_FLAG_HAS_NPL_CLOCK |
- 				  LPASS_MACRO_FLAG_RESET_SWR,
+@@ -2509,6 +2568,7 @@ static const struct tx_macro_data lpass_ver_11 = {
+ static const struct tx_macro_data lpass_ver_11_glymur = {
+ 	.flags                  = LPASS_MACRO_FLAG_RESET_SWR,
  	.ver                    = LPASS_VER_11_0_0,
 +	.has_adpt               = true,
  	.extra_widgets          = tx_macro_dapm_widgets_v9_2,

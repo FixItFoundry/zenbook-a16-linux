@@ -1,4 +1,4 @@
-From bbfbc1d6ff3a7cfdde73920006383af4d1050203 Mon Sep 17 00:00:00 2001
+From 7766fc245eae3062c40fccbea147de930aabee18 Mon Sep 17 00:00:00 2001
 From: Mohammad Rafi Shaik <mohammad.rafi.shaik@oss.qualcomm.com>
 Date: Tue, 22 Sep 2026 22:10:27 +0530
 Subject: [PATCH] PENDING: ASoC: codecs: lpass-macro: add codec version 2.9 and
@@ -40,21 +40,25 @@ core falls back to a real bus read, so the caller always observes the
 true hardware value. Write cache behaviour is unchanged.
 
 Signed-off-by: Mohammad Rafi Shaik <mohammad.rafi.shaik@oss.qualcomm.com>
+
+[Drop LPASS_MACRO_FLAG_HAS_NPL_CLOCK from qcom,glymur-lpass-{rx,tx}-macro:
+ Glymur DT has no npl clock on these macros, so setting the flag fails probe
+ with -ENOENT.]
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
 ---
- sound/soc/codecs/lpass-rx-macro.c |  4 +++-
- sound/soc/codecs/lpass-tx-macro.c | 15 +++++++++++++++
- 2 files changed, 18 insertions(+), 1 deletion(-)
+ sound/soc/codecs/lpass-rx-macro.c |  3 ++-
+ sound/soc/codecs/lpass-tx-macro.c | 14 ++++++++++++++
+ 2 files changed, 16 insertions(+), 1 deletion(-)
 
 diff --git a/sound/soc/codecs/lpass-rx-macro.c b/sound/soc/codecs/lpass-rx-macro.c
-index ded0cb1c2dfb..289856899f6d 100644
+index ded0cb1c2dfb..a51e6f220e86 100644
 --- a/sound/soc/codecs/lpass-rx-macro.c
 +++ b/sound/soc/codecs/lpass-rx-macro.c
-@@ -3998,9 +3998,11 @@ static int rx_macro_probe(struct platform_device *pdev)
+@@ -3998,9 +3998,10 @@ static int rx_macro_probe(struct platform_device *pdev)
  
  static const struct of_device_id rx_macro_dt_match[] = {
  	{
 +		.compatible = "qcom,glymur-lpass-rx-macro",
-+		.data = (void *)LPASS_MACRO_FLAG_HAS_NPL_CLOCK,
 +	}, {
  		.compatible = "qcom,sc7280-lpass-rx-macro",
  		.data = (void *)LPASS_MACRO_FLAG_HAS_NPL_CLOCK,
@@ -63,16 +67,15 @@ index ded0cb1c2dfb..289856899f6d 100644
  		.compatible = "qcom,sm6115-lpass-rx-macro",
  		.data = (void *)LPASS_MACRO_FLAG_HAS_NPL_CLOCK,
 diff --git a/sound/soc/codecs/lpass-tx-macro.c b/sound/soc/codecs/lpass-tx-macro.c
-index 313b783de995..17161bbf56d0 100644
+index 313b783de995..2312587bae93 100644
 --- a/sound/soc/codecs/lpass-tx-macro.c
 +++ b/sound/soc/codecs/lpass-tx-macro.c
-@@ -3068,8 +3068,22 @@ static const struct tx_macro_data lpass_ver_15 = {
+@@ -3068,8 +3068,21 @@ static const struct tx_macro_data lpass_ver_15 = {
  	.extra_routes_num	= ARRAY_SIZE(tx_audio_map_v15),
  };
  
 +static const struct tx_macro_data lpass_ver_11_glymur = {
-+	.flags                  = LPASS_MACRO_FLAG_HAS_NPL_CLOCK |
-+				  LPASS_MACRO_FLAG_RESET_SWR,
++	.flags                  = LPASS_MACRO_FLAG_RESET_SWR,
 +	.ver                    = LPASS_VER_11_0_0,
 +	.has_adpt               = true,
 +	.extra_widgets          = tx_macro_dapm_widgets_v9_2,
@@ -89,7 +92,7 @@ index 313b783de995..17161bbf56d0 100644
  		/*
  		 * The block is actually LPASS v9.4, but keep LPASS v9 match
  		 * data and audio widgets, due to compatibility reasons.
-@@ -3106,6 +3120,7 @@ static const struct of_device_id tx_macro_dt_match[] = {
+@@ -3106,6 +3119,7 @@ static const struct of_device_id tx_macro_dt_match[] = {
  	{ }
  };
  MODULE_DEVICE_TABLE(of, tx_macro_dt_match);

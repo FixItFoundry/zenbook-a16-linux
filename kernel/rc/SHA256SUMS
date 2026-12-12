@@ -1,4 +1,4 @@
-86361b01e151ca8c4dba6c0dc79027405c45a85de8e70ed4128c491b83bff6b9  kernel/rc/build.json
+2bcdc16a520fc4e998e4db683ba67014128919faa08e5779594aebe1fed115d6  kernel/rc/build.json
 2ef9245583068bd0da57c1aad71262b3d3517241a65d94fcd0804be563d33d22  kernel/rc/build.sh
 26f4e6d79634174d79cd0a28ea1100d2927032820a1d32ac8ce80847d812a2af  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -31,7 +31,7 @@ e0de03f20fa57ff2be24ea483af3a698069757eee60886dd4e8be3180016a225  patches/rc/002
 954712e4be494724144f652987d7b1998aa2ea6bf08716c115625ac42d303455  patches/rc/0029-Release-GPI-caller-ring-only-on-failures-before-hard.patch
 d7fd09781e91cb9ae884a84edc8b5c74a017c4a7c770c21d5565ac6829b1d633  patches/rc/0031-FROMLIST-usb-typec-ucsi-ucsi_glink-Prevent-suspend-d.patch
 d68ada9afd2c7377212a82098ad545aff17678fc6be6d2c9841a35b930fe8fe6  patches/rc/0033-FROMLIST-arm64-dts-qcom-glymur-Fix-missing-SMMU-stre.patch
-24dd6d9a6371441a1416829c1d680de673d1b5079285d2b5fc08766e04e73295  patches/rc/0034-PENDING-ASoC-codecs-lpass-macro-add-codec-version-2..patch
+d8c6ced4fe1f33121cd84b36e7dab184e40d669685f7a966b2ce5708eb4996f4  patches/rc/0034-PENDING-ASoC-codecs-lpass-macro-add-codec-version-2..patch
 c2628eaf1ac032ba78ff2ed53cc5b65d99cc3e88c1a3e4c31c0bfc7c2fc6617c  patches/rc/0036-FROMLIST-power-supply-qcom_battmgr-Add-multi-port-US.patch
 33affee1c54cfed11bd197dc086b4f1f7a470dc68e02712507a218040eaafe17  patches/rc/0037-FROMLIST-dt-bindings-soc-qcom-qcom-pmic-glink-Docume.patch
 154d9cf8bdd22d44e4c15afec60f93e75946848ec8f5df27f3804562123f5f24  patches/rc/0038-FROMLIST-rtc-qcom-rtc-glink-Add-PMIC-GLINK-RTC-drive.patch
@@ -40,7 +40,7 @@ db15a439694287c639b12c2d4046b1bb06ca4f9b40436f85734e12a37c30bd31  patches/rc/004
 90bdae57eb5ed84f1149a01fbb8b2ac7cd8e88dfa1a65f4552a7a9c2fbcb8bbd  patches/rc/0041-FROMLIST-arm64-dts-qcom-glymur-Add-iris-video-node.patch
 a0e14c623cda5f3441ccaf3192dbf284dd551b403e97f1d7baee955e0ab53c02  patches/rc/0042-FROMLIST-PCI-qcom-Disable-halting-feature.patch
 16ab26cbd0a07e596e8727a8536c91afb3540c0d087f26956802f152039dfa60  patches/rc/0043-cpufreq-fix-schedutil-s-boost-frequency-handling.patch
-783e0899fceee81950744a8dee38a07ee02cf561adceeae3d968d2adbf78b05c  patches/rc/0044-FROMLIST-arm64-dts-qcom-glymur-Add-CAMSS-and-CSIPHY-.patch
+c05b2354da56ba67c3488c5fd17b9cbe614949112d5d0095518f0daf2b0559bb  patches/rc/0044-FROMLIST-arm64-dts-qcom-glymur-Add-CAMSS-and-CSIPHY-.patch
 988d84ed85b22599fb68c1ad55eb8d12f138b13ffc99570796af2866f73850fd  patches/rc/0045-FROMLIST-arm64-dts-qcom-glymur-Add-CCI-definitions-f.patch
 4a2b2421c70f99db94e4d9f9ccb362e92edb972d3b7dc44c6085b3c0f9092c77  patches/rc/0046-FROMLIST-arm64-dts-qcom-glymur-Add-camera-MCLK-pinct.patch
 28d247919ae11a70c8f91dee5d144541196286f496ad5c9fda3535643779a47a  patches/rc/0047-mfd-qcom-pm8008-support-PM8010-without-dropping-PM80.patch
@@ -128,5 +128,8 @@ f5a531c2f7ee5b85580e5e2393f43fe4dcc1a4bc00c727b976c6b963b4c506bd  patches/rc/014
 b04ed9f6c845dda72d93e6833145bcea385b6d4e20cc086b77a54f005ce94220  patches/rc/0157-LOCAL-drm-msm-dp-read-link-status-from-the-failing-P.patch
 5c3c6678af6a1ef153e060cd27f4c66956d4b2c67ed8902ef4692f26fb2e167d  patches/rc/0158-LOCAL-drm-msm-dp-propagate-link-retrain-error-from.patch
 0632fb420b14a1a90d7381a4c14b35a0fffb7e06ab47487863f4ced143833be2  patches/rc/0159-LOCAL-drm-msm-dp-balance-runtime-PM-references.patch
-de7dae6bfdf74899950c476c27bcd81d5e71816bf1bada61c0973e51540b6dce  patches/rc/port-map.json
-55995b93c975cdc2407aabeb868d854422eec68566449a7a5c8a8752b5c06074  patches/rc/series
+61f2baf690d544c3bba8b4370a7891b81a9f917045a98cbdb76e031ff47cf7f7  patches/rc/0160-soundwire-qcom-always-set-master-port_params-num-and.patch
+65a7063c7c7e094196cb4ac75b6f1d585684ff2424fd98b3e0386e548cfd8cc6  patches/rc/0161-ASoC-wcd9378-sdca-set-nbits-8-on-PDE-and-GE-controls.patch
+a828a9fce4dd6336501f67822b963c49427a4de3ff7ed9309cf3495928c75b6d  patches/rc/0162-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-reserve.patch
+85703f9f1ce65505311116aff564999b219f4cd65f0554bd321f3b1f06ece588  patches/rc/port-map.json
+4bdbadb3d2ca9040bccfc14adc6005ca036f4510f02b229b270769ccec4eb0b6  patches/rc/series

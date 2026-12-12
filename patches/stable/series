@@ -198,3 +198,5 @@
 0260-LOCAL-drm-msm-dp-read-link-status-from-the-failing-P.patch
 0261-LOCAL-drm-msm-dp-propagate-link-retrain-error-from.patch
 0262-LOCAL-drm-msm-dp-balance-runtime-PM-references.patch
+0263-soundwire-stream-skip-bps-mismatch-check-for-PDM-str.patch
+0264-soundwire-qcom-add-Glymur-multi-master-and-port-para.patch

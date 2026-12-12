@@ -124,3 +124,6 @@
 0157-LOCAL-drm-msm-dp-read-link-status-from-the-failing-P.patch
 0158-LOCAL-drm-msm-dp-propagate-link-retrain-error-from.patch
 0159-LOCAL-drm-msm-dp-balance-runtime-PM-references.patch
+0160-soundwire-qcom-always-set-master-port_params-num-and.patch
+0161-ASoC-wcd9378-sdca-set-nbits-8-on-PDE-and-GE-controls.patch
+0162-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-reserve.patch

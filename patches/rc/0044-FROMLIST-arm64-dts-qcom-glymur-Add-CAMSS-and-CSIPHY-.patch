@@ -1,4 +1,4 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From a62d3ec5196aa47339c74f39d5d9964193625542 Mon Sep 17 00:00:00 2001
 From: Nihal Kumar Gupta <nihal.gupta@oss.qualcomm.com>
 Date: Mon, 7 Sep 2026 15:37:44 +0530
 Subject: [PATCH] FROMLIST: arm64: dts: qcom: glymur: Add CAMSS and CSIPHY
@@ -11,12 +11,16 @@ on Glymur.
 Tested-by: Konrad Dybcio <konrad.dybcio@oss.qualcomm.com> # Zenbook A16
 Signed-off-by: Nihal Kumar Gupta <nihal.gupta@oss.qualcomm.com>
 Link: https://lore.kernel.org/all/20260907-glymur_camss_dts-v1-1-6c2ced5ea5f9@oss.qualcomm.com/
+
+[Use port@2 (reg = <2>) for camss_csiphy4_inep to match upstream
+ qcom,glymur-camss.yaml (^port@[0-2]$) and 3-entry csiphy_res_glymur.]
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
 ---
  arch/arm64/boot/dts/qcom/glymur.dtsi | 323 +++++++++++++++++++++++++++
  1 file changed, 323 insertions(+)
 
 diff --git a/arch/arm64/boot/dts/qcom/glymur.dtsi b/arch/arm64/boot/dts/qcom/glymur.dtsi
-index 767a6f5a6..7467bfdd4 100644
+index 1538ae15cc6b..fbe58b902e62 100644
 --- a/arch/arm64/boot/dts/qcom/glymur.dtsi
 +++ b/arch/arm64/boot/dts/qcom/glymur.dtsi
 @@ -776,6 +776,50 @@ soccp_smp2p_in: slave-kernel {
@@ -208,8 +212,8 @@ index 767a6f5a6..7467bfdd4 100644
 +					};
 +				};
 +
-+				port@3 {
-+					reg = <3>;
++				port@2 {
++					reg = <2>;
 +
 +					camss_csiphy4_inep: endpoint {
 +						remote-endpoint = <&csiphy4_out_ep>;

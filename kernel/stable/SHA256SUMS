@@ -1,4 +1,4 @@
-42ba918edd00d0381c5eb87aaacd5c3a2b3e6111b8b2bed8c75fabb09f0e7898  kernel/stable/build.json
+3be65d927585f264d7e109b7469997c1f447b63f260c133bdba018cfe352fe7c  kernel/stable/build.json
 34a90747b0afe950f8e86b4507b14ec5a65ac1dc82a32e988456c1cc0abf5ad7  kernel/stable/build.sh
 1ee8a22d46136304e0bd5af0e54cde0c179d4f6350fdfe56b9fe774a9c1baa17  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -53,7 +53,7 @@ c222ae2004ded4e0e1d74d9067764a5d71cffa88fc9145178cc98dfeaf90f95c  patches/stable
 e4a89a886ee76267f1078c7cb88350a5df1ec5240ef33f2b8cab0b6c2537085a  patches/stable/0067-usb-typec-ucsi-ucsi_glink-Prevent-suspend-during-UCSI-notification.patch
 476ed3d0c0f9ccbeee532ffd04ce828b84290abf2e18426fd53eb4d9663740a4  patches/stable/0068-usb-dwc3-qcom-Add-support-to-skip-phy-management-by-USB-core.patch
 d2c838e11bf4e8ef52fab4160026679c652cb7e1cc4946846a23831244f7a81e  patches/stable/0069-arm64-dts-qcom-glymur-Fix-missing-SMMU-stream-IDs-for-ADSP.patch
-f609bed3ebb697e7320f94a0454e7362b4214b50cf0df31ba2d239ae520fc7d3  patches/stable/0071-ASoC-codecs-lpass-macro-add-codec-version-2.9-and-fix-regcache.patch
+a747a0539999f6d62178ba382d84d2f73251d8f8dbd9820bdcdf7905e279e3e0  patches/stable/0071-ASoC-codecs-lpass-macro-add-codec-version-2.9-and-fix-regcache.patch
 853b527df52f65bac33fe1244fc12ca3e82df82673e033cab1ce96c90895af31  patches/stable/0072-ASoC-qcom-lpass-macro-common-Add-missing-v2.9-version-string.patch
 b5374bcce6f1f7a337c3fbd852c8f53f81655b094c2e894e5c79963603a9498c  patches/stable/0073-ASoC-codecs-lpass-rx-macro-manage-clocks-in-runtime-PM.patch
 10b83668ee79e73c15a9e5aedb6c2d5625a9c872bcef57f6280cb82456b033d0  patches/stable/0074-ASoC-codecs-lpass-tx-macro-manage-clocks-in-runtime-PM.patch
@@ -188,7 +188,7 @@ c71029f002da7155155e71916275ff1862d03af296a1217aacdc025993784f25  patches/stable
 2f5d9696235b5d411c05957e406efd9938b44dfb0e7db141a1cfd8611ef87a14  patches/stable/0246-ASoC-SDCA-jack-Select-Headphone-mode-on-mechanical-o.patch
 6d3a8ef4cd28b33527b7056e1e4756462c0db0b04077ff5057f089000d4d3d7a  patches/stable/0247-ASoC-codecs-Add-Qualcomm-Tambora-WCD9378-SDCA-codec-.patch
 86c1545b8ff9e41f53e27cc4ae538870862719ad26ec37c83a8ea9b7236fa831  patches/stable/0248-ASoC-wcd9378-sdca-Add-MBHC-headset-headphone-detecti.patch
-c6a53f3eb1da60238301270f8ca3a1cce7e82d355ad547d70cca52952c749439  patches/stable/0249-ASoC-codecs-lpass-tx-macro-Disable-ADPT-filter-on-Gl.patch
+5c21b87b2f0bbebe2c451cb66779ab3b9519f7f3f5a1d1f2cf5af1c253384938  patches/stable/0249-ASoC-codecs-lpass-tx-macro-Disable-ADPT-filter-on-Gl.patch
 adf2cdeaf0e926f5bfa56f21761d93ee3264309a2620f7c9d855ac4318d62e88  patches/stable/0250-arm64-dts-qcom-glymur-add-LPASS-macros-and-RX-TX-Sou.patch
 ae3e3f68132a41eef7b259a7d74d965b32c477e5f77ebb6cf6370f34012905a4  patches/stable/0251-arm64-dts-qcom-glymur-asus-zenbook-a16-enable-WCD937.patch
 c024ab0ab193a870068114ec31475cd08018659f93dcd5d9e9d7ec7e86ecd87b  patches/stable/0252-arm64-dts-qcom-glymur-asus-zenbook-a16-add-DisplayPo.patch
@@ -202,5 +202,7 @@ b82bb4729937976e1fe0d0dfb1565b6b3d42029d1154e281ce8a207ec8e382d6  patches/stable
 d1d0c4adc25a7f371c84db9cb57aee5efea9327f756107bc240fc4bab82cc498  patches/stable/0260-LOCAL-drm-msm-dp-read-link-status-from-the-failing-P.patch
 d18b8106c24aeca6bbdf8be058f16daeabf2f532ea10108378cc094da410576b  patches/stable/0261-LOCAL-drm-msm-dp-propagate-link-retrain-error-from.patch
 cb1c8c8da00e3447e16ebb92950f7acee5e1a6258bb686cebbe1b14263b25edd  patches/stable/0262-LOCAL-drm-msm-dp-balance-runtime-PM-references.patch
-1b55e8f40091a824bc9ea116a30e58339d0703566ec38658fc8c43cb8e8412dc  patches/stable/port-map.json
-55753ebf620d341635b965be3e7a7d258adf30e107eb2740aa9dbfed84b20813  patches/stable/series
+273d57140470622ab125f9133eaa80fd207455f85703b978d5711dcb6262e2da  patches/stable/0263-soundwire-stream-skip-bps-mismatch-check-for-PDM-str.patch
+66d8fa4b47f1197818a1087286565128b9cc08b310c93d0bb164937f36d57f27  patches/stable/0264-soundwire-qcom-add-Glymur-multi-master-and-port-para.patch
+7a488a6403f6a311892b8e732dc2fae269886e66d11e4c39882b036676132a34  patches/stable/port-map.json
+47c494327d5549d3bd9a344d8efbe9166a10dc7d285f43acd9067210374039cb  patches/stable/series

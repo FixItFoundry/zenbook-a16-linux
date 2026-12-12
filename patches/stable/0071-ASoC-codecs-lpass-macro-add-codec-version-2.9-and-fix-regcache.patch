@@ -1,4 +1,4 @@
-From 8834f7c79cfd4ad9e951753e2b01e983bab5e2ff Mon Sep 17 00:00:00 2001
+From 6a90060c84bf35960d51a8b0160472b3cacee19b Mon Sep 17 00:00:00 2001
 From: Mohammad Rafi Shaik <mohammad.rafi.shaik@oss.qualcomm.com>
 Date: Tue, 22 Sep 2026 22:10:27 +0530
 Subject: [PATCH] PENDING: ASoC: codecs: lpass-macro: add codec version 2.9 and
@@ -40,15 +40,20 @@ core falls back to a real bus read, so the caller always observes the
 true hardware value. Write cache behaviour is unchanged.
 
 Signed-off-by: Mohammad Rafi Shaik <mohammad.rafi.shaik@oss.qualcomm.com>
+
+[Drop LPASS_MACRO_FLAG_HAS_NPL_CLOCK from qcom,glymur-lpass-{rx,tx}-macro:
+ Glymur DT has no npl clock on these macros, so setting the flag fails probe
+ with -ENOENT.]
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
 ---
- sound/soc/codecs/lpass-rx-macro.c  | 11 +++++++++--
- sound/soc/codecs/lpass-tx-macro.c  | 16 +++++++++++++++-
+ sound/soc/codecs/lpass-rx-macro.c  | 10 ++++++++--
+ sound/soc/codecs/lpass-tx-macro.c  | 15 ++++++++++++++-
  sound/soc/codecs/lpass-va-macro.c  |  2 +-
  sound/soc/codecs/lpass-wsa-macro.c |  4 +++-
- 4 files changed, 28 insertions(+), 5 deletions(-)
+ 4 files changed, 26 insertions(+), 5 deletions(-)
 
 diff --git a/sound/soc/codecs/lpass-rx-macro.c b/sound/soc/codecs/lpass-rx-macro.c
-index 2e74ec1a52..cc44b0329c 100644
+index e1b4db943bbc..2294151aa23b 100644
 --- a/sound/soc/codecs/lpass-rx-macro.c
 +++ b/sound/soc/codecs/lpass-rx-macro.c
 @@ -1613,6 +1613,7 @@ static bool rx_is_rw_register(struct device *dev, unsigned int reg)
@@ -93,12 +98,11 @@ index 2e74ec1a52..cc44b0329c 100644
  	struct regmap_config *reg_config __free(kfree) = kmemdup(&rx_regmap_config,
  								 sizeof(*reg_config),
  								 GFP_KERNEL);
-@@ -3932,9 +3937,11 @@ static int rx_macro_probe(struct platform_device *pdev)
+@@ -3932,9 +3937,10 @@ static int rx_macro_probe(struct platform_device *pdev)
  
  static const struct of_device_id rx_macro_dt_match[] = {
  	{
 +		.compatible = "qcom,glymur-lpass-rx-macro",
-+		.data = (void *)LPASS_MACRO_FLAG_HAS_NPL_CLOCK,
 +	}, {
  		.compatible = "qcom,sc7280-lpass-rx-macro",
  		.data = (void *)LPASS_MACRO_FLAG_HAS_NPL_CLOCK,
@@ -107,7 +111,7 @@ index 2e74ec1a52..cc44b0329c 100644
  		.compatible = "qcom,sm6115-lpass-rx-macro",
  		.data = (void *)LPASS_MACRO_FLAG_HAS_NPL_CLOCK,
 diff --git a/sound/soc/codecs/lpass-tx-macro.c b/sound/soc/codecs/lpass-tx-macro.c
-index 4ac8a11f30..f3cd8c67ef 100644
+index 4ac8a11f3062..f6a5deb7463b 100644
 --- a/sound/soc/codecs/lpass-tx-macro.c
 +++ b/sound/soc/codecs/lpass-tx-macro.c
 @@ -602,7 +602,7 @@ static const struct regmap_config tx_regmap_config = {
@@ -119,13 +123,12 @@ index 4ac8a11f30..f3cd8c67ef 100644
  	.max_register = TX_MAX_OFFSET,
  	.reg_defaults = tx_defaults,
  	.num_reg_defaults = ARRAY_SIZE(tx_defaults),
-@@ -2477,8 +2477,21 @@ static const struct tx_macro_data lpass_ver_11 = {
+@@ -2477,8 +2477,20 @@ static const struct tx_macro_data lpass_ver_11 = {
  	.extra_routes_num	= ARRAY_SIZE(tx_audio_map_v9_2),
  };
  
 +static const struct tx_macro_data lpass_ver_11_glymur = {
-+	.flags                  = LPASS_MACRO_FLAG_HAS_NPL_CLOCK |
-+				  LPASS_MACRO_FLAG_RESET_SWR,
++	.flags                  = LPASS_MACRO_FLAG_RESET_SWR,
 +	.ver                    = LPASS_VER_11_0_0,
 +	.extra_widgets          = tx_macro_dapm_widgets_v9_2,
 +	.extra_widgets_num      = ARRAY_SIZE(tx_macro_dapm_widgets_v9_2),
@@ -141,7 +144,7 @@ index 4ac8a11f30..f3cd8c67ef 100644
  		/*
  		 * The block is actually LPASS v9.4, but keep LPASS v9 match
  		 * data and audio widgets, due to compatibility reasons.
-@@ -2512,6 +2525,7 @@ static const struct of_device_id tx_macro_dt_match[] = {
+@@ -2512,6 +2524,7 @@ static const struct of_device_id tx_macro_dt_match[] = {
  	{ }
  };
  MODULE_DEVICE_TABLE(of, tx_macro_dt_match);
@@ -150,7 +153,7 @@ index 4ac8a11f30..f3cd8c67ef 100644
  	.driver = {
  		.name = "tx_macro",
 diff --git a/sound/soc/codecs/lpass-va-macro.c b/sound/soc/codecs/lpass-va-macro.c
-index a3b3af0d7d..03d6434a4a 100644
+index a3b3af0d7db3..03d6434a4a12 100644
 --- a/sound/soc/codecs/lpass-va-macro.c
 +++ b/sound/soc/codecs/lpass-va-macro.c
 @@ -454,7 +454,7 @@ static const struct regmap_config va_regmap_config = {
@@ -163,7 +166,7 @@ index a3b3af0d7d..03d6434a4a 100644
  	.num_reg_defaults = ARRAY_SIZE(va_defaults),
  	.max_register = VA_MAX_OFFSET,
 diff --git a/sound/soc/codecs/lpass-wsa-macro.c b/sound/soc/codecs/lpass-wsa-macro.c
-index 2d403e3f41..899c8bee46 100644
+index 2d403e3f413f..899c8bee4645 100644
 --- a/sound/soc/codecs/lpass-wsa-macro.c
 +++ b/sound/soc/codecs/lpass-wsa-macro.c
 @@ -1109,7 +1109,7 @@ static const struct regmap_config wsa_regmap_config = {
@@ -184,6 +187,3 @@ index 2d403e3f41..899c8bee46 100644
  	struct regmap_config *reg_config __free(kfree) = kmemdup(&wsa_regmap_config,
  								 sizeof(*reg_config),
  								 GFP_KERNEL);
--- 
-2.56.0
-
