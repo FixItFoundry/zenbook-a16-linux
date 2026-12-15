@@ -1,6 +1,6 @@
-b2b2d4f3e95f7e8a9225efca9f2f19a45673c971ae6f515f3045c33ad80de464  kernel/rc/build.json
+8469d9ab922ed544d98edf2f48adf856b843dab6f91a460ba982bd5daaa583c9  kernel/rc/build.json
 2ef9245583068bd0da57c1aad71262b3d3517241a65d94fcd0804be563d33d22  kernel/rc/build.sh
-bb04f091b202c5e4c5117396d3df9b55fef5327af31352fcaf974858ea34a318  kernel/rc/config
+5905abdfd5563607a4fb9af631f93dc22ba98e277e8e0fb39ed02b0a6ade701c  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
 14b0cf4fb242c280d92cdfee91a536ee2e4ce357092b598c3fc64ac255454164  patches/rc/0002-phy-qcom-edp-split-power-on-sequencing-by-PHY-versio.patch
 701787ac2ce890939a09c83fa0c9b92ea40528cfeba05e697c1fac0608d44d5d  patches/rc/0003-phy-qcom-edp-update-v8-power-on-programming-sequence.patch
@@ -144,5 +144,9 @@ d661a18c358c48a726e8bfcfe3bbd2d96c9ff70e77cf8aced91fc2444756c2c1  patches/rc/017
 4bf997bd0491348b3a1514c2331fc9131288c7314d6a6057c39fde226915bab5  patches/rc/0174-wifi-ath12k-use-nl80211-band-indices-in-regulatory-u.patch
 c9a469b88a69ba12bcc54d13f0318d44adb59431adb51a09a4a01a682c631130  patches/rc/0175-wifi-ath12k-select-the-multicast-rate-offset-by-link.patch
 204a72174f0f26291592a5861b975a1372a0b57ae8a8815b7dbb15ba76d9b34c  patches/rc/0176-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-disable.patch
-ba0ce93f0b29df0ac9466ecbd629fc97a4b1b8b6374d49941bfe266bc6105bda  patches/rc/port-map.json
-4105af1c3f38fe9cfbd0dccc4062c8dc0f53c7d6a1e21099d796c335ae286997  patches/rc/series
+35173cb46adc0f0c24f99d987a35506568407f08ed82528ea66dd97781768bb1  patches/rc/0177-thermal-of-Add-thermal_zone_get_zone_by_node-API.patch
+632f8b2b1e2d7fa06828eead52ed092f3b8d3b6264c4468d557aad65797bf8ac  patches/rc/0178-dt-bindings-PCI-qcom-pcie-x1e80100-Add-qcom-pcie-rec.patch
+dca913756ffa207d8a8d08a32264430d955cd7a2ea923a5199510cfec5c810e4  patches/rc/0179-PCI-qcom-Recalibrate-the-PHY-on-temperature-drift.patch
+a2d146a5e56cc91eaa868da851a1c5f3d114eff745f276019b6690333fe7cc0e  patches/rc/0180-arm64-dts-qcom-glymur-Describe-the-PCIe-thermal-inpu.patch
+b9cdc49dc33b9cf5f4e63559e972e8d5ca6529371c771f34067f6f4be92e80da  patches/rc/port-map.json
+828088d904547f1b55ca49ade4ea0e92af0d683843feba4ded06a95a0ff53b42  patches/rc/series

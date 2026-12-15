@@ -1,6 +1,6 @@
 {
   "base": "5c986616994475d0e5f56f22dfddd2fadcd2c07b",
-  "source_tree": "5bf78faaa54c3785c833558f17edd3a9e832c3ae",
+  "source_tree": "60460780ce2bcbf95532da3140eaa847ef60fee1",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2009,7 +2009,7 @@
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 215,
+  "patch_count": 219,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",
@@ -3730,6 +3730,38 @@
       "note": "A16 usb_0/usb_1 snps,parkmode-disable-hs-quirk (#24 A/B on a600000: p99 225->53 ms)",
       "before_tree": "873f1f539d7b33fb9875eec7440dcdf4df3ad898",
       "after_tree": "5bf78faaa54c3785c833558f17edd3a9e832c3ae"
+    },
+    {
+      "original": "lore/20261125-glymur-thermal-fix-v1-1-b93a9feae156@oss.qualcomm.com",
+      "patch": "0279-thermal-of-Add-thermal_zone_get_zone_by_node-API.patch",
+      "disposition": "backported",
+      "note": "Manivannan Sadhasivam glymur-thermal-fix v1 1/4: thermal/of: Add thermal_zone_get_zone_by_node() API (#13)",
+      "before_tree": "5bf78faaa54c3785c833558f17edd3a9e832c3ae",
+      "after_tree": "09a3049291ec97db72c5a201895fbd39ff43aaf4"
+    },
+    {
+      "original": "lore/20261125-glymur-thermal-fix-v1-2-b93a9feae156@oss.qualcomm.com",
+      "patch": "0280-dt-bindings-PCI-qcom-pcie-x1e80100-Add-qcom-pcie-rec.patch",
+      "disposition": "backported",
+      "note": "Manivannan Sadhasivam glymur-thermal-fix v1 2/4: dt-bindings: PCI: qcom,pcie-x1e80100: Add qcom,pcie-recalibration-thermal-zones (#13)",
+      "before_tree": "09a3049291ec97db72c5a201895fbd39ff43aaf4",
+      "after_tree": "38675a7655edd2b723ca19eb1e9baf599fd68adb"
+    },
+    {
+      "original": "lore/20261125-glymur-thermal-fix-v1-3-b93a9feae156@oss.qualcomm.com",
+      "patch": "0281-PCI-qcom-Recalibrate-the-PHY-on-temperature-drift.patch",
+      "disposition": "backported",
+      "note": "Manivannan Sadhasivam glymur-thermal-fix v1 3/4: PCI: qcom: Recalibrate the PHY on temperature drift (#13)",
+      "before_tree": "38675a7655edd2b723ca19eb1e9baf599fd68adb",
+      "after_tree": "b56b60efa82c18e7906df9963c42d9ecc7a42fda"
+    },
+    {
+      "original": "lore/20261125-glymur-thermal-fix-v1-4-b93a9feae156@oss.qualcomm.com",
+      "patch": "0282-arm64-dts-qcom-glymur-Describe-the-PCIe-thermal-inpu.patch",
+      "disposition": "backported",
+      "note": "Manivannan Sadhasivam glymur-thermal-fix v1 4/4: arm64: dts: qcom: glymur: Describe the PCIe thermal inputs (#13)",
+      "before_tree": "b56b60efa82c18e7906df9963c42d9ecc7a42fda",
+      "after_tree": "60460780ce2bcbf95532da3140eaa847ef60fee1"
     }
   ]
 }

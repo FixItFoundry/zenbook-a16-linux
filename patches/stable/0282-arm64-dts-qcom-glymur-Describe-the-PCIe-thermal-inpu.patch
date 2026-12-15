@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Manivannan Sadhasivam <manivannan.sadhasivam@oss.qualcomm.com>
+Date: Wed, 25 Nov 2026 11:17:44 +0100
+Subject: [PATCH] arm64: dts: qcom: glymur: Describe the PCIe thermal inputs
+
+Some PCIe PHY instances on Glymur benefit from periodic recalibration to
+compensate for temperature-related drift and maintain stable link
+operation. The controller driver triggers the recalibration with a link
+speed switch once the temperature change on a polled sensor exceeds the
+defined threshold, but for that it needs to know which sensors track the
+PHY temperature and the drift temperature.
+
+So add a property to identify the relevant temperature sensors,
+'qcom,pcie-recalibration-thermal-zones', to PCIe domain 5 pointing at the
+aoss-6 zone and to PCIe domain 7 pointing at the nsphmx-0 zone, as those
+are the zones whose sensors track the respective PHY temperature. Both
+zones are allowed a drift temperature of 25 degC.
+
+Signed-off-by: Manivannan Sadhasivam <manivannan.sadhasivam@oss.qualcomm.com>
+Link: https://lore.kernel.org/all/20261125-glymur-thermal-fix-v1-4-b93a9feae156@oss.qualcomm.com/
+---
+ arch/arm64/boot/dts/qcom/glymur.dtsi | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/glymur.dtsi b/arch/arm64/boot/dts/qcom/glymur.dtsi
+index 65a398c0a992..6fb254abf81a 100644
+--- a/arch/arm64/boot/dts/qcom/glymur.dtsi
++++ b/arch/arm64/boot/dts/qcom/glymur.dtsi
+@@ -3127,6 +3127,8 @@ pcie5: pcie@1b40000 {
+ 
+ 			operating-points-v2 = <&pcie5_opp_table>;
+ 
++			qcom,pcie-recalibration-thermal-zones = <&thermal_aoss_6 25000>;
++
+ 			msi-map = <0x0 &gic_its 0xd0000 0x10000>;
+ 			iommu-map = <0x0 &pcie_smmu 0x50000 0x10000>;
+ 
+@@ -3615,6 +3617,8 @@ pcie3b: pcie@1b80000 {
+ 
+ 			operating-points-v2 = <&pcie3b_opp_table>;
+ 
++			qcom,pcie-recalibration-thermal-zones = <&thermal_nsphmx_0 25000>;
++
+ 			msi-map = <0x0 &gic_its 0xf0000 0x10000>;
+ 			iommu-map = <0x0 &pcie_smmu 0x70000 0x10000>;
+ 
+
+-- 
+2.43.0
+

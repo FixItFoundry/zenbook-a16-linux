@@ -1150,9 +1150,41 @@
       "note": "A16 usb_0/usb_1 snps,parkmode-disable-hs-quirk (#24 A/B on a600000: p99 225->53 ms)",
       "before_tree": "3b890846d366e338837e3667d99f703ae62c5359",
       "after_tree": "73ffe9765d7941d9b0e2a174c627cfee67a06955"
+    },
+    {
+      "original": "lore/20261125-glymur-thermal-fix-v1-1-b93a9feae156@oss.qualcomm.com",
+      "patch": "0177-thermal-of-Add-thermal_zone_get_zone_by_node-API.patch",
+      "disposition": "backported",
+      "note": "Manivannan Sadhasivam glymur-thermal-fix v1 1/4: thermal/of: Add thermal_zone_get_zone_by_node() API (#13)",
+      "before_tree": "73ffe9765d7941d9b0e2a174c627cfee67a06955",
+      "after_tree": "03de2bbd8287dd1da40d329e1aa02927742ae08b"
+    },
+    {
+      "original": "lore/20261125-glymur-thermal-fix-v1-2-b93a9feae156@oss.qualcomm.com",
+      "patch": "0178-dt-bindings-PCI-qcom-pcie-x1e80100-Add-qcom-pcie-rec.patch",
+      "disposition": "backported",
+      "note": "Manivannan Sadhasivam glymur-thermal-fix v1 2/4: dt-bindings: PCI: qcom,pcie-x1e80100: Add qcom,pcie-recalibration-thermal-zones (#13)",
+      "before_tree": "03de2bbd8287dd1da40d329e1aa02927742ae08b",
+      "after_tree": "c5ab6f889dd3268f2cfcdd33ab8187973b74ef33"
+    },
+    {
+      "original": "lore/20261125-glymur-thermal-fix-v1-3-b93a9feae156@oss.qualcomm.com",
+      "patch": "0179-PCI-qcom-Recalibrate-the-PHY-on-temperature-drift.patch",
+      "disposition": "adapted",
+      "note": "Manivannan Sadhasivam glymur-thermal-fix v1 3/4: PCI: qcom: Recalibrate the PHY on temperature drift (#13)",
+      "before_tree": "c5ab6f889dd3268f2cfcdd33ab8187973b74ef33",
+      "after_tree": "e75ffbd145a6acec28f6a2d6b1964c8aec8b35bd"
+    },
+    {
+      "original": "lore/20261125-glymur-thermal-fix-v1-4-b93a9feae156@oss.qualcomm.com",
+      "patch": "0180-arm64-dts-qcom-glymur-Describe-the-PCIe-thermal-inpu.patch",
+      "disposition": "backported",
+      "note": "Manivannan Sadhasivam glymur-thermal-fix v1 4/4: arm64: dts: qcom: glymur: Describe the PCIe thermal inputs (#13)",
+      "before_tree": "e75ffbd145a6acec28f6a2d6b1964c8aec8b35bd",
+      "after_tree": "d14b87a510c3f02fe9da80adac88c97c522543e7"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "73ffe9765d7941d9b0e2a174c627cfee67a06955",
-  "patch_count": 126
+  "source_tree": "d14b87a510c3f02fe9da80adac88c97c522543e7",
+  "patch_count": 146
 }

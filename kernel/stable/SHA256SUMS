@@ -1,6 +1,6 @@
-06e802910b671448e2370cd1cfc94f7ed4083b37cc4fe8b0ac4317e2670acd36  kernel/stable/build.json
+2b012915280b7bb020f278443b314cb88538c717919644e19acb32cde77a49c7  kernel/stable/build.json
 34a90747b0afe950f8e86b4507b14ec5a65ac1dc82a32e988456c1cc0abf5ad7  kernel/stable/build.sh
-2ee55b1d486286ff5e3497d9127b6e302b9e74b48627d19102e7f9b07152953b  kernel/stable/config
+7d36b66b26b132c6777bbe8904cf74b9c2f58f1524c27af3f6c2de57823749c6  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
 73d754992616b6c879f2d27381b51ab9171babce4b4fcd63828dd6551738ef8f  patches/stable/0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch
 14b0cf4fb242c280d92cdfee91a536ee2e4ce357092b598c3fc64ac255454164  patches/stable/0002-phy-qcom-edp-split-power-on-sequencing-by-PHY-versio.patch
@@ -217,5 +217,9 @@ bb5c6323c3d5108ece0bb8e9a2ab6f75aaed28d15f84744f6d786a78cfa4bd74  patches/stable
 9938fd3035f3b94a852f9ea9ed7289cbc79d69bad88465704e6df45681b28894  patches/stable/0276-wifi-ath12k-use-nl80211-band-indices-in-regulatory-u.patch
 77681ec344d2f4f94149e4d42cc84878985e9bfd3399302169f50e821c8d2fe0  patches/stable/0277-wifi-ath12k-select-the-multicast-rate-offset-by-link.patch
 6f1875db73fcb7276d03814f75380c5d64e7037126816ec40dca72ed773213f3  patches/stable/0278-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-disable.patch
-830a9076146fc33d8edc1237ad03f44420f08d56be09a6d47a31bfb675ade22e  patches/stable/port-map.json
-8f1f3dd7240c4695a885723b291e228438f899a8a417895d0a0a3eb8cbfff04e  patches/stable/series
+35173cb46adc0f0c24f99d987a35506568407f08ed82528ea66dd97781768bb1  patches/stable/0279-thermal-of-Add-thermal_zone_get_zone_by_node-API.patch
+632f8b2b1e2d7fa06828eead52ed092f3b8d3b6264c4468d557aad65797bf8ac  patches/stable/0280-dt-bindings-PCI-qcom-pcie-x1e80100-Add-qcom-pcie-rec.patch
+8a2f8cc94abfdde565cd4eebd72413a704fdb1d06fde0554f2effdfca69188c7  patches/stable/0281-PCI-qcom-Recalibrate-the-PHY-on-temperature-drift.patch
+a2d146a5e56cc91eaa868da851a1c5f3d114eff745f276019b6690333fe7cc0e  patches/stable/0282-arm64-dts-qcom-glymur-Describe-the-PCIe-thermal-inpu.patch
+43faa5de2c67bc20b9b67ecc76a47fe204cfabd3797a9c5d0b017a4a9c4af8b7  patches/stable/port-map.json
+88cf3192f400765f1e3d63dec3b7cce50a5b97b0cbdf72148eaafb00d71e475a  patches/stable/series

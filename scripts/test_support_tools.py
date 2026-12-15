@@ -431,10 +431,16 @@ class EasConfigChecks(unittest.TestCase):
     def test_kernel_configs_and_tuned_profiles_enable_schedutil_for_eas(self):
         for track in ("stable", "rc"):
             cfg = (REPO / "kernel" / track / "config").read_text()
+            req = (REPO / "kernel" / track / "required.config").read_text()
             with self.subTest(track=track):
                 self.assertIn("CONFIG_ENERGY_MODEL=y\n", cfg)
                 self.assertIn("CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL=y\n", cfg)
                 self.assertNotIn("CONFIG_CPU_FREQ_DEFAULT_GOV_ONDEMAND=y\n", cfg)
+                # pcie5 (root NVMe) defers on thermal_aoss_6 until qcom_tsens registers.
+                self.assertIn("CONFIG_NVMEM_QCOM_QFPROM=y\n", cfg)
+                self.assertIn("CONFIG_QCOM_TSENS=y\n", cfg)
+                self.assertIn("CONFIG_NVMEM_QCOM_QFPROM=y\n", req)
+                self.assertIn("CONFIG_QCOM_TSENS=y\n", req)
         for profile in ("glymur-balanced", "glymur-performance", "glymur-powersave"):
             conf = (REPO / "tweaks/etc/tuned/profiles" / profile / "tuned.conf").read_text()
             with self.subTest(profile=profile):

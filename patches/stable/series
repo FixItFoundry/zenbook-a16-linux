@@ -213,3 +213,7 @@
 0276-wifi-ath12k-use-nl80211-band-indices-in-regulatory-u.patch
 0277-wifi-ath12k-select-the-multicast-rate-offset-by-link.patch
 0278-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-disable.patch
+0279-thermal-of-Add-thermal_zone_get_zone_by_node-API.patch
+0280-dt-bindings-PCI-qcom-pcie-x1e80100-Add-qcom-pcie-rec.patch
+0281-PCI-qcom-Recalibrate-the-PHY-on-temperature-drift.patch
+0282-arm64-dts-qcom-glymur-Describe-the-PCIe-thermal-inpu.patch
