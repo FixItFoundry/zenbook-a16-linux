@@ -1,9 +1,9 @@
-2bcdc16a520fc4e998e4db683ba67014128919faa08e5779594aebe1fed115d6  kernel/rc/build.json
+ef45cc75504a0693b91061e1ac4aa5ac9cbca21878c22897e6ac8ac90f578ad7  kernel/rc/build.json
 2ef9245583068bd0da57c1aad71262b3d3517241a65d94fcd0804be563d33d22  kernel/rc/build.sh
 26f4e6d79634174d79cd0a28ea1100d2927032820a1d32ac8ce80847d812a2af  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
-a947ff46b761305c589cc46667f2449c070138ab53f765554ff1f0c9642cdc4c  patches/rc/0002-phy-qcom-edp-split-power-on-sequencing-by-PHY-versio.patch
-1f6f3dc87a6d4905049f26dc7c3e911771b8b9b4d5515f8d85a96d37b76c7603  patches/rc/0003-phy-qcom-edp-update-v8-power-on-programming-sequence.patch
+14b0cf4fb242c280d92cdfee91a536ee2e4ce357092b598c3fc64ac255454164  patches/rc/0002-phy-qcom-edp-split-power-on-sequencing-by-PHY-versio.patch
+701787ac2ce890939a09c83fa0c9b92ea40528cfeba05e697c1fac0608d44d5d  patches/rc/0003-phy-qcom-edp-update-v8-power-on-programming-sequence.patch
 553dc24e565cb6bb6296af44c4c1bf56b85e4aa71c0f91a767a73f8a48887df8  patches/rc/0004-HID-asus-complete-the-feature-set-for-the-Zenbook-I2.patch
 b4fba54892e4d61971d9cb4e4cbca3b8d890a24bdbaea9d80ef9cbf446b97d6c  patches/rc/0005-wifi-carry-proven-A16-QCC2072-baseline-into-audio-te.patch
 3ac15d7ba5f26b25b1a8f358ef8da80bb24c56518605e53367bed7910a1d5352  patches/rc/0007-ASoC-qdsp6-q6apm-fast-retry-APM_CMD_GET_SPF_STATE-to.patch
@@ -122,7 +122,6 @@ f5a531c2f7ee5b85580e5e2393f43fe4dcc1a4bc00c727b976c6b963b4c506bd  patches/rc/014
 0eab958ace5fd3c8071b502e1cfa82eea749068105ab8b368861ddb2269b9089  patches/rc/0151-FROMLIST-drm-msm-serialise-framebuffer-pin-state.patch
 0e80e9900599823d2376be9f445241f0f3ed2fae3fb1e3e9008ac545221b6f95  patches/rc/0152-FROMLIST-drm-msm-fix-framebuffer-pin-refcount-leak-o.patch
 25b6c6823f7833b657246d79c4175204ec350ced1b8e846a90143a1ceb02a9ff  patches/rc/0153-FROMLIST-drm-msm-release-scanout-framebuffers-only-a.patch
-50e01d53fc15e14117ecc1566d58145f21203e804b20fa9c6258eabbf48308b9  patches/rc/0154-LOCAL-phy-qcom-edp-end-v8-power-on-with-the-values-U.patch
 2541d4685608d234ea053794dd5f9809519363680c811380f317314ff907887a  patches/rc/0155-drm-msm-dp-emit-I2C-STOP-on-non-EDID-AUX-writes.patch
 6c37d16378464e966f833bdac39a86df5a597c6448ca215a724893ec6b785339  patches/rc/0156-LOCAL-drm-msm-dp-report-failed-external-DP-enables-t.patch
 b04ed9f6c845dda72d93e6833145bcea385b6d4e20cc086b77a54f005ce94220  patches/rc/0157-LOCAL-drm-msm-dp-read-link-status-from-the-failing-P.patch
@@ -131,5 +130,5 @@ b04ed9f6c845dda72d93e6833145bcea385b6d4e20cc086b77a54f005ce94220  patches/rc/015
 61f2baf690d544c3bba8b4370a7891b81a9f917045a98cbdb76e031ff47cf7f7  patches/rc/0160-soundwire-qcom-always-set-master-port_params-num-and.patch
 65a7063c7c7e094196cb4ac75b6f1d585684ff2424fd98b3e0386e548cfd8cc6  patches/rc/0161-ASoC-wcd9378-sdca-set-nbits-8-on-PDE-and-GE-controls.patch
 a828a9fce4dd6336501f67822b963c49427a4de3ff7ed9309cf3495928c75b6d  patches/rc/0162-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-reserve.patch
-85703f9f1ce65505311116aff564999b219f4cd65f0554bd321f3b1f06ece588  patches/rc/port-map.json
-4bdbadb3d2ca9040bccfc14adc6005ca036f4510f02b229b270769ccec4eb0b6  patches/rc/series
+7f7d2fe5f50b30f149976d5226340d1988d0b2e5f2ad6c45f350d0e2e2ed2a3d  patches/rc/port-map.json
+4a97639d347550edd9de7c4625a7f694691cda3de5c4aa7c71c0c421f2bd583b  patches/rc/series

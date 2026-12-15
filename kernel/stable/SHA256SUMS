@@ -1,10 +1,10 @@
-3be65d927585f264d7e109b7469997c1f447b63f260c133bdba018cfe352fe7c  kernel/stable/build.json
+738c83df9b20de7647067e1271c56311214bc541637f4286daa7236c7e7f74a8  kernel/stable/build.json
 34a90747b0afe950f8e86b4507b14ec5a65ac1dc82a32e988456c1cc0abf5ad7  kernel/stable/build.sh
 1ee8a22d46136304e0bd5af0e54cde0c179d4f6350fdfe56b9fe774a9c1baa17  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
 73d754992616b6c879f2d27381b51ab9171babce4b4fcd63828dd6551738ef8f  patches/stable/0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch
-0ebab1b5d069c18b7d666588336b8478fab4191a004fbffb1b3635174ed38c2a  patches/stable/0002-phy-qcom-edp-split-power-on-sequencing-by-PHY-versio.patch
-137f2d1dcc4ba2e5c6678f49f756bb7ccde02002a1dda62a5dc047636e741c95  patches/stable/0003-phy-qcom-edp-update-v8-power-on-programming-sequence.patch
+14b0cf4fb242c280d92cdfee91a536ee2e4ce357092b598c3fc64ac255454164  patches/stable/0002-phy-qcom-edp-split-power-on-sequencing-by-PHY-versio.patch
+701787ac2ce890939a09c83fa0c9b92ea40528cfeba05e697c1fac0608d44d5d  patches/stable/0003-phy-qcom-edp-update-v8-power-on-programming-sequence.patch
 a6efc8eea36f757b2f0acab4081ea73a5851fb3ac507ff2b803e72fdfdbbba03  patches/stable/0004-HID-asus-complete-the-feature-set-for-the-Zenbook-I2.patch
 f5c20707de4b00f96a9a5dfd1bda4b5a3f572056723b8ad26b8061519244c7e4  patches/stable/0005-wifi-carry-proven-A16-QCC2072-baseline-into-audio-te.patch
 ecf982d6cbf28d9fbc97e58c19f16429b133f4194838fa71a38f6153bd003f98  patches/stable/0007-ASoC-codecs-lpass-Make-sure-clk_init_data-is-fully-i.patch
@@ -196,7 +196,6 @@ c024ab0ab193a870068114ec31475cd08018659f93dcd5d9e9d7ec7e86ecd87b  patches/stable
 b82bb4729937976e1fe0d0dfb1565b6b3d42029d1154e281ce8a207ec8e382d6  patches/stable/0254-FROMLIST-drm-msm-serialise-framebuffer-pin-state.patch
 46bffdd1ec09b65dbdf7b905e477c977617a5eb3e2386831dcebafbfbf9f8657  patches/stable/0255-FROMLIST-drm-msm-fix-framebuffer-pin-refcount-leak-o.patch
 756cd1bee69244c4a67acc1b2700c262cfd48d390a50779978d1b273501da39c  patches/stable/0256-FROMLIST-drm-msm-release-scanout-framebuffers-only-a.patch
-2b6e42e7053991fa775b7814d012fe8b350c8f19c88126c942ceb5cca79ae2c3  patches/stable/0257-LOCAL-phy-qcom-edp-end-v8-power-on-with-the-values-U.patch
 476e62eeaf6364604f8e8b3189a891b1cfa2e0fa42cbf556ad6a6107a0eaa7b9  patches/stable/0258-drm-msm-dp-emit-I2C-STOP-on-non-EDID-AUX-writes.patch
 98c5cbbfbdbfb1cee3fb34c8d610dc31f46e50ed4f5d73bb10d9b31c94c74861  patches/stable/0259-LOCAL-drm-msm-dp-report-failed-external-DP-enables-t.patch
 d1d0c4adc25a7f371c84db9cb57aee5efea9327f756107bc240fc4bab82cc498  patches/stable/0260-LOCAL-drm-msm-dp-read-link-status-from-the-failing-P.patch
@@ -204,5 +203,5 @@ d18b8106c24aeca6bbdf8be058f16daeabf2f532ea10108378cc094da410576b  patches/stable
 cb1c8c8da00e3447e16ebb92950f7acee5e1a6258bb686cebbe1b14263b25edd  patches/stable/0262-LOCAL-drm-msm-dp-balance-runtime-PM-references.patch
 273d57140470622ab125f9133eaa80fd207455f85703b978d5711dcb6262e2da  patches/stable/0263-soundwire-stream-skip-bps-mismatch-check-for-PDM-str.patch
 66d8fa4b47f1197818a1087286565128b9cc08b310c93d0bb164937f36d57f27  patches/stable/0264-soundwire-qcom-add-Glymur-multi-master-and-port-para.patch
-7a488a6403f6a311892b8e732dc2fae269886e66d11e4c39882b036676132a34  patches/stable/port-map.json
-47c494327d5549d3bd9a344d8efbe9166a10dc7d285f43acd9067210374039cb  patches/stable/series
+c949e83f03a0d6df9ee54fb6f1fae5c737a44976e4ea441e8cdd306a030c1f47  patches/stable/port-map.json
+40cab380203b7476af72889b7d6ae5aded17e0187f2339efcd67b8f65ea62cee  patches/stable/series

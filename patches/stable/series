@@ -192,7 +192,6 @@
 0254-FROMLIST-drm-msm-serialise-framebuffer-pin-state.patch
 0255-FROMLIST-drm-msm-fix-framebuffer-pin-refcount-leak-o.patch
 0256-FROMLIST-drm-msm-release-scanout-framebuffers-only-a.patch
-0257-LOCAL-phy-qcom-edp-end-v8-power-on-with-the-values-U.patch
 0258-drm-msm-dp-emit-I2C-STOP-on-non-EDID-AUX-writes.patch
 0259-LOCAL-drm-msm-dp-report-failed-external-DP-enables-t.patch
 0260-LOCAL-drm-msm-dp-read-link-status-from-the-failing-P.patch

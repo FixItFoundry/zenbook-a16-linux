@@ -1,8 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Bjorn Andersson <bjorn.andersson@oss.qualcomm.com>
-Date: Mon, 22 Jun 2026 23:29:49 +0000
-Subject: [PATCH 02/24] phy: qcom: edp: split power-on sequencing by PHY
- version
+Date: Mon, 07 Dec 2026 13:57:26 -0600
+Subject: [PATCH v2 1/2] phy: qcom: edp: split power-on sequencing by PHY version
 
 The eDP PHY power-on sequence has grown version-specific differences,
 but qcom_edp_phy_power_on() still contains the sequence as one shared
@@ -22,15 +21,15 @@ Keep the existing v4/v6 sequence as the v46 implementation, and wire v8
 to the same callbacks for now. This keeps the programming unchanged
 while making the next patch a v8-only programming update.
 
-Assisted-by: Codex:GPT-5.5
+Reviewed-by: Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>
 Signed-off-by: Bjorn Andersson <bjorn.andersson@oss.qualcomm.com>
-(cherry picked from commit a10f6213d2fee2a9697afac87325d84c53e3bd7f)
+Link: https://lore.kernel.org/r/20261207-glymur-edp-phy-v2-1-8248f71f56d2@oss.qualcomm.com
 ---
- drivers/phy/qualcomm/phy-qcom-edp.c | 175 ++++++++++++++++++++--------
+ drivers/phy/qualcomm/phy-qcom-edp.c | 175 +++++++++++++++++++++++++-----------
  1 file changed, 125 insertions(+), 50 deletions(-)
 
 diff --git a/drivers/phy/qualcomm/phy-qcom-edp.c b/drivers/phy/qualcomm/phy-qcom-edp.c
-index a3c893f72908f4c7a8a8e103e5ab80d29876f74e..6588419d4860b1905585f637e53a34e0ca4e545b 100644
+index 5e773843d6e6..69a17e7d1083 100644
 --- a/drivers/phy/qualcomm/phy-qcom-edp.c
 +++ b/drivers/phy/qualcomm/phy-qcom-edp.c
 @@ -48,13 +48,10 @@
@@ -318,3 +317,7 @@ index a3c893f72908f4c7a8a8e103e5ab80d29876f74e..6588419d4860b1905585f637e53a34e0
  	if (ret)
  		return ret;
  
+
+-- 
+2.56.1
+

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Bjorn Andersson <bjorn.andersson@oss.qualcomm.com>
-Date: Mon, 22 Jun 2026 23:29:50 +0000
-Subject: [PATCH] phy: qcom: edp: update v8 power-on programming sequence
+Date: Mon, 07 Dec 2026 13:57:27 -0600
+Subject: [PATCH v2 2/2] phy: qcom: edp: update v8 power-on programming sequence
 
 While the introduction of the v8 programming sequence brought functional
 eDP support for the 4-lane 8.1Gbps case, it doesn't entirely match the
@@ -47,18 +47,17 @@ With these changes the v8 PHY has been validated to lock at 1.62, 2.7,
 5.4 and 8.1 Gbps, using both 2 and 4 lanes. Link training now suceeds on
 4-lane 8.1Gbps and 2-lane 5.4Gbps.
 
-Assisted-by: Codex:GPT-5.5
 Signed-off-by: Bjorn Andersson <bjorn.andersson@oss.qualcomm.com>
-(cherry picked from commit 2b590331bdadee4c6da9c44295e42e08911eea66)
+Link: https://lore.kernel.org/r/20261207-glymur-edp-phy-v2-2-8248f71f56d2@oss.qualcomm.com
 ---
- drivers/phy/qualcomm/phy-qcom-edp.c | 426 ++++++++++++++++++++++++++--
- 1 file changed, 395 insertions(+), 31 deletions(-)
+ drivers/phy/qualcomm/phy-qcom-edp.c | 482 +++++++++++++++++++++++++++++++++---
+ 1 file changed, 444 insertions(+), 38 deletions(-)
 
 diff --git a/drivers/phy/qualcomm/phy-qcom-edp.c b/drivers/phy/qualcomm/phy-qcom-edp.c
-index 69a17e7d1..58ac123cb 100644
+index 69a17e7d1083..4000d86a1aae 100644
 --- a/drivers/phy/qualcomm/phy-qcom-edp.c
 +++ b/drivers/phy/qualcomm/phy-qcom-edp.c
-@@ -40,28 +40,50 @@
+@@ -40,28 +40,52 @@
  #define DP_PHY_AUX_INTERRUPT_MASK		0x0058
  
  #define DP_PHY_VCO_DIV                          0x0074
@@ -70,6 +69,8 @@ index 69a17e7d1..58ac123cb 100644
 +#define DP_PHY_LFPS_CYC                         0x00d8
 +#define DP_PHY_AUXLESS_SETUP_CYC                0x00dc
 +#define DP_PHY_AUXLESS_SILENCE_CYC              0x00e0
++#define DP_PHY_LN0_DRV_LVL                      0x00e4
++#define DP_PHY_LN1_DRV_LVL                      0x00e8
 +#define DP_PHY_LDO_CFG                          0x00f0
  
  #define DP_PHY_STATUS                           0x00e0
@@ -109,7 +110,22 @@ index 69a17e7d1..58ac123cb 100644
  
  struct qcom_edp_swing_pre_emph_cfg {
  	const u8 (*swing_hbr_rbr)[4][4];
-@@ -122,11 +144,18 @@ struct qcom_edp {
+@@ -84,12 +108,13 @@ struct phy_ver_ops {
+ 	int (*configure_tx_pre_pll)(const struct qcom_edp *edp);
+ 	int (*configure_rate_pcs)(const struct qcom_edp *edp,
+ 				  unsigned long *pixel_freq);
+-	void (*configure_lanes_after_pll)(const struct qcom_edp *edp);
++	int (*configure_lanes_after_pll)(const struct qcom_edp *edp);
+ 	int (*finish_power_on)(const struct qcom_edp *edp);
+ };
+ 
+ struct qcom_edp_phy_cfg {
+ 	bool is_edp;
++	bool uses_ln_drv_lvl;
+ 	const u8 *aux_cfg;
+ 	const u8 *vco_div_cfg;
+ 	const struct qcom_edp_swing_pre_emph_cfg *dp_swing_pre_emph_cfg;
+@@ -122,11 +147,18 @@ struct qcom_edp {
  };
  
  static int qcom_edp_prepare_power_on_v46(const struct qcom_edp *edp);
@@ -118,17 +134,18 @@ index 69a17e7d1..58ac123cb 100644
 +static int qcom_edp_configure_tx_pre_pll_v8(const struct qcom_edp *edp);
  static int qcom_edp_configure_rate_pcs_v46(const struct qcom_edp *edp,
  					   unsigned long *pixel_freq);
+-static void qcom_edp_configure_lanes_after_pll_v46(const struct qcom_edp *edp);
 +static int qcom_edp_configure_rate_pcs_v8(const struct qcom_edp *edp,
 +					  unsigned long *pixel_freq);
- static void qcom_edp_configure_lanes_after_pll_v46(const struct qcom_edp *edp);
-+static void qcom_edp_configure_lanes_after_pll_v8(const struct qcom_edp *edp);
++static int qcom_edp_configure_lanes_after_pll_v46(const struct qcom_edp *edp);
++static int qcom_edp_configure_lanes_after_pll_v8(const struct qcom_edp *edp);
  static int qcom_edp_finish_power_on_v46(const struct qcom_edp *edp);
 +static int qcom_edp_finish_power_on_v8(const struct qcom_edp *edp);
 +
  
  static const u8 dp_swing_hbr_rbr[4][4] = {
  	{ 0x07, 0x0f, 0x16, 0x1f },
-@@ -239,6 +268,41 @@ static const struct qcom_edp_swing_pre_emph_cfg edp_phy_swing_pre_emph_cfg = {
+@@ -239,6 +271,41 @@ static const struct qcom_edp_swing_pre_emph_cfg edp_phy_swing_pre_emph_cfg = {
  	.pre_emphasis_hbr3_hbr2 = &edp_pre_emp_hbr2_hbr3,
  };
  
@@ -170,7 +187,7 @@ index 69a17e7d1..58ac123cb 100644
  static const u8 edp_phy_aux_cfg_v4[DP_AUX_CFG_SIZE] = {
  	0x00, 0x13, 0x24, 0x00, 0x0a, 0x26, 0x0a, 0x03, 0x37, 0x03, 0x02, 0x02, 0x00,
  };
-@@ -294,7 +358,7 @@ static const u8 edp_phy_aux_cfg_v5[DP_AUX_CFG_SIZE] = {
+@@ -294,7 +361,7 @@ static const u8 edp_phy_aux_cfg_v5[DP_AUX_CFG_SIZE] = {
  };
  
  static const u8 edp_phy_aux_cfg_v8[DP_AUX_CFG_SIZE] = {
@@ -179,7 +196,25 @@ index 69a17e7d1..58ac123cb 100644
  };
  
  static const u8 edp_phy_vco_div_cfg_v8[4] = {
-@@ -427,6 +491,145 @@ static int qcom_edp_configure_pll(const struct qcom_edp *edp)
+@@ -394,10 +461,14 @@ static int qcom_edp_set_voltages(struct qcom_edp *edp, const struct phy_configur
+ 	if (ret)
+ 		return ret;
+ 
+-	writel(swing, edp->tx0 + TXn_TX_DRV_LVL);
++	if (edp->cfg->uses_ln_drv_lvl) {
++		writel(swing, edp->edp + DP_PHY_LN0_DRV_LVL);
++		writel(swing, edp->edp + DP_PHY_LN1_DRV_LVL);
++	} else {
++		writel(swing, edp->tx0 + TXn_TX_DRV_LVL);
++		writel(swing, edp->tx1 + TXn_TX_DRV_LVL);
++	}
+ 	writel(emph, edp->tx0 + TXn_TX_EMP_POST1_LVL);
+-
+-	writel(swing, edp->tx1 + TXn_TX_DRV_LVL);
+ 	writel(emph, edp->tx1 + TXn_TX_EMP_POST1_LVL);
+ 
+ 	return 0;
+@@ -427,6 +498,154 @@ static int qcom_edp_configure_pll(const struct qcom_edp *edp)
  	return edp->cfg->ver_ops->com_configure_pll(edp);
  }
  
@@ -227,11 +262,25 @@ index 69a17e7d1..58ac123cb 100644
 +	writel(0x00, tx + TXn_SLEW_CNTL);
 +	writel(0x60, tx + TXn_RES_CODE_LANE_TX);
 +	writel(0x60, tx + TXn_RES_CODE_LANE_TX1);
++	writel(0x1f, tx + TXn_RES_CODE_LANE_OFFSET_TX0);
++	writel(0x1f, tx + TXn_RES_CODE_LANE_OFFSET_TX1);
 +}
 +
-+static void qcom_edp_configure_lanes_after_pll_v8(const struct qcom_edp *edp)
++static int qcom_edp_configure_lanes_after_pll_v8(const struct qcom_edp *edp)
 +{
-+	if (edp->dp_opts.lanes == 2) {
++	switch (edp->dp_opts.lanes) {
++	case 4:
++		writel(0x1f, edp->tx0 + TXn_HIGHZ_DRVR_EN);
++		writel(0x03, edp->tx0 + TXn_TRANSCEIVER_BIAS_EN);
++		writel(0x04, edp->tx0 + TXn_HIGHZ_DRVR_EN);
++		writel(0x00, edp->tx0 + TXn_TX_POL_INV);
++
++		writel(0x1f, edp->tx1 + TXn_HIGHZ_DRVR_EN);
++		writel(0x03, edp->tx1 + TXn_TRANSCEIVER_BIAS_EN);
++		writel(0x04, edp->tx1 + TXn_HIGHZ_DRVR_EN);
++		writel(0x00, edp->tx1 + TXn_TX_POL_INV);
++		break;
++	case 2:
 +		writel(0x1b, edp->tx0 + TXn_HIGHZ_DRVR_EN);
 +		writel(0x03, edp->tx0 + TXn_TRANSCEIVER_BIAS_EN);
 +		writel(0x04, edp->tx0 + TXn_HIGHZ_DRVR_EN);
@@ -242,17 +291,12 @@ index 69a17e7d1..58ac123cb 100644
 +		writel(0x04, edp->tx1 + TXn_HIGHZ_DRVR_EN);
 +		writel(0x50, edp->tx1 + TXn_TX_IDLE_LVL_LARGE_AMP);
 +		writel(0x00, edp->tx1 + TXn_TX_POL_INV);
-+	} else {
-+		writel(0x1f, edp->tx0 + TXn_HIGHZ_DRVR_EN);
-+		writel(0x03, edp->tx0 + TXn_TRANSCEIVER_BIAS_EN);
-+		writel(0x04, edp->tx0 + TXn_HIGHZ_DRVR_EN);
-+		writel(0x00, edp->tx0 + TXn_TX_POL_INV);
-+
-+		writel(0x1f, edp->tx1 + TXn_HIGHZ_DRVR_EN);
-+		writel(0x03, edp->tx1 + TXn_TRANSCEIVER_BIAS_EN);
-+		writel(0x04, edp->tx1 + TXn_HIGHZ_DRVR_EN);
-+		writel(0x00, edp->tx1 + TXn_TX_POL_INV);
++		break;
++	default:
++		return -EINVAL;
 +	}
++
++	return 0;
 +}
 +
 +static int qcom_edp_configure_tx_pre_pll_v8_lanes(const struct qcom_edp *edp)
@@ -310,14 +354,14 @@ index 69a17e7d1..58ac123cb 100644
 +		return -EINVAL;
 +	}
 +
-+	writel(edp->is_edp ? 0x03 : 0x00, edp->edp + DP_PHY_LDO_CFG);
 +	writel(0x0f, edp->edp + DP_PHY_CFG_1);
-+	writel(0x00, edp->edp + DP_PHY_AUXLESS_CFG1);
++	writel(0x12, edp->edp + DP_PHY_LN0_DRV_LVL);
++	writel(0x12, edp->edp + DP_PHY_LN1_DRV_LVL);
 +	writel(auxless_setup_cyc, edp->edp + DP_PHY_AUXLESS_SETUP_CYC);
 +	writel(auxless_silence_cyc, edp->edp + DP_PHY_AUXLESS_SILENCE_CYC);
 +	writel(0x08, edp->edp + DP_PHY_LFPS_CYC);
 +	writel(lfps_period, edp->edp + DP_PHY_LFPS_PERIOD);
-+	writel(0x2f, edp->edp + DP_PHY_CFG_1);
++	writel(0xf, edp->edp + DP_PHY_CFG_1);
 +
 +	return 0;
 +}
@@ -325,7 +369,7 @@ index 69a17e7d1..58ac123cb 100644
  static int qcom_edp_set_vco_div(const struct qcom_edp *edp, unsigned long *pixel_freq)
  {
  	const struct phy_configure_opts_dp *dp_opts = &edp->dp_opts;
-@@ -911,6 +1114,22 @@ static int qcom_edp_ldo_config_v6(const struct qcom_edp *edp)
+@@ -911,6 +1130,38 @@ static int qcom_edp_ldo_config_v6(const struct qcom_edp *edp)
  	return 0;
  }
  
@@ -333,14 +377,30 @@ index 69a17e7d1..58ac123cb 100644
 +{
 +	const struct phy_configure_opts_dp *dp_opts = &edp->dp_opts;
 +	u32 ldo_config;
++	u32 ldo_cfg;
 +
-+	if (edp->is_edp)
-+		ldo_config = 0xd0;
-+	else
++	if (edp->is_edp) {
++		switch (dp_opts->link_rate) {
++		case 8100:
++		case 5400:
++			ldo_config = 0x91;
++			break;
++		case 2700:
++		case 1620:
++			ldo_config = 0x51;
++			break;
++		default:
++			return -EINVAL;
++		}
++		ldo_cfg = 0x03;
++	} else {
 +		ldo_config = 0x00;
++		ldo_cfg = 0x00;
++	}
 +
 +	writel(ldo_config, edp->tx0 + TXn_LDO_CONFIG);
 +	writel(dp_opts->lanes > 2 ? ldo_config : 0x00, edp->tx1 + TXn_LDO_CONFIG);
++	writel(ldo_cfg, edp->edp + DP_PHY_LDO_CFG);
 +
 +	return 0;
 +}
@@ -348,7 +408,7 @@ index 69a17e7d1..58ac123cb 100644
  static const struct phy_ver_ops qcom_edp_phy_ops_v6 = {
  	.com_power_on		= qcom_edp_phy_power_on_v6,
  	.com_resetsm_cntrl	= qcom_edp_phy_com_resetsm_cntrl_v6,
-@@ -942,13 +1161,18 @@ static int qcom_edp_com_configure_ssc_v8(const struct qcom_edp *edp)
+@@ -942,13 +1193,18 @@ static int qcom_edp_com_configure_ssc_v8(const struct qcom_edp *edp)
  
  	switch (dp_opts->link_rate) {
  	case 1620:
@@ -370,7 +430,7 @@ index 69a17e7d1..58ac123cb 100644
  		step1 = 0x5b;
  		step2 = 0x02;
  		break;
-@@ -976,34 +1200,68 @@ static int qcom_edp_com_configure_pll_v8(const struct qcom_edp *edp)
+@@ -976,34 +1232,68 @@ static int qcom_edp_com_configure_pll_v8(const struct qcom_edp *edp)
  	u32 dec_start_mode0;
  	u32 lock_cmp1_mode0;
  	u32 lock_cmp2_mode0;
@@ -453,7 +513,7 @@ index 69a17e7d1..58ac123cb 100644
  	case 8100:
  		hsclk_sel = 0x2;
  		dec_start_mode0 = 0x4f;
-@@ -1011,8 +1269,14 @@ static int qcom_edp_com_configure_pll_v8(const struct qcom_edp *edp)
+@@ -1011,8 +1301,14 @@ static int qcom_edp_com_configure_pll_v8(const struct qcom_edp *edp)
  		div_frac_start3_mode0 = 0x01;
  		lock_cmp1_mode0 = 0x18;
  		lock_cmp2_mode0 = 0x15;
@@ -468,7 +528,7 @@ index 69a17e7d1..58ac123cb 100644
  		break;
  
  	default:
-@@ -1028,7 +1292,7 @@ static int qcom_edp_com_configure_pll_v8(const struct qcom_edp *edp)
+@@ -1028,7 +1324,7 @@ static int qcom_edp_com_configure_pll_v8(const struct qcom_edp *edp)
  	writel(0x30, edp->pll + DP_QSERDES_V8_COM_CLK_SELECT);
  	writel(hsclk_sel, edp->pll + DP_QSERDES_V8_COM_HSCLK_SEL_1);
  	writel(0x07, edp->pll + DP_QSERDES_V8_COM_PLL_IVCO);
@@ -477,7 +537,7 @@ index 69a17e7d1..58ac123cb 100644
  	writel(0x36, edp->pll + DP_QSERDES_V8_COM_PLL_CCTRL_MODE0);
  	writel(0x16, edp->pll + DP_QSERDES_V8_COM_PLL_RCTRL_MODE0);
  	writel(0x06, edp->pll + DP_QSERDES_V8_COM_CP_CTRL_MODE0);
-@@ -1036,7 +1300,7 @@ static int qcom_edp_com_configure_pll_v8(const struct qcom_edp *edp)
+@@ -1036,7 +1332,7 @@ static int qcom_edp_com_configure_pll_v8(const struct qcom_edp *edp)
  	writel(0x00, edp->pll + DP_QSERDES_V8_COM_DIV_FRAC_START1_MODE0);
  	writel(div_frac_start2_mode0, edp->pll + DP_QSERDES_V8_COM_DIV_FRAC_START2_MODE0);
  	writel(div_frac_start3_mode0, edp->pll + DP_QSERDES_V8_COM_DIV_FRAC_START3_MODE0);
@@ -486,7 +546,7 @@ index 69a17e7d1..58ac123cb 100644
  	writel(0x3f, edp->pll + DP_QSERDES_V8_COM_INTEGLOOP_GAIN0_MODE0);
  	writel(0x00, edp->pll + DP_QSERDES_V8_COM_INTEGLOOP_GAIN1_MODE0);
  	writel(0x00, edp->pll + DP_QSERDES_V8_COM_VCO_TUNE_MAP);
-@@ -1044,12 +1308,12 @@ static int qcom_edp_com_configure_pll_v8(const struct qcom_edp *edp)
+@@ -1044,12 +1340,12 @@ static int qcom_edp_com_configure_pll_v8(const struct qcom_edp *edp)
  	writel(lock_cmp2_mode0, edp->pll + DP_QSERDES_V8_COM_LOCK_CMP2_MODE0);
  
  	writel(0x0a, edp->pll + DP_QSERDES_V8_COM_BG_TIMER);
@@ -503,7 +563,7 @@ index 69a17e7d1..58ac123cb 100644
  
  	writel(code1_mode0, edp->pll + DP_QSERDES_V8_COM_BIN_VCOCAL_CMP_CODE1_MODE0);
  	writel(code2_mode0, edp->pll + DP_QSERDES_V8_COM_BIN_VCOCAL_CMP_CODE2_MODE0);
-@@ -1104,27 +1368,85 @@ static const struct phy_ver_ops qcom_edp_phy_ops_v8 = {
+@@ -1104,27 +1400,86 @@ static const struct phy_ver_ops qcom_edp_phy_ops_v8 = {
  	.com_clk_fwd_cfg	= qcom_edp_com_clk_fwd_cfg_v8,
  	.com_configure_pll	= qcom_edp_com_configure_pll_v8,
  	.com_configure_ssc	= qcom_edp_com_configure_ssc_v8,
@@ -523,6 +583,7 @@ index 69a17e7d1..58ac123cb 100644
  
  static struct qcom_edp_phy_cfg glymur_phy_cfg = {
  	.aux_cfg = edp_phy_aux_cfg_v8,
++	.uses_ln_drv_lvl = true,
  	.vco_div_cfg = edp_phy_vco_div_cfg_v8,
  	.dp_swing_pre_emph_cfg = &dp_phy_swing_pre_emph_cfg_v8,
 -	.edp_swing_pre_emph_cfg = &edp_phy_swing_pre_emph_cfg,
@@ -596,22 +657,38 @@ index 69a17e7d1..58ac123cb 100644
  static int qcom_edp_configure_tx_pre_pll_v46(const struct qcom_edp *edp)
  {
  	writel(0x05, edp->edp + DP_PHY_TX0_TX1_LANE_CTL);
-@@ -1145,6 +1467,14 @@ static int qcom_edp_configure_tx_pre_pll_v46(const struct qcom_edp *edp)
+@@ -1145,7 +1500,20 @@ static int qcom_edp_configure_tx_pre_pll_v46(const struct qcom_edp *edp)
  	return 0;
  }
  
+-static void qcom_edp_configure_lanes_after_pll_v46(const struct qcom_edp *edp)
 +static int qcom_edp_configure_tx_pre_pll_v8(const struct qcom_edp *edp)
 +{
 +	writel(0x05, edp->edp + DP_PHY_TX0_TX1_LANE_CTL);
 +	writel(0x05, edp->edp + DP_PHY_TX2_TX3_LANE_CTL);
 +
++	writel(0x12, edp->edp + DP_PHY_LN0_DRV_LVL);
++	writel(0x12, edp->edp + DP_PHY_LN1_DRV_LVL);
++
++	writel(0x1, edp->edp + DP_PHY_AUXLESS_CFG1);
++
 +	return qcom_edp_configure_tx_pre_pll_v8_lanes(edp);
 +}
 +
- static void qcom_edp_configure_lanes_after_pll_v46(const struct qcom_edp *edp)
++static int qcom_edp_configure_lanes_after_pll_v46(const struct qcom_edp *edp)
  {
  	u32 bias0_en, drvr0_en, bias1_en, drvr1_en;
-@@ -1201,6 +1531,22 @@ static int qcom_edp_configure_rate_pcs_v46(const struct qcom_edp *edp,
+ 	u8 cfg1;
+@@ -1193,6 +1561,8 @@ static void qcom_edp_configure_lanes_after_pll_v46(const struct qcom_edp *edp)
+ 	writel(drvr1_en, edp->tx1 + TXn_HIGHZ_DRVR_EN);
+ 	writel(bias1_en, edp->tx1 + TXn_TRANSCEIVER_BIAS_EN);
+ 	writel(cfg1, edp->edp + DP_PHY_CFG_1);
++
++	return 0;
+ }
+ 
+ static int qcom_edp_configure_rate_pcs_v46(const struct qcom_edp *edp,
+@@ -1201,6 +1571,22 @@ static int qcom_edp_configure_rate_pcs_v46(const struct qcom_edp *edp,
  	return qcom_edp_set_vco_div(edp, pixel_freq);
  }
  
@@ -634,7 +711,7 @@ index 69a17e7d1..58ac123cb 100644
  static int qcom_edp_start_pll(const struct qcom_edp *edp)
  {
  	int ret;
-@@ -1231,6 +1577,24 @@ static int qcom_edp_finish_power_on_v46(const struct qcom_edp *edp)
+@@ -1231,6 +1617,24 @@ static int qcom_edp_finish_power_on_v46(const struct qcom_edp *edp)
  				  500, 10000);
  }
  
@@ -659,3 +736,18 @@ index 69a17e7d1..58ac123cb 100644
  static int qcom_edp_phy_power_on(struct phy *phy)
  {
  	const struct qcom_edp *edp = phy_get_drvdata(phy);
+@@ -1274,7 +1678,9 @@ static int qcom_edp_phy_power_on(struct phy *phy)
+ 	if (ret)
+ 		return ret;
+ 
+-	edp->cfg->ver_ops->configure_lanes_after_pll(edp);
++	ret = edp->cfg->ver_ops->configure_lanes_after_pll(edp);
++	if (ret)
++		return ret;
+ 
+ 	ret = edp->cfg->ver_ops->finish_power_on(edp);
+ 	if (ret)
+
+-- 
+2.56.1
+
