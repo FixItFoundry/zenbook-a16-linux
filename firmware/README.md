@@ -92,6 +92,27 @@ ASUS-signed files. Check the license attached to each redistributed file;
 upstream availability of some firmware does not establish redistribution rights
 for every file in an OEM package.
 
+### Fetching ASUS board firmware without a Windows partition
+
+You can download and extract the ASUS board-specific files (`board.bin`, ADSP,
+CDSP, and `iris` video firmware) directly from ASUS's pinned UX3607OA Qualcomm
+SoC driver archive (`SOCPackage_forWebSite_Qualcomm_Z_V1.312.4500.0_50616.exe`)
+without keeping a Windows partition. The script never executes the `.exe`: it
+verifies the archive size and SHA-256, unpacks only the mapped firmware files
+with `7z`/`7zz` (`sudo dnf install 7zip` on Fedora; `sudo apt install 7zip` on
+Ubuntu/Debian), verifies every extracted file's SHA-256 before writing anything,
+and installs the Wi-Fi BDF uncompressed under `updates/ath12k/QCC2072/hw1.0/board.bin`
+(archive layout and SHA-256 manifest credited to `zenbook-a16-dkms`, surfaced via
+[#26](https://github.com/FixItFoundry/zenbook-a16-linux/issues/26)):
+
+```sh
+sudo iso/glymur-fetch-firmware.sh --from-asus
+# Or from an already-downloaded local archive:
+sudo iso/glymur-fetch-firmware.sh --from-asus /path/to/SOCPackage_forWebSite_Qualcomm_Z_V1.312.4500.0_50616.exe
+# Then verify the full set (including distro linux-firmware + built audio topology):
+iso/glymur-fetch-firmware.sh --check
+```
+
 Copy an existing Linux firmware tree into a staging directory, or check one:
 
 ```sh

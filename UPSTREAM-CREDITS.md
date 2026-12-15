@@ -24,6 +24,11 @@ new fixes (`0112`–`0143`) from in-repo overlays, LKML, `qcom-next`, and
 overlap), plus the November 12 RPMh/RTC fixes (`0144`–`0146`) and nine carried-forward patches (`0147`–`0155`). Its [patch map](patches/stable/port-map.json) preserves original
 provenance and authorship trailers on every patch.
 
+## December 15, 2026 — `pkg18-staging`: EAS (`schedutil` default) & direct ASUS firmware download
+
+- **Direct ASUS UX3607OA firmware archive download & SHA-256 manifest (`iso/glymur-fetch-firmware.sh --from-asus`)**: **`zenbook-a16-dkms`** (mirrored and surfaced by **`@rafi67000`** via [#26](https://github.com/FixItFoundry/zenbook-a16-linux/issues/26), `tools/fetch-windows-packages` and `tools/import-windows-firmware`), for identifying the unsigned `dlcdnets.asus.com` URL, internal archive paths, and per-file SHA-256 pins for `SOCPackage_forWebSite_Qualcomm_Z_V1.312.4500.0_50616.exe` so users no longer need an existing Windows partition to extract board-specific Wi-Fi, ADSP, CDSP, and `iris` firmware. Adapted into `iso/glymur-fetch-firmware.sh` (`--from-asus`), keeping upstream `linux-firmware` Bluetooth/Wi-Fi/GPU files and update-proof uncompressed `/lib/firmware/updates/` layout.
+- **Energy-Aware Scheduling (`schedutil` default in `kernel/{stable,rc}/config` & `glymur-{balanced,powersave}` TuneD profiles)**: prompted by **`zenbook-a16-dkms`**'s SPEL-measured EAS analysis (surfaced via [#26](https://github.com/FixItFoundry/zenbook-a16-linux/issues/26)), which showed that keeping the default cpufreq governor on `ondemand` leaves Linux EAS inactive even when `CONFIG_ENERGY_MODEL=y` and SCMI cluster energy models are registered.
+
 ## December 15, 2026 — `ath12k` MLO fixes and HS park mode (`pkg17`: `stable` `0265`–`0278`, `rc` `0163`–`0176`)
 
 - **`cfg80211`/`ath12k` multi-link fixes (`stable` `0265`–`0277`, `rc` `0163`–`0175`)**: **Birk Skyum** via `omacom/omarchy-pkgs` (#5494). Carried as posted, with a `Link:` added. `0270`/`0168` (per-link TX power) needed a context change in `ath12k_mac_vdev_start_restart()`, and `rc` `0170` (link-peer NSS) one in `ath12k_wifi7_dp_tx_update_txcompl()`.

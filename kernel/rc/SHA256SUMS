@@ -1,6 +1,6 @@
 b2b2d4f3e95f7e8a9225efca9f2f19a45673c971ae6f515f3045c33ad80de464  kernel/rc/build.json
 2ef9245583068bd0da57c1aad71262b3d3517241a65d94fcd0804be563d33d22  kernel/rc/build.sh
-26f4e6d79634174d79cd0a28ea1100d2927032820a1d32ac8ce80847d812a2af  kernel/rc/config
+bb04f091b202c5e4c5117396d3df9b55fef5327af31352fcaf974858ea34a318  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
 14b0cf4fb242c280d92cdfee91a536ee2e4ce357092b598c3fc64ac255454164  patches/rc/0002-phy-qcom-edp-split-power-on-sequencing-by-PHY-versio.patch
 701787ac2ce890939a09c83fa0c9b92ea40528cfeba05e697c1fac0608d44d5d  patches/rc/0003-phy-qcom-edp-update-v8-power-on-programming-sequence.patch

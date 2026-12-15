@@ -290,6 +290,156 @@ class FirmwareChecks(unittest.TestCase):
             self.assertFalse(sh_xz.exists())
             self.assertEqual((mig / "updates/qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin").read_bytes(), good_tplg)
 
+    def test_from_asus_verifies_archive_and_per_file_hashes(self):
+        script = str(REPO / "iso/glymur-fetch-firmware.sh")
+        asus_entries = [
+            ("updates/ath12k/QCC2072/hw1.0/board.bin", "QualcommBSP/WIFI_BT/qcwlancol8480/bdwlan_qcc2072_1p0_ncm820A.elf"),
+            ("qcom/glymur/ASUSTeK/UX3607OA/qcadsp8480.mbn", "QualcommBSP/Subsystem/qcsubsys_ext_adsp8480/qcadsp8480.mbn"),
+            ("qcom/glymur/ASUSTeK/UX3607OA/adsp_dtbs.elf", "QualcommBSP/Subsystem/qcsubsys_ext_adsp8480/adsp_dtbs.elf"),
+            ("qcom/glymur/ASUSTeK/UX3607OA/adspr.jsn", "QualcommBSP/Subsystem/qcsubsys_ext_adsp8480/adspr.jsn"),
+            ("qcom/glymur/ASUSTeK/UX3607OA/adsps.jsn", "QualcommBSP/Subsystem/qcsubsys_ext_adsp8480/adsps.jsn"),
+            ("qcom/glymur/ASUSTeK/UX3607OA/adspua.jsn", "QualcommBSP/Subsystem/qcsubsys_ext_adsp8480/adspua.jsn"),
+            ("qcom/glymur/ASUSTeK/UX3607OA/qccdsp8480.mbn", "QualcommBSP/NPU/qcnspmcdm8480/qccdsp8480.mbn"),
+            ("qcom/glymur/ASUSTeK/UX3607OA/cdsp_dtbs.elf", "QualcommBSP/NPU/qcnspmcdm8480/cdsp_dtbs.elf"),
+            ("qcom/glymur/ASUSTeK/UX3607OA/qcvss8480.mbn", "QualcommBSP/GFX/qcdx8480/qcvss8480.mbn"),
+        ]
+
+        with tempfile.TemporaryDirectory() as directory:
+            tmp = Path(directory)
+            archive = tmp / "SOCPackage.exe"
+            archive_bytes = b"MZfake-asus-sfx-archive-payload"
+            archive.write_bytes(archive_bytes)
+            archive_sha = hashlib.sha256(archive_bytes).hexdigest()
+            archive_size = str(len(archive_bytes))
+
+            payload_src = tmp / "fake-archive-contents"
+            for _, src_rel in asus_entries:
+                p = payload_src / src_rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(b"fixture-" + src_rel.encode())
+
+            # Stub 7z copies requested paths from payload_src into -o<dir>.
+            bindir = tmp / "bin"
+            bindir.mkdir()
+            stub_7z = bindir / "7z"
+            stub_7z.write_text(f'''#!/usr/bin/env bash
+set -euo pipefail
+out=""
+shift # x
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -o*) out="${{1#-o}}"; shift ;;
+        --) shift; break ;;
+        -*) shift ;;
+        *) break ;;
+    esac
+done
+shift # archive path
+for rel in "$@"; do
+    [[ -f "{payload_src}/$rel" ]] || continue
+    mkdir -p "$out/$(dirname "$rel")"
+    cp "{payload_src}/$rel" "$out/$rel"
+done
+''')
+            stub_7z.chmod(0o755)
+
+            stub_curl = bindir / "curl"
+            stub_curl.write_text(f'''#!/usr/bin/env bash
+set -euo pipefail
+out=""
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -o) out="$2"; shift 2 ;;
+        *) shift ;;
+    esac
+done
+cp "{archive}" "$out"
+''')
+            stub_curl.chmod(0o755)
+
+            base_env = {
+                **os.environ,
+                "PATH": f"{bindir}:{os.environ['PATH']}",
+                "ASUS_SOC_SIZE": archive_size,
+                "ASUS_SOC_SHA256": archive_sha,
+            }
+
+            # 1. Pinned per-file SHA-256 check rejects synthetic payloads before touching DEST.
+            dest_pin = tmp / "dest-pin"
+            res = subprocess.run(["bash", script, "--from-asus", str(archive)],
+                                 env={**base_env, "DEST": str(dest_pin)},
+                                 capture_output=True, text=True)
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("checksum mismatch", res.stderr)
+            self.assertFalse(dest_pin.exists())
+
+            # 2. Bad MZ header, wrong archive size, wrong archive SHA-256, and non-HTTPS URL are rejected.
+            bad_magic = tmp / "not-mz.exe"
+            bad_magic.write_bytes(b"PKnot-mz")
+            res = subprocess.run(["bash", script, "--from-asus", str(bad_magic)],
+                                 env={**base_env, "DEST": str(dest_pin), "ASUS_FIRMWARE_UNPINNED": "1"},
+                                 capture_output=True, text=True)
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("MZ header", res.stderr)
+
+            res = subprocess.run(["bash", script, "--from-asus", str(archive)],
+                                 env={**base_env, "DEST": str(dest_pin), "ASUS_SOC_SIZE": "999"},
+                                 capture_output=True, text=True)
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("size mismatch", res.stderr)
+
+            res = subprocess.run(["bash", script, "--from-asus", str(archive)],
+                                 env={**base_env, "DEST": str(dest_pin), "ASUS_SOC_SHA256": "0" * 64},
+                                 capture_output=True, text=True)
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("SHA-256 mismatch", res.stderr)
+
+            res = subprocess.run(["bash", script, "--from-asus"],
+                                 env={**base_env, "DEST": str(dest_pin), "ASUS_SOC_URL": "http://example.invalid/fw.exe"},
+                                 capture_output=True, text=True)
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("non-HTTPS", res.stderr)
+
+            # 3. Unpinned mode installs all 9 files uncompressed (0644) and warns on stale variant-only updates/board-2.bin.
+            dest_ok = tmp / "dest-ok"
+            stale_b2 = dest_ok / "updates/ath12k/QCC2072/hw1.0/board-2.bin"
+            stale_b2.parent.mkdir(parents=True)
+            stale_b2.write_bytes(b"subsystem-vendor=105b,subsystem-device=e14f,variant=UX3407Q")
+            res = subprocess.run(["bash", script, "--from-asus", str(archive)],
+                                 env={**base_env, "DEST": str(dest_ok), "ASUS_FIRMWARE_UNPINNED": "1"},
+                                 capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            self.assertIn("BIOS 314+", res.stderr)
+            for dst_rel, src_rel in asus_entries:
+                out_file = dest_ok / dst_rel
+                self.assertEqual(out_file.read_bytes(), b"fixture-" + src_rel.encode())
+                self.assertEqual(out_file.stat().st_mode & 0o777, 0o644)
+
+            # 4. Download mode via stubbed curl + ASUS_CACHE_DIR caches and reuses verified archive.
+            cache_dir = tmp / "cache"
+            dest_dl = tmp / "dest-dl"
+            res = subprocess.run(["bash", script, "--from-asus"],
+                                 env={**base_env, "DEST": str(dest_dl), "ASUS_CACHE_DIR": str(cache_dir),
+                                      "ASUS_FIRMWARE_UNPINNED": "1"},
+                                 capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            self.assertTrue((cache_dir / "SOCPackage_forWebSite_Qualcomm_Z_V1.312.4500.0_50616.exe").is_file())
+            self.assertTrue((dest_dl / "updates/ath12k/QCC2072/hw1.0/board.bin").is_file())
+
+
+class EasConfigChecks(unittest.TestCase):
+    def test_kernel_configs_and_tuned_profiles_enable_schedutil_for_eas(self):
+        for track in ("stable", "rc"):
+            cfg = (REPO / "kernel" / track / "config").read_text()
+            with self.subTest(track=track):
+                self.assertIn("CONFIG_ENERGY_MODEL=y\n", cfg)
+                self.assertIn("CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL=y\n", cfg)
+                self.assertNotIn("CONFIG_CPU_FREQ_DEFAULT_GOV_ONDEMAND=y\n", cfg)
+        for profile in ("glymur-balanced", "glymur-performance", "glymur-powersave"):
+            conf = (REPO / "tweaks/etc/tuned/profiles" / profile / "tuned.conf").read_text()
+            with self.subTest(profile=profile):
+                self.assertIn("governor=schedutil\n", conf)
+
 
 class CpuProfileChecks(unittest.TestCase):
     def run_profile(self, break_target=None, profile="balanced"):
