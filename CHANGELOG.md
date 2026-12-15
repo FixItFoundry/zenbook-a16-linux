@@ -2,6 +2,26 @@
 
 Dated changes and corrections; [current status](docs/current-build.md) is recorded separately.
 
+## 2026-12-15 — `pkg17`: Linux `7.3.8` (`stable`) and `next-20261211` (`rc`)
+
+- [`patches/stable/`](patches/stable/README.md): rebased onto **Linux `v7.3.8`** (`5c986616994475d0e5f56f22dfddd2fadcd2c07b`), 181 → **215 patches** (tree `5bf78faaa54c3785c833558f17edd3a9e832c3ae`, `7.3.8-ZenbookA16-20261211-final1-a16pkg17+`).
+  - Retired `0132` (in `v7.3.8`) and `0203` (replaced upstream by `a8e134dfba89`); refreshed `0054`, `0059`, `0090` and `0114`; synced `0157` with upstream; upgraded QCE (`0216`) from v13 to v17.
+  - Added `qcom-arm64-for-7.5-2` (`videocc` sleep clock, LPASS macros and SoundWire, A16 WCD9378 headset DT, A16 DP audio DAI links), the WCD9378 SDCA headset stack with the Glymur LPASSCC and TX macro ADPT fix (`0242`–`0253`), the `platform::micmute` LED, Dmitry Baryshkov's `fd-kms-fix-smmu` v5 (`0254`–`0256`, #13), DP AUX DDC/CI I2C STOP (`0258`), failed-enable reporting (`0259`) and three `msm/dp` fixes from #20/#22 (`0260`–`0262`).
+  - Fixed the LPASS NPL clock flag on Glymur and added SoundWire multi-master and PDM stream support (`0263`, `0264`).
+  - Replaced Bjorn Andersson's eDP PHY v8 series v1 with v2 (`0002`, `0003`). v2 programs the lane drive levels that v1 left at zero, the likely cause of the occasional eDP flicker. Retired `0257` (UEFI end-of-power-on values), which made no difference on v2.
+  - Added Birk Skyum's `cfg80211`/`ath12k` multi-link fixes (`0265`–`0277`, `omacom/omarchy-pkgs#5494`) and the HS park-mode quirk on both Type-C controllers (`0278`, #24).
+- [`patches/rc/`](patches/rc/README.md): rebased onto **`next-20261211` / `v7.4-rc6`** (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`), 140 → **142 patches** (tree `73ffe9765d7941d9b0e2a174c627cfee67a06955`). 24 patches are now upstream; the rest mirror `stable`, including the 256 MiB DT CMA reservation (`0162`).
+- [`packaging/zenbook-a16-kernel/`](packaging/zenbook-a16-kernel/README.md): dropped `cma=128M` from the boot command line so the device tree's 256 MiB CMA pool is used.
+- Tested on the A16 (`stable` boot `e2f3fe4b`, `rc` boot `c4894e3d`), with no failures on either track:
+  - boot health: `tainted=0`, no failed units, deferred probes or pending `sync_state()`; 256 MiB CMA; GUCTL1 bit 16 set on both Type-C controllers.
+  - speaker playback.
+  - eDP link locked with 0 symbol errors across DPMS off/on cycles: 119 of 120 on `stable` (the other was interrupted by the idle timer) and 20 of 20 on `rc`. No link-training retries; `pkg16` needed them on 13 of 107 cycles.
+  - `pm_test` freezer, devices and platform.
+  - 10 Wi-Fi reconnects.
+  - an attended `s2idle` cycle (3.1 h on `stable`, 5 min on `rc`) with Wi-Fi back within 1 s.
+  - Not exercised: an MLO association (the test AP is single-link).
+  - `CXSD`/`AOSD`/`DDR` still read 0, as they have since `pkg15`.
+
 ## 2026-12-09 — `pkg16` queue assembly (`stable` + `rc` sync) and docs/tweaks cleanup
 
 - [`patches/stable/`](patches/stable/README.md): 170 → **181 patches** (tree `a1e121e1823348e59e744b1345b1587b32c497e7`, `7.3.6-ZenbookA16-20261209-final1+`).

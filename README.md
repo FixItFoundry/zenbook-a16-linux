@@ -8,14 +8,14 @@
 
 ## Project Status: Maintenance & Weekly Upstream Sync
 
-Core hardware bringup on the ASUS Zenbook A16 (`UX3607OA`) is **feature-complete on Linux `7.3.6`** (`stable`, package revision 16, promoted default). All primary laptop subsystems—built-in 3K 120 Hz OLED eDP, three simultaneous displays (eDP + HDMI + USB-C DP), HDMI/USB-C DP audio, 4× WSA884x speakers, internal DMICs, hardware video decode/encode (`iris`), RGB + IR cameras with IR emitter, Wi-Fi 7, QCC2072 Bluetooth, Adreno X2 GPU, EC fan control, SPEL power reporting, USB3, and **full `APSS + CXSD + AOSD + DDR` `s2idle` deep sleep** (without `clk_ignore_unused`, `pd_ignore_unused`, or `glymur_pci_skip=5`)—are working and verified on hardware.
+Core hardware bringup on the ASUS Zenbook A16 (`UX3607OA`) is **feature-complete on Linux `7.3.8`** (`stable`, package revision 17, promoted default). All primary laptop subsystems—built-in 3K 120 Hz OLED eDP, three simultaneous displays (eDP + HDMI + USB-C DP), HDMI/USB-C DP audio, 4× WSA884x speakers, internal DMICs, hardware video decode/encode (`iris`), RGB + IR cameras with IR emitter, Wi-Fi 7, QCC2072 Bluetooth, Adreno X2 GPU, EC fan control, SPEL power reporting, USB3, and `s2idle` suspend/resume (without `clk_ignore_unused`, `pd_ignore_unused`, or `glymur_pci_skip=5`)—are working and verified on hardware. Since `pkg15`, `s2idle` no longer reaches the `CXSD`/`AOSD`/`DDR` collapse that `pkg13`/`pkg14` did; that regression is under investigation.
 
 Day-to-day work has moved to **upkeep and maintenance**:
 - Checking upstream (`7.3.y` stable, `linux-next`, `qcom-next`, `linux-arm-msm` LKML, and `omacom/omarchy-pkgs`) weekly.
 - Retiring local patches as mainline absorbs them and upstreaming remaining clean fixes.
 - Building and shipping updated kernel packages for Fedora/Ubuntu A16 users.
 
-Remaining optional/minor items: 3.5 mm WCD9378 headset jack (Qualcomm posted upstream A16 DT wiring on 2026-11-27), USB4 host-router DT nodes, GPU zap shader TrustZone signing (fallback works), tracking `linux-next` on the `rc` development track (`7.4-rc`), monitoring load-correlated USB-C PD-hub resets under heavy draw, and intermittent `phy-qcom-edp` v8 eDP link-training marginality (outright `ret=-110` failures self-retry via `0158`, while a rare marginal-pass lock can cause black-screen flicker until a DPMS off/on cycle retrains cleanly).
+Remaining optional/minor items: 3.5 mm WCD9378 headset playback (the jack and SDCA codec are carried in `pkg17`), USB4 host-router DT nodes, GPU zap shader TrustZone signing (fallback works), tracking `linux-next` on the `rc` development track (`7.4-rc`), monitoring load-correlated USB-C PD-hub resets under heavy draw, and confirming that `pkg17`'s eDP PHY v8 v2 (`0002`–`0003`) ends the rare black-screen flicker after a marginal link-training pass (a DPMS off/on cycle or refresh-rate change still recovers it).
 
 ---
 
@@ -25,8 +25,8 @@ Qualcomm is actively developing Snapdragon X2 (`glymur`) laptop support upstream
 
 1. **A Distro Packaging & Update Layer**: Delivers side-by-side installable **Fedora RPMs**, **Ubuntu/Debian DEBs**, and portable bundles alongside early-DSP initramfs barriers (`dracut`, `initramfs-tools`), verified DTBs (`qcom,keep-runtime-active;`), ALSA UCM2 / WirePlumber audio routing, DMI-gated power/sleep rules (`90-asus-zenbook-a16-power.rules`, `zenbook-a16-sleep`), and firmware verification tools.
 2. **A Two-Track Kernel Bridge (`stable` & `rc`)**:
-   - **`stable` ([`kernel/stable/`](kernel/stable/README.md) + [`patches/stable/`](patches/stable/README.md))**: Pinned to **Linux `v7.3.6`** (`1a0388846138eda9f6eb4258ff227a223afc2f52`) with 181 residual backported and local patches (`a1e121e1823348e59e744b1345b1587b32c497e7`, `pkg16` promoted default; `pkg15` kept as fallback). Aligned with **`linux-omarchy 7.3.6`** and Fedora 45 ARM `7.3.6`.
-   - **`rc` ([`kernel/rc/`](kernel/rc/README.md) + [`patches/rc/`](patches/rc/README.md))**: Pinned to **Linux `v7.4-rc4` `linux-next` (`next-20261127`, `e5aad2bdbbee783611d32599f89cea3f12f9593d`)** with 140 residual patches (`c1ebe3e8887da8362b09c8ca21c783e52db0206f`), mirroring `stable` (`pkg16`). Used for validating LKML series and tracking `linux-next`.
+   - **`stable` ([`kernel/stable/`](kernel/stable/README.md) + [`patches/stable/`](patches/stable/README.md))**: Pinned to **Linux `v7.3.8`** (`5c986616994475d0e5f56f22dfddd2fadcd2c07b`) with 215 residual backported and local patches (`5bf78faaa54c3785c833558f17edd3a9e832c3ae`, `pkg17` promoted default; `pkg16` kept as fallback). Aligned with **`linux-omarchy 7.3.8`**.
+   - **`rc` ([`kernel/rc/`](kernel/rc/README.md) + [`patches/rc/`](patches/rc/README.md))**: Pinned to **Linux `v7.4-rc6` `linux-next` (`next-20261211`, `b9e6e52465c9671bf006314041a9f8fd5277f9b1`)** with 142 residual patches (`73ffe9765d7941d9b0e2a174c627cfee67a06955`), mirroring `stable` (`pkg17`). Used for validating LKML series and tracking `linux-next`.
 
 ---
 
@@ -34,17 +34,17 @@ Qualcomm is actively developing Snapdragon X2 (`glymur`) laptop support upstream
 
 ### 1. Build Kernel Packages (`RPM`, `DEB`, or Portable Bundle)
 
-Supply any Linux Git repository containing the pinned base commit (`v7.3.6` for `stable`, `next-20261127` / `v7.4-rc4` for `rc`):
+Supply any Linux Git repository containing the pinned base commit (`v7.3.8` for `stable`, `next-20261211` / `v7.4-rc6` for `rc`):
 
 ```sh
 # Replay and verify both tracks in a temporary Git index (no checkout changes):
 python3 scripts/ci.py --replay-only --track both --linux-git /path/to/linux.git
 
-# Build the Linux 7.3.6 Stable Track (Fedora RPMs + portable bundle):
-JOBS=4 PACKAGE_REVISION=16 ./kernel/stable/build.sh /path/to/linux.git /path/to/stable-out
+# Build the Linux 7.3.8 Stable Track (Fedora RPMs + portable bundle):
+JOBS=4 PACKAGE_REVISION=17 ./kernel/stable/build.sh /path/to/linux.git /path/to/stable-out
 
 # Build Ubuntu/Debian DEBs instead:
-JOBS=4 PACKAGE_REVISION=16 BUILD_RPM=0 BUILD_DEB=1 \
+JOBS=4 PACKAGE_REVISION=17 BUILD_RPM=0 BUILD_DEB=1 \
   ./kernel/stable/build.sh /path/to/linux.git /path/to/stable-deb-out
 
 # Build the RC Development Track:
@@ -73,7 +73,7 @@ sudo apt install /path/to/stable-deb-out/bundle/debs/*.deb
 What the install does and does not do:
 
 - The new kernel is added beside the existing ones under its own `-a16pkgN+` release. **The boot default is not changed**; pick the new entry by hand for the first boot and keep the old one as rollback.
-- Packaged A16 boot entries use the clean `7.3.6` command line (`cma=128M`, `selinux=0`, `asus_glymur_ec.fan_profile=2`; legacy `clk_ignore_unused`, `pd_ignore_unused`, and `glymur_pci_skip=5` are retired). `zenbook-a16-support` stages DMI-gated `90-asus-zenbook-a16-power.rules` and `zenbook-a16-sleep` for `s2idle` deep sleep.
+- Packaged A16 boot entries use the clean `7.3.8` command line (`selinux=0`, `asus_glymur_ec.fan_profile=2`; `cma=128M` was dropped in `pkg17` so the device tree's 256 MiB CMA pool is used; legacy `clk_ignore_unused`, `pd_ignore_unused`, and `glymur_pci_skip=5` are retired). `zenbook-a16-support` stages DMI-gated `90-asus-zenbook-a16-power.rules` and `zenbook-a16-sleep` for `s2idle` deep sleep.
 - Nothing is signed for Secure Boot, `selinux=0` remains set, and no binary package repository is published yet, so updates mean building and installing a new revision.
 
 For a fresh installation from live media, or to add the kernel-update hooks to an existing root:
@@ -97,10 +97,10 @@ For openSUSE, Michi ([@scalpel4k](https://github.com/scalpel4k)) maintains an [A
 
 | Path | Purpose |
 |---|---|
-| [`kernel/stable/`](kernel/stable/README.md) | **Stable Release Track (`v7.3.6`)**: `build.sh`, `replay.py`, `build.json`, Kconfig (`config`, `required.config`), and `SHA256SUMS`. |
-| [`patches/stable/`](patches/stable/README.md) | **Stable Patch Queue (181 patches)**: Ordered `git format-patch` series for `v7.3.6` plus [`port-map.json`](patches/stable/port-map.json) tracking upstream equivalents. |
-| [`kernel/rc/`](kernel/rc/README.md) | **RC / Upstream Development Track (`v7.4-rc4` / `next-20261127`)**: `build.sh`, `replay.py`, `build.json`, Kconfig (`config`, `required.config`), and `SHA256SUMS`. |
-| [`patches/rc/`](patches/rc/README.md) | **RC Patch Queue (140 patches)**: Ordered `git format-patch` series for `next-20261127` (`e5aad2bdbbee783611d32599f89cea3f12f9593d`) plus [`port-map.json`](patches/rc/port-map.json). |
+| [`kernel/stable/`](kernel/stable/README.md) | **Stable Release Track (`v7.3.8`)**: `build.sh`, `replay.py`, `build.json`, Kconfig (`config`, `required.config`), and `SHA256SUMS`. |
+| [`patches/stable/`](patches/stable/README.md) | **Stable Patch Queue (215 patches)**: Ordered `git format-patch` series for `v7.3.8` plus [`port-map.json`](patches/stable/port-map.json) tracking upstream equivalents. |
+| [`kernel/rc/`](kernel/rc/README.md) | **RC / Upstream Development Track (`v7.4-rc6` / `next-20261211`)**: `build.sh`, `replay.py`, `build.json`, Kconfig (`config`, `required.config`), and `SHA256SUMS`. |
+| [`patches/rc/`](patches/rc/README.md) | **RC Patch Queue (142 patches)**: Ordered `git format-patch` series for `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`) plus [`port-map.json`](patches/rc/port-map.json). |
 | [`kernel/arch-7.2.10/`](kernel/arch-7.2.10/BUILD-AND-UPGRADE.txt) | **Legacy Arch Linux 7.2.10 Recipe**: Retained `PKGBUILD` generator with side-by-side UKI and header support. |
 | [`packaging/`](packaging/zenbook-a16-kernel/README.md) | Distro packager ([`zenbook-a16-kernel/`](packaging/zenbook-a16-kernel/README.md)), shared post-install hooks and boot/initramfs verifiers ([`zenbook-a16-hooks/`](packaging/zenbook-a16-hooks/)), and Arch/Omarchy packaging ([`omarchy-a16-support/`](packaging/omarchy-a16-support/)). |
 | [`iso/`](iso/README.md) | Live image builder (`build-live-images.sh`), disk installer (`zenbook-install-to-disk.sh`), and firmware presence check and copy helper (`glymur-fetch-firmware.sh`). |
@@ -128,7 +128,7 @@ A core goal of this repository is contributing back to mainline Linux (`Author:`
   - `drm/msm/dp: retry eDP link training when no fallback can carry the mode` (`0158`) — v2 sent `2026-12-09` (`20261209122226.85817-1-jesse.casco@gmail.com`; v1 also merged in `omacom/omarchy-pkgs#3628`).
   - `clk: qcom: gdsc: unwind domains when registration fails` (`0112`), `rtc: interface` wakeup-source leak (`0145`), and `rtc: qcom-glink` read-only ops (`0146`) — sent to LKML.
 - **Local / board-specific carries** (`patches/stable/`):
-  - `HID: asus` Zenbook A16 keyboard & backlight (`0004`), `q6apm` SPF fast-retry (`0011`), SoundWire `qcom,keep-runtime-active` (`0058`), M.2 Wi-Fi/BT wiring (`0154`), RGB MCLK4 6 mA (`0155`), 7.3 `hm1092` `.set_fmt` (`0156`), PMH0101 IR emitter (`0157`), HDMI HPD on `&mdss_dp2` (`0170`), `iris` timeout firmware reload (`0201`), and A16 DP/HDMI audio DAI links (`0203`, superseded upstream by Srinivas Kandagatla's `v2 6/7` posted `2026-11-27`).
+  - `HID: asus` Zenbook A16 keyboard & backlight (`0004`), `q6apm` SPF fast-retry (`0011`), SoundWire `qcom,keep-runtime-active` (`0058`), M.2 Wi-Fi/BT wiring (`0154`), RGB MCLK4 6 mA (`0155`), 7.3 `hm1092` `.set_fmt` (`0156`), PMH0101 IR emitter (`0157`), HDMI HPD on `&mdss_dp2` (`0170`), `iris` timeout firmware reload (`0201`), and A16 DP/HDMI audio DAI links (now Srinivas Kandagatla's upstream DT, `0252`).
   - Older combined snapshots (`0028`, `0050`–`0061`, `0104`–`0111`) remain local carries as individual fixes continue landing upstream.
 
 ### Tracked Qualcomm, LKML & Community Patches Carried in `stable`
@@ -144,22 +144,22 @@ A core goal of this repository is contributing back to mainline Linux (`Author:`
 
 See [`docs/current-build.md`](docs/current-build.md) and [`docs/omarchy-status.md`](docs/omarchy-status.md) for per-boot hardware evidence and remaining limits:
 
-| Subsystem | Status on `stable` (`v7.3.6`) |
+| Subsystem | Status on `stable` (`v7.3.8`) |
 |---|---|
 | **Boot, NVMe & Btrfs** | **Working**: early-DSP (`qcadsp8480.mbn`, `qccdsp8480.mbn`) pre-root initramfs barrier (`pre-root-v1`), clean cmdline without `clk_ignore_unused`/`pd_ignore_unused`/`glymur_pci_skip=5`. |
-| **Built-in 3K OLED eDP Display** | **Working**: native 2880x1800 @ 120 Hz (`phy-qcom-edp` v8 + `drm/msm/dp` `LINK_RATE_SET` and eDP fallback fixes). Open minor item: rare marginal-pass link training can cause black-screen flicker until a DPMS off/on cycle retrains cleanly (`ret=-110` failures already self-retry via `0158`). |
+| **Built-in 3K OLED eDP Display** | **Working**: native 2880x1800 @ 120 Hz (`phy-qcom-edp` v8 + `drm/msm/dp` `LINK_RATE_SET` and eDP fallback fixes). `pkg17` carries eDP PHY v8 v2 (`0002`–`0003`), which programs the lane drive levels behind the rare marginal-pass flicker; `ret=-110` failures self-retry via `0158`. |
 | **External Displays (HDMI / USB-C DP)** | **Working**: 3 simultaneous displays (`eDP-1` 2880x1800@120 + `HDMI-A-1` 1920x1080@60 + `DP-1` 1920x1080@120) from power-on and across DPMS cycles (`0162`–`0170`, `0176`–`0177`, `0183`–`0189`, `0198`). |
 | **Hardware Video Codec (`iris`)** | **Working**: bit-exact H264/HEVC/VP9 decode (60/60 GStreamer), H264 encode (20/20 FFmpeg), and 5/5 forced firmware-hang recovery with clean runtime suspend (`0178`–`0179`, `0199`, `0201`–`0202`). Already includes the five Iris HFI Gen2 patches required by [`radxa-pkg/qcom-va-driver`](#optional-userspace-va-api--community-flakes). |
-| **Speakers, DMICs & HDMI/DP Audio** | **Working**: 4× WSA884x speakers (`MM1`), internal DMICs (`MM2`), and HDMI/USB-C DP audio (`MM3`/`MM4`/`MM7` via `0203` + UCM `HDMI0`/`1`/`2` + scoped WirePlumber rules) on upstream `audioreach-topology` (`31eaaac0`). 3.5 mm WCD9378 headset jack pending upstream `v2 5/7`. |
+| **Speakers, DMICs & HDMI/DP Audio** | **Working**: 4× WSA884x speakers (`MM1`), internal DMICs (`MM2`), and HDMI/USB-C DP audio (`MM3`/`MM4`/`MM7` via `0252` + UCM `HDMI0`/`1`/`2` + scoped WirePlumber rules) on upstream `audioreach-topology` (`31eaaac0`). 3.5 mm WCD9378 headset jack and SDCA codec carried (`0242`–`0251`); headset playback not yet verified. |
 | **Cameras (OV02C10 RGB / HM1092 IR)** | **Working**: full X1E80100 CSID/VFE tables (`0159`–`0161`), 6 mA RGB MCLK4 (`0155`), ganged PMH0101 IR emitter (`0157`), and `libcamera` `simple` IPA black-level tuning. See [Optional Userspace](#optional-userspace-va-api--community-flakes) for NixOS flakes and `libcamera 0.8.0` calibration work. |
 | **Keyboard, Backlight & Touchpad** | **Working**: `hid-asus` UX3607OA I2C HID feature reports (`fnlock_default` via `0175`) and `i2c_hid_of`. |
-| **Wi-Fi 7 & Bluetooth (QCC2072)** | **Working**: mainline M.2 connector (`0150`–`0154`), `board-2.bin`/`firmware-2.bin`, and `linux-firmware` `qca/orn*`; both survive full `s2idle` CX collapse cleanly. |
-| **Power, EC Fan & `s2idle` Deep Sleep** | **Working**: USB-PD, `asus_glymur_ec` fan profile 2, `SPEL`, `cluster_cl5` 1000 s runtime guard, and **full `APSS + CXSD + AOSD + DDR` `s2idle` collapse** (97.7% residency verified on `loazen`, clean NVMe/Wi-Fi/BT/speaker resume via `90-asus-zenbook-a16-power.rules` + `zenbook-a16-sleep`). |
+| **Wi-Fi 7 & Bluetooth (QCC2072)** | **Working**: mainline M.2 connector (`0150`–`0154`), `board-2.bin`/`firmware-2.bin`, and `linux-firmware` `qca/orn*`; both resume cleanly from `s2idle`. |
+| **Power, EC Fan & `s2idle` Deep Sleep** | **Working**: USB-PD, `asus_glymur_ec` fan profile 2, `SPEL`, `cluster_cl5` 1000 s runtime guard, and `s2idle` with clean NVMe/Wi-Fi/BT/speaker resume via `90-asus-zenbook-a16-power.rules` + `zenbook-a16-sleep`. **Regressed:** `pkg13`/`pkg14` reached 97.7–99.7% `APSS + CXSD + AOSD + DDR` residency; since `pkg15`, `CXSD`/`AOSD`/`DDR` stay at 0. |
 | **USB-C / USB3 (`usb0`, `usb1`)** | **Working**: `0143` + `0176`/`0187`/`0188` SuperSpeed verified; USB4 host-router DT nodes and heavy-load VIA PD-hub resets remain open. |
 
 ### Optional Userspace: VA-API & Community Flakes
 
-- **VA-API hardware video decode/encode ([`radxa-pkg/qcom-va-driver`](https://github.com/radxa-pkg/qcom-va-driver))**: `pkg16` already carries all five Iris HFI Gen2 kernel patches required by `qcom-va-driver` (`0178`), so no extra kernel patches are needed. To build it from source without CDSP/Hexagon SDK downloads:
+- **VA-API hardware video decode/encode ([`radxa-pkg/qcom-va-driver`](https://github.com/radxa-pkg/qcom-va-driver))**: `pkg17` already carries all five Iris HFI Gen2 kernel patches required by `qcom-va-driver` (`0178`), so no extra kernel patches are needed. To build it from source without CDSP/Hexagon SDK downloads:
   ```sh
   meson setup build --buildtype=release --prefix=/usr -Dcdsp_vpp=disabled
   meson compile -C build

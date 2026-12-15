@@ -1,15 +1,19 @@
-# Linux 7.4 RC (`next-20261127`) Development Track (`kernel/rc`)
+# Linux 7.4 RC (`next-20261211`) Development Track (`kernel/rc`)
 
-Upstream development and LKML validation track for the **ASUS Zenbook A16 (`UX3607OA` / `glymur`)**, carried on **Linux `v7.4-rc4`'s `linux-next` tag `next-20261127`** (`e5aad2bdbbee783611d32599f89cea3f12f9593d`). It has the same shape as [`kernel/stable`](../stable/README.md): every stable patch is either carried here or recorded as merged upstream.
+Upstream development and LKML validation track for the **ASUS Zenbook A16 (`UX3607OA` / `glymur`)**, carried on **Linux `v7.4-rc6`'s `linux-next` tag `next-20261211`** (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`). It has the same shape as [`kernel/stable`](../stable/README.md): every stable patch is either carried here or recorded as merged upstream.
 
 | Identity | Value |
 |---|---|
-| Upstream `linux-next` base | `next-20261127`, commit `e5aad2bdbbee783611d32599f89cea3f12f9593d` |
-| Underlying mainline RC | `v7.4-rc4`, commit `b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f` |
-| Ordered residual queue | [140 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
-| Patched source tree | `c1ebe3e8887da8362b09c8ca21c783e52db0206f` |
-| Recorded release | `7.4.0-rc4-next-20261127-zenbook-a16+` |
+| Upstream `linux-next` base | `next-20261211`, commit `b9e6e52465c9671bf006314041a9f8fd5277f9b1` |
+| Underlying mainline RC | `v7.4-rc6`, commit `b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f` |
+| Ordered residual queue | [142 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
+| Patched source tree | `73ffe9765d7941d9b0e2a174c627cfee67a06955` |
+| Recorded release | `7.4.0-rc6-next-20261211-zenbook-a16+` |
 | Prior release | `7.4.0-rc1-next-20261103-zenbook-a16+` (`ae9780ba94c7`, package revision 6) |
+
+## Rebase onto `next-20261211` with the `pkg17` stable queue (December 11–15)
+
+Rebased from `next-20261127` onto `next-20261211` (`v7.4-rc6`). 24 patches are now upstream and were retired (eDP `LINK_RATE_SET`, `dwc3`, LPASS v2.9, CAMSS Glymur, DP sink requests, `pmic_glink_altmode`, DPU DSPP mixers 4–7, DP audio DAI, the GMU driver series and the Iris OOB timestamp fix). The rest mirror `stable` `pkg17`: QCE v17 (`0131`), `micmute`, `fd-kms-fix-smmu` v5, eDP PHY v8 v2 (`0002`–`0003`), DP AUX I2C STOP, the `msm/dp` fixes, LPASS NPL and SoundWire fixes (`0160`, `0161`), the 256 MiB DT CMA reservation (`0162`), the `cfg80211`/`ath12k` multi-link fixes (`0163`–`0175`) and the HS park-mode quirk (`0176`). See the [changelog](../../CHANGELOG.md).
 
 ## Sync with the 181-patch `pkg16` stable queue (December 9)
 

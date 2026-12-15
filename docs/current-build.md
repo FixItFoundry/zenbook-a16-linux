@@ -1,4 +1,41 @@
-# Current build — 2026-11-30
+# Current build — 2026-12-15
+
+`pkg17` replaces `pkg16` (promoted 2026-12-10), which stays as the fallback:
+
+| Track | Patches | Replayed source tree | Package release | Test boot |
+|---|---:|---|---|---|
+| stable | 215 | `5bf78faaa54c3785c833558f17edd3a9e832c3ae` | `7.3.8-ZenbookA16-20261211-final1-a16pkg17+` | `e2f3fe4b` |
+| rc | 142 | `73ffe9765d7941d9b0e2a174c627cfee67a06955` | `7.4.0-rc6-next-20261211-zenbook-a16-a16pkg1+` | `c4894e3d` |
+
+Both packages were built on the A16 with no NVMe AER errors and booted from GRUB. Each one passed these checks with no failures:
+
+- **Boot health:**
+  - `tainted=0`; no failed units, deferred probes or pending `sync_state()`; no AER or Btrfs errors.
+  - The 256 MiB device tree CMA pool is in use (`cma=` is gone from the command line).
+  - Speakers: all SoundWire peripherals attached, and the RX/TX/VA/WSA macros bound.
+  - Headset: `Headphone`/`Mic` jacks present.
+  - Cameras, `iris`, `qce_core`, LEDs, Bluetooth and Wi-Fi up.
+  - eDP link locked (`DPCD 0x202..0x204` = `77 77 01`) with 0 symbol errors and no boot link-training retries.
+  - `snps,parkmode-disable-hs-quirk` reached both Type-C controllers (GUCTL1 `0x81011c08`, bit 16 set).
+- **Speaker playback:** `pw-play` played a tone, the PCM closed afterwards, and nothing new was logged.
+- **DPMS off/on:** the screen was confirmed off and back on each cycle, with the link locked and 0 symbol errors.
+  - `stable`: 119 of 120 cycles; the remaining one was interrupted by the idle timer.
+  - `rc`: 20 of 20 cycles.
+  - No link-training retries on either track. `pkg16` needed them on 13 of 107 cycles.
+- **`pm_test`:** freezer, devices and platform each resumed with Wi-Fi back and the eDP link locked.
+- **Wi-Fi:** 10 of 10 reconnects with internet, and no new `ath12k` errors.
+- **Attended `s2idle`:** woken by a key press, after 3.1 h on `stable` and 5 min on `rc`.
+  - The suspend was counted, and the eDP link was locked with 0 errors at +10 s and +30 s.
+  - Wi-Fi came back without help within 1 s (#27).
+  - The keyboard backlight was restored; no AER errors, taint or warnings.
+
+Not covered:
+
+- An MLO association: the test access point is single-link, so the `ath12k` MLO fixes were only partly exercised.
+- Headset playback.
+- `CXSD`/`AOSD`/`DDR` are still 0 after `s2idle`, as they have been since `pkg15`.
+
+# Earlier build — 2026-11-30
 
 The A16 runs Fedora with **`7.3.6-ZenbookA16-20261129-final1-a16pkg15+`**, built
 from the 172-patch `v7.3.6` stable queue (`cff377d4de09f5acb809004b7b8fb710e9a0eaa5`)

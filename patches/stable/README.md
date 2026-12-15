@@ -1,8 +1,8 @@
-# Full A16/Qualcomm stack on Linux 7.3.6
+# Full A16/Qualcomm stack on Linux 7.3.8
 
-Apply the 181 files in [series](series), in order, to Linux `v7.3.6`
-(`1a0388846138eda9f6eb4258ff227a223afc2f52`). They reproduce source tree
-`a1e121e1823348e59e744b1345b1587b32c497e7` (`0b17d8b9b3707524340fd1c01536a8db15c0e21d` after retiring `0009` and `0064`, `cff377d4de09f5acb809004b7b8fb710e9a0eaa5` for package revision 15, `a25b51b1ceda63f568d36f0dd4847c0787dfcfaa`
+Apply the 215 files in [series](series), in order, to Linux `v7.3.8`
+(`5c986616994475d0e5f56f22dfddd2fadcd2c07b`). They reproduce source tree
+`5bf78faaa54c3785c833558f17edd3a9e832c3ae` (package revision 17; on `v7.3.6`, `a1e121e1823348e59e744b1345b1587b32c497e7` for package revision 16, `0b17d8b9b3707524340fd1c01536a8db15c0e21d` after retiring `0009` and `0064`, `cff377d4de09f5acb809004b7b8fb710e9a0eaa5` for package revision 15, `a25b51b1ceda63f568d36f0dd4847c0787dfcfaa`
 for package revision 14 before the November 28 QCE swap and dead-code drops,
 `91e3f125093798823e8c2f1945e8a859298cf266` prior to retiring `0012` and adding
 `0207`–`0213`, and `c9073bc3daaf012b47e5c0631316308f4a3f3a7c` on `v7.3`).
