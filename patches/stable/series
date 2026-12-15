@@ -242,3 +242,5 @@
 0306-NOT-FOR-UPSTREAM-rtc-qcom-glink-use-the-SoCCP-GIO-ti.patch
 0307-NOT-FOR-UPSTREAM-rtc-qcom-glink-wake-alarm-via-the-S.patch
 0308-LOCAL-usb-dwc3-qcom-wake-root-hubs-on-Type-C-connect.patch
+0313-ASoC-codecs-lpass-va-macro-add-a-capture-mute-switch.patch
+0314-arm64-dts-qcom-glymur-asus-zenbook-a16-drive-the-mic.patch
