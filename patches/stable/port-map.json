@@ -1,6 +1,6 @@
 {
   "base": "5c986616994475d0e5f56f22dfddd2fadcd2c07b",
-  "source_tree": "86ff1ac9b01f557ec04e30edaad48e95401bf1b1",
+  "source_tree": "5bf78faaa54c3785c833558f17edd3a9e832c3ae",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2009,7 +2009,7 @@
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 201,
+  "patch_count": 215,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",
@@ -3618,6 +3618,118 @@
       "note": "Glymur SoundWire multi-master (swr2+swr1) plus port_params.num/bps/offset2 fixes",
       "before_tree": "92ec509f3b4e17689a5b7628a43810ae09c7dc6f",
       "after_tree": "86ff1ac9b01f557ec04e30edaad48e95401bf1b1"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0265-wifi-cfg80211-pick-MLO-TX-and-RX-rates-independently.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "86ff1ac9b01f557ec04e30edaad48e95401bf1b1",
+      "after_tree": "22bf353d8afb1b5f14ee5eaa9cfa0f6bd7fe6a10"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0266-wifi-cfg80211-preserve-64-bit-byte-counters-in-MLO-s.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "22bf353d8afb1b5f14ee5eaa9cfa0f6bd7fe6a10",
+      "after_tree": "310d874ef522161f4f7569ac399786c1316bb58d"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0267-wifi-cfg80211-seed-MLO-signal-values-from-reporting-.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "310d874ef522161f4f7569ac399786c1316bb58d",
+      "after_tree": "2294223100cee0fc12144c5d5d1fc2d5eb10256e"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0268-wifi-cfg80211-set-the-MLO-inactivity-and-BSS-attribu.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "2294223100cee0fc12144c5d5d1fc2d5eb10256e",
+      "after_tree": "67ffb1892d6484210624ed1dc420ff8926327b91"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0269-wifi-ath12k-keep-peer-delete-waiters-until-all-MLO-l.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "67ffb1892d6484210624ed1dc420ff8926327b91",
+      "after_tree": "215c66d332a92aeb272708428f33e7b966cec126"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0270-wifi-ath12k-query-and-cache-TX-power-per-link-vif.patch",
+      "disposition": "adapted",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494 (context adapted)",
+      "before_tree": "215c66d332a92aeb272708428f33e7b966cec126",
+      "after_tree": "272c086bfbf291d46dbcc67c9fc8348936746c8d"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0271-wifi-ath12k-cancel-pending-connection-loss-on-the-be.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "272c086bfbf291d46dbcc67c9fc8348936746c8d",
+      "after_tree": "598ed388ed69250dee7b4a7ed71c4fa7de0be41b"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0272-wifi-ath12k-use-the-link-peer-NSS-for-TX-rate-fallba.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "598ed388ed69250dee7b4a7ed71c4fa7de0be41b",
+      "after_tree": "f9bce5b06f18b6f9b6488a2548973f89f3e69719"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0273-wifi-ath12k-flush-a-shared-radio-once-per-vif.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "f9bce5b06f18b6f9b6488a2548973f89f3e69719",
+      "after_tree": "60662ed6fa06ee298299a9f2fe9d55a25d7c8e50"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0274-wifi-ath12k-account-for-pending-TX-before-ringing-th.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "60662ed6fa06ee298299a9f2fe9d55a25d7c8e50",
+      "after_tree": "5f0d3db937b44135632fef1b91e942ae036d1c39"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0275-wifi-ath12k-validate-RX-MCS-before-updating-the-rate.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "5f0d3db937b44135632fef1b91e942ae036d1c39",
+      "after_tree": "a393c73f87b7b6ea324e8b3ef42eda185a03949b"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0276-wifi-ath12k-use-nl80211-band-indices-in-regulatory-u.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "a393c73f87b7b6ea324e8b3ef42eda185a03949b",
+      "after_tree": "240ef7ed47cf9827675b5e7f1ca81e068102fb78"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0277-wifi-ath12k-select-the-multicast-rate-offset-by-link.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "240ef7ed47cf9827675b5e7f1ca81e068102fb78",
+      "after_tree": "873f1f539d7b33fb9875eec7440dcdf4df3ad898"
+    },
+    {
+      "original": "local/a16-hs-parkmode-issue24",
+      "patch": "0278-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-disable.patch",
+      "disposition": "kept",
+      "note": "A16 usb_0/usb_1 snps,parkmode-disable-hs-quirk (#24 A/B on a600000: p99 225->53 ms)",
+      "before_tree": "873f1f539d7b33fb9875eec7440dcdf4df3ad898",
+      "after_tree": "5bf78faaa54c3785c833558f17edd3a9e832c3ae"
     }
   ]
 }

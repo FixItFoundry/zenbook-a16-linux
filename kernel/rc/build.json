@@ -3,12 +3,12 @@
   "base_tag": "next-20261211",
   "mainline_rc_tag": "v7.4-rc6",
   "mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "source_tree": "0dcbd0eca6419262aaf11d99b9e4f32be8cfcf62",
+  "source_tree": "73ffe9765d7941d9b0e2a174c627cfee67a06955",
   "release": "7.4.0-rc6-next-20261211-zenbook-a16+",
-  "patch_count": 128,
+  "patch_count": 142,
   "prior_release": "7.4.0-rc1-next-20261103-zenbook-a16+",
   "prior_source_tree": "ae9780ba94c73237250a58ecc44fca2485813f8a",
   "promotion_date": "2026-12-11",
   "camera_enabled": true,
-  "validation_scope": "Carries the 181-patch stable series (pkg16: SoundWire recovery experiment dropped, GMU sync_state v2, glymur-phy-v3 v7, edp-fallback v2, Iris UBSAN v2, SoundWire clock-stop wait v3, qmp-combo runtime-resume deadlock fix, hid-asus s2idle backlight, MHI oem_pk_hash guard) forward to next-20261127: 43 patches dropped as merged. Source replay and hardware-free checks must pass before building; the package needs an attended boot, an MLO Wi-Fi association check and an s2idle cycle before promotion."
+  "validation_scope": "Carries the 215-patch pkg17 stable series forward to next-20261211 (24 patches dropped as merged): eDP PHY v8 v2, WCD9378 headset stack, ath12k MLO fixes, HS park-mode quirk and the 256 MiB DT CMA reservation. Source replay and hardware-free checks must pass before building. Package revision 1 passed boot health, audio, DPMS, pm_test, Wi-Fi reconnect and attended s2idle checks on the A16 (boot c4894e3d); an MLO association is still untested."
 }

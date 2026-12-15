@@ -126,3 +126,17 @@
 0160-soundwire-qcom-always-set-master-port_params-num-and.patch
 0161-ASoC-wcd9378-sdca-set-nbits-8-on-PDE-and-GE-controls.patch
 0162-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-reserve.patch
+0163-wifi-cfg80211-pick-MLO-TX-and-RX-rates-independently.patch
+0164-wifi-cfg80211-preserve-64-bit-byte-counters-in-MLO-s.patch
+0165-wifi-cfg80211-seed-MLO-signal-values-from-reporting-.patch
+0166-wifi-cfg80211-set-the-MLO-inactivity-and-BSS-attribu.patch
+0167-wifi-ath12k-keep-peer-delete-waiters-until-all-MLO-l.patch
+0168-wifi-ath12k-query-and-cache-TX-power-per-link-vif.patch
+0169-wifi-ath12k-cancel-pending-connection-loss-on-the-be.patch
+0170-wifi-ath12k-use-the-link-peer-NSS-for-TX-rate-fallba.patch
+0171-wifi-ath12k-flush-a-shared-radio-once-per-vif.patch
+0172-wifi-ath12k-account-for-pending-TX-before-ringing-th.patch
+0173-wifi-ath12k-validate-RX-MCS-before-updating-the-rate.patch
+0174-wifi-ath12k-use-nl80211-band-indices-in-regulatory-u.patch
+0175-wifi-ath12k-select-the-multicast-rate-offset-by-link.patch
+0176-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-disable.patch

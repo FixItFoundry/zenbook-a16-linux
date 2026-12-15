@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Tue, 15 Dec 2026 12:00:00 -0500
+Subject: [PATCH] LOCAL: arm64: dts: qcom: glymur-asus-zenbook-a16: disable HS
+ park mode
+
+With a USB 3 dock on a Type-C port, a full-speed HID device behind the
+dock's USB 2 hub stalls while SuperSpeed traffic runs on the same DWC3
+controller. A/B on a600000 (pkg16, BIOS 314, 30 s mouse circles during an
+HTTP download through the dock NIC at 5 Gb/s):
+
+  stock                       50 reports/s, p99 225 ms, 36 gaps >100 ms
+  parkmode-disable-ss-quirk   47 reports/s, p99 248 ms, 39 gaps >100 ms
+  parkmode-disable-hs-quirk   93 reports/s, p99  53 ms, 14 gaps >100 ms
+
+Only the HS park-mode quirk helps (GUCTL1 bit 16 confirmed set). It is a
+partial improvement from a single run, not a full fix. Set it on both
+Type-C controllers (usb_0, usb_1) on this board only.
+
+Link: https://github.com/FixItFoundry/zenbook-a16-linux/issues/24
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts b/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
+index 5f7cdbe48..aee1accfd 100644
+--- a/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
++++ b/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
+@@ -1346,6 +1346,7 @@ &usb_0 {
+ 	 * and the controller pinned to host (our test68 finding). */
+ 	/delete-property/ usb-role-switch;
+ 	dr_mode = "host";
++	snps,parkmode-disable-hs-quirk;
+ 
+ 	status = "okay";
+ };
+@@ -1373,6 +1374,7 @@ &usb_1 {
+ 	 * and the controller pinned to host (our test68 finding). */
+ 	/delete-property/ usb-role-switch;
+ 	dr_mode = "host";
++	snps,parkmode-disable-hs-quirk;
+ 
+ 	status = "okay";
+ };
+-- 
+2.56.0
+

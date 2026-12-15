@@ -24,6 +24,11 @@ new fixes (`0112`–`0143`) from in-repo overlays, LKML, `qcom-next`, and
 overlap), plus the November 12 RPMh/RTC fixes (`0144`–`0146`) and nine carried-forward patches (`0147`–`0155`). Its [patch map](patches/stable/port-map.json) preserves original
 provenance and authorship trailers on every patch.
 
+## December 15, 2026 — `ath12k` MLO fixes and HS park mode (`pkg17`: `stable` `0265`–`0278`, `rc` `0163`–`0176`)
+
+- **`cfg80211`/`ath12k` multi-link fixes (`stable` `0265`–`0277`, `rc` `0163`–`0175`)**: **Birk Skyum** via `omacom/omarchy-pkgs` (#5494). Carried as posted, with a `Link:` added. `0270`/`0168` (per-link TX power) needed a context change in `ath12k_mac_vdev_start_restart()`, and `rc` `0170` (link-peer NSS) one in `ath12k_wifi7_dp_tx_update_txcompl()`.
+- **A16 HS park-mode quirk (`stable` `0278`, `rc` `0176`)**: our own board-DT change, based on **William Mantly**'s A/B measurements on #24.
+
 ## December 11, 2026 — Speaker tuning (`60-zenbook-a16-speakers.conf`) & community references
 
 - **Dolby DAX3 (`16D41043` music profile) + measured per-driver speaker PipeWire filter-chain (`tweaks/etc/pipewire/pipewire.conf.d/60-zenbook-a16-speakers.conf`)**: **William Mantly (`@wmantly`)**, MIT-licensed ([`github.com/wmantly/asus-zenbook-a16`](https://github.com/wmantly/asus-zenbook-a16), `config/audio/90-tuning.conf`, commit `4366f8e`, contributed via [#18](https://github.com/FixItFoundry/zenbook-a16-linux/issues/18)). Adapted from his user-level service into a model-gated system-wide PipeWire drop-in (`filter.smart = true`, `flags = [ nofail ]`, keeping `51-glymur-ucm.conf`'s 2 s suspend timeout for `s2idle` and the stock `81`/`77` WSA digital volume cap without `wsa-unlimit`).

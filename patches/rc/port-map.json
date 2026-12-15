@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 128,
+  "target_patch_count": 142,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -1038,9 +1038,121 @@
       "note": "Reserve 256 MiB DT CMA on rc track to match stable once cmdline cma=128M is dropped",
       "before_tree": "dc925cbdae1f1055f8f77298d857cf285635e6dc",
       "after_tree": "0dcbd0eca6419262aaf11d99b9e4f32be8cfcf62"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0163-wifi-cfg80211-pick-MLO-TX-and-RX-rates-independently.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "0dcbd0eca6419262aaf11d99b9e4f32be8cfcf62",
+      "after_tree": "26b376c12595c343f17ea985fd385ebab48a27fd"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0164-wifi-cfg80211-preserve-64-bit-byte-counters-in-MLO-s.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "26b376c12595c343f17ea985fd385ebab48a27fd",
+      "after_tree": "f100abfc933bd7157ea465eb8a83e57db826806b"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0165-wifi-cfg80211-seed-MLO-signal-values-from-reporting-.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "f100abfc933bd7157ea465eb8a83e57db826806b",
+      "after_tree": "f0589b3c5e60e2dee2383bed0d9c52fb52bba344"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0166-wifi-cfg80211-set-the-MLO-inactivity-and-BSS-attribu.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "f0589b3c5e60e2dee2383bed0d9c52fb52bba344",
+      "after_tree": "b87880ab8aa048e456d4be07db3d0f483cb2aec3"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0167-wifi-ath12k-keep-peer-delete-waiters-until-all-MLO-l.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "b87880ab8aa048e456d4be07db3d0f483cb2aec3",
+      "after_tree": "feb4c856d8520f0419c26debc808895d69145c49"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0168-wifi-ath12k-query-and-cache-TX-power-per-link-vif.patch",
+      "disposition": "adapted",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494 (context adapted)",
+      "before_tree": "feb4c856d8520f0419c26debc808895d69145c49",
+      "after_tree": "5e6315ee01a4c2ff498cdf057df02aebbd1d2c7e"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0169-wifi-ath12k-cancel-pending-connection-loss-on-the-be.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "5e6315ee01a4c2ff498cdf057df02aebbd1d2c7e",
+      "after_tree": "0ff83d5c1bf4c94dc5619c6d82b27af7d7f4c1bb"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0170-wifi-ath12k-use-the-link-peer-NSS-for-TX-rate-fallba.patch",
+      "disposition": "adapted",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494 (context adapted)",
+      "before_tree": "0ff83d5c1bf4c94dc5619c6d82b27af7d7f4c1bb",
+      "after_tree": "db24a86b5cc25c752b9a4f0a11506497bac49765"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0171-wifi-ath12k-flush-a-shared-radio-once-per-vif.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "db24a86b5cc25c752b9a4f0a11506497bac49765",
+      "after_tree": "ea2427c989746e76909a6130d17dde9af3e1ecd0"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0172-wifi-ath12k-account-for-pending-TX-before-ringing-th.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "ea2427c989746e76909a6130d17dde9af3e1ecd0",
+      "after_tree": "b878a3f62452a0e73fb5ae889a6091675741d7f5"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0173-wifi-ath12k-validate-RX-MCS-before-updating-the-rate.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "b878a3f62452a0e73fb5ae889a6091675741d7f5",
+      "after_tree": "ce897debaa5b8a51ba1e0ea4dba2f3966137b081"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0174-wifi-ath12k-use-nl80211-band-indices-in-regulatory-u.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "ce897debaa5b8a51ba1e0ea4dba2f3966137b081",
+      "after_tree": "1c1d284f88b5c58f86463e6e906676a1d65c523e"
+    },
+    {
+      "original": "omarchy-pkgs#5494",
+      "patch": "0175-wifi-ath12k-select-the-multicast-rate-offset-by-link.patch",
+      "disposition": "backported",
+      "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
+      "before_tree": "1c1d284f88b5c58f86463e6e906676a1d65c523e",
+      "after_tree": "3b890846d366e338837e3667d99f703ae62c5359"
+    },
+    {
+      "original": "local/a16-hs-parkmode-issue24",
+      "patch": "0176-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-disable.patch",
+      "disposition": "kept",
+      "note": "A16 usb_0/usb_1 snps,parkmode-disable-hs-quirk (#24 A/B on a600000: p99 225->53 ms)",
+      "before_tree": "3b890846d366e338837e3667d99f703ae62c5359",
+      "after_tree": "73ffe9765d7941d9b0e2a174c627cfee67a06955"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "0dcbd0eca6419262aaf11d99b9e4f32be8cfcf62",
+  "source_tree": "73ffe9765d7941d9b0e2a174c627cfee67a06955",
   "patch_count": 126
 }

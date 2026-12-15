@@ -1,4 +1,4 @@
-738c83df9b20de7647067e1271c56311214bc541637f4286daa7236c7e7f74a8  kernel/stable/build.json
+06e802910b671448e2370cd1cfc94f7ed4083b37cc4fe8b0ac4317e2670acd36  kernel/stable/build.json
 34a90747b0afe950f8e86b4507b14ec5a65ac1dc82a32e988456c1cc0abf5ad7  kernel/stable/build.sh
 1ee8a22d46136304e0bd5af0e54cde0c179d4f6350fdfe56b9fe774a9c1baa17  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -203,5 +203,19 @@ d18b8106c24aeca6bbdf8be058f16daeabf2f532ea10108378cc094da410576b  patches/stable
 cb1c8c8da00e3447e16ebb92950f7acee5e1a6258bb686cebbe1b14263b25edd  patches/stable/0262-LOCAL-drm-msm-dp-balance-runtime-PM-references.patch
 273d57140470622ab125f9133eaa80fd207455f85703b978d5711dcb6262e2da  patches/stable/0263-soundwire-stream-skip-bps-mismatch-check-for-PDM-str.patch
 66d8fa4b47f1197818a1087286565128b9cc08b310c93d0bb164937f36d57f27  patches/stable/0264-soundwire-qcom-add-Glymur-multi-master-and-port-para.patch
-c949e83f03a0d6df9ee54fb6f1fae5c737a44976e4ea441e8cdd306a030c1f47  patches/stable/port-map.json
-40cab380203b7476af72889b7d6ae5aded17e0187f2339efcd67b8f65ea62cee  patches/stable/series
+e790f99611f7907f025b4fed0be3a60e0b7be1dd5bbc76cfed5e57157b0b0cc5  patches/stable/0265-wifi-cfg80211-pick-MLO-TX-and-RX-rates-independently.patch
+21fcb6fb5607b2b5cf107066b1782425fc7cee1805dc2b70841eb5dbcd5cab25  patches/stable/0266-wifi-cfg80211-preserve-64-bit-byte-counters-in-MLO-s.patch
+ffb9584f4a1d06f36d57f34fe4ee479dd1fd2537e9aa7c089359f8e43271e1bb  patches/stable/0267-wifi-cfg80211-seed-MLO-signal-values-from-reporting-.patch
+219de2e3ca0e687bf77cd8095ccaa408076d97b17696706cee04e0cd391a2b31  patches/stable/0268-wifi-cfg80211-set-the-MLO-inactivity-and-BSS-attribu.patch
+38038cfcfc03be037b0fdbd94dca760d40721897e0e6065ebbfa3dd75bb6b478  patches/stable/0269-wifi-ath12k-keep-peer-delete-waiters-until-all-MLO-l.patch
+a5cbb0716dda917863f81670b315666576dc124649be9677753a2bf9581ce67b  patches/stable/0270-wifi-ath12k-query-and-cache-TX-power-per-link-vif.patch
+bb5c6323c3d5108ece0bb8e9a2ab6f75aaed28d15f84744f6d786a78cfa4bd74  patches/stable/0271-wifi-ath12k-cancel-pending-connection-loss-on-the-be.patch
+5f6566826a1f97b2ca5b79d357325703007e033dd64d51eadcaa5b0649f52321  patches/stable/0272-wifi-ath12k-use-the-link-peer-NSS-for-TX-rate-fallba.patch
+8e6253dcc7df5cb6ba280c1412dc8b8cf4bbfbfa321cf69b08bd86a8b55f6f4a  patches/stable/0273-wifi-ath12k-flush-a-shared-radio-once-per-vif.patch
+41b2843f72141ef18e1742a03e186a78deacb1bf57504912ca905b6432449e0d  patches/stable/0274-wifi-ath12k-account-for-pending-TX-before-ringing-th.patch
+9650e7901aea1e7a23fe102c003ddba89215988940653721849bfa66f59c108b  patches/stable/0275-wifi-ath12k-validate-RX-MCS-before-updating-the-rate.patch
+9938fd3035f3b94a852f9ea9ed7289cbc79d69bad88465704e6df45681b28894  patches/stable/0276-wifi-ath12k-use-nl80211-band-indices-in-regulatory-u.patch
+77681ec344d2f4f94149e4d42cc84878985e9bfd3399302169f50e821c8d2fe0  patches/stable/0277-wifi-ath12k-select-the-multicast-rate-offset-by-link.patch
+6f1875db73fcb7276d03814f75380c5d64e7037126816ec40dca72ed773213f3  patches/stable/0278-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-disable.patch
+830a9076146fc33d8edc1237ad03f44420f08d56be09a6d47a31bfb675ade22e  patches/stable/port-map.json
+8f1f3dd7240c4695a885723b291e228438f899a8a417895d0a0a3eb8cbfff04e  patches/stable/series
