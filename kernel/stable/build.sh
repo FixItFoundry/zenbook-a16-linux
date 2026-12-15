@@ -183,8 +183,9 @@ echo "Verified: DTB contains qcom,keep-runtime-active;"
 if [[ "$stage_bundle" == 1 || "$build_rpm" == 1 || "$build_deb" == 1 ]]; then
     echo "Staging versioned build at $payload..."
     mkdir -p "$payload"
+    # BTF needs a build with debug info. Strip that from the packaged modules; BTF stays.
     make -C "$source_tree" O="$object_dir" LOCALVERSION="$local_version" \
-        INSTALL_MOD_PATH="$payload" modules_install
+        INSTALL_MOD_PATH="$payload" INSTALL_MOD_STRIP=1 modules_install
     install -Dm644 "$object_dir/arch/arm64/boot/Image" "$payload/vmlinuz-$release"
     install -Dm644 "$dtb_file" "$payload/glymur-asus-zenbook-a16-ux3607oa.dtb"
     ln -sf "glymur-asus-zenbook-a16-ux3607oa.dtb" "$payload/$release.dtb"
