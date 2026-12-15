@@ -4,7 +4,7 @@ Active patch stacks are split into two maintained tracks (`stable` and `rc`), wh
 
 | Directory | Track | Base | Patches | Replayed Source Tree |
 |---|---|---|---:|---|
-| [`stable/`](stable/README.md) | **Stable Release Track** (`kernel/stable`) | Linux `v7.3.9` (`d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5`) | 244 | `a9a6c23fadd5cd0774ab408bf963e9890578adae` |
+| [`stable/`](stable/README.md) | **Stable Release Track** (`kernel/stable`) | Linux `v7.3.9` (`d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5`) | 246 | `7aa4fddd4deb56ed5cc69b4540fbbe5ddd820edf` |
 | [`rc/`](rc/README.md) | **RC / Upstream Development Track** (`kernel/rc`) | Linux `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`, `v7.4-rc6`) | 157 | `4dc829ab5f4785d3d07e3f12cfb06a7a8361485c` |
 | [`../archive/patches/`](../archive/patches/) | Retired bringup snapshots (`next-202608*`, `rc3-*`, `rc5-20261002`, `rc5-20261008`, `rc5-20261031`, `standalone/`) | Historical | — | Retained for provenance |
 
