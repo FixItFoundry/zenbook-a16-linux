@@ -1,8 +1,9 @@
 # Linux 7.3.9 A16/Qualcomm stable track
 
 Local source port of the full A16 stack to **Linux v7.3.9**. The current
-244-patch queue (`a9a6c23fadd5`, package revision 18) is described in the
-[`pkg18` changelog entry](../../CHANGELOG.md). Earlier package revision 17
+246-patch queue (`9d32eba137fd`) is package revision 18 (`a9a6c23fadd5`) plus the
+HDR output pair `0315`–`0316` ([HDR](../../docs/hdr.md)), which no package
+revision has been built from yet. Earlier package revision 17
 (`5bf78faaa54c`, on `v7.3.8`) and package revision 16
 (`a1e121e18233`, on `v7.3.6`) carried forward
 package revision 15 (`cff377d4de09`, the promoted default) without the SoundWire
@@ -20,8 +21,8 @@ installs or selects a kernel.
 | Identity | Value |
 |---|---|
 | Upstream base | `v7.3.9`, commit `d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5` |
-| Ordered residual queue | [244 patches](../../patches/stable/README.md) |
-| Patched source tree | `a9a6c23fadd5cd0774ab408bf963e9890578adae` |
+| Ordered residual queue | [246 patches](../../patches/stable/README.md) |
+| Patched source tree | `9d32eba137fd335c5e4701cf65d004b4e4712863` |
 | Recorded release | `7.3.9-ZenbookA16-20261216-final1+` (date = `promotion_date`; set both when promoting) |
 | Package revision 6 | `7.3.0-ZenbookA16-20261022-final1-a16pkg6+` (`bd1327aac6e1`, prior to `0156`–`0158`) |
 | Package revision 7 | `7.3.0-ZenbookA16-20261022-final1-a16pkg7+` (`f5b887e39ef7`) |
@@ -48,7 +49,7 @@ see [upstream credits](../../UPSTREAM-CREDITS.md).
 python3 kernel/stable/replay.py /path/to/linux-git
 ```
 
-The verifier checks the manifest and applies all 244 patches in a temporary Git
+The verifier checks the manifest and applies all 246 patches in a temporary Git
 index, requiring the exact source tree above. It leaves HEAD, the normal index
 and working files alone. It creates Git tree/blob objects, not commits.
 

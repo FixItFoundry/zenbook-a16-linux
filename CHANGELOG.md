@@ -2,6 +2,13 @@
 
 Dated changes and corrections; [current status](docs/current-build.md) is recorded separately.
 
+## 2026-12-17 — HDR output on the eDP panel (queued, untested)
+
+- [`patches/stable/`](patches/stable/README.md): 244 → **246 patches** (tree `9d32eba137fd335c5e4701cf65d004b4e4712863`). Added `0315`–`0316`, the HDR output pair from `rafi67000/zenbook-a16-dkms` (`zenbook-a16-msm` `0012`–`0013`): `Colorspace` and `HDR_OUTPUT_METADATA` on the DP/eDP connectors with their SDPs, and new metadata for a running HDR stream without a modeset.
+- [`patches/rc/`](patches/rc/README.md): 157 → **159 patches** (tree `1f8a7b0ab584b06255b7404e7dfc421c90a00665`). `0193`–`0194` mirror them, adapted to the `msm/dp` MST stream rework in `next-20261211`.
+- `drivers/gpu/drm/msm/` builds for arm64 with `W=1` and no warnings on both tracks. **No package revision has been built from them or booted on the A16.**
+- The panel's HBR2 link cannot carry 10 bpc at 2880x1800, so HDR runs at 8 bpc. See [`docs/hdr.md`](docs/hdr.md) for setup, limits and checks.
+
 ## 2026-12-16 — `pkg18`: Linux `7.3.9` (`stable`) and `next-20261211` `pkg4` (`rc`)
 
 - [`patches/stable/`](patches/stable/README.md): rebased onto **Linux `v7.3.9`** (`d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5`), 215 → **244 patches** (tree `a9a6c23fadd5cd0774ab408bf963e9890578adae`, `7.3.9-ZenbookA16-20261216-final1-a16pkg18+`).

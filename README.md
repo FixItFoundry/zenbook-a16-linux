@@ -15,7 +15,7 @@ Day-to-day work has moved to **upkeep and maintenance**:
 - Retiring local patches as mainline absorbs them and upstreaming remaining clean fixes.
 - Building and shipping updated kernel packages for Fedora/Ubuntu A16 users.
 
-Remaining optional/minor items: 3.5 mm WCD9378 headset playback (the jack and SDCA codec are carried in `pkg17`), USB4 host-router DT nodes, GPU zap shader TrustZone signing (fallback works), tracking `linux-next` on the `rc` development track (`7.4-rc`), monitoring load-correlated USB-C PD-hub resets under heavy draw, and confirming that `pkg17`'s eDP PHY v8 v2 (`0002`–`0003`) ends the rare black-screen flicker after a marginal link-training pass (a DPMS off/on cycle or refresh-rate change still recovers it).
+Remaining optional/minor items: building and testing the queued HDR output (`0315`–`0316`, [HDR](docs/hdr.md)), 3.5 mm WCD9378 headset playback (the jack and SDCA codec are carried in `pkg17`), USB4 host-router DT nodes, GPU zap shader TrustZone signing (fallback works), tracking `linux-next` on the `rc` development track (`7.4-rc`), monitoring load-correlated USB-C PD-hub resets under heavy draw, and confirming that `pkg17`'s eDP PHY v8 v2 (`0002`–`0003`) ends the rare black-screen flicker after a marginal link-training pass (a DPMS off/on cycle or refresh-rate change still recovers it).
 
 ---
 
@@ -25,8 +25,8 @@ Qualcomm is actively developing Snapdragon X2 (`glymur`) laptop support upstream
 
 1. **A Distro Packaging & Update Layer**: Delivers side-by-side installable **Fedora RPMs**, **Ubuntu/Debian DEBs**, and portable bundles alongside early-DSP initramfs barriers (`dracut`, `initramfs-tools`), verified DTBs (`qcom,keep-runtime-active;`), ALSA UCM2 / WirePlumber audio routing, DMI-gated power/sleep rules (`90-asus-zenbook-a16-power.rules`, `zenbook-a16-sleep`), and firmware verification tools.
 2. **A Two-Track Kernel Bridge (`stable` & `rc`)**:
-   - **`stable` ([`kernel/stable/`](kernel/stable/README.md) + [`patches/stable/`](patches/stable/README.md))**: Pinned to **Linux `v7.3.9`** (`d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5`) with 244 residual backported and local patches (`a9a6c23fadd5cd0774ab408bf963e9890578adae`, `pkg18`; `pkg17` kept as fallback). Aligned with **`linux-omarchy 7.3`**.
-   - **`rc` ([`kernel/rc/`](kernel/rc/README.md) + [`patches/rc/`](patches/rc/README.md))**: Pinned to **Linux `v7.4-rc6` `linux-next` (`next-20261211`, `b9e6e52465c9671bf006314041a9f8fd5277f9b1`)** with 157 residual patches (`4dc829ab5f4785d3d07e3f12cfb06a7a8361485c`, `PACKAGE_REVISION=4`), mirroring `stable` (`pkg18`). Used for validating LKML series and tracking `linux-next`.
+   - **`stable` ([`kernel/stable/`](kernel/stable/README.md) + [`patches/stable/`](patches/stable/README.md))**: Pinned to **Linux `v7.3.9`** (`d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5`) with 246 residual backported and local patches (`9d32eba137fd335c5e4701cf65d004b4e4712863`). `pkg18` has the first 244; the HDR pair `0315`–`0316` is not in a package yet (`pkg17` kept as fallback). Aligned with **`linux-omarchy 7.3`**.
+   - **`rc` ([`kernel/rc/`](kernel/rc/README.md) + [`patches/rc/`](patches/rc/README.md))**: Pinned to **Linux `v7.4-rc6` `linux-next` (`next-20261211`, `b9e6e52465c9671bf006314041a9f8fd5277f9b1`)** with 159 residual patches (`1f8a7b0ab584b06255b7404e7dfc421c90a00665`; `PACKAGE_REVISION=4` has the first 157), mirroring `stable` (`pkg18`). Used for validating LKML series and tracking `linux-next`.
 
 ---
 
@@ -98,9 +98,9 @@ For openSUSE, Michi ([@scalpel4k](https://github.com/scalpel4k)) maintains an [A
 | Path | Purpose |
 |---|---|
 | [`kernel/stable/`](kernel/stable/README.md) | **Stable Release Track (`v7.3.9`)**: `build.sh`, `replay.py`, `build.json`, Kconfig (`config`, `required.config`), and `SHA256SUMS`. |
-| [`patches/stable/`](patches/stable/README.md) | **Stable Patch Queue (244 patches)**: Ordered `git format-patch` series for `v7.3.9` plus [`port-map.json`](patches/stable/port-map.json) tracking upstream equivalents. |
+| [`patches/stable/`](patches/stable/README.md) | **Stable Patch Queue (246 patches)**: Ordered `git format-patch` series for `v7.3.9` plus [`port-map.json`](patches/stable/port-map.json) tracking upstream equivalents. |
 | [`kernel/rc/`](kernel/rc/README.md) | **RC / Upstream Development Track (`v7.4-rc6` / `next-20261211`)**: `build.sh`, `replay.py`, `build.json`, Kconfig (`config`, `required.config`), and `SHA256SUMS`. |
-| [`patches/rc/`](patches/rc/README.md) | **RC Patch Queue (157 patches)**: Ordered `git format-patch` series for `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`) plus [`port-map.json`](patches/rc/port-map.json). |
+| [`patches/rc/`](patches/rc/README.md) | **RC Patch Queue (159 patches)**: Ordered `git format-patch` series for `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`) plus [`port-map.json`](patches/rc/port-map.json). |
 | [`kernel/arch-7.2.10/`](kernel/arch-7.2.10/BUILD-AND-UPGRADE.txt) | **Legacy Arch Linux 7.2.10 Recipe**: Retained `PKGBUILD` generator with side-by-side UKI and header support. |
 | [`packaging/`](packaging/zenbook-a16-kernel/README.md) | Distro packager ([`zenbook-a16-kernel/`](packaging/zenbook-a16-kernel/README.md)), shared post-install hooks and boot/initramfs verifiers ([`zenbook-a16-hooks/`](packaging/zenbook-a16-hooks/)), and Arch/Omarchy packaging ([`omarchy-a16-support/`](packaging/omarchy-a16-support/)). |
 | [`iso/`](iso/README.md) | Live image builder (`build-live-images.sh`), disk installer (`zenbook-install-to-disk.sh`), and firmware presence check and copy helper (`glymur-fetch-firmware.sh`). |
@@ -147,7 +147,7 @@ See [`docs/current-build.md`](docs/current-build.md) and [`docs/omarchy-status.m
 | Subsystem | Status on `stable` (`v7.3.9`) |
 |---|---|
 | **Boot, NVMe & Btrfs** | **Working**: early-DSP (`qcadsp8480.mbn`, `qccdsp8480.mbn`) pre-root initramfs barrier (`pre-root-v1`), built-in `QCOM_TSENS`/`QFPROM` + PCIe PHY thermal recalibration (`0279`–`0283`, `0287`; 6/6 live recalibrations held `16.0 GT/s` with `0/0` AER), clean cmdline without `clk_ignore_unused`/`pd_ignore_unused`/`glymur_pci_skip=5`. |
-| **Built-in 3K OLED eDP Display** | **Working**: native 2880x1800 @ 120 Hz (`phy-qcom-edp` v8 + `drm/msm/dp` `LINK_RATE_SET` and eDP fallback fixes). `pkg17` carries eDP PHY v8 v2 (`0002`–`0003`), which programs the lane drive levels behind the rare marginal-pass flicker; `ret=-110` failures self-retry via `0158`. |
+| **Built-in 3K OLED eDP Display** | **Working**: native 2880x1800 @ 120 Hz (`phy-qcom-edp` v8 + `drm/msm/dp` `LINK_RATE_SET` and eDP fallback fixes). `pkg17` carries eDP PHY v8 v2 (`0002`–`0003`), which programs the lane drive levels behind the rare marginal-pass flicker; `ret=-110` failures self-retry via `0158`. HDR output (`Colorspace`/`HDR_OUTPUT_METADATA`, at 8 bpc) is queued in `0315`–`0316` but **untested**; see [HDR](docs/hdr.md). |
 | **External Displays (HDMI / USB-C DP)** | **Working**: 3 simultaneous displays (`eDP-1` 2880x1800@120 + `HDMI-A-1` 1920x1080@60 + `DP-1` 1920x1080@120) from power-on and across DPMS cycles (`0162`–`0170`, `0176`–`0177`, `0183`–`0189`, `0198`). |
 | **Hardware Video Codec (`iris`)** | **Working**: bit-exact H264/HEVC/VP9 decode (60/60 GStreamer), H264 encode (20/20 FFmpeg), and 5/5 forced firmware-hang recovery with clean runtime suspend (`0178`–`0179`, `0199`, `0201`–`0202`). Already includes the five Iris HFI Gen2 patches required by [`radxa-pkg/qcom-va-driver`](#optional-userspace-va-api--community-flakes). |
 | **Speakers, DMICs & HDMI/DP Audio** | **Working**: 4× WSA884x speakers (`MM1`), internal DMICs (`MM2`), and HDMI/USB-C DP audio (`MM3`/`MM4`/`MM7` via `0252` + UCM `HDMI0`/`1`/`2` + scoped WirePlumber rules) on upstream `audioreach-topology` (`31eaaac0`). 3.5 mm WCD9378 headset jack and SDCA codec carried (`0242`–`0251`); headset playback not yet verified. |

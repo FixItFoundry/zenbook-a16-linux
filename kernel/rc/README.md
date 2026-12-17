@@ -6,10 +6,23 @@ Upstream development and LKML validation track for the **ASUS Zenbook A16 (`UX36
 |---|---|
 | Upstream `linux-next` base | `next-20261211`, commit `b9e6e52465c9671bf006314041a9f8fd5277f9b1` |
 | Underlying mainline RC | `v7.4-rc6`, commit `b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f` |
-| Ordered residual queue | [157 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
-| Patched source tree | `4dc829ab5f4785d3d07e3f12cfb06a7a8361485c` |
+| Ordered residual queue | [159 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
+| Patched source tree | `1f8a7b0ab584b06255b7404e7dfc421c90a00665` (`4dc829ab5f47` before `0193`–`0194`) |
 | Recorded release | `7.4.0-rc6-next-20261211-zenbook-a16+` (`PACKAGE_REVISION=4` → `-a16pkg4+`) |
 | Prior release | `7.4.0-rc1-next-20261103-zenbook-a16+` (`ae9780ba94c7`, package revision 6) |
+
+## HDR output (December 17)
+
+`0193`–`0194` mirror `stable` `0315`–`0316`, the HDR output pair from
+`rafi67000/zenbook-a16-dkms` ([HDR](../../docs/hdr.md)). `msm/dp` on `next-20261211` has the MST
+stream rework, so both were adapted:
+
+- `msm_dp_display_disable()` turns the SDPs off per stream, as it now does for the VSC SDP;
+- the colour state is taken in the SST `msm_dp_display_atomic_pre_enable()`, so MST
+  streams keep the default colorimetry;
+- the metadata update checks `active_stream_mask` instead of the removed `power_on`.
+
+`drivers/gpu/drm/msm/` builds for arm64 with `W=1` and no warnings. Untested on the A16.
 
 ## Sync with the `pkg18` stable queue (`PACKAGE_REVISION=4`, December 15–16)
 
