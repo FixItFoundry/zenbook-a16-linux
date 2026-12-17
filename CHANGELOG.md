@@ -6,7 +6,7 @@ Dated changes and corrections; [current status](docs/current-build.md) is record
 
 - [`patches/stable/`](patches/stable/README.md): 244 → **246 patches** (tree `9d32eba137fd335c5e4701cf65d004b4e4712863`). Added `0315`–`0316`, the HDR output pair from `rafi67000/zenbook-a16-dkms` (`zenbook-a16-msm` `0012`–`0013`): `Colorspace` and `HDR_OUTPUT_METADATA` on the DP/eDP connectors with their SDPs, and new metadata for a running HDR stream without a modeset.
 - [`patches/rc/`](patches/rc/README.md): 157 → **159 patches** (tree `1f8a7b0ab584b06255b7404e7dfc421c90a00665`). `0193`–`0194` mirror them, adapted to the `msm/dp` MST stream rework in `next-20261211`.
-- Tested on the A16 with a local `7.3.9` build: KWin 6.8.4 switches the panel to HDR10 with BT.2020 colorimetry once `KWIN_FORCE_ASSUME_HDR_SUPPORT=1` is set, because `libdisplay-info` 0.3.0 misses the panel's HDR blocks. Screen-off in HDR and metadata updates of a running stream (`0316`) were not exercised. `rc` is compile-tested only.
+- Tested on the A16 with a local `7.3.9` build: KWin 6.8.4 switches the panel to HDR10 with BT.2020 colorimetry once `KWIN_FORCE_ASSUME_HDR_SUPPORT=1` is set, because `libdisplay-info` 0.3.0 misses the panel's HDR blocks. The panel also came back in HDR after 30 s with the screens off. Metadata updates of a running stream (`0316`) were not exercised. `rc` is compile-tested only.
 - The panel's HBR2 link cannot carry 10 bpc at 2880x1800, so HDR runs at 8 bpc. See [`docs/hdr.md`](docs/hdr.md) for setup, limits and checks.
 
 ## 2026-12-16 — `pkg18`: Linux `7.3.9` (`stable`) and `next-20261211` `pkg4` (`rc`)

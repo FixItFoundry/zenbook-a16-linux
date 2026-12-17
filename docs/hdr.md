@@ -7,9 +7,10 @@ panel in HDR10 from KDE Plasma (KWin 6.8.4), using the KWin workaround
 [below](#kde-plasma). No package revision has been built from them yet.
 
 Tested: switching HDR on for `eDP-1`, the signalling (BT.2020 RGB in the VSC SDP, PQ
-metadata in the infoframe SDP), and SDR across two screen-off rounds. Not tested: turning
-the screen off and on while in HDR, changing the metadata of a running stream (`0316`),
-10 bpc, colour accuracy, and an external HDR monitor.
+metadata in the infoframe SDP), turning the screen off for 30 s and on again while in HDR
+(the same SDPs were sent again), and SDR across two screen-off rounds. Not tested:
+changing the metadata of a running stream (`0316`), colour accuracy, and an external HDR
+monitor.
 
 The patches come from [`rafi67000/zenbook-a16-dkms`](https://github.com/rafi67000/zenbook-a16-dkms)
 (`zenbook-a16-msm` `0012` and `0013`). There, on Ubuntu's `linux-qcom-x1e` 7.3 kernel,
