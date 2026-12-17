@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Tue, 15 Dec 2026 10:20:00 -0500
+Subject: [PATCH] LOCAL: arm64: dts: qcom: mahua: drop the PCIe5 recalibration thermal zone
+
+glymur.dtsi now points pcie5 at thermal_aoss_6, which mahua.dtsi deletes,
+so every board based on Mahua fails to build:
+
+  ERROR (phandle_references): /soc@0/pcie@1b40000: Reference to
+  non-existent node or label "thermal_aoss_6"
+
+Drop the property there. Glymur boards such as the A16 are unchanged.
+
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ arch/arm64/boot/dts/qcom/mahua.dtsi | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/mahua.dtsi b/arch/arm64/boot/dts/qcom/mahua.dtsi
+index e6c059708..e6c70e50d 100644
+--- a/arch/arm64/boot/dts/qcom/mahua.dtsi
++++ b/arch/arm64/boot/dts/qcom/mahua.dtsi
+@@ -115,6 +115,11 @@
+ 	compatible = "qcom,mahua-oobm-ss-noc", "qcom,glymur-oobm-ss-noc";
+ };
+ 
++&pcie5 {
++	/* thermal_aoss_6 does not exist here */
++	/delete-property/ qcom,pcie-recalibration-thermal-zones;
++};
++
+ &pcie5_phy {
+ 	clocks = <&gcc GCC_PCIE_PHY_5_AUX_CLK>,
+ 		 <&gcc GCC_PCIE_5_CFG_AHB_CLK>,
+-- 
+2.43.0

@@ -1,0 +1,126 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Toshit Chawda <toshit.chawda@gmail.com>
+Date: Sat, 5 Dec 2026 10:59:50 -0800
+Subject: [PATCH] PCI: qcom: Wait for the recalibration speed switch to complete
+
+Local fix on top of the v1 "Recalibrate the PHY on temperature drift"
+series, not part of it.
+
+On the Zenbook A16 the step down to 2.5 GT/s returns -EAGAIN: the retrain
+reports completion before the link has left its old speed, so the Link
+Status still shows 16.0 GT/s. The speed is then restored right away, while
+the link is still on its way down, and the link ends up staying at 2.5 GT/s
+until the next resume:
+
+  qcom-pcie 1b40000.pcie: Failed to step down the link speed: -11
+
+So wait for the Link Status to actually report 2.5 GT/s before restoring
+the speed, and for 8.0 GT/s or above afterwards, resyncing the cached bus
+speed both times. Also make sure the stepped down Target Link Speed is
+never left behind when the restore gets skipped, and log each
+recalibration so it can be told apart from one that never ran.
+
+Link: https://github.com/r58Playz/linux-a16/commit/5c13842
+---
+diff --git a/drivers/pci/controller/dwc/pcie-qcom.c b/drivers/pci/controller/dwc/pcie-qcom.c
+--- a/drivers/pci/controller/dwc/pcie-qcom.c
++++ b/drivers/pci/controller/dwc/pcie-qcom.c
+@@ -1882,6 +1882,36 @@
+ 			   msecs_to_jiffies(QCOM_PCIE_RECALIB_INTERVAL_MS));
+ }
+ 
++/*
++ * A retrain can return before the link has arrived at the requested speed, in
++ * which case the speed cached for the bus is stale as well. Wait for the Link
++ * Status to settle on a speed between @min and @max and resync the cached
++ * speed, as pcie_set_target_speed() skips a request matching the cached speed.
++ */
++static int qcom_pcie_recalib_wait_speed(struct pci_dev *port,
++					enum pci_bus_speed min,
++					enum pci_bus_speed max)
++{
++	enum pci_bus_speed speed;
++	u16 lnksta = 0;
++	int ret, err;
++
++	err = read_poll_timeout(pcie_capability_read_word, ret,
++				ret != PCIBIOS_SUCCESSFUL ||
++				(speed = pcie_link_speed[lnksta & PCI_EXP_LNKSTA_CLS],
++				 !(lnksta & PCI_EXP_LNKSTA_LT) &&
++				 speed >= min && speed <= max),
++				1000, PCIE_LINK_RETRAIN_TIMEOUT_MS * 1000, false,
++				port, PCI_EXP_LNKSTA, &lnksta);
++
++	pcie_update_link_speed(port->subordinate, PCIE_LINK_RETRAIN);
++
++	if (ret != PCIBIOS_SUCCESSFUL)
++		return pcibios_err_to_errno(ret);
++
++	return err;
++}
++
+ static void qcom_pcie_recalib_work(struct work_struct *work)
+ {
+ 	struct qcom_pcie *pcie = container_of(work, struct qcom_pcie,
+@@ -1892,7 +1922,7 @@
+ 	enum pci_bus_speed speed;
+ 	bool drifted = false;
+ 	unsigned int i;
+-	u16 lnkctl2;
++	u16 lnkctl2, tls;
+ 	int temp, ret;
+ 
+ 	if (!port || !port->subordinate)
+@@ -1930,10 +1960,21 @@
+ 		 * link has nothing to recalibrate.
+ 		 */
+ 		if (speed >= PCIE_SPEED_8_0GT) {
++			/*
++			 * The step down can return, also with -EAGAIN, before
++			 * the link has left its old speed. Restoring the speed
++			 * at that point leaves the link at 2.5 GT/s, so wait
++			 * for the link to arrive there first.
++			 */
+ 			ret = pcie_set_target_speed(port, PCIE_SPEED_2_5GT, true);
+-			if (ret)
++			if (ret && ret != -EAGAIN)
+ 				dev_err(dev, "Failed to step down the link speed: %d\n", ret);
+ 
++			ret = qcom_pcie_recalib_wait_speed(port, PCIE_SPEED_2_5GT,
++							   PCIE_SPEED_2_5GT);
++			if (ret)
++				dev_err(dev, "Link did not step down to 2.5 GT/s: %d\n", ret);
++
+ 			/*
+ 			 * The device below may not be able to train to the
+ 			 * original Target Link Speed, which is reported as
+@@ -1942,6 +1983,29 @@
+ 			ret = pcie_set_target_speed(port, speed, true);
+ 			if (ret && ret != -EAGAIN)
+ 				dev_err(dev, "Failed to restore the link speed: %d\n", ret);
++
++			/*
++			 * The restore is skipped if the cached speed already
++			 * matches it, so never leave the stepped down Target
++			 * Link Speed behind.
++			 */
++			ret = pcie_capability_read_word(port, PCI_EXP_LNKCTL2, &tls);
++			if (ret == PCIBIOS_SUCCESSFUL &&
++			    (tls & PCI_EXP_LNKCTL2_TLS) == PCI_EXP_LNKCTL2_TLS_2_5GT) {
++				pcie_capability_clear_and_set_word(port, PCI_EXP_LNKCTL2,
++								   PCI_EXP_LNKCTL2_TLS,
++								   lnkctl2 & PCI_EXP_LNKCTL2_TLS);
++				pcie_retrain_link(port, true);
++			}
++
++			ret = qcom_pcie_recalib_wait_speed(port, PCIE_SPEED_8_0GT, speed);
++			if (ret)
++				dev_err(dev, "Link is at %s after the recalibration: %d\n",
++					pci_speed_string(port->subordinate->cur_bus_speed),
++					ret);
++			else
++				dev_info(dev, "Recalibrated the PHY, link is at %s\n",
++					 pci_speed_string(port->subordinate->cur_bus_speed));
+ 		}
+ 
+ 		/*

@@ -1,4 +1,4 @@
-8469d9ab922ed544d98edf2f48adf856b843dab6f91a460ba982bd5daaa583c9  kernel/rc/build.json
+daeaa7fa7b5a7ff7a16a69ad274b60f746c4364ead22502c7459b400948d338b  kernel/rc/build.json
 2ef9245583068bd0da57c1aad71262b3d3517241a65d94fcd0804be563d33d22  kernel/rc/build.sh
 5905abdfd5563607a4fb9af631f93dc22ba98e277e8e0fb39ed02b0a6ade701c  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -62,7 +62,6 @@ d62b36e661fb4d332974ef9868c8a99d7363d2e1546f406163b1eb321acddfd8  patches/rc/006
 7ecec23898b3ebc35c4eb0c8dc27e5199bea3deb31079c9f99efb830bfe734f2  patches/rc/0064-PM-sleep-Do-not-arm-wakeup-IRQs-for-hibernation-free.patch
 44a0fad53335d8ad683e78e0f783282f8f3a4c6032fdf4693a01629a9f1d8376  patches/rc/0065-drm-msm-a6xx-Reset-the-GMU-state-when-restoring-from.patch
 01928eecd266099e87c3c40afb52486040641214f5079b05c4deccaac21b9bf7  patches/rc/0066-rtc-interface-fix-wakeup-source-leak-in-rtc_timer_do.patch
-b14e811283bc89beba35b212c3f75e0f504dd74ab0ac3ddc78a6e0d803ab603d  patches/rc/0067-rtc-qcom-glink-drop-set_time-when-the-RTC-is-read-on.patch
 3adba520a167082468af1f6e15460ea449333fb944b911e061965e366377ab2e  patches/rc/0071-FROMLIST-dt-bindings-bluetooth-qca-add-QCC2072.patch
 56d150911458d20f5e59d528b1382fd4168db2860bc6f2064e7bd455aac7b429  patches/rc/0072-FROMLIST-Bluetooth-qca-add-QCC2072-support.patch
 de0f3e2aa536a1524b096b506f7fcab947f28a43ef6352e2631e995a27a416b6  patches/rc/0073-FROMLIST-power-sequencing-pwrseq-pcie-m2-add-QCC2072.patch
@@ -148,5 +147,17 @@ c9a469b88a69ba12bcc54d13f0318d44adb59431adb51a09a4a01a682c631130  patches/rc/017
 632f8b2b1e2d7fa06828eead52ed092f3b8d3b6264c4468d557aad65797bf8ac  patches/rc/0178-dt-bindings-PCI-qcom-pcie-x1e80100-Add-qcom-pcie-rec.patch
 dca913756ffa207d8a8d08a32264430d955cd7a2ea923a5199510cfec5c810e4  patches/rc/0179-PCI-qcom-Recalibrate-the-PHY-on-temperature-drift.patch
 a2d146a5e56cc91eaa868da851a1c5f3d114eff745f276019b6690333fe7cc0e  patches/rc/0180-arm64-dts-qcom-glymur-Describe-the-PCIe-thermal-inpu.patch
-b9cdc49dc33b9cf5f4e63559e972e8d5ca6529371c771f34067f6f4be92e80da  patches/rc/port-map.json
-828088d904547f1b55ca49ade4ea0e92af0d683843feba4ded06a95a0ff53b42  patches/rc/series
+c9eff1bb1955fd21c2079435bee6181b8aaaf7514861faf15f5b1841cf0f9a4c  patches/rc/0181-PCI-qcom-Wait-for-the-recalibration-speed-switch-to.patch
+07686ae128dc5b2e06219d5248be992d9ddfd5bae39b3cc2fec2989e67cfc3a4  patches/rc/0182-arm64-dts-qcom-glymur-Fix-PDC-extended-SPI-mapping.patch
+521721ae3ff7ab84ba7e98f5880ae3f85baa7ea2998abb2fcf0a7c90b691797b  patches/rc/0183-phy-qcom-qmp-combo-tune-glymur-USB3-PLL-bias-and-PCS.patch
+5cac5192d14348bd66b50fab0f27097484321d5f5e913ef8d4c6f25a7e7ada35  patches/rc/0184-drm-msm-dpu-wait-for-an-SSPP-released-by-another-CRT.patch
+1faafd14835ff70c2c4f1cf4062f66025f1d15bdd524fc6d230d2ba5ed8c8a1c  patches/rc/0185-drm-msm-dpu-handle-SSPPs-handed-over-within-one-comm.patch
+cd19e214613daf3d6e176195c1a4aa783d9a9d1516f898981323245640a28552  patches/rc/0186-LOCAL-arm64-dts-qcom-mahua-drop-the-PCIe5-recalibrati.patch
+844a93766ea4b6b005823124e8f9b3e38eb4ddcb3bc5e70f4876d5c3f1d47f06  patches/rc/0187-soc-qcom-apr-Flush-RX-workqueue-on-device-removal.patch
+f36c39f770cf90c7de1dbe62c3b52aef367a9b80f543a59054c67ea3158037db  patches/rc/0188-platform-arm64-asus-glymur-ec-exit-standby-on-probe.patch
+a8b16036c9443569b7f39b2a4a45d232dd850324d8c5a3de70047be9719b2f2b  patches/rc/0189-NOT-FOR-UPSTREAM-rtc-qcom-glink-use-the-SoCCP-GIO-ti.patch
+057c0b6e213959d7517fd60a16c41a11f2e1a2364943ec3c992d76ddcffc09f0  patches/rc/0190-NOT-FOR-UPSTREAM-rtc-qcom-glink-wake-alarm-via-the-S.patch
+64f2f22fb9e7e259ae6d000bafd03cb7b6dc47d006b5388ceae18058479ad4fd  patches/rc/0191-LOCAL-usb-dwc3-qcom-wake-root-hubs-on-Type-C-connect.patch
+7c4c964fef4b8d474789ca0094955c1571ea634b78455e617e7b5f879ebcf10b  patches/rc/0192-phy-qcom-qmp-combo-do-not-disable-pipe_clk-in-usb_po.patch
+92ac3610083ddfff9dca1be9863295a8541882daa6735a1ec4f7ec58a70bb226  patches/rc/port-map.json
+0412602f3424d951b61bb27619a823d74dd3fdca6f2f89d28424a95cc6a5abc1  patches/rc/series

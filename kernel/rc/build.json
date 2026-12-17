@@ -3,12 +3,12 @@
   "base_tag": "next-20261211",
   "mainline_rc_tag": "v7.4-rc6",
   "mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "source_tree": "d14b87a510c3f02fe9da80adac88c97c522543e7",
+  "source_tree": "4dc829ab5f4785d3d07e3f12cfb06a7a8361485c",
   "release": "7.4.0-rc6-next-20261211-zenbook-a16+",
-  "patch_count": 146,
+  "patch_count": 157,
   "prior_release": "7.4.0-rc1-next-20261103-zenbook-a16+",
   "prior_source_tree": "ae9780ba94c73237250a58ecc44fca2485813f8a",
-  "promotion_date": "2026-12-11",
+  "promotion_date": "2026-12-16",
   "camera_enabled": true,
-  "validation_scope": "Carries the 215-patch pkg17 stable series forward to next-20261211 (24 patches dropped as merged): eDP PHY v8 v2, WCD9378 headset stack, ath12k MLO fixes, HS park-mode quirk and the 256 MiB DT CMA reservation. Source replay and hardware-free checks must pass before building. Package revision 1 passed boot health, audio, DPMS, pm_test, Wi-Fi reconnect and attended s2idle checks on the A16 (boot c4894e3d); an MLO association is still untested."
+  "validation_scope": "Carries the pkg18 stable series forward to next-20261211 (v7.4-rc6, 157 patches, package revision 4): adds PDC extended SPI lid IRQ fix (0182), PCIe PHY thermal recalibration + speed-switch wait + mahua.dtsi fix, USB3 PLL tuning, DPU SSPP handover, APR RX flush, EC standby/resume fan fix, SoCCP GIO RTC + TAD wake alarm, dwc3-qcom Type-C root-hub wake (#19), and qmp_combo pipe_clk suspend-WARN fix (0192). Hardware-verified on the A16 (boots cae7affa and 0bb47f80): boot health, EAS, audio, cameras, lid/lidsleep (Batch 2), rtcwake, post-suspend fans, and live PCIe 16.0 GT/s PHY recalibration with taint=0 and 0 warnings."
 }

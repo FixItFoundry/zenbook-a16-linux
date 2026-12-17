@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tapas Rana <tapas.rana@oss.qualcomm.com>
+Date: Fri, 11 Dec 2026 11:38:24 +0530
+Subject: [PATCH] phy: qcom: qmp-combo: tune glymur USB3 PLL bias and PCS power state
+
+Two registers in the glymur USB3/DP combo PHY init tables are left at
+their power-on-reset (POR) values, which differ from the characterized
+targets. Program both so the PHY runs at its validated operating point.
+
+QSERDES_V8_USB43_COM_CMN_IETRIM sets the PLL IE-branch bias-current
+trim. POR is 0x20; the characterized trim is 0x0a. At POR the
+charge-pump/VCO bias runs well above target, shifting Kvco and
+charge-pump balance off the characterized point and degrading PLL lock
+margin and jitter across PVT corners.
+
+QPHY_V8_PCS_USB_POWER_STATE_CONFIG2 POR is 0x0d; the target 0x3d also
+sets G12S1_EN_VREG_USE and G3S2_EN_VREG_USE, sourcing lane bias from the
+shared lane LDO in the G12S1 and G3S2 low-power sub-states (P1/P2)
+instead of the always-on analog supplies. Without them the PHY forgoes
+the lane-LDO power optimization and loses the margin downstream blocks
+expect in those sub-states.
+
+Fixes: 5b289913959b ("phy: qualcomm: qmp-combo: Update QMP PHY with Glymur settings")
+Signed-off-by: Tapas Rana <tapas.rana@oss.qualcomm.com>
+Link: https://lore.kernel.org/all/20261211060824.538995-1-tapas.rana@oss.qualcomm.com/
+---
+ drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
+index 813a0955c591..cc30036e33e5 100644
+--- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
++++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
+@@ -386,6 +386,7 @@ static const struct qmp_phy_init_tbl glymur_usb43dp_serdes_tbl[] = {
+ 	QMP_PHY_INIT_CFG(QSERDES_V8_USB43_COM_SYSCLK_BUF_ENABLE, 0x0a),
+ 	QMP_PHY_INIT_CFG(QSERDES_V8_USB43_COM_PLL_IVCO, 0x0f),
+ 	QMP_PHY_INIT_CFG(QSERDES_V8_USB43_COM_PLL_IVCO_MODE1, 0x0f),
++	QMP_PHY_INIT_CFG(QSERDES_V8_USB43_COM_CMN_IETRIM, 0x0a),
+ 	QMP_PHY_INIT_CFG(QSERDES_V8_USB43_COM_SYSCLK_EN_SEL, 0x1a),
+ 	QMP_PHY_INIT_CFG(QSERDES_V8_USB43_COM_LOCK_CMP_EN, 0x04),
+ 	QMP_PHY_INIT_CFG(QSERDES_V8_USB43_COM_LOCK_CMP_CFG, 0x04),
+@@ -430,6 +431,7 @@ static const struct qmp_phy_init_tbl glymur_usb43dp_pcs_tbl[] = {
+ static const struct qmp_phy_init_tbl glymur_usb43dp_pcs_usb_tbl[] = {
+ 	QMP_PHY_INIT_CFG(QPHY_V8_PCS_USB_LFPS_DET_HIGH_COUNT_VAL, 0xf8),
+ 	QMP_PHY_INIT_CFG(QPHY_V8_PCS_USB_RXEQTRAINING_DFE_TIME_S2, 0x07),
++	QMP_PHY_INIT_CFG(QPHY_V8_PCS_USB_POWER_STATE_CONFIG2, 0x3d),
+ };
+ 
+ static const struct qmp_phy_init_tbl glymur_usb43dp_lalb_tbl[] = {
+-- 
+2.43.0

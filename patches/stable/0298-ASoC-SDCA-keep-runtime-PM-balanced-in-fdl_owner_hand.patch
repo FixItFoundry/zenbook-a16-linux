@@ -1,0 +1,68 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Yige Jiang <yigejiang86@gmail.com>
+Date: Tue, 8 Dec 2026 13:11:05 +0800
+Subject: [PATCH] ASoC: SDCA: keep runtime PM balanced in fdl_owner_handler()
+
+fdl_owner_handler() takes a runtime PM reference only when no system PM
+transition is in progress, so that file download can also run from the
+system resume path. It evaluates no_pm_in_progress() once before
+pm_runtime_get_sync() and again before pm_runtime_put(), with
+sdca_fdl_process(), which can block for a long time, in between. If a
+system suspend starts, or a system resume completes, while
+sdca_fdl_process() is running, the two checks disagree: the reference is
+either leaked, or dropped without having been taken, releasing a
+reference the handler does not own.
+
+Evaluate the condition once and use the result for both the get and the
+put.
+
+This was found by an LLM-assisted static analysis tool under
+development. The race was not reproduced, as no SDCA hardware was
+available; the change was only compile-tested.
+
+Fixes: ffd7e8a10111 ("ASoC: SDCA: Device boot into the system suspend process")
+Cc: stable@vger.kernel.org
+Signed-off-by: Yige Jiang <yigejiang86@gmail.com>
+Reviewed-by: Charles Keepax <ckeepax@opensource.cirrus.com>
+Tested-by: Charles Keepax <ckeepax@opensource.cirrus.com>
+Link: https://patch.msgid.link/20261208051105.18560-1-yigejiang86@gmail.com
+Signed-off-by: Mark Brown <broonie@kernel.org>
+
+[Backport: linux-next commit 1a21ae098d (next-20261214), unchanged.]
+---
+ sound/soc/sdca/sdca_interrupts.c | 10 +++++++---
+ 1 file changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/sound/soc/sdca/sdca_interrupts.c b/sound/soc/sdca/sdca_interrupts.c
+index 2c3f160939..698538ee0d 100644
+--- a/sound/soc/sdca/sdca_interrupts.c
++++ b/sound/soc/sdca/sdca_interrupts.c
+@@ -223,13 +223,17 @@ static irqreturn_t fdl_owner_handler(int irq, void *data)
+ 	struct sdca_interrupt *interrupt = data;
+ 	struct device *dev = interrupt->dev;
+ 	irqreturn_t irqret = IRQ_NONE;
++	bool pm_get;
+ 	int ret;
+ 
+ 	/*
+ 	 * FDL has to run from the system resume handler, at which point
+-	 * we can't wait for the pm runtime.
++	 * we can't wait for the pm runtime. Decide once, so that the put
++	 * below matches the get even if a system PM transition starts or
++	 * ends while the download is running.
+ 	 */
+-	if (no_pm_in_progress(dev)) {
++	pm_get = no_pm_in_progress(dev);
++	if (pm_get) {
+ 		ret = pm_runtime_get_sync(dev);
+ 		if (ret < 0) {
+ 			dev_err(dev, "failed to resume for fdl: %d\n", ret);
+@@ -243,7 +247,7 @@ static irqreturn_t fdl_owner_handler(int irq, void *data)
+ 
+ 	irqret = IRQ_HANDLED;
+ error:
+-	if (no_pm_in_progress(dev))
++	if (pm_get)
+ 		pm_runtime_put(dev);
+ 	return irqret;
+ }

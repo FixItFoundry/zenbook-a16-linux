@@ -1,0 +1,84 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Roman Stingler <roman.stingler@gmail.com>
+Date: Mon, 14 Dec 2026 20:13:52 +0100
+Subject: [PATCH] platform: arm64: asus-glymur-ec: exit standby on probe and retry on resume
+
+A failed Modern Standby exit write during s2idle resume latches the EC
+in standby. On a Zenbook A16 (UX3607OA) one resume returned -EIO, after
+which both fans stayed at 0 RPM with the SoC at about 90 C. Reboots did
+not clear it, as probe never sends the exit. Sending the exit write by
+hand brought the fans back at once.
+
+Send the exit on probe, and retry it up to four times on resume with
+20/40/80/160 ms between attempts.
+
+[ported to this driver from omarchy-pkgs patch 3092]
+Link: https://github.com/omacom/omarchy-pkgs/pull/5705
+---
+ drivers/platform/arm64/asus-glymur-ec.c | 27 +++++++++++++++++++--------
+ 1 file changed, 19 insertions(+), 8 deletions(-)
+
+diff --git a/drivers/platform/arm64/asus-glymur-ec.c b/drivers/platform/arm64/asus-glymur-ec.c
+index 02db2a8b8..314be9f1e 100644
+--- a/drivers/platform/arm64/asus-glymur-ec.c
++++ b/drivers/platform/arm64/asus-glymur-ec.c
+@@ -499,6 +499,14 @@ static const struct hwmon_chip_info asus_ec_hwmon_chip_info = {
+ 	.info	= asus_ec_hwmon_info,
+ };
+ 
++static int asus_glymur_ec_modern_standby(struct asus_ec *ec, u8 val)
++{
++	guard(mutex)(&ec->lock);
++
++	return i2c_smbus_write_byte_data(ec->client,
++					 ASUS_QCOM_EC_MODERN_STANDBY_CMD, val);
++}
++
+ static int asus_glymur_ec_probe(struct i2c_client *client)
+ {
+ 	struct device *dev = &client->dev;
+@@ -534,6 +542,11 @@ static int asus_glymur_ec_probe(struct i2c_client *client)
+ 
+ 	dev_dbg(dev, "ASUS Zenbook EC version %u.%u.%u\n", major, minor, patch);
+ 
++	/* A failed exit on resume leaves the fans off, even across reboots. */
++	ret = asus_glymur_ec_modern_standby(ec, ASUS_QCOM_EC_MODERN_STANDBY_EXIT);
++	if (ret < 0)
++		dev_warn(dev, "Failed to exit EC standby on probe: %d\n", ret);
++
+ 	ret = asus_ec_apply_fan_profile(ec);
+ 	if (ret < 0)
+ 		dev_warn(dev, "EC fan profile request failed: %d\n", ret);
+@@ -556,14 +569,6 @@ static int asus_glymur_ec_probe(struct i2c_client *client)
+ 	return 0;
+ }
+ 
+-static int asus_glymur_ec_modern_standby(struct asus_ec *ec, u8 val)
+-{
+-	guard(mutex)(&ec->lock);
+-
+-	return i2c_smbus_write_byte_data(ec->client,
+-					 ASUS_QCOM_EC_MODERN_STANDBY_CMD, val);
+-}
+-
+ static int asus_glymur_ec_suspend(struct device *dev)
+ {
+ 	return asus_glymur_ec_modern_standby(dev_get_drvdata(dev),
+@@ -573,9 +578,15 @@ static int asus_glymur_ec_suspend(struct device *dev)
+ static int asus_glymur_ec_resume(struct device *dev)
+ {
+ 	struct asus_ec *ec = dev_get_drvdata(dev);
++	unsigned int delay_ms;
+ 	int ret;
+ 
+ 	ret = asus_glymur_ec_modern_standby(ec, ASUS_QCOM_EC_MODERN_STANDBY_EXIT);
++	/* The EC may not answer yet, and giving up here leaves the fans off. */
++	for (delay_ms = 20; ret < 0 && delay_ms <= 160; delay_ms *= 2) {
++		msleep(delay_ms);
++		ret = asus_glymur_ec_modern_standby(ec, ASUS_QCOM_EC_MODERN_STANDBY_EXIT);
++	}
+ 	if (ret < 0)
+ 		return ret;
+ 
+-- 
+2.43.0

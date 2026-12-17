@@ -1,12 +1,12 @@
 {
-  "base": "5c986616994475d0e5f56f22dfddd2fadcd2c07b",
-  "source_tree": "60460780ce2bcbf95532da3140eaa847ef60fee1",
-  "release": "7.3.8-ZenbookA16-20261211-final1+",
-  "patch_count": 219,
+  "base": "d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5",
+  "source_tree": "a9a6c23fadd5cd0774ab408bf963e9890578adae",
+  "release": "7.3.9-ZenbookA16-20261216-final1+",
+  "patch_count": 244,
   "prior_release": "7.3.0-rc5-ZenbookA16-20261022-a16pkg3+",
   "prior_source_tree": "11f818cf609ff60e6f826f47e757f939b5442adc",
-  "promotion_date": "2026-12-11",
+  "promotion_date": "2026-12-16",
   "camera_enabled": true,
-  "validation_scope": "Carries forward the display, Bluetooth, M.2 and camera changes from the working pkg2 baseline together with the published RPMh/RTC fixes. Source replay and hardware-free checks must pass before building. This combined package and its initramfs require a new attended boot; native Wi-Fi suspend, power draw and charging remain unverified.",
+  "validation_scope": "Rebased to Linux 7.3.9 with 244 patches (pkg18): schedutil/EAS default, PCIe PHY thermal recalibration with speed-switch wait and mahua.dtsi fix, USB3 PLL bias tuning, DPU SSPP handover fixes, 17 upstream stability backports, EC standby/resume fan fix, SoCCP GIO RTC + TAD wake alarm, and dwc3-qcom Type-C root-hub wake on connect (#19). Hardware-verified on the A16 (boots c8b8eea6 and 88eee34f): boot health, EAS, NVMe 16.0 GT/s across 6 live PHY recalibrations (0 AER), audio, cameras, RTC/rtcwake, post-suspend fans, closed-lid s2idle, and 4/4 USB3 10 Gbps plugs on untouched auto PM (including cold reverse plug).",
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd"
 }

@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Wed, 16 Dec 2026 18:16:00 -0500
+Subject: [PATCH] phy: qcom: qmp-combo: do not disable pipe_clk in usb_power_on error path
+
+qmp_combo_usb_power_on() does not enable qmp->pipe_clk; pipe_clk is
+enabled in qmp_combo_com_init() and disabled in qmp_combo_com_exit().
+Calling clk_disable_unprepare(qmp->pipe_clk) on PHYSTATUS timeout inside
+qmp_combo_usb_power_on() drops the clock enable/prepare count underneath
+callers, causing unbalanced clk_disable/clk_unprepare WARNs on subsequent
+qmp_combo_com_exit() or qmp_combo_pm_suspend() (observed on s2idle after
+entering DP-only mode on the ASUS Zenbook A16).
+
+Drop the err_disable_pipe_clk cleanup from qmp_combo_usb_power_on() so
+pipe_clk lifetime stays balanced in qmp_combo_com_init()/com_exit().
+
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
+index 73b31548bad7..c71baf4854af 100644
+--- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
++++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
+@@ -4553,15 +4553,8 @@ static int qmp_combo_usb_power_on(struct phy *phy)
+ 	status = pcs + cfg->regs[QPHY_PCS_STATUS];
+ 	ret = readl_poll_timeout(status, val, !(val & PHYSTATUS), 200,
+ 			PHY_INIT_COMPLETE_TIMEOUT);
+-	if (ret) {
++	if (ret)
+ 		dev_err(qmp->dev, "phy initialization timed-out\n");
+-		goto err_disable_pipe_clk;
+-	}
+-
+-	return 0;
+-
+-err_disable_pipe_clk:
+-	clk_disable_unprepare(qmp->pipe_clk);
+ 
+ 	return ret;
+ }

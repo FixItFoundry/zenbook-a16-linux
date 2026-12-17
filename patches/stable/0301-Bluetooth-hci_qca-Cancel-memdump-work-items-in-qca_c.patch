@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Lee Jones <lee@kernel.org>
+Date: Tue, 8 Dec 2026 11:55:59 +0000
+Subject: [PATCH] Bluetooth: hci_qca: Cancel memdump work items in qca_close()
+
+qca->ctrl_memdump_timeout is a delayed_work queued on qca->workqueue
+whose pending timer (MEMDUMP_TIMEOUT) is not cancelled by
+destroy_workqueue(qca->workqueue).  If the timer fires after qca_close()
+destroys the workqueue and frees qca, it attempts to queue work onto a
+freed workqueue and triggers a use-after-free.
+
+Cancel ctrl_memdump_evt first (so qca_controller_memdump() cannot re-arm
+the timeout) and then cancel_delayed_work_sync(&qca->ctrl_memdump_timeout)
+before destroying qca->workqueue and freeing qca.
+
+Fixes: 7c2c3e63e1e9 ("Bluetooth: hci_qca: Bug fixes while collecting controller memory dump")
+Closes: https://sashiko.dev/#/bug/linux-b888e444-3309-4faa-8310-4c2228c7ee3b
+Cc: stable@vger.kernel.org
+Signed-off-by: Lee Jones <lee@kernel.org>
+Reviewed-by: Bartosz Golaszewski <bartosz.golaszewski@oss.qualcomm.com>
+Signed-off-by: Luiz Augusto von Dentz <luiz.von.dentz@intel.com>
+
+[Backport: linux-next commit 691e6bfc2e (next-20261214), unchanged.]
+---
+ drivers/bluetooth/hci_qca.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/drivers/bluetooth/hci_qca.c b/drivers/bluetooth/hci_qca.c
+index 9167204045..f695fe3c70 100644
+--- a/drivers/bluetooth/hci_qca.c
++++ b/drivers/bluetooth/hci_qca.c
+@@ -735,6 +735,8 @@ static int qca_close(struct hci_uart *hu)
+ 	 */
+ 	timer_shutdown_sync(&qca->tx_idle_timer);
+ 	timer_shutdown_sync(&qca->wake_retrans_timer);
++	cancel_work_sync(&qca->ctrl_memdump_evt);
++	cancel_delayed_work_sync(&qca->ctrl_memdump_timeout);
+ 	destroy_workqueue(qca->workqueue);
+ 	qca->hu = NULL;
+ 

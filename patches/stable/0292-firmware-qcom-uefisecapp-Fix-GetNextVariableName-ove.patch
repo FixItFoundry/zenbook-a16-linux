@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Weibin Liu <liuwb@xiaopeng.com>
+Date: Thu, 5 Nov 2026 12:01:40 +0800
+Subject: [PATCH] firmware: qcom: uefisecapp: Fix GetNextVariableName overflow
+
+qsee_uefi_get_next_variable() checks both variable-sized parameters of
+the response before using them:
+
+	if (rsp_data->name_offset + rsp_data->name_size > rsp_data->length)
+		return EFI_DEVICE_ERROR;
+
+	if (rsp_data->guid_offset + rsp_data->guid_size > rsp_data->length)
+		return EFI_DEVICE_ERROR;
+
+Every operand is a u32 taken from the response buffer, so both sums are
+computed modulo 2^32.  A response with name_offset = 0xFFFFF000 and
+name_size = 0x2000 wraps around to zero and passes the check; the same
+holds for guid_offset and guid_size.  The name then reaches
+ucs2_strscpy() as a source pointer far outside the response buffer,
+which reads until it finds a NUL or exhausts the count, and the GUID is
+copied from such a pointer as well.
+
+Because wrapping around requires the offset itself to be huge, the read
+lands in unmapped memory and faults, taking the kernel down; if the
+address happens to be mapped, kernel memory ends up in the caller's
+name or GUID buffer.
+
+Rewrite both checks without an addition: reject the offset first when
+it is larger than length, then compare the size against the room that
+is left, which cannot overflow.
+
+Fixes: 759e7a2b62eb ("firmware: Add support for Qualcomm UEFI Secure Application")
+Cc: stable@vger.kernel.org
+Signed-off-by: Weibin Liu <liuwb@xiaopeng.com>
+Link: https://patch.msgid.link/20261105040140.66496-1-zhugl3@xiaopeng.com
+Signed-off-by: Bjorn Andersson <andersson@kernel.org>
+
+[Backport: linux-next commit d3d7131e06 (next-20261214), unchanged.]
+---
+ drivers/firmware/qcom/qcom_qseecom_uefisecapp.c | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/firmware/qcom/qcom_qseecom_uefisecapp.c b/drivers/firmware/qcom/qcom_qseecom_uefisecapp.c
+index befa68d1dc..c89b1ecfe5 100644
+--- a/drivers/firmware/qcom/qcom_qseecom_uefisecapp.c
++++ b/drivers/firmware/qcom/qcom_qseecom_uefisecapp.c
+@@ -604,10 +604,12 @@ static efi_status_t qsee_uefi_get_next_variable(struct qcuefi_client *qcuefi,
+ 	if (rsp_data->length > rsp_size)
+ 		return EFI_DEVICE_ERROR;
+ 
+-	if (rsp_data->name_offset + rsp_data->name_size > rsp_data->length)
++	if (rsp_data->name_offset > rsp_data->length ||
++	    rsp_data->name_size > rsp_data->length - rsp_data->name_offset)
+ 		return EFI_DEVICE_ERROR;
+ 
+-	if (rsp_data->guid_offset + rsp_data->guid_size > rsp_data->length)
++	if (rsp_data->guid_offset > rsp_data->length ||
++	    rsp_data->guid_size > rsp_data->length - rsp_data->guid_offset)
+ 		return EFI_DEVICE_ERROR;
+ 
+ 	if (rsp_data->name_size > *name_size) {

@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Lorenzo Golluscio <gollusciolorenzo@gmail.com>
+Date: Sun, 13 Dec 2026 14:22:10 +0100
+Subject: [PATCH] soc: qcom: apr: Flush RX workqueue on device removal
+
+apr_do_rx_callback() and gpr_do_rx_callback() execute on apr->rxwq, look
+up the service in apr->svcs_idr under apr->svcs_lock, and drop the lock
+before invoking the service callback on adev.
+
+apr_device_remove() removes the service from apr->svcs_idr and returns
+without waiting for apr->rxwq to drain. Driver core then releases devres
+allocations and device_unregister() frees adev via apr_dev_release(),
+allowing an in-flight RX callback to dereference freed memory:
+
+  CPU0 (RX worker)                  CPU1 (removal)
+  ----------------                  --------------
+  apr/gpr_do_rx_callback()
+    lock(svcs_lock)
+    svc = idr_find()
+    unlock(svcs_lock)
+                                    apr_device_remove()
+                                      adrv->remove(adev)
+                                      idr_remove(&svcs_idr, svc.id)
+                                    devres_release_all(&adev->dev)
+                                    apr_dev_release() -> kfree(adev)
+    callback(..., adev)             <- use-after-free
+
+Call flush_workqueue(apr->rxwq) after removing the service from
+apr->svcs_idr, matching gpr_free_port() and the apr_add_device() error
+path.
+
+Fixes: 6adba21eb434 ("soc: qcom: Add APR bus driver")
+Cc: stable@vger.kernel.org
+Signed-off-by: Lorenzo Golluscio <gollusciolorenzo@gmail.com>
+Link: https://patch.msgid.link/20261213-apr-gpr-callback-races-v1-2-64cd546c3a65@gmail.com
+Signed-off-by: Bjorn Andersson <andersson@kernel.org>
+
+[Backport: linux-next commit d585740aaf (next-20261214), unchanged.]
+---
+ drivers/soc/qcom/apr.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/drivers/soc/qcom/apr.c b/drivers/soc/qcom/apr.c
+index 46ba768b70..6d04f95670 100644
+--- a/drivers/soc/qcom/apr.c
++++ b/drivers/soc/qcom/apr.c
+@@ -385,6 +385,7 @@ static void apr_device_remove(struct device *dev)
+ 	spin_lock(&apr->svcs_lock);
+ 	idr_remove(&apr->svcs_idr, adev->svc.id);
+ 	spin_unlock(&apr->svcs_lock);
++	flush_workqueue(apr->rxwq);
+ }
+ 
+ static int apr_uevent(const struct device *dev, struct kobj_uevent_env *env)

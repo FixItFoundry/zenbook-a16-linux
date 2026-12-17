@@ -58,7 +58,6 @@
 0064-PM-sleep-Do-not-arm-wakeup-IRQs-for-hibernation-free.patch
 0065-drm-msm-a6xx-Reset-the-GMU-state-when-restoring-from.patch
 0066-rtc-interface-fix-wakeup-source-leak-in-rtc_timer_do.patch
-0067-rtc-qcom-glink-drop-set_time-when-the-RTC-is-read-on.patch
 0071-FROMLIST-dt-bindings-bluetooth-qca-add-QCC2072.patch
 0072-FROMLIST-Bluetooth-qca-add-QCC2072-support.patch
 0073-FROMLIST-power-sequencing-pwrseq-pcie-m2-add-QCC2072.patch
@@ -144,3 +143,15 @@
 0178-dt-bindings-PCI-qcom-pcie-x1e80100-Add-qcom-pcie-rec.patch
 0179-PCI-qcom-Recalibrate-the-PHY-on-temperature-drift.patch
 0180-arm64-dts-qcom-glymur-Describe-the-PCIe-thermal-inpu.patch
+0181-PCI-qcom-Wait-for-the-recalibration-speed-switch-to.patch
+0182-arm64-dts-qcom-glymur-Fix-PDC-extended-SPI-mapping.patch
+0183-phy-qcom-qmp-combo-tune-glymur-USB3-PLL-bias-and-PCS.patch
+0184-drm-msm-dpu-wait-for-an-SSPP-released-by-another-CRT.patch
+0185-drm-msm-dpu-handle-SSPPs-handed-over-within-one-comm.patch
+0186-LOCAL-arm64-dts-qcom-mahua-drop-the-PCIe5-recalibrati.patch
+0187-soc-qcom-apr-Flush-RX-workqueue-on-device-removal.patch
+0188-platform-arm64-asus-glymur-ec-exit-standby-on-probe.patch
+0189-NOT-FOR-UPSTREAM-rtc-qcom-glink-use-the-SoCCP-GIO-ti.patch
+0190-NOT-FOR-UPSTREAM-rtc-qcom-glink-wake-alarm-via-the-S.patch
+0191-LOCAL-usb-dwc3-qcom-wake-root-hubs-on-Type-C-connect.patch
+0192-phy-qcom-qmp-combo-do-not-disable-pipe_clk-in-usb_po.patch

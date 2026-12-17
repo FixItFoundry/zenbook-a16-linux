@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tobias Heider <tobias.heider@canonical.com>
+Date: Mon, 23 Nov 2026 21:48:29 +0100
+Subject: [PATCH] clk: qcom: glymur-dispcc: Stop mdss_mdp and mdss_ahb clk_src
+ from getting parked
+
+Parking disp_cc_mdss_mdp_clk_src and disp_cc_mdss_ahb_clk_src at 19.2MHz
+kills the EFI GOP framebuffer. The EFI GOP framebuffer should keep working
+until the msm display driver loads, to help with boot debugging and to
+ensure display output when the msm module is not in the initramfs.
+
+Switch both disp_cc_mdss_mdp_clk_src and disp_cc_mdss_ahb_clk_src over
+to clk_rcg2_shared_no_init_park_ops to keep the EFI framebuffer working
+after binding the glymur-dispcc driver, following the
+precedent of commit bc27dbefae6e ("clk: qcom: x1e80100-dispcc: Stop
+disp_cc_mdss_mdp_clk_src from getting parked") and
+commit 5285b0467578 ("clk: qcom: dispcc-sc8280xp: Don't park mdp_clk_src
+at registration time")'
+
+Unlike x1e80100, where mdss_ahb is never parked, glymur's ahb also
+gets parked. Unparking disp_cc_mdss_mdp_clk_src alone was tested
+on the HP EliteBook X G2q and is not sufficient: the EFI GOP still
+dies unless disp_cc_mdss_ahb_clk_src is left un-parked as well.
+
+Signed-off-by: Tobias Heider <tobias.heider@canonical.com>
+Fixes: b4d15211c408 ("clk: qcom: dispcc-glymur: Add support for Display Clock Controller")
+Reviewed-by: Hans de Goede <johannes.goede@oss.qualcomm.com>
+Reviewed-by: Abel Vesa <abel.vesa@oss.qualcomm.com>
+Link: https://patch.msgid.link/20261123-glymur-dispcc-park-v1-1-d636ef8e04f6@canonical.com
+Signed-off-by: Bjorn Andersson <andersson@kernel.org>
+
+[Backport: linux-next commit 5d382732bd (next-20261214), unchanged.]
+---
+ drivers/clk/qcom/dispcc-glymur.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/clk/qcom/dispcc-glymur.c b/drivers/clk/qcom/dispcc-glymur.c
+index 32cc5226b4..6eb4ca8b3e 100644
+--- a/drivers/clk/qcom/dispcc-glymur.c
++++ b/drivers/clk/qcom/dispcc-glymur.c
+@@ -312,7 +312,7 @@ static struct clk_rcg2 disp_cc_mdss_ahb_clk_src = {
+ 		.parent_data = disp_cc_parent_data_6,
+ 		.num_parents = ARRAY_SIZE(disp_cc_parent_data_6),
+ 		.flags = CLK_SET_RATE_PARENT,
+-		.ops = &clk_rcg2_shared_ops,
++		.ops = &clk_rcg2_shared_no_init_park_ops,
+ 	},
+ };
+ 
+@@ -623,7 +623,7 @@ static struct clk_rcg2 disp_cc_mdss_mdp_clk_src = {
+ 		.parent_data = disp_cc_parent_data_7,
+ 		.num_parents = ARRAY_SIZE(disp_cc_parent_data_7),
+ 		.flags = CLK_SET_RATE_PARENT,
+-		.ops = &clk_rcg2_shared_ops,
++		.ops = &clk_rcg2_shared_no_init_park_ops,
+ 	},
+ };
+ 

@@ -496,695 +496,767 @@
       "after_tree": "eb4d39121afd24bdd71bf09a537574e6d7f89a01"
     },
     {
-      "original": "0067-rtc-qcom-glink-drop-set_time-when-the-RTC-is-read-on.patch",
-      "patch": "0067-rtc-qcom-glink-drop-set_time-when-the-RTC-is-read-on.patch",
-      "disposition": "kept",
-      "note": "",
-      "before_tree": "eb4d39121afd24bdd71bf09a537574e6d7f89a01",
-      "after_tree": "4db00bccad3535bea177333fee70636554e71f35"
-    },
-    {
       "original": "0071-FROMLIST-dt-bindings-bluetooth-qca-add-QCC2072.patch",
       "patch": "0071-FROMLIST-dt-bindings-bluetooth-qca-add-QCC2072.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "4db00bccad3535bea177333fee70636554e71f35",
-      "after_tree": "1cb7ce7b936237494527101849c469da4c951348"
+      "before_tree": "eb4d39121afd24bdd71bf09a537574e6d7f89a01",
+      "after_tree": "be86d150844f43550f6fe54add4726f71d2ea804"
     },
     {
       "original": "0072-FROMLIST-Bluetooth-qca-add-QCC2072-support.patch",
       "patch": "0072-FROMLIST-Bluetooth-qca-add-QCC2072-support.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "1cb7ce7b936237494527101849c469da4c951348",
-      "after_tree": "233b23b394e3836a965235c4db2c8f53051c19f8"
+      "before_tree": "be86d150844f43550f6fe54add4726f71d2ea804",
+      "after_tree": "1a79208be875e06c602aff3c46aead3a0db72b87"
     },
     {
       "original": "0073-FROMLIST-power-sequencing-pwrseq-pcie-m2-add-QCC2072.patch",
       "patch": "0073-FROMLIST-power-sequencing-pwrseq-pcie-m2-add-QCC2072.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "233b23b394e3836a965235c4db2c8f53051c19f8",
-      "after_tree": "b69aa822395314891321a9b03180d3b5363ab782"
+      "before_tree": "1a79208be875e06c602aff3c46aead3a0db72b87",
+      "after_tree": "48a24108f219fc4d75da195e653b81d8026ab360"
     },
     {
       "original": "0074-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-use-the.patch",
       "patch": "0074-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-use-the.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "b69aa822395314891321a9b03180d3b5363ab782",
-      "after_tree": "347adfc9f5ac9f3f4594aee531928e378203de93"
+      "before_tree": "48a24108f219fc4d75da195e653b81d8026ab360",
+      "after_tree": "67810d1399dfbf61a9f9c1bf96bc6bf010b79503"
     },
     {
       "original": "0075-arm64-dts-qcom-glymur-asus-zenbook-a16-drive-the-RGB.patch",
       "patch": "0075-arm64-dts-qcom-glymur-asus-zenbook-a16-drive-the-RGB.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "347adfc9f5ac9f3f4594aee531928e378203de93",
-      "after_tree": "63d8dbc1ac6469f300e0d494f69324c9fea59cbc"
+      "before_tree": "67810d1399dfbf61a9f9c1bf96bc6bf010b79503",
+      "after_tree": "46a444e2db72ce735abcde714a2b68c0fe81724e"
     },
     {
       "original": "0076-media-i2c-hm1092-wire-up-.set_fmt-on-the-sensor-pad.patch",
       "patch": "0076-media-i2c-hm1092-wire-up-.set_fmt-on-the-sensor-pad.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "63d8dbc1ac6469f300e0d494f69324c9fea59cbc",
-      "after_tree": "51096ff8d01732976819291219248bd7de940428"
+      "before_tree": "46a444e2db72ce735abcde714a2b68c0fe81724e",
+      "after_tree": "d62680fd2b7a5e6a9843e117a38ea2dfa4302ab9"
     },
     {
       "original": "0077-arm64-dts-qcom-glymur-asus-zenbook-a16-wire-the-PMH0.patch",
       "patch": "0077-arm64-dts-qcom-glymur-asus-zenbook-a16-wire-the-PMH0.patch",
       "disposition": "adapted",
       "note": "Retain BOB1 AOP OTP bounds, LDO parent supplies, and camera@24 flash-leds on next-20261211 (ir_led/bob1 upstreamed)",
-      "before_tree": "51096ff8d01732976819291219248bd7de940428",
-      "after_tree": "2d2f9525cdfe3691ebd5fee137cb06e15c33373b"
+      "before_tree": "d62680fd2b7a5e6a9843e117a38ea2dfa4302ab9",
+      "after_tree": "6c69163bf590a3e9a84ec34e5834251b27179aae"
     },
     {
       "original": "0078-drm-msm-dp-retry-eDP-link-training-when-no-fallback-.patch",
       "patch": "0078-drm-msm-dp-retry-eDP-link-training-when-no-fallback-.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "2d2f9525cdfe3691ebd5fee137cb06e15c33373b",
-      "after_tree": "cec92d1b729df0f85e040a2ae10010026a4d86a9"
+      "before_tree": "6c69163bf590a3e9a84ec34e5834251b27179aae",
+      "after_tree": "bcf9474a8f01c72f2acee27f6e2ae1aa8d48feb0"
     },
     {
       "original": "0089-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-give-th.patch",
       "patch": "0089-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-give-th.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "cec92d1b729df0f85e040a2ae10010026a4d86a9",
-      "after_tree": "fe77348a888b0160533bd84fade4323e5feea103"
+      "before_tree": "bcf9474a8f01c72f2acee27f6e2ae1aa8d48feb0",
+      "after_tree": "cae224d7d1285b661ea1fc6e690a036814b63efc"
     },
     {
       "original": "0090-wifi-ath12k-declare-QCC2072-firmware.patch",
       "patch": "0090-wifi-ath12k-declare-QCC2072-firmware.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "fe77348a888b0160533bd84fade4323e5feea103",
-      "after_tree": "8be97782be5576d6963069c635a49f62e2bbf8f5"
+      "before_tree": "cae224d7d1285b661ea1fc6e690a036814b63efc",
+      "after_tree": "2ef6039325b0feb62332d72b674a8d2a9cec3e4f"
     },
     {
       "original": "0091-drm-msm-adreno-declare-gen80100-firmware.patch",
       "patch": "0091-drm-msm-adreno-declare-gen80100-firmware.patch",
       "disposition": "adapted",
       "note": "3-way rebased onto next-20261211",
-      "before_tree": "8be97782be5576d6963069c635a49f62e2bbf8f5",
-      "after_tree": "55bac6263893befb74ab20df0f8320fc882a37af"
+      "before_tree": "2ef6039325b0feb62332d72b674a8d2a9cec3e4f",
+      "after_tree": "0f68e5a73b6c4fabc6c18eed3fa32aa25aa71c44"
     },
     {
       "original": "0092-LOCAL-declare-Zenbook-A16-DSP-firmware-and-audio-top.patch",
       "patch": "0092-LOCAL-declare-Zenbook-A16-DSP-firmware-and-audio-top.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "55bac6263893befb74ab20df0f8320fc882a37af",
-      "after_tree": "4156ae11ebad095dbb7ccbd3d8f1341c6014b5a4"
+      "before_tree": "0f68e5a73b6c4fabc6c18eed3fa32aa25aa71c44",
+      "after_tree": "dc9e0a22cfc46b657d94096fa4823f20f5b1e8d0"
     },
     {
       "original": "0093-Bluetooth-btqca-declare-QCC2072-firmware.patch",
       "patch": "0093-Bluetooth-btqca-declare-QCC2072-firmware.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "4156ae11ebad095dbb7ccbd3d8f1341c6014b5a4",
-      "after_tree": "cf2e9d851f8eaee4cd104bd1cf7d1fcfe41001e5"
+      "before_tree": "dc9e0a22cfc46b657d94096fa4823f20f5b1e8d0",
+      "after_tree": "0933ddc735aeab4c993bce28c5fd015c282ffe80"
     },
     {
       "original": "0094-HID-asus-add-fnlock_default-module-parameter.patch",
       "patch": "0094-HID-asus-add-fnlock_default-module-parameter.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "cf2e9d851f8eaee4cd104bd1cf7d1fcfe41001e5",
-      "after_tree": "7d3cd08cad9c1da7ae052fd14c51d1b283571210"
+      "before_tree": "0933ddc735aeab4c993bce28c5fd015c282ffe80",
+      "after_tree": "545d004837cd2503bf9d6af85ea77547abf2c6d7"
     },
     {
       "original": "0095-FROMLIST-phy-qcom-qmp-combo-delay-Type-C-mux-switch-.patch",
       "patch": "0095-FROMLIST-phy-qcom-qmp-combo-delay-Type-C-mux-switch-.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "7d3cd08cad9c1da7ae052fd14c51d1b283571210",
-      "after_tree": "273a0c4252c5129461862aa0ed2685d40cae1246"
+      "before_tree": "545d004837cd2503bf9d6af85ea77547abf2c6d7",
+      "after_tree": "477c94e2a680c65b180770eaf8437e86c5c98b66"
     },
     {
       "original": "0097-LOCAL-media-iris-backport-the-driver-from-qcom-7.3-f.patch",
       "patch": "0097-LOCAL-media-iris-backport-the-driver-from-qcom-7.3-f.patch",
       "disposition": "adapted",
       "note": "Rebased onto next-20261211",
-      "before_tree": "273a0c4252c5129461862aa0ed2685d40cae1246",
-      "after_tree": "27eaacb4115b7038ecb1592a4b98452bd29ea35a"
+      "before_tree": "477c94e2a680c65b180770eaf8437e86c5c98b66",
+      "after_tree": "21f02c65a39d7356765487617e3cef1187578440"
     },
     {
       "original": "0098-LOCAL-arm64-dts-glymur-zenbook-a16-enable-the-iris-v.patch",
       "patch": "0098-LOCAL-arm64-dts-glymur-zenbook-a16-enable-the-iris-v.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "27eaacb4115b7038ecb1592a4b98452bd29ea35a",
-      "after_tree": "a68b017be0e3a3a1b49b449062803e7a05d86962"
+      "before_tree": "21f02c65a39d7356765487617e3cef1187578440",
+      "after_tree": "4016249fc52d26fa52401c04100eda2a3a3bb6c5"
     },
     {
       "original": "0099-LOCAL-powercap-add-the-Qualcomm-SPEL-driver-from-qco.patch",
       "patch": "0099-LOCAL-powercap-add-the-Qualcomm-SPEL-driver-from-qco.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "a68b017be0e3a3a1b49b449062803e7a05d86962",
-      "after_tree": "6fdc18c0ab6e7aec9014863b30dc9d2d4b180a72"
+      "before_tree": "4016249fc52d26fa52401c04100eda2a3a3bb6c5",
+      "after_tree": "b4844a9124316a8711b78612354485af290919a5"
     },
     {
       "original": "0100-LOCAL-arm64-dts-qcom-glymur-add-the-SPEL-node.patch",
       "patch": "0100-LOCAL-arm64-dts-qcom-glymur-add-the-SPEL-node.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "6fdc18c0ab6e7aec9014863b30dc9d2d4b180a72",
-      "after_tree": "74331ef94564a84df8c7862af0c40dd2759adfc8"
+      "before_tree": "b4844a9124316a8711b78612354485af290919a5",
+      "after_tree": "34a2fd9baabe106f7b15fd84b5fc78804e137422"
     },
     {
       "original": "0102-LOCAL-soc-qcom-pmic_glink_altmode-decode-the-orienta.patch",
       "patch": "0102-LOCAL-soc-qcom-pmic_glink_altmode-decode-the-orienta.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "74331ef94564a84df8c7862af0c40dd2759adfc8",
-      "after_tree": "95bccb738d404867812310d30eabb418eff163ea"
+      "before_tree": "34a2fd9baabe106f7b15fd84b5fc78804e137422",
+      "after_tree": "e2fc30c613141e84ea56fdf45d200950c4ecfa9a"
     },
     {
       "original": "0103-LOCAL-drm-msm-dp-turn-the-external-DP-PHY-off-for-sy.patch",
       "patch": "0103-LOCAL-drm-msm-dp-turn-the-external-DP-PHY-off-for-sy.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "95bccb738d404867812310d30eabb418eff163ea",
-      "after_tree": "6eebed1d4cf2da96330177dcd3164df362783d09"
+      "before_tree": "e2fc30c613141e84ea56fdf45d200950c4ecfa9a",
+      "after_tree": "d1fe69cfdaf712f6e89f0dab54c3476ec721d691"
     },
     {
       "original": "0104-LOCAL-usb-typec-ucsi-glink-leave-the-mux-to-pmic_gli.patch",
       "patch": "0104-LOCAL-usb-typec-ucsi-glink-leave-the-mux-to-pmic_gli.patch",
       "disposition": "adapted",
       "note": "Rebased onto next-20261211",
-      "before_tree": "6eebed1d4cf2da96330177dcd3164df362783d09",
-      "after_tree": "f4ffa17fa6d29ee58d0b4942af89000a3857e375"
+      "before_tree": "d1fe69cfdaf712f6e89f0dab54c3476ec721d691",
+      "after_tree": "2bf69b4338852326b0b20b3ecac0b6d7b1fcd519"
     },
     {
       "original": "0105-LOCAL-phy-qcom-qmp-combo-let-dwc3-probe-in-DP-only-m.patch",
       "patch": "0105-LOCAL-phy-qcom-qmp-combo-let-dwc3-probe-in-DP-only-m.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "f4ffa17fa6d29ee58d0b4942af89000a3857e375",
-      "after_tree": "155f055aca1271ce254d2f30c1558c9ec64cd9d1"
+      "before_tree": "2bf69b4338852326b0b20b3ecac0b6d7b1fcd519",
+      "after_tree": "998435c0f3ad34100ed648c585423a85b20bc130"
     },
     {
       "original": "0106-LOCAL-phy-qcom-qmp-combo-switch-USB3-USB3-DP-without.patch",
       "patch": "0106-LOCAL-phy-qcom-qmp-combo-switch-USB3-USB3-DP-without.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "155f055aca1271ce254d2f30c1558c9ec64cd9d1",
-      "after_tree": "1ba17ec23bfcf197c2b81f42732c51e86e6189a1"
+      "before_tree": "998435c0f3ad34100ed648c585423a85b20bc130",
+      "after_tree": "0f8813eae3989251a38c3e9b94bdd552eac1267c"
     },
     {
       "original": "0107-LOCAL-drm-bridge-aux-hpd-replay-the-last-HPD-state-w.patch",
       "patch": "0107-LOCAL-drm-bridge-aux-hpd-replay-the-last-HPD-state-w.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "1ba17ec23bfcf197c2b81f42732c51e86e6189a1",
-      "after_tree": "7a4bb0352e3a41da9cb0224d5fb4839b46ebfedb"
+      "before_tree": "0f8813eae3989251a38c3e9b94bdd552eac1267c",
+      "after_tree": "d7260106a28bc2435ebb58eab47d0c8ec9544fad"
     },
     {
       "original": "0108-LOCAL-wifi-ath12k-don-t-stall-resume-for-110-s-when-.patch",
       "patch": "0108-LOCAL-wifi-ath12k-don-t-stall-resume-for-110-s-when-.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "7a4bb0352e3a41da9cb0224d5fb4839b46ebfedb",
-      "after_tree": "0db2c8cd598f35be57d12ee74f34054214f526fe"
+      "before_tree": "d7260106a28bc2435ebb58eab47d0c8ec9544fad",
+      "after_tree": "9315d176700934bd4b9feb3a4cbde4960d73cf41"
     },
     {
       "original": "0109-BACKPORT-usb-dwc3-qcom-Restore-UTMI-PIPE-clock-on-re.patch",
       "patch": "0109-BACKPORT-usb-dwc3-qcom-Restore-UTMI-PIPE-clock-on-re.patch",
       "disposition": "adapted",
       "note": "Rebased onto next-20261211",
-      "before_tree": "0db2c8cd598f35be57d12ee74f34054214f526fe",
-      "after_tree": "53a10283446f6056ed1e87a8e5d006a5d5b00fe2"
+      "before_tree": "9315d176700934bd4b9feb3a4cbde4960d73cf41",
+      "after_tree": "e9d446c273ee15fed5c9f4150fcae13209ba319a"
     },
     {
       "original": "0110-BACKPORT-usb-dwc3-qcom-Use-the-UTMI-clock-as-PIPE-cl.patch",
       "patch": "0110-BACKPORT-usb-dwc3-qcom-Use-the-UTMI-clock-as-PIPE-cl.patch",
       "disposition": "adapted",
       "note": "Rebased onto next-20261211",
-      "before_tree": "53a10283446f6056ed1e87a8e5d006a5d5b00fe2",
-      "after_tree": "b2ed1bb00a015fa303e98018aa43da812740ed73"
+      "before_tree": "e9d446c273ee15fed5c9f4150fcae13209ba319a",
+      "after_tree": "28975c98ba0212982881190131068e89e68a64e7"
     },
     {
       "original": "0111-FROMLIST-arm64-dts-qcom-glymur-Add-mode-switch-to-th.patch",
       "patch": "0111-FROMLIST-arm64-dts-qcom-glymur-Add-mode-switch-to-th.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "b2ed1bb00a015fa303e98018aa43da812740ed73",
-      "after_tree": "6c45a4aae3f5923561bb470cac49b47bf8a17873"
+      "before_tree": "28975c98ba0212982881190131068e89e68a64e7",
+      "after_tree": "487723d7a7ea87a7020537164ffa07ebd5546ef4"
     },
     {
       "original": "0113-BACKPORT-phy-qcom-m31-eusb2-Add-register-XCFGI_199_1.patch",
       "patch": "0113-BACKPORT-phy-qcom-m31-eusb2-Add-register-XCFGI_199_1.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "6c45a4aae3f5923561bb470cac49b47bf8a17873",
-      "after_tree": "8dd3a573a4ebada175871d3899ac732329d9996f"
+      "before_tree": "487723d7a7ea87a7020537164ffa07ebd5546ef4",
+      "after_tree": "f1eee1cb44f92262b7c0ff1109d4b00718f760e5"
     },
     {
       "original": "0115-LOCAL-wifi-ath12k-re-enumerate-the-PCI-device-after-.patch",
       "patch": "0115-LOCAL-wifi-ath12k-re-enumerate-the-PCI-device-after-.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "8dd3a573a4ebada175871d3899ac732329d9996f",
-      "after_tree": "2769d161f26cfc0351f17583568d75a093a8acf5"
+      "before_tree": "f1eee1cb44f92262b7c0ff1109d4b00718f760e5",
+      "after_tree": "bc1c13073d84f152bbfc85335f3b5150d900f0f4"
     },
     {
       "original": "0117-FROMLIST-media-iris-fix-deadlock-in-iris_pm_suspend-.patch",
       "patch": "0117-FROMLIST-media-iris-fix-deadlock-in-iris_pm_suspend-.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "2769d161f26cfc0351f17583568d75a093a8acf5",
-      "after_tree": "39364839104bd246c8d768b6dca73a7e3a813f02"
+      "before_tree": "bc1c13073d84f152bbfc85335f3b5150d900f0f4",
+      "after_tree": "2e3488be88e399e95c041d94fdc99a799bbaf32f"
     },
     {
       "original": "0118-LOCAL-media-iris-reload-the-firmware-when-a-session-.patch",
       "patch": "0118-LOCAL-media-iris-reload-the-firmware-when-a-session-.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "39364839104bd246c8d768b6dca73a7e3a813f02",
-      "after_tree": "449b78ee679075feca1f4821f53d67da75bef438"
+      "before_tree": "2e3488be88e399e95c041d94fdc99a799bbaf32f",
+      "after_tree": "5eeff1a926dbb3755724c8ec12898b134bdb82d0"
     },
     {
       "original": "0119-FROMLIST-media-iris-Use-firmware-reported-count-for-.patch",
       "patch": "0119-FROMLIST-media-iris-Use-firmware-reported-count-for-.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "449b78ee679075feca1f4821f53d67da75bef438",
-      "after_tree": "844006a8e990c259ba611b8ad54947d652884d13"
+      "before_tree": "5eeff1a926dbb3755724c8ec12898b134bdb82d0",
+      "after_tree": "91b2aca15069f9f83ec1339733bb5290c29179a0"
     },
     {
       "original": "0121-arm64-dts-qcom-glymur-Restrict-cluster_cl5-idle-stat.patch",
       "patch": "0121-arm64-dts-qcom-glymur-Restrict-cluster_cl5-idle-stat.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "844006a8e990c259ba611b8ad54947d652884d13",
-      "after_tree": "16c2e8f284dc9317de145bad081ccd35d9938ebd"
+      "before_tree": "91b2aca15069f9f83ec1339733bb5290c29179a0",
+      "after_tree": "742340fcbf8c6eb54dbb09334022ca70dbaf4de0"
     },
     {
       "original": "0122-arm64-dts-qcom-glymur-asus-zenbook-a16-Drop-rising-e.patch",
       "patch": "0122-arm64-dts-qcom-glymur-asus-zenbook-a16-Drop-rising-e.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "16c2e8f284dc9317de145bad081ccd35d9938ebd",
-      "after_tree": "75c4c404082c28e420fe939cc4ce9467a077e424"
+      "before_tree": "742340fcbf8c6eb54dbb09334022ca70dbaf4de0",
+      "after_tree": "5e4cea6830389ba09651e706461a154e82653b84"
     },
     {
       "original": "lkml/qce-split-v17-2-2",
       "patch": "0131-crypto-qce-split-the-crypto-driver-into-core-and-cry.patch",
       "disposition": "kept",
       "note": "Upgraded QCE split from v13 to v17 (verbatim on next-20261211)",
-      "before_tree": "75c4c404082c28e420fe939cc4ce9467a077e424",
-      "after_tree": "f912f3b3d7448a951aeff753dc00dd3d414cbbf8"
+      "before_tree": "5e4cea6830389ba09651e706461a154e82653b84",
+      "after_tree": "4c18ba8aa2a03abc93f842f4c679f0dfee82d6d8"
     },
     {
       "original": "0132-Revert-drm-msm-a8xx-Enable-CLX-feature-on-Adreno-X2-.patch",
       "patch": "0132-Revert-drm-msm-a8xx-Enable-CLX-feature-on-Adreno-X2-.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "f912f3b3d7448a951aeff753dc00dd3d414cbbf8",
-      "after_tree": "c3f42575b7d8dbb4460ed2e9c3a5ce9ea9cdf7e1"
+      "before_tree": "4c18ba8aa2a03abc93f842f4c679f0dfee82d6d8",
+      "after_tree": "cac55e9f1f0472a36229a68761634c3f9625b44a"
     },
     {
       "original": "0133-LOCAL-drop-localversion-next-the-build-name-carries-.patch",
       "patch": "0133-LOCAL-drop-localversion-next-the-build-name-carries-.patch",
       "disposition": "adapted",
       "note": "Drop localversion-next (-next-20261211)",
-      "before_tree": "c3f42575b7d8dbb4460ed2e9c3a5ce9ea9cdf7e1",
-      "after_tree": "554571db62fd44a44248579548b09acd42137139"
+      "before_tree": "cac55e9f1f0472a36229a68761634c3f9625b44a",
+      "after_tree": "0e2077c8eed10b6fde9fa5c52a1fc0f438f43b22"
     },
     {
       "original": "0135-soundwire-qcom-wait-for-the-link-to-stop-before-gating.patch",
       "patch": "0135-soundwire-qcom-wait-for-the-link-to-stop-before-gating.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "554571db62fd44a44248579548b09acd42137139",
-      "after_tree": "3a5141f65711820df9f9f56ab08e7147be9161b1"
+      "before_tree": "0e2077c8eed10b6fde9fa5c52a1fc0f438f43b22",
+      "after_tree": "93ab4695169feef5c00dd9ff31234e6158fa02e5"
     },
     {
       "original": "0136-LOCAL-phy-qualcomm-qmp-combo-fix-the-runtime-resume-.patch",
       "patch": "0136-LOCAL-phy-qualcomm-qmp-combo-fix-the-runtime-resume-.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "3a5141f65711820df9f9f56ab08e7147be9161b1",
-      "after_tree": "248f9db39be1173f1e89b10ccb36b826a352ea33"
+      "before_tree": "93ab4695169feef5c00dd9ff31234e6158fa02e5",
+      "after_tree": "dafdfe6a7dd1d3d9d9deeba235134a34ffb37107"
     },
     {
       "original": "0137-LOCAL-HID-asus-turn-the-keyboard-backlight-off-in-sy.patch",
       "patch": "0137-LOCAL-HID-asus-turn-the-keyboard-backlight-off-in-sy.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "248f9db39be1173f1e89b10ccb36b826a352ea33",
-      "after_tree": "062cd9e6f2d9945f6fef5b2f3aa1e467687be840"
+      "before_tree": "dafdfe6a7dd1d3d9d9deeba235134a34ffb37107",
+      "after_tree": "8512a8e0ae1b4df3f7138bbf3199cd4d9a65a023"
     },
     {
       "original": "0138-LOCAL-bus-mhi-host-do-not-read-the-OEM-PK-hash-witho.patch",
       "patch": "0138-LOCAL-bus-mhi-host-do-not-read-the-OEM-PK-hash-witho.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "062cd9e6f2d9945f6fef5b2f3aa1e467687be840",
-      "after_tree": "10d69803c4637542a65f5233fadc3a299c912972"
+      "before_tree": "8512a8e0ae1b4df3f7138bbf3199cd4d9a65a023",
+      "after_tree": "caa3e199987900e43626110e211f5bb54cc15360"
     },
     {
       "original": "0139-FROMLIST-phy-qualcomm-qmp-combo-Add-DP-COM-v8-header-and-fix-re.patch",
       "patch": "0139-FROMLIST-phy-qualcomm-qmp-combo-Add-DP-COM-v8-header-and-fix-re.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "10d69803c4637542a65f5233fadc3a299c912972",
-      "after_tree": "a1fdc66b106525f4ba0c4404677fa941f81bfa36"
+      "before_tree": "caa3e199987900e43626110e211f5bb54cc15360",
+      "after_tree": "9584da6cd55079e24e212f3784a3a11ab8ab7b8f"
     },
     {
       "original": "0140-FROMLIST-phy-qualcomm-qmp-combo-Update-DP-PHY-common-init-table.patch",
       "patch": "0140-FROMLIST-phy-qualcomm-qmp-combo-Update-DP-PHY-common-init-table.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "a1fdc66b106525f4ba0c4404677fa941f81bfa36",
-      "after_tree": "272c7c35f2eb1149b3f54608a1ff8609baddec8f"
+      "before_tree": "9584da6cd55079e24e212f3784a3a11ab8ab7b8f",
+      "after_tree": "4bf7130dc90c0ffb317432e74323e8b62d0d18f3"
     },
     {
       "original": "0141-FROMLIST-phy-qualcomm-qmp-combo-Update-link-rate-specific-DP-PH.patch",
       "patch": "0141-FROMLIST-phy-qualcomm-qmp-combo-Update-link-rate-specific-DP-PH.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "272c7c35f2eb1149b3f54608a1ff8609baddec8f",
-      "after_tree": "0e31f749eb590f5b1fc9e73c7f1e49ea31945608"
+      "before_tree": "4bf7130dc90c0ffb317432e74323e8b62d0d18f3",
+      "after_tree": "5db3c8e2d64caf17ed8a338f12b92f9a4a327f46"
     },
     {
       "original": "0142-FROMLIST-phy-qualcomm-qmp-combo-Ignore-Type-C-orientation-for-G.patch",
       "patch": "0142-FROMLIST-phy-qualcomm-qmp-combo-Ignore-Type-C-orientation-for-G.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "0e31f749eb590f5b1fc9e73c7f1e49ea31945608",
-      "after_tree": "8dcb50017b82b5242ee812a3919c98e9b5b66be7"
+      "before_tree": "5db3c8e2d64caf17ed8a338f12b92f9a4a327f46",
+      "after_tree": "f66515e25b90ced0d98fd5a31722a7844f2faec2"
     },
     {
       "original": "0143-FROMLIST-phy-qualcomm-qmp-combo-Add-hardware-specific-dp_aux_cf.patch",
       "patch": "0143-FROMLIST-phy-qualcomm-qmp-combo-Add-hardware-specific-dp_aux_cf.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "8dcb50017b82b5242ee812a3919c98e9b5b66be7",
-      "after_tree": "ecf98f81c8b6ec2f7f01ae338513de347edb91a8"
+      "before_tree": "f66515e25b90ced0d98fd5a31722a7844f2faec2",
+      "after_tree": "bd535a9f96689859f9432af976706e4379e634f0"
     },
     {
       "original": "0144-FROMLIST-phy-qualcomm-qmp-combo-Add-v8-PCS-level-drive-level-ta.patch",
       "patch": "0144-FROMLIST-phy-qualcomm-qmp-combo-Add-v8-PCS-level-drive-level-ta.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "ecf98f81c8b6ec2f7f01ae338513de347edb91a8",
-      "after_tree": "1a6ad7d39bc384175f9e303c180edde5eb8f0132"
+      "before_tree": "bd535a9f96689859f9432af976706e4379e634f0",
+      "after_tree": "452433f4bba0c45bd87735f4c4a0ea2efa64ddc9"
     },
     {
       "original": "0145-FROMLIST-phy-qualcomm-qmp-combo-Extract-common-DP-PHY-init-sequ.patch",
       "patch": "0145-FROMLIST-phy-qualcomm-qmp-combo-Extract-common-DP-PHY-init-sequ.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "1a6ad7d39bc384175f9e303c180edde5eb8f0132",
-      "after_tree": "068e6df3d1f33c516e6280c6e999ee28f4be0f2a"
+      "before_tree": "452433f4bba0c45bd87735f4c4a0ea2efa64ddc9",
+      "after_tree": "8c0e32d8389095ec2891c5e839253b415dc91b9a"
     },
     {
       "original": "0146-FROMLIST-phy-qualcomm-qmp-combo-Remove-VCO_DIV-programming-from.patch",
       "patch": "0146-FROMLIST-phy-qualcomm-qmp-combo-Remove-VCO_DIV-programming-from.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "068e6df3d1f33c516e6280c6e999ee28f4be0f2a",
-      "after_tree": "3d4b5d7d54e553a791421d5f71a4c894c2fe0077"
+      "before_tree": "8c0e32d8389095ec2891c5e839253b415dc91b9a",
+      "after_tree": "5cc5921432157e2e8333948082f2da48e6a57f9c"
     },
     {
       "original": "0147-FROMLIST-phy-qualcomm-qmp-combo-Add-per-link-rate-auxless-LFPS-.patch",
       "patch": "0147-FROMLIST-phy-qualcomm-qmp-combo-Add-per-link-rate-auxless-LFPS-.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "3d4b5d7d54e553a791421d5f71a4c894c2fe0077",
-      "after_tree": "dba0e842a2a5059fdb522134b969b1143b7897d3"
+      "before_tree": "5cc5921432157e2e8333948082f2da48e6a57f9c",
+      "after_tree": "18705c9f728daee6828b2e2b7cdd2fde6e3722ab"
     },
     {
       "original": "0148-FROMLIST-phy-qualcomm-qmp-combo-Fix-Glymur-v8-DP-PHY-init-and-c.patch",
       "patch": "0148-FROMLIST-phy-qualcomm-qmp-combo-Fix-Glymur-v8-DP-PHY-init-and-c.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "dba0e842a2a5059fdb522134b969b1143b7897d3",
-      "after_tree": "ca2be671d22d2edb9100255c161d5215cece94fd"
+      "before_tree": "18705c9f728daee6828b2e2b7cdd2fde6e3722ab",
+      "after_tree": "ce5a2686455a1bf6b06dc2ae976ffa0c19b8810b"
     },
     {
       "original": "0149-FROMLIST-phy-qualcomm-qmp-combo-Fix-error-propagation-in-qmp_co.patch",
       "patch": "0149-FROMLIST-phy-qualcomm-qmp-combo-Fix-error-propagation-in-qmp_co.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "ca2be671d22d2edb9100255c161d5215cece94fd",
-      "after_tree": "4f4f41d7c635878702f3f4f1c9507e3ae0414d00"
+      "before_tree": "ce5a2686455a1bf6b06dc2ae976ffa0c19b8810b",
+      "after_tree": "6367ea22ef18c31a264972ee42e1aab2a219b3e6"
     },
     {
       "original": "0150-LOCAL-drm-msm-dp-read-the-sink-s-link-caps-again-on-.patch",
       "patch": "0150-LOCAL-drm-msm-dp-read-the-sink-s-link-caps-again-on-.patch",
       "disposition": "kept",
       "note": "",
-      "before_tree": "4f4f41d7c635878702f3f4f1c9507e3ae0414d00",
-      "after_tree": "b07a0d51afe24bd45283f85bb1883ccb04b6f05d"
+      "before_tree": "6367ea22ef18c31a264972ee42e1aab2a219b3e6",
+      "after_tree": "fa5b92f6b42ead58a0aa79a3ae9bc21d8fd55d69"
     },
     {
       "original": "omarchy-pkgs/5332",
       "patch": "0150-arm64-dts-qcom-glymur-asus-zenbook-a16-ux3607oa-Add-.patch",
       "disposition": "kept",
       "note": "A16 mic-mute F10 LED label (platform::micmute)",
-      "before_tree": "b07a0d51afe24bd45283f85bb1883ccb04b6f05d",
-      "after_tree": "12b3012e30273b2c082f2c3edd8ac90c31da9f62"
+      "before_tree": "fa5b92f6b42ead58a0aa79a3ae9bc21d8fd55d69",
+      "after_tree": "8ac3ad4075d9cc3a82d033739a74091881ff8e01"
     },
     {
       "original": "lkml/fd-kms-fix-smmu-v5-01",
       "patch": "0151-FROMLIST-drm-msm-serialise-framebuffer-pin-state.patch",
       "disposition": "kept",
       "note": "Dmitry Baryshkov fd-kms-fix-smmu v5 1/3 (#13 SID=0x1de0)",
-      "before_tree": "12b3012e30273b2c082f2c3edd8ac90c31da9f62",
-      "after_tree": "2aa2ea8ee407fbb1a6448d851b235e5677a497a9"
+      "before_tree": "8ac3ad4075d9cc3a82d033739a74091881ff8e01",
+      "after_tree": "6c68350b56da2f44fd9f4febc19a62ce6c08a5b2"
     },
     {
       "original": "lkml/fd-kms-fix-smmu-v5-02",
       "patch": "0152-FROMLIST-drm-msm-fix-framebuffer-pin-refcount-leak-o.patch",
       "disposition": "kept",
       "note": "Dmitry Baryshkov fd-kms-fix-smmu v5 2/3",
-      "before_tree": "2aa2ea8ee407fbb1a6448d851b235e5677a497a9",
-      "after_tree": "9dce5c65b926cd5f191fef1d36b6308d1e70ae1c"
+      "before_tree": "6c68350b56da2f44fd9f4febc19a62ce6c08a5b2",
+      "after_tree": "42ef904be862d7b22af0d425003077bef6377cab"
     },
     {
       "original": "lkml/fd-kms-fix-smmu-v5-03",
       "patch": "0153-FROMLIST-drm-msm-release-scanout-framebuffers-only-a.patch",
       "disposition": "kept",
       "note": "Dmitry Baryshkov fd-kms-fix-smmu v5 3/3",
-      "before_tree": "9dce5c65b926cd5f191fef1d36b6308d1e70ae1c",
-      "after_tree": "ac4a3ba6c99da2c49d05256a2cafdbe22f4cb54c"
+      "before_tree": "42ef904be862d7b22af0d425003077bef6377cab",
+      "after_tree": "1826981e6dc677ac2d5742b6c12af4629d48582b"
     },
     {
       "original": "omarchy-pkgs/5026",
       "patch": "0155-drm-msm-dp-emit-I2C-STOP-on-non-EDID-AUX-writes.patch",
       "disposition": "adapted",
       "note": "Emit I2C STOP on non-EDID AUX writes (enables external monitor DDC/CI brightness)",
-      "before_tree": "ac4a3ba6c99da2c49d05256a2cafdbe22f4cb54c",
-      "after_tree": "eafb8f2267a20c104e3bca048bfbf917c5e07aa8"
+      "before_tree": "1826981e6dc677ac2d5742b6c12af4629d48582b",
+      "after_tree": "37f1ee12889baaabedbcc6161f6ceadb28fcaccc"
     },
     {
       "original": "burk3/glymur-flake/drm-msm-dp-report-enable-failure",
       "patch": "0156-LOCAL-drm-msm-dp-report-failed-external-DP-enables-t.patch",
       "disposition": "adapted",
       "note": "Burke Cates: set DRM_MODE_LINK_STATUS_BAD + hotplug uevent on external DP enable failure (#20/#22)",
-      "before_tree": "eafb8f2267a20c104e3bca048bfbf917c5e07aa8",
-      "after_tree": "671bc9f38feafb6d44274d6f0424ac481df7843f"
+      "before_tree": "37f1ee12889baaabedbcc6161f6ceadb28fcaccc",
+      "after_tree": "273300a87ddfb9b44aab6082c1b318323e0c2be4"
     },
     {
       "original": "local/msm-dp-lttpr-phy-link-status",
       "patch": "0157-LOCAL-drm-msm-dp-read-link-status-from-the-failing-P.patch",
       "disposition": "adapted",
       "note": "Read failing LTTPR/DPRX PHY link status during link training fallback (#20)",
-      "before_tree": "671bc9f38feafb6d44274d6f0424ac481df7843f",
-      "after_tree": "393527d0fd47e2c61f46ffb97c74a312b765b3cd"
+      "before_tree": "273300a87ddfb9b44aab6082c1b318323e0c2be4",
+      "after_tree": "b08e3a22493eaf0120c32a6adcce8c2681aa7b0c"
     },
     {
       "original": "local/msm-dp-prepare-stream-on-retrain-ret",
       "patch": "0158-LOCAL-drm-msm-dp-propagate-link-retrain-error-from.patch",
       "disposition": "kept",
       "note": "Propagate msm_dp_ctrl_link_retrain() error in msm_dp_ctrl_prepare_stream_on() (#20)",
-      "before_tree": "393527d0fd47e2c61f46ffb97c74a312b765b3cd",
-      "after_tree": "3c448f1678b1a6c5174858e84dff9bac80a7337b"
+      "before_tree": "b08e3a22493eaf0120c32a6adcce8c2681aa7b0c",
+      "after_tree": "0912fc7a35a84c199fab04a1e497776c73cb42dc"
     },
     {
       "original": "local/msm-dp-pm-runtime-plugged-balance",
       "patch": "0159-LOCAL-drm-msm-dp-balance-runtime-PM-references.patch",
       "disposition": "adapted",
       "note": "Balance pm_runtime_resume_and_get/put_sync across plugged transitions in msm_dp_bridge_detect() (#20/#22)",
-      "before_tree": "3c448f1678b1a6c5174858e84dff9bac80a7337b",
-      "after_tree": "67f111360b7c1d4b472ae68d0eef52af4f2c27d4"
+      "before_tree": "0912fc7a35a84c199fab04a1e497776c73cb42dc",
+      "after_tree": "aef010aadc7c888243ef1714c95d1cf857032321"
     },
     {
       "original": "srinivas-glymur/soundwire-qcom-port-params",
       "patch": "0160-soundwire-qcom-always-set-master-port_params-num-and.patch",
       "disposition": "backported",
       "note": "Always set master port_params.num and skip unset bps/offset2 (fixes qcom_swrm_port_target WARN)",
-      "before_tree": "67f111360b7c1d4b472ae68d0eef52af4f2c27d4",
-      "after_tree": "e683ec26144a8108c5c194943f52abce9b9c5a53"
+      "before_tree": "aef010aadc7c888243ef1714c95d1cf857032321",
+      "after_tree": "719e0af60aa68add87541e7cb3de955bbafd972f"
     },
     {
       "original": "local/wcd9378-sdca-nbits",
       "patch": "0161-ASoC-wcd9378-sdca-set-nbits-8-on-PDE-and-GE-controls.patch",
       "disposition": "kept",
       "note": "Set .nbits = 8 on PDE47, GE35, and PDE34 controls (fixes sdca_asoc UBSAN)",
-      "before_tree": "e683ec26144a8108c5c194943f52abce9b9c5a53",
-      "after_tree": "dc925cbdae1f1055f8f77298d857cf285635e6dc"
+      "before_tree": "719e0af60aa68add87541e7cb3de955bbafd972f",
+      "after_tree": "cb633d735ac8c39fbe71291b3cc87d0ea05c6319"
     },
     {
       "original": "local/rc-a16-256m-cma",
       "patch": "0162-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-reserve.patch",
       "disposition": "kept",
       "note": "Reserve 256 MiB DT CMA on rc track to match stable once cmdline cma=128M is dropped",
-      "before_tree": "dc925cbdae1f1055f8f77298d857cf285635e6dc",
-      "after_tree": "0dcbd0eca6419262aaf11d99b9e4f32be8cfcf62"
+      "before_tree": "cb633d735ac8c39fbe71291b3cc87d0ea05c6319",
+      "after_tree": "9e58208e3d57a37b99f5281eee6b1716fc174d4e"
     },
     {
       "original": "omarchy-pkgs#5494",
       "patch": "0163-wifi-cfg80211-pick-MLO-TX-and-RX-rates-independently.patch",
       "disposition": "backported",
       "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
-      "before_tree": "0dcbd0eca6419262aaf11d99b9e4f32be8cfcf62",
-      "after_tree": "26b376c12595c343f17ea985fd385ebab48a27fd"
+      "before_tree": "9e58208e3d57a37b99f5281eee6b1716fc174d4e",
+      "after_tree": "de59203869ce9ca7c0fc0d1c87a74d401140a158"
     },
     {
       "original": "omarchy-pkgs#5494",
       "patch": "0164-wifi-cfg80211-preserve-64-bit-byte-counters-in-MLO-s.patch",
       "disposition": "backported",
       "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
-      "before_tree": "26b376c12595c343f17ea985fd385ebab48a27fd",
-      "after_tree": "f100abfc933bd7157ea465eb8a83e57db826806b"
+      "before_tree": "de59203869ce9ca7c0fc0d1c87a74d401140a158",
+      "after_tree": "80a47507393dd13ea3679ac36970fc7adbc92bd7"
     },
     {
       "original": "omarchy-pkgs#5494",
       "patch": "0165-wifi-cfg80211-seed-MLO-signal-values-from-reporting-.patch",
       "disposition": "backported",
       "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
-      "before_tree": "f100abfc933bd7157ea465eb8a83e57db826806b",
-      "after_tree": "f0589b3c5e60e2dee2383bed0d9c52fb52bba344"
+      "before_tree": "80a47507393dd13ea3679ac36970fc7adbc92bd7",
+      "after_tree": "b93945319fbe42c20639e40e21f3c8e8f80b0799"
     },
     {
       "original": "omarchy-pkgs#5494",
       "patch": "0166-wifi-cfg80211-set-the-MLO-inactivity-and-BSS-attribu.patch",
       "disposition": "backported",
       "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
-      "before_tree": "f0589b3c5e60e2dee2383bed0d9c52fb52bba344",
-      "after_tree": "b87880ab8aa048e456d4be07db3d0f483cb2aec3"
+      "before_tree": "b93945319fbe42c20639e40e21f3c8e8f80b0799",
+      "after_tree": "d5927fdfa23894c6b3480ca2c7f00d28da92dfeb"
     },
     {
       "original": "omarchy-pkgs#5494",
       "patch": "0167-wifi-ath12k-keep-peer-delete-waiters-until-all-MLO-l.patch",
       "disposition": "backported",
       "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
-      "before_tree": "b87880ab8aa048e456d4be07db3d0f483cb2aec3",
-      "after_tree": "feb4c856d8520f0419c26debc808895d69145c49"
+      "before_tree": "d5927fdfa23894c6b3480ca2c7f00d28da92dfeb",
+      "after_tree": "f47be8c660b0ac39d68769b45db079cfc18fd7f1"
     },
     {
       "original": "omarchy-pkgs#5494",
       "patch": "0168-wifi-ath12k-query-and-cache-TX-power-per-link-vif.patch",
       "disposition": "adapted",
       "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494 (context adapted)",
-      "before_tree": "feb4c856d8520f0419c26debc808895d69145c49",
-      "after_tree": "5e6315ee01a4c2ff498cdf057df02aebbd1d2c7e"
+      "before_tree": "f47be8c660b0ac39d68769b45db079cfc18fd7f1",
+      "after_tree": "8b7c6a20c2f1041f43996205b778f4e23bf4d771"
     },
     {
       "original": "omarchy-pkgs#5494",
       "patch": "0169-wifi-ath12k-cancel-pending-connection-loss-on-the-be.patch",
       "disposition": "backported",
       "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
-      "before_tree": "5e6315ee01a4c2ff498cdf057df02aebbd1d2c7e",
-      "after_tree": "0ff83d5c1bf4c94dc5619c6d82b27af7d7f4c1bb"
+      "before_tree": "8b7c6a20c2f1041f43996205b778f4e23bf4d771",
+      "after_tree": "cebae26bb7b27b515800fdec833729471cd665ed"
     },
     {
       "original": "omarchy-pkgs#5494",
       "patch": "0170-wifi-ath12k-use-the-link-peer-NSS-for-TX-rate-fallba.patch",
       "disposition": "adapted",
       "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494 (context adapted)",
-      "before_tree": "0ff83d5c1bf4c94dc5619c6d82b27af7d7f4c1bb",
-      "after_tree": "db24a86b5cc25c752b9a4f0a11506497bac49765"
+      "before_tree": "cebae26bb7b27b515800fdec833729471cd665ed",
+      "after_tree": "600245fdc9ea81d1c1e5aa3bb900875c6751e90a"
     },
     {
       "original": "omarchy-pkgs#5494",
       "patch": "0171-wifi-ath12k-flush-a-shared-radio-once-per-vif.patch",
       "disposition": "backported",
       "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
-      "before_tree": "db24a86b5cc25c752b9a4f0a11506497bac49765",
-      "after_tree": "ea2427c989746e76909a6130d17dde9af3e1ecd0"
+      "before_tree": "600245fdc9ea81d1c1e5aa3bb900875c6751e90a",
+      "after_tree": "ba2fcedb5e36ba4e13bcf949765dd9b968bd9ef9"
     },
     {
       "original": "omarchy-pkgs#5494",
       "patch": "0172-wifi-ath12k-account-for-pending-TX-before-ringing-th.patch",
       "disposition": "backported",
       "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
-      "before_tree": "ea2427c989746e76909a6130d17dde9af3e1ecd0",
-      "after_tree": "b878a3f62452a0e73fb5ae889a6091675741d7f5"
+      "before_tree": "ba2fcedb5e36ba4e13bcf949765dd9b968bd9ef9",
+      "after_tree": "0bfa63830384094f1162dbc68702c4388373e42a"
     },
     {
       "original": "omarchy-pkgs#5494",
       "patch": "0173-wifi-ath12k-validate-RX-MCS-before-updating-the-rate.patch",
       "disposition": "backported",
       "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
-      "before_tree": "b878a3f62452a0e73fb5ae889a6091675741d7f5",
-      "after_tree": "ce897debaa5b8a51ba1e0ea4dba2f3966137b081"
+      "before_tree": "0bfa63830384094f1162dbc68702c4388373e42a",
+      "after_tree": "98be72646a0f2bb9d54b542666339b4e4dcaa5cd"
     },
     {
       "original": "omarchy-pkgs#5494",
       "patch": "0174-wifi-ath12k-use-nl80211-band-indices-in-regulatory-u.patch",
       "disposition": "backported",
       "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
-      "before_tree": "ce897debaa5b8a51ba1e0ea4dba2f3966137b081",
-      "after_tree": "1c1d284f88b5c58f86463e6e906676a1d65c523e"
+      "before_tree": "98be72646a0f2bb9d54b542666339b4e4dcaa5cd",
+      "after_tree": "eca231a9119259b794c955947110c21dd8b81f8d"
     },
     {
       "original": "omarchy-pkgs#5494",
       "patch": "0175-wifi-ath12k-select-the-multicast-rate-offset-by-link.patch",
       "disposition": "backported",
       "note": "Birk Skyum ath12k/cfg80211 MLO fix via omarchy-pkgs #5494",
-      "before_tree": "1c1d284f88b5c58f86463e6e906676a1d65c523e",
-      "after_tree": "3b890846d366e338837e3667d99f703ae62c5359"
+      "before_tree": "eca231a9119259b794c955947110c21dd8b81f8d",
+      "after_tree": "ea5248390a11018892f0db5696bd2c3896aac2f4"
     },
     {
       "original": "local/a16-hs-parkmode-issue24",
       "patch": "0176-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-disable.patch",
       "disposition": "kept",
       "note": "A16 usb_0/usb_1 snps,parkmode-disable-hs-quirk (#24 A/B on a600000: p99 225->53 ms)",
-      "before_tree": "3b890846d366e338837e3667d99f703ae62c5359",
-      "after_tree": "73ffe9765d7941d9b0e2a174c627cfee67a06955"
+      "before_tree": "ea5248390a11018892f0db5696bd2c3896aac2f4",
+      "after_tree": "04fff287d77c62bccb3538e9ccec215f8735d1c2"
     },
     {
       "original": "lore/20261125-glymur-thermal-fix-v1-1-b93a9feae156@oss.qualcomm.com",
       "patch": "0177-thermal-of-Add-thermal_zone_get_zone_by_node-API.patch",
       "disposition": "backported",
       "note": "Manivannan Sadhasivam glymur-thermal-fix v1 1/4: thermal/of: Add thermal_zone_get_zone_by_node() API (#13)",
-      "before_tree": "73ffe9765d7941d9b0e2a174c627cfee67a06955",
-      "after_tree": "03de2bbd8287dd1da40d329e1aa02927742ae08b"
+      "before_tree": "04fff287d77c62bccb3538e9ccec215f8735d1c2",
+      "after_tree": "44dfa13a8afd86748fe1b7256236a54ea2ef5aa5"
     },
     {
       "original": "lore/20261125-glymur-thermal-fix-v1-2-b93a9feae156@oss.qualcomm.com",
       "patch": "0178-dt-bindings-PCI-qcom-pcie-x1e80100-Add-qcom-pcie-rec.patch",
       "disposition": "backported",
       "note": "Manivannan Sadhasivam glymur-thermal-fix v1 2/4: dt-bindings: PCI: qcom,pcie-x1e80100: Add qcom,pcie-recalibration-thermal-zones (#13)",
-      "before_tree": "03de2bbd8287dd1da40d329e1aa02927742ae08b",
-      "after_tree": "c5ab6f889dd3268f2cfcdd33ab8187973b74ef33"
+      "before_tree": "44dfa13a8afd86748fe1b7256236a54ea2ef5aa5",
+      "after_tree": "4e976e99201e425ae2636aa7b7caa9a4c7c2626d"
     },
     {
       "original": "lore/20261125-glymur-thermal-fix-v1-3-b93a9feae156@oss.qualcomm.com",
       "patch": "0179-PCI-qcom-Recalibrate-the-PHY-on-temperature-drift.patch",
       "disposition": "adapted",
       "note": "Manivannan Sadhasivam glymur-thermal-fix v1 3/4: PCI: qcom: Recalibrate the PHY on temperature drift (#13)",
-      "before_tree": "c5ab6f889dd3268f2cfcdd33ab8187973b74ef33",
-      "after_tree": "e75ffbd145a6acec28f6a2d6b1964c8aec8b35bd"
+      "before_tree": "4e976e99201e425ae2636aa7b7caa9a4c7c2626d",
+      "after_tree": "50940846e9d5742d4bab43f1cefabe99bfbaab08"
     },
     {
       "original": "lore/20261125-glymur-thermal-fix-v1-4-b93a9feae156@oss.qualcomm.com",
       "patch": "0180-arm64-dts-qcom-glymur-Describe-the-PCIe-thermal-inpu.patch",
       "disposition": "backported",
       "note": "Manivannan Sadhasivam glymur-thermal-fix v1 4/4: arm64: dts: qcom: glymur: Describe the PCIe thermal inputs (#13)",
-      "before_tree": "e75ffbd145a6acec28f6a2d6b1964c8aec8b35bd",
-      "after_tree": "d14b87a510c3f02fe9da80adac88c97c522543e7"
+      "before_tree": "50940846e9d5742d4bab43f1cefabe99bfbaab08",
+      "after_tree": "2e41fc3e6bf2b0d986bb612f97bf2061af8d6fdc"
+    },
+    {
+      "original": "r58Playz/linux-a16 5c13842 pcie-recalib-05",
+      "patch": "0181-PCI-qcom-Wait-for-the-recalibration-speed-switch-to.patch",
+      "disposition": "backported",
+      "note": "wait for LNKSTA around the recalibration speed switch; v1 leaves the A16 NVMe at Gen1 (posted without Signed-off-by)",
+      "before_tree": "2e41fc3e6bf2b0d986bb612f97bf2061af8d6fdc",
+      "after_tree": "ef6d73e252110b6f6b7d6a69319f4001341186dc"
+    },
+    {
+      "original": "lore/20261215-glymur-espi-fix-v1-1-a2681f511ba4@gmail.com",
+      "patch": "0182-arm64-dts-qcom-glymur-Fix-PDC-extended-SPI-mapping.patch",
+      "disposition": "backported",
+      "note": "PDC ESPI range for lid events; rc only, the 7.3 PDC driver does not special-case ESPIs",
+      "before_tree": "ef6d73e252110b6f6b7d6a69319f4001341186dc",
+      "after_tree": "db664a503919242969ece4fdb7b453ce941bfb33"
+    },
+    {
+      "original": "lore/20261211060824.538995-1-tapas.rana@oss.qualcomm.com",
+      "patch": "0183-phy-qcom-qmp-combo-tune-glymur-USB3-PLL-bias-and-PCS.patch",
+      "disposition": "backported",
+      "note": "Glymur USB3 combo PHY PLL bias and PCS power state",
+      "before_tree": "db664a503919242969ece4fdb7b453ce941bfb33",
+      "after_tree": "5119127a51d502a37b99613b95f0709183ad8bd6"
+    },
+    {
+      "original": "lore/20261213214033.1491655-2-burke.cates@gmail.com",
+      "patch": "0184-drm-msm-dpu-wait-for-an-SSPP-released-by-another-CRT.patch",
+      "disposition": "backported",
+      "note": "DPU SSPP handover 1/2: pointer underruns between displays",
+      "before_tree": "5119127a51d502a37b99613b95f0709183ad8bd6",
+      "after_tree": "553fc3ccf2ecbcad32a84561bc940e70923dfb91"
+    },
+    {
+      "original": "lore/20261213214033.1491655-3-burke.cates@gmail.com",
+      "patch": "0185-drm-msm-dpu-handle-SSPPs-handed-over-within-one-comm.patch",
+      "disposition": "backported",
+      "note": "DPU SSPP handover 2/2: handover within one commit",
+      "before_tree": "553fc3ccf2ecbcad32a84561bc940e70923dfb91",
+      "after_tree": "945fce36b3186db0e5080b985822852bf84c28c9"
+    },
+    {
+      "original": "local",
+      "patch": "0186-LOCAL-arm64-dts-qcom-mahua-drop-the-PCIe5-recalibrati.patch",
+      "disposition": "adapted",
+      "note": "Build fix for Mahua boards after glymur-thermal-fix v1 4/4",
+      "before_tree": "945fce36b3186db0e5080b985822852bf84c28c9",
+      "after_tree": "21e06c22a29a160cf5562cd128c68f1549c62a00"
+    },
+    {
+      "original": "linux-next d585740aaf",
+      "patch": "0187-soc-qcom-apr-Flush-RX-workqueue-on-device-removal.patch",
+      "disposition": "backported",
+      "note": "Upstream fix missing from the next-20261211 base",
+      "before_tree": "21e06c22a29a160cf5562cd128c68f1549c62a00",
+      "after_tree": "ca3ce7f14e88233c70c654a37ecf3892ef65e183"
+    },
+    {
+      "original": "omarchy-pkgs#5705 3092",
+      "patch": "0188-platform-arm64-asus-glymur-ec-exit-standby-on-probe.patch",
+      "disposition": "adapted",
+      "note": "Fans stuck at 0 RPM after a failed standby exit; ported to this driver",
+      "before_tree": "ca3ce7f14e88233c70c654a37ecf3892ef65e183",
+      "after_tree": "ce4ff11763e58f87ebe02e00c0d48c20ed97085e"
+    },
+    {
+      "original": "burk3/glymur-flake rtc-qcom-glink-use-soccp-gio-time",
+      "patch": "0189-NOT-FOR-UPSTREAM-rtc-qcom-glink-use-the-SoCCP-GIO-ti.patch",
+      "disposition": "backported",
+      "note": "SoCCP RTC time and wake alarm; replaces 0067",
+      "before_tree": "ce4ff11763e58f87ebe02e00c0d48c20ed97085e",
+      "after_tree": "57f5144b09b7ac3837490ec3b031fef2b0a0dacd"
+    },
+    {
+      "original": "burk3/glymur-flake rtc-qcom-glink-tad-wake-alarm",
+      "patch": "0190-NOT-FOR-UPSTREAM-rtc-qcom-glink-wake-alarm-via-the-S.patch",
+      "disposition": "backported",
+      "note": "SoCCP RTC time and wake alarm; replaces 0067",
+      "before_tree": "57f5144b09b7ac3837490ec3b031fef2b0a0dacd",
+      "after_tree": "1a210a83952ea06dfee4373a0edbfd7adb0377bc"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "d14b87a510c3f02fe9da80adac88c97c522543e7",
-  "patch_count": 146
+  "source_tree": "1a210a83952ea06dfee4373a0edbfd7adb0377bc",
+  "patch_count": 155
 }

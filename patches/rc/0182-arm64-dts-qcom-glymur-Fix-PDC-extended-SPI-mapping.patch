@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Troels Vognbjerg <hekatombe@gmail.com>
+Date: Tue, 15 Dec 2026 11:39:41 +0100
+Subject: [PATCH] arm64: dts: qcom: glymur: Fix PDC extended SPI mapping
+
+Correct the ESPI mapping in qcom,pdc-ranges so that lid open and
+close events are reported again.
+
+Tested on the ASUS Zenbook A14 (UX3407NA) and A16 (UX3607OA).
+
+Fixes: d793f5346645 ("irqchip/qcom-pdc: Handle ESPIs in qcom,pdc-ranges")
+Signed-off-by: Troels Vognbjerg <hekatombe@gmail.com>
+Link: https://lore.kernel.org/all/20261215-glymur-espi-fix-v1-1-a2681f511ba4@gmail.com/
+---
+ arch/arm64/boot/dts/qcom/glymur.dtsi | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/glymur.dtsi b/arch/arm64/boot/dts/qcom/glymur.dtsi
+index 2e347c7e8f43..6e19447ea576 100644
+--- a/arch/arm64/boot/dts/qcom/glymur.dtsi
++++ b/arch/arm64/boot/dts/qcom/glymur.dtsi
+@@ -6099,7 +6099,7 @@ pdc: interrupt-controller@b220000 {
+ 					  <130 717 12>,
+ 					  <142 251 5>,
+ 					  <147 796 16>,
+-					  <171 4104 36>;
++					  <171 4136 36>;
+ 			#interrupt-cells = <2>;
+ 			interrupt-parent = <&intc>;
+ 			interrupt-controller;
+
+---
+base-commit: 18bc3012f24ca15c0650f707cbaf55e49d3d64f8
+change-id: 20261215-glymur-espi-fix-fab79015df0c
+
+Best regards,
+--  
+Troels Vognbjerg <hekatombe@gmail.com>
