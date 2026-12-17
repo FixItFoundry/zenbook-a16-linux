@@ -3975,7 +3975,7 @@
       "original": "rafi67000/zenbook-a16-dkms zenbook-a16-msm 0012",
       "patch": "0315-LOCAL-drm-msm-dp-add-HDR-output-Colorspace-HDR_OUTPU.patch",
       "disposition": "adapted",
-      "note": "HDR output: Colorspace, HDR_OUTPUT_METADATA and their SDPs; not tested on this queue",
+      "note": "HDR output: Colorspace, HDR_OUTPUT_METADATA and their SDPs; tested on the A16 panel",
       "before_tree": "a9a6c23fadd5cd0774ab408bf963e9890578adae",
       "after_tree": "3666a2cc02b6147206eb6660ea1284e78302286c"
     },
@@ -3983,7 +3983,7 @@
       "original": "rafi67000/zenbook-a16-dkms zenbook-a16-msm 0013",
       "patch": "0316-LOCAL-drm-msm-send-new-HDR-metadata-without-a-modese.patch",
       "disposition": "kept",
-      "note": "New HDR metadata goes out without a modeset; not tested on this queue",
+      "note": "New HDR metadata goes out without a modeset; boots, update path not exercised",
       "before_tree": "3666a2cc02b6147206eb6660ea1284e78302286c",
       "after_tree": "9d32eba137fd335c5e4701cf65d004b4e4712863"
     }

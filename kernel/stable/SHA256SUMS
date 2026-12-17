@@ -248,5 +248,5 @@ a8b16036c9443569b7f39b2a4a45d232dd850324d8c5a3de70047be9719b2f2b  patches/stable
 b3909706eeed29d330fbb14316dc6b879a2192db1d32d8235574a6b393b8c6d4  patches/stable/0308-LOCAL-usb-dwc3-qcom-wake-root-hubs-on-Type-C-connect.patch
 e677f164f1c016995b0c8a019712ec0fa8f0ba04cb2d4a81ac98b06a6f9a198a  patches/stable/0315-LOCAL-drm-msm-dp-add-HDR-output-Colorspace-HDR_OUTPU.patch
 c20809ea79cdee003f355505b94570d2f8270ed1f15d3965ad80da566232d3a6  patches/stable/0316-LOCAL-drm-msm-send-new-HDR-metadata-without-a-modese.patch
-f043d8f0112442005428f204ec14a6fc040b322ae738cb12ca73b6054893a9f1  patches/stable/port-map.json
+dafd521424e5ca299ae9fef62a0867f25175fade3a189baaa28da31a47cd6ec5  patches/stable/port-map.json
 188f60e5d749683906296c79859652acdb93beba6df11ede226a0f06532012df  patches/stable/series

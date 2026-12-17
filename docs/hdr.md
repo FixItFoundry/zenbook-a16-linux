@@ -1,10 +1,15 @@
 # HDR on the built-in OLED
 
-Status, 2026-12-17: **carried in both queues, not yet tested on this repository's
-kernels.** The two kernel patches below are in `stable` (`0315`–`0316`) and `rc`
-(`0193`–`0194`). Both replay to their recorded trees, and `drivers/gpu/drm/msm/`
-builds for arm64 with `W=1` and no warnings on both tracks. No package revision
-has been built from them or booted on the A16 yet.
+Status, 2026-12-17: **HDR works on the A16's panel with the `stable` patches; `rc` is
+compile-tested only.** The two kernel patches below are in `stable` (`0315`–`0316`) and
+`rc` (`0193`–`0194`). A local `7.3.9` build of the `pkg18` queue with them drives the
+panel in HDR10 from KDE Plasma (KWin 6.8.4), using the KWin workaround
+[below](#kde-plasma). No package revision has been built from them yet.
+
+Tested: switching HDR on for `eDP-1`, the signalling (BT.2020 RGB in the VSC SDP, PQ
+metadata in the infoframe SDP), and SDR across two screen-off rounds. Not tested: turning
+the screen off and on while in HDR, changing the metadata of a running stream (`0316`),
+10 bpc, colour accuracy, and an external HDR monitor.
 
 The patches come from [`rafi67000/zenbook-a16-dkms`](https://github.com/rafi67000/zenbook-a16-dkms)
 (`zenbook-a16-msm` `0012` and `0013`). There, on Ubuntu's `linux-qcom-x1e` 7.3 kernel,
@@ -48,7 +53,8 @@ switch to it once it applies cleanly against this repository's own `msm/dp` chan
 - **PSR.** The hardware PSR VSC packet is not sent next to a colorimetry VSC packet.
   PSR is off unless `msm.psr_enabled` is set.
 - **External monitors.** USB-C DisplayPort and the HDMI port (through the PS185HDM
-  bridge) get the same properties and packets, but neither has been tried.
+  bridge) get the same properties and packets. Neither has been tried with an HDR
+  monitor.
 - **MST (`rc` only).** On `rc`, only the SST connector gets the properties. MST
   streams keep the default colorimetry.
 
@@ -85,13 +91,22 @@ other OLED laptops).
 3. If KWin does not list HDR, update `libdisplay-info` to 0.4.0 or later if the
    distribution has it. If it doesn't, two workarounds are known; this repository
    ships neither:
-   - `KWIN_FORCE_ASSUME_HDR_SUPPORT=1` in `/etc/environment`, then log in again. This
-     community workaround makes KWin offer HDR regardless of the EDID. Users report
-     the brightness can then be wrong, because KWin no longer has the panel's
-     luminance from its EDID.
+   - `KWIN_FORCE_ASSUME_HDR_SUPPORT=1` in `/etc/environment`, or for one user in
+     `~/.config/environment.d/kwin-hdr.conf`, then log in again. This community
+     workaround makes KWin offer HDR regardless of the EDID, also on monitors that
+     cannot do it, so leave HDR off there. KWin then does not know the panel's
+     luminance. Its EDID says 1107 nits peak and 497 nits for a full white screen, so
+     set the peak brightness to 1100 nits in the display settings, and keep the SDR
+     brightness well below that (250 nits leaves 4.4 times headroom).
    - The EDID override in `zenbook-a16-dkms` (`tools/hdr-edid`). It copies the panel's
      own HDR blocks into a top-level CTA-861 extension and loads the result with
      `drm.edid_firmware`.
+
+`libdisplay-info` 0.4.0 cannot simply replace 0.3.0: its soname is `libdisplay-info.so.4`,
+and KWin 6.8.4 on Fedora 45 needs `.so.3`. Eight upstream commits (`0dee020`, `788c056`,
+`d535192`, `34b3635`, `4713505`, `7324cca`, `73ab82d`, `73ec53d`) apply cleanly to the
+0.3.0 tag, only add to its public interface, and make it read PQ, BT.2020 and the
+luminance from this panel's EDID. That was checked with the library alone, not with KWin.
 
 KWin tone maps HDR content to the display's peak. GNOME's Mutter does not: in HDR it
 sends content up to 10 000 cd/m² and the panel clips it. `zenbook-a16-dkms` carries
@@ -105,6 +120,13 @@ sudo journalctl -k -b | grep 'SDPs:'
 
 # Colorimetry, HDR SDP bytes and the SDP registers as last programmed:
 sudo cat /sys/kernel/debug/dri/*/eDP-1/dp_color
+```
+
+Switching HDR on in KWin logged this for the panel (bytes shortened). `MISC 00004021` has
+MISC1 bit 6 set, which points the sink to the VSC SDP, and says 8 bpc:
+
+```text
+msm-dp-display af6c000.displayport-controller: SDPs: vsc on colorimetry 6, hdr on; SDP_CFG 001a0006 CFG2 1b910004 MISC 00004021 GENERIC2 00 00 87 2d 1d a6 4c 6e 01 1a 02 ...
 ```
 
 In HDR, `dp_color` should show `colorimetry: 6` (BT.2020 RGB), `vsc_sdp: on`
