@@ -1,6 +1,44 @@
-# Current build — 2026-12-15
+# Current build — 2026-12-16
 
-`pkg17` replaces `pkg16` (promoted 2026-12-10), which stays as the fallback:
+`pkg18` (`stable`, Linux `7.3.9`) and `rc pkg4` (`next-20261211` / `v7.4-rc6`) supersede `pkg17`, which remains the fallback:
+
+| Track | Patches | Replayed source tree | Package release | Test boots |
+|---|---:|---|---|---|
+| stable | 244 | `a9a6c23fadd5cd0774ab408bf963e9890578adae` | `7.3.9-ZenbookA16-20261216-final1-a16pkg18+` | `c8b8eea6`, `88eee34f` |
+| rc | 157 | `4dc829ab5f4785d3d07e3f12cfb06a7a8361485c` | `7.4.0-rc6-next-20261211-zenbook-a16-a16pkg4+` | `cae7affa`, `0bb47f80` |
+
+Both tracks passed full `scripts/ci.py` replay and hardware-free checks, compiled natively on the A16 with 0 warnings and `0/0` NVMe AER errors (BIOS `UX3607OA.314`), and were booted side-by-side from GRUB:
+
+- **Boot health & EAS (`stable` `c8b8eea6`/`88eee34f`, `rc` `cae7affa`/`0bb47f80`):**
+  - `tainted=0`, `0` kernel warnings, no failed units, deferred probes or pending `sync_state()`, no Btrfs or AER errors.
+  - Energy-Aware Scheduling active out of the box (`sched_energy_aware=1`, all 3 cpufreq policies on `schedutil`).
+  - Both USB-C controllers start in `power/control=auto`, `suspended`, `runtime_usage=0`.
+- **PCIe PHY thermal recalibration (`0279`–`0283`, `0287` / `0177`–`0181`, `0186`):**
+  - `CONFIG_NVMEM_QCOM_QFPROM=y` and `CONFIG_QCOM_TSENS=y` built in so `pcie5` (root NVMe) probes immediately without deferral.
+  - `stable` (`c8b8eea6`): **6 consecutive live recalibrations** (`qcom-pcie 1b40000.pcie: Recalibrated the PHY, link is at 16.0 GT/s PCIe`) during a 1-hour dual-kernel compile (`JOBS=12`), holding `16.0 GT/s` with `0/0` NVMe AER errors.
+  - `rc` (`0bb47f80`): live recalibration during the fan load test held `16.0 GT/s` with `0/0` AER errors.
+- **USB3 cold-plug on untouched `power/control=auto` (`0284`, `0308` / `0183`, `0191`, #19):**
+  - `stable` (`88eee34f`): **4/4 SuperSpeed Plus (10 Gbps)** plugs passed on untouched `auto` PM starting with a cold `reverse`-orientation plug on `a600000.usb` (`815/806/815 MB/s` + `a800000` `reverse` @ 10 Gbps; `POWER_STATE_CONFIG2=0x35353535`); post-unplug `runtime_usage=0` across `a{6,8}00000.usb`, `xhci-hcd.{4,5}.auto`, and `usb{3..6}`, `tainted=0`, `0` warnings.
+- **SoCCP GIO RTC & TAD wake alarm (`0306`–`0307` / `0189`–`0190`) + `rc` `pipe_clk` fix (`0192`):**
+  - Early-boot `hctosys` set exact UTC (`diff=0 s` on `c8b8eea6`, `+2 s` on `88eee34f`, `+1 s` on `0bb47f80`).
+  - `rtcwake -d rtc0 -m freeze` self-woke cleanly on `stable` (`c8b8eea6`: 60 s → 64 s; `88eee34f`: 20 s → 24 s) and `rc` (`0bb47f80`: 20 s → 25 s) with **`0 -> 0` warnings** (`0192` cleared the `gcc_usb3_prim_phy_pipe_clk` double-disable WARN seen on `cae7affa`).
+- **EC fans post-suspend (`0305` / `0188`) & lid / closed-lid `s2idle` (`rc` `0182`):**
+  - `stable` (`c8b8eea6`): 4m 31s closed-lid `s2idle` (`success 1 -> 2`, clean Wi-Fi reconnect) and post-suspend fans `0/0` → `5880/5100 RPM` with 0 EC errors.
+  - `rc` (`cae7affa`, `0bb47f80`): 4/4 lid close/open cycles (`8` IRQs on `msmgpio 92`) and 2m 08s closed-lid `s2idle` (`cae7affa`), plus post-suspend fans `0/0` → `5880/5100 RPM` with 0 EC errors (`0bb47f80`).
+- **Audio, cameras, GPU & direct ASUS firmware fetch:**
+  - Both tracks (`c8b8eea6`, `0bb47f80`): 4/4 SoundWire amps + WCD9378 `Attached`, 4 built-in PipeWire sinks; `ov02c10` (30.1 fps) + `hm1092` (29.7 fps); Adreno X2-90 / Mesa 26.2.8; `qce_core` / `qcom_spel` / `qcom_iris` loaded.
+  - `iso/glymur-fetch-firmware.sh --from-asus`: verified with `/usr/bin/7z` (`394.7 MiB`, all 9 file SHA-256 checksums matched).
+
+Not covered:
+
+- Manual USB3 re-plug and lid-close retest on `rc` `a16pkg4+` (`0191` is code-identical to `stable` `0308`, and lid-close passed on `cae7affa`).
+- Hardware cursor planes for DPU SSPP handover (`0285`–`0286` / `0184`–`0185`): Hyprland kept software cursors in the pointer test (0 underruns across 60 moves).
+- An MLO Wi-Fi association (single-link test AP) and 3.5 mm headset playback.
+- `CXSD`/`AOSD`/`DDR` are still 0 after `s2idle`, as they have been since `pkg15`.
+
+# Earlier build — 2026-12-15 (`pkg17`)
+
+`pkg17` replaced `pkg16` (promoted 2026-12-10):
 
 | Track | Patches | Replayed source tree | Package release | Test boot |
 |---|---:|---|---|---|

@@ -2,6 +2,21 @@
 
 Dated changes and corrections; [current status](docs/current-build.md) is recorded separately.
 
+## 2026-12-16 — `pkg18`: Linux `7.3.9` (`stable`) and `next-20261211` `pkg4` (`rc`)
+
+- [`patches/stable/`](patches/stable/README.md): rebased onto **Linux `v7.3.9`** (`d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5`), 215 → **244 patches** (tree `a9a6c23fadd5cd0774ab408bf963e9890578adae`, `7.3.9-ZenbookA16-20261216-final1-a16pkg18+`).
+  - Retired `0146` (read-only RTC shim, replaced by `0306`–`0307`) and refreshed `0068` for `v7.3.9`.
+  - Enabled Energy-Aware Scheduling by default (`CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL=y` in `kernel/{stable,rc}/config` and `governor=schedutil` in `tweaks/etc/tuned/profiles/glymur-{balanced,powersave}/tuned.conf`, #26).
+  - Added Manivannan Sadhasivam's PCIe PHY temperature-drift recalibration (`0279`–`0282`, built `CONFIG_NVMEM_QCOM_QFPROM=y` and `CONFIG_QCOM_TSENS=y` in so `pcie5` root NVMe never defers), Toshit Chawda's recalibration speed-switch wait (`0283`, #13), and the local `mahua.dtsi` thermal-zone build fix (`0287`).
+  - Added Tapas Rana's Glymur USB3 QMP combo PHY PLL bias and PCS tuning (`0284`), Burke Cates's DPU SSPP multi-CRTC handover fixes (`0285`–`0286`), and 17 upstream stability backports (`0288`–`0304`, covering `pmic_glink_altmode`, `i2c-qcom-geni`, `audioreach`, `drm/msm`, `uefisecapp`, `qcom_battmgr`, `dispcc-glymur`, `iris`, `soundwire`, `SDCA`, `apr`, `serial-qcom-geni`, `hci_qca`, `smp2p`, `aoss`, and `pdr`).
+  - Added Roman Stingler's ASUS Glymur EC exit-standby fix on probe/resume (`0305`), Burke Cates's SoCCP GIO RTC + TAD wake-alarm patches (`0306`–`0307`), and the local `dwc3-qcom` Type-C root-hub wake fix on connect (`0308`, #19).
+- [`patches/rc/`](patches/rc/README.md): **142 → 157 patches** on **`next-20261211` / `v7.4-rc6`** (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`, tree `4dc829ab5f4785d3d07e3f12cfb06a7a8361485c`, `7.4.0-rc6-next-20261211-zenbook-a16-a16pkg4+`): retired `0067` (read-only RTC shim), mirrored `stable`'s `pkg18` additions (`0177`–`0181`, `0183`–`0191`, with `0187` APR RX flush), added Troels Vognbjerg's Glymur PDC extended SPI mapping fix (`0182`, restoring lid switch IRQs on `v7.4-rc6`), and fixed a `next-20261211` `qmp_combo_usb_power_on()` `pipe_clk` double-disable suspend WARN (`0192`).
+- [`iso/glymur-fetch-firmware.sh`](iso/README.md) & [`firmware/README.md`](firmware/README.md): added `--from-asus` to download and SHA-256 verify the UX3607OA Qualcomm firmware files directly from ASUS's public installer archive without a Windows partition (#26). Verified on the A16 with `/usr/bin/7z` (`394.7 MiB`, all 9 file checksums matched).
+- Tested on the A16 (BIOS `UX3607OA.314`):
+  - `stable` (`c8b8eea6` Batch 2, `88eee34f` final `pkg18`): `tainted=0`, 0 warnings, 0 failed units/deferred probes/pending `sync_state()`, `sched_energy_aware=1` (`schedutil` on all 3 policies), NVMe `16.0 GT/s` with `0/0` AER across 6 live PCIe PHY recalibrations during a 1-hour dual-kernel compile, 4/4 SoundWire amps + WCD9378 attached, `ov02c10` (30.1 fps) + `hm1092` (29.7 fps), early-boot RTC + `rtcwake` self-wake, post-suspend fans (`5880/5100 RPM`, 0 EC errors), 4m 31s closed-lid `s2idle`, and **4/4 USB3 10 Gbps plugs on untouched `power/control=auto`** starting with a cold `reverse`-orientation plug (`815/806/815 MB/s`, post-unplug `runtime_usage=0`).
+  - `rc` (`cae7affa` Batch 2 `a16pkg3+`, `0bb47f80` final `a16pkg4+`): `tainted=0`, 0 warnings, `sched_energy_aware=1`, audio + cameras, 4/4 lid close/open IRQs + 2m 08s closed-lid `s2idle` (`cae7affa`), `rtcwake` self-wake with `0 -> 0` warnings after `0192`, post-suspend fans (`5880/5100 RPM`), and live PCIe PHY recalibration holding `16.0 GT/s` (`0/0` AER).
+  - Not exercised: physical USB3 re-plug on `rc` `a16pkg4+` (`0191` matches `stable` `0308`), hardware cursor planes for DPU SSPP handover (`0285`–`0286`), MLO Wi-Fi association, and 3.5 mm headset playback. `CXSD`/`AOSD`/`DDR` still read 0 since `pkg15`.
+
 ## 2026-12-15 — `pkg17`: Linux `7.3.8` (`stable`) and `next-20261211` (`rc`)
 
 - [`patches/stable/`](patches/stable/README.md): rebased onto **Linux `v7.3.8`** (`5c986616994475d0e5f56f22dfddd2fadcd2c07b`), 181 → **215 patches** (tree `5bf78faaa54c3785c833558f17edd3a9e832c3ae`, `7.3.8-ZenbookA16-20261211-final1-a16pkg17+`).

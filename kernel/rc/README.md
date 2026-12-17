@@ -6,10 +6,19 @@ Upstream development and LKML validation track for the **ASUS Zenbook A16 (`UX36
 |---|---|
 | Upstream `linux-next` base | `next-20261211`, commit `b9e6e52465c9671bf006314041a9f8fd5277f9b1` |
 | Underlying mainline RC | `v7.4-rc6`, commit `b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f` |
-| Ordered residual queue | [142 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
-| Patched source tree | `73ffe9765d7941d9b0e2a174c627cfee67a06955` |
-| Recorded release | `7.4.0-rc6-next-20261211-zenbook-a16+` |
+| Ordered residual queue | [157 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
+| Patched source tree | `4dc829ab5f4785d3d07e3f12cfb06a7a8361485c` |
+| Recorded release | `7.4.0-rc6-next-20261211-zenbook-a16+` (`PACKAGE_REVISION=4` → `-a16pkg4+`) |
 | Prior release | `7.4.0-rc1-next-20261103-zenbook-a16+` (`ae9780ba94c7`, package revision 6) |
+
+## Sync with the `pkg18` stable queue (`PACKAGE_REVISION=4`, December 15–16)
+
+Expanded `next-20261211` from 142 to **157 patches** (`4dc829ab5f4785d3d07e3f12cfb06a7a8361485c`, retiring `0067` read-only RTC shim):
+- Enabled `CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL=y` (EAS default) and built `CONFIG_NVMEM_QCOM_QFPROM=y` / `CONFIG_QCOM_TSENS=y` in.
+- Added PCIe PHY temperature-drift recalibration (`0177`–`0180`), recalibration speed-switch wait (`0181`), and `mahua.dtsi` thermal-zone fix (`0186`).
+- Added Troels Vognbjerg's Glymur PDC extended SPI mapping fix (`0182`, restoring lid switch IRQs and closed-lid `s2idle` on `v7.4-rc6`).
+- Added Glymur USB3 QMP combo PHY PLL bias/PCS tuning (`0183`), DPU SSPP multi-CRTC handover (`0184`–`0185`), APR RX workqueue flush (`0187`), ASUS EC exit-standby on probe/resume (`0188`), SoCCP GIO RTC + TAD wake alarm (`0189`–`0190`), `dwc3-qcom` Type-C root-hub wake on connect (`0191`, #19), and the `next-20261211` `qmp_combo_usb_power_on()` `pipe_clk` suspend-WARN fix (`0192`).
+- Verified on the A16 (boots `cae7affa` / `0bb47f80`, `tainted=0`, `0` warnings): boot health, EAS, audio, cameras, lid/lidsleep (`cae7affa`), `rtcwake` self-wake with `0 -> 0` warnings, post-suspend fans, and live PCIe `16.0 GT/s` PHY recalibration (`0/0` AER).
 
 ## Rebase onto `next-20261211` with the `pkg17` stable queue (December 11–15)
 
@@ -48,11 +57,11 @@ python3 scripts/ci.py --replay-only --track rc --linux-git /path/to/linux-git
 
 ```sh
 # Fedora RPMs and portable bundle:
-JOBS=4 PACKAGE_REVISION=1 \
+JOBS=4 PACKAGE_REVISION=4 \
   ./kernel/rc/build.sh /path/to/linux-git /path/to/rc-output
 
 # Ubuntu/Debian packages instead:
-JOBS=4 PACKAGE_REVISION=1 BUILD_RPM=0 BUILD_DEB=1 \
+JOBS=4 PACKAGE_REVISION=4 BUILD_RPM=0 BUILD_DEB=1 \
   ./kernel/rc/build.sh /path/to/linux-git /path/to/rc-deb-output
 ```
 

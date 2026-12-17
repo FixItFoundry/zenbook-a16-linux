@@ -9,7 +9,7 @@ do not make the RC kernel production-ready.
 ## Build without installing
 
 Two recipes are maintained: [`kernel/stable`](../../kernel/stable/README.md)
-(Linux 7.3.8) and [`kernel/rc`](../../kernel/rc/README.md) (`next-20261211`).
+(Linux 7.3.9) and [`kernel/rc`](../../kernel/rc/README.md) (`next-20261211`).
 Each builder applies its patch queue to a staged index without making commits,
 preserving HEAD at the pinned upstream base.
 
@@ -23,11 +23,11 @@ it refuses source changes, unrelated worktrees and incomplete patch application.
 
 ```sh
 # Fedora:
-JOBS=4 PACKAGE_REVISION=17 BUILD_RPM=1 BUILD_DEB=0 \
+JOBS=4 PACKAGE_REVISION=18 BUILD_RPM=1 BUILD_DEB=0 \
   ./kernel/stable/build.sh /path/to/linux /path/to/fedora-build
 
 # Ubuntu:
-JOBS=4 PACKAGE_REVISION=17 BUILD_RPM=0 BUILD_DEB=1 \
+JOBS=4 PACKAGE_REVISION=18 BUILD_RPM=0 BUILD_DEB=1 \
   ./kernel/stable/build.sh /path/to/linux /path/to/ubuntu-build
 ```
 

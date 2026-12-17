@@ -1,8 +1,9 @@
-# Linux 7.3.8 A16/Qualcomm stable track
+# Linux 7.3.9 A16/Qualcomm stable track
 
-Local source port of the full A16 stack to **Linux v7.3.8**. The current
-215-patch queue (`5bf78faaa54c`, package revision 17) is described in the
-[`pkg17` changelog entry](../../CHANGELOG.md). Package revision 16
+Local source port of the full A16 stack to **Linux v7.3.9**. The current
+244-patch queue (`a9a6c23fadd5`, package revision 18) is described in the
+[`pkg18` changelog entry](../../CHANGELOG.md). Earlier package revision 17
+(`5bf78faaa54c`, on `v7.3.8`) and package revision 16
 (`a1e121e18233`, on `v7.3.6`) carried forward
 package revision 15 (`cff377d4de09`, the promoted default) without the SoundWire
 recovery experiment (`0009`, `0064`), replaces the GMU `sync_state` v1 RFT
@@ -18,10 +19,10 @@ installs or selects a kernel.
 
 | Identity | Value |
 |---|---|
-| Upstream base | `v7.3.8`, commit `5c986616994475d0e5f56f22dfddd2fadcd2c07b` |
-| Ordered residual queue | [215 patches](../../patches/stable/README.md) |
-| Patched source tree | `5bf78faaa54c3785c833558f17edd3a9e832c3ae` |
-| Recorded release | `7.3.8-ZenbookA16-20261211-final1+` (date = `promotion_date`; set both when promoting) |
+| Upstream base | `v7.3.9`, commit `d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5` |
+| Ordered residual queue | [244 patches](../../patches/stable/README.md) |
+| Patched source tree | `a9a6c23fadd5cd0774ab408bf963e9890578adae` |
+| Recorded release | `7.3.9-ZenbookA16-20261216-final1+` (date = `promotion_date`; set both when promoting) |
 | Package revision 6 | `7.3.0-ZenbookA16-20261022-final1-a16pkg6+` (`bd1327aac6e1`, prior to `0156`–`0158`) |
 | Package revision 7 | `7.3.0-ZenbookA16-20261022-final1-a16pkg7+` (`f5b887e39ef7`) |
 | Package revision 8 | `7.3.0-ZenbookA16-20261022-final1-a16pkg8+` (`e6413608c546`) |
@@ -30,7 +31,8 @@ installs or selects a kernel.
 | Package revision 14 | `7.3.6-ZenbookA16-20261022-final1-a16pkg14+` (`a25b51b1ceda`, boot `9f167dd9`, `0012` dropped, clean cmdline; fallback entry) |
 | Package revision 15 | `7.3.6-ZenbookA16-20261129-final1-a16pkg15+` (`cff377d4de09`, promoted default 2026-11-30, boot `4fc3a319`) |
 | Package revision 16 | `7.3.6-ZenbookA16-20261209-final1-a16pkg16+` (`a1e121e18233`, promoted default 2026-12-10; fallback for `pkg17`) |
-| Package revision 17 | `7.3.8-ZenbookA16-20261211-final1-a16pkg17+` (`5bf78faaa54c`, promoted default 2026-12-15, boot `e2f3fe4b`) |
+| Package revision 17 | `7.3.8-ZenbookA16-20261211-final1-a16pkg17+` (`5bf78faaa54c`, promoted default 2026-12-15, boot `e2f3fe4b`; fallback for `pkg18`) |
+| Package revision 18 | `7.3.9-ZenbookA16-20261216-final1-a16pkg18+` (`a9a6c23fadd5`, verified 2026-12-16, boots `c8b8eea6` / `88eee34f`) |
 
 The queue retains the 64-patch A16 baseline, 40-patch Qualcomm bridge and
 10-patch camera/microphone overlay (minus three complete patches already in
@@ -46,7 +48,7 @@ see [upstream credits](../../UPSTREAM-CREDITS.md).
 python3 kernel/stable/replay.py /path/to/linux-git
 ```
 
-The verifier checks the manifest and applies all 215 patches in a temporary Git
+The verifier checks the manifest and applies all 244 patches in a temporary Git
 index, requiring the exact source tree above. It leaves HEAD, the normal index
 and working files alone. It creates Git tree/blob objects, not commits.
 
@@ -57,11 +59,11 @@ Supply a Linux Git repository containing the pinned base and a new output path:
 
 ```sh
 # Fedora RPMs and portable bundle:
-JOBS=4 PACKAGE_REVISION=6 \
+JOBS=4 PACKAGE_REVISION=18 \
   ./kernel/stable/build.sh /path/to/linux-git /path/to/final-output
 
 # Ubuntu/Debian packages instead:
-JOBS=4 PACKAGE_REVISION=6 BUILD_RPM=0 BUILD_DEB=1 \
+JOBS=4 PACKAGE_REVISION=18 BUILD_RPM=0 BUILD_DEB=1 \
   ./kernel/stable/build.sh /path/to/linux-git /path/to/final-deb-output
 ```
 
