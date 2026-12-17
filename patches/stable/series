@@ -242,3 +242,7 @@
 0306-NOT-FOR-UPSTREAM-rtc-qcom-glink-use-the-SoCCP-GIO-ti.patch
 0307-NOT-FOR-UPSTREAM-rtc-qcom-glink-wake-alarm-via-the-S.patch
 0308-LOCAL-usb-dwc3-qcom-wake-root-hubs-on-Type-C-connect.patch
+0309-drm-display-bridge_connector-don-t-report-an-IRQ_HPD.patch
+0310-drm-msm-dp-bring-AUX-back-after-a-failed-link-prepar.patch
+0311-drm-msm-dp-run-the-AUX-and-link-training-recovery-on.patch
+0312-drm-msm-dp-keep-the-LTTPR-mode-on-an-active-link.patch

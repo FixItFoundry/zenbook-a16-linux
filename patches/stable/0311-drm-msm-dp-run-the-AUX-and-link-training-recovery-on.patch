@@ -1,0 +1,136 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Cyprien Singez <71818947+OxYz0n3@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 13:02:49 +0100
+Subject: [PATCH] drm/msm/dp: run the AUX and link training recovery on USB-C
+ too
+
+msm_dp_aux_is_link_connected() reads the HPD state of the controller's own
+HPD pin. The USB-C ports have no such pin, HPD comes from aux-hpd-bridge,
+so it always returns 0 there: in 111 of 111 calls on the Zenbook A16, with
+two working monitors. Two recovery paths depend on it and never run on
+USB-C:
+
+- the AUX channel is not reset after a failed transfer
+- msm_dp_ctrl_on_link() gives up after the first failed link training,
+  without trying a lower rate or lane count
+
+Add msm_dp_aux_is_sink_present(), which also accepts that transfers are
+enabled, as that follows plug and unplug, and use it in both places. Log
+an AUX reset, as it means that a transfer failed.
+
+The fallback can now pick a link that is too small for the mode on an
+external display as well, so let the existing check against that cover
+every connector type instead of only eDP.
+
+No transfer or link training has failed since, so the recovery itself has
+not been exercised on hardware yet. The driver runs with it without
+regressions on the A16 with Linux 7.3.8.
+
+Link: https://github.com/FixItFoundry/zenbook-a16-linux/issues/20
+Assisted-by: LLM
+Signed-off-by: Cyprien Singez <71818947+OxYz0n3@users.noreply.github.com>
+---
+ drivers/gpu/drm/msm/dp/dp_aux.c  | 18 +++++++++++++++++-
+ drivers/gpu/drm/msm/dp/dp_aux.h  |  1 +
+ drivers/gpu/drm/msm/dp/dp_ctrl.c | 11 ++++-------
+ 3 files changed, 22 insertions(+), 8 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_aux.c b/drivers/gpu/drm/msm/dp/dp_aux.c
+index a908d0164c4e..3d296c5e9972 100644
+--- a/drivers/gpu/drm/msm/dp/dp_aux.c
++++ b/drivers/gpu/drm/msm/dp/dp_aux.c
+@@ -422,8 +422,11 @@ static ssize_t msm_dp_aux_transfer(struct drm_dp_aux *msm_dp_aux,
+ 				phy_calibrate(aux->phy);
+ 		}
+ 		/* reset aux if link is in connected state */
+-		if (msm_dp_aux_is_link_connected(msm_dp_aux))
++		if (msm_dp_aux_is_sink_present(msm_dp_aux)) {
+ 			msm_dp_aux_reset(aux);
++			dev_info_ratelimited(aux->dev, "AUX transfer failed (%zd), channel reset\n",
++					     ret);
++		}
+ 	} else {
+ 		aux->retry_cnt = 0;
+ 		switch (aux->aux_error_num) {
+@@ -676,6 +679,19 @@ u32 msm_dp_aux_get_hpd_intr_status(struct drm_dp_aux *msm_dp_aux)
+ 	return isr & (mask | ~DP_DP_HPD_INT_MASK);
+ }
+ 
++/*
++ * The controller's HPD state only follows its own HPD pin. With USB-C alt mode
++ * HPD arrives through the bridge chain and that state always reads 0, so also
++ * look at whether transfers are enabled, which follows plug and unplug.
++ */
++bool msm_dp_aux_is_sink_present(struct drm_dp_aux *msm_dp_aux)
++{
++	struct msm_dp_aux_private *aux =
++		container_of(msm_dp_aux, struct msm_dp_aux_private, msm_dp_aux);
++
++	return READ_ONCE(aux->enable_xfers) || msm_dp_aux_is_link_connected(msm_dp_aux);
++}
++
+ u32 msm_dp_aux_is_link_connected(struct drm_dp_aux *msm_dp_aux)
+ {
+ 	struct msm_dp_aux_private *aux =
+diff --git a/drivers/gpu/drm/msm/dp/dp_aux.h b/drivers/gpu/drm/msm/dp/dp_aux.h
+index 4be02e8b4d0b..f8d93de2560a 100644
+--- a/drivers/gpu/drm/msm/dp/dp_aux.h
++++ b/drivers/gpu/drm/msm/dp/dp_aux.h
+@@ -22,6 +22,7 @@ void msm_dp_aux_hpd_intr_enable(struct drm_dp_aux *msm_dp_aux);
+ void msm_dp_aux_hpd_intr_disable(struct drm_dp_aux *msm_dp_aux);
+ u32 msm_dp_aux_get_hpd_intr_status(struct drm_dp_aux *msm_dp_aux);
+ u32 msm_dp_aux_is_link_connected(struct drm_dp_aux *msm_dp_aux);
++bool msm_dp_aux_is_sink_present(struct drm_dp_aux *msm_dp_aux);
+ 
+ struct phy;
+ struct drm_dp_aux *msm_dp_aux_get(struct device *dev,
+diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+index 626c641e1452..2e5b5684d5d8 100644
+--- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
++++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+@@ -2410,8 +2410,6 @@ int msm_dp_ctrl_on_link(struct msm_dp_ctrl *msm_dp_ctrl,
+ 	struct msm_dp_ctrl_private *ctrl;
+ 	u32 rate;
+ 	int link_train_max_retries = 5;
+-	bool is_edp = panel->connector->connector_type ==
+-		      DRM_MODE_CONNECTOR_eDP;
+ 	struct msm_dp_link_info *params;
+ 	struct msm_dp_link_info prev_params;
+ 	u32 const phy_cts_pixel_clk_khz = 148500;
+@@ -2476,7 +2474,7 @@ int msm_dp_ctrl_on_link(struct msm_dp_ctrl *msm_dp_ctrl,
+ 			break;
+ 		} else if (training_step == DP_TRAINING_1) {
+ 			/* link train_1 failed */
+-			if (!msm_dp_aux_is_link_connected(ctrl->aux))
++			if (!msm_dp_aux_is_sink_present(ctrl->aux))
+ 				break;
+ 
+ 			rc = drm_dp_dpcd_read_phy_link_status(ctrl->aux, training_phy, link_status);
+@@ -2503,7 +2501,7 @@ int msm_dp_ctrl_on_link(struct msm_dp_ctrl *msm_dp_ctrl,
+ 			}
+ 		} else if (training_step == DP_TRAINING_2) {
+ 			/* link train_2 failed */
+-			if (!msm_dp_aux_is_link_connected(ctrl->aux))
++			if (!msm_dp_aux_is_sink_present(ctrl->aux))
+ 				break;
+ 
+ 			rc = drm_dp_dpcd_read_phy_link_status(ctrl->aux, training_phy, link_status);
+@@ -2528,13 +2526,12 @@ int msm_dp_ctrl_on_link(struct msm_dp_ctrl *msm_dp_ctrl,
+ 
+ 		/*
+ 		 * A reduced link that can't carry the mode may still train, but
+-		 * it leaves an eDP panel dark. Lower rates at this lane count
++		 * it leaves the display dark. Lower rates at this lane count
+ 		 * only lose bandwidth, and dropping lanes restores the maximum
+ 		 * rate, so if neither can carry the mode, retry the previous
+ 		 * link when it can.
+ 		 */
+-		if (is_edp &&
+-		    msm_dp_ctrl_link_fits_mode(panel, pixel_rate, prev_params.rate,
++		if (msm_dp_ctrl_link_fits_mode(panel, pixel_rate, prev_params.rate,
+ 					       prev_params.num_lanes) &&
+ 		    !msm_dp_ctrl_link_fits_mode(panel, pixel_rate, params->rate,
+ 						params->num_lanes) &&
+-- 
+2.56.1
+

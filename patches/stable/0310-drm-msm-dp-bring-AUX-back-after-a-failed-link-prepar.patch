@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Cyprien Singez <71818947+OxYz0n3@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 13:02:49 +0100
+Subject: [PATCH] drm/msm/dp: bring AUX back after a failed link preparation
+
+When the link is prepared again for a stream and that fails,
+msm_dp_display_prepare_link() turns the link off. That powers the PHY
+down, and the AUX channel with it. If this call did not initialize the PHY
+itself, the PHY stays marked as initialized and nothing brings AUX back:
+every later DPCD read runs into 32 timeouts of 256 ms.
+
+Seen on the Zenbook A16 with Linux 7.3.8 and two USB-C monitors:
+
+  link training #2 on phy 1 failed. ret=-110
+  DP display prepare failed, rc=-110
+
+KWin was then stuck in connector probes for 115 s, and the port did not
+work again until a reboot, not even after a replug.
+
+Reinitialize the PHY in that case, so that a replug or another modeset can
+recover the port.
+
+No link preparation has failed since, so this path has not been exercised
+on hardware yet. The driver runs with it without regressions.
+
+Assisted-by: LLM
+Signed-off-by: Cyprien Singez <71818947+OxYz0n3@users.noreply.github.com>
+---
+ drivers/gpu/drm/msm/dp/dp_display.c | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index 41364fdbcb31..f5bba7eedd11 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -724,8 +724,16 @@ static int msm_dp_display_prepare_link(struct msm_dp_display_private *dp)
+ 		return 0;
+ 
+ error:
+-	if (link_prepared)
++	if (link_prepared) {
+ 		msm_dp_ctrl_off_link(dp->ctrl, dp->panel);
++		/*
++		 * That powered the PHY down, and the AUX channel with it. If
++		 * the PHY stays initialized, bring AUX back, or every later
++		 * DPCD and EDID read runs into its full timeout.
++		 */
++		if (!phy_deinit)
++			msm_dp_ctrl_reinit_phy(dp->ctrl);
++	}
+ 	if (phy_deinit)
+ 		msm_dp_display_host_phy_exit(dp);
+ 
+-- 
+2.56.1
+

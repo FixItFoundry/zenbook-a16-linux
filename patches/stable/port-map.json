@@ -1,6 +1,6 @@
 {
   "base": "d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5",
-  "source_tree": "b389538835d91f51db11de53eb6fe759d73aedc2",
+  "source_tree": "f87d868465ac4a4f16372ec3583c423306e7a4d4",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2017,7 +2017,7 @@
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 243,
+  "patch_count": 248,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",
@@ -3962,6 +3962,46 @@
       "note": "SoCCP RTC time and wake alarm; replaces 0146",
       "before_tree": "b981c3a0eb8af80c8a52545bc924a295793fa830",
       "after_tree": "b389538835d91f51db11de53eb6fe759d73aedc2"
+    },
+    {
+      "original": "local/a16-typec-root-hub-wake",
+      "patch": "0308-LOCAL-usb-dwc3-qcom-wake-root-hubs-on-Type-C-connect.patch",
+      "disposition": "kept",
+      "note": "Type-C root-hub wake on connect (#19)",
+      "before_tree": "b389538835d91f51db11de53eb6fe759d73aedc2",
+      "after_tree": "a9a6c23fadd5cd0774ab408bf963e9890578adae"
+    },
+    {
+      "original": "local/a16-usb-c-monitors",
+      "patch": "0309-drm-display-bridge_connector-don-t-report-an-IRQ_HPD.patch",
+      "disposition": "kept",
+      "note": "IRQ_HPD no longer sent to userspace as a hotplug; displays wake after screen-off with two USB-C monitors (#22)",
+      "before_tree": "a9a6c23fadd5cd0774ab408bf963e9890578adae",
+      "after_tree": "5c844bb24b107707108e30e952c1e238ade361b5"
+    },
+    {
+      "original": "local/a16-usb-c-monitors",
+      "patch": "0310-drm-msm-dp-bring-AUX-back-after-a-failed-link-prepar.patch",
+      "disposition": "kept",
+      "note": "AUX works again after a failed link preparation; recovery not exercised on hardware yet",
+      "before_tree": "5c844bb24b107707108e30e952c1e238ade361b5",
+      "after_tree": "dd5fc8b3c674a48e6e58871a0951bd8e7b59ea21"
+    },
+    {
+      "original": "local/a16-usb-c-monitors",
+      "patch": "0311-drm-msm-dp-run-the-AUX-and-link-training-recovery-on.patch",
+      "disposition": "kept",
+      "note": "AUX reset and link training fallback also run on USB-C (#20); recovery not exercised on hardware yet",
+      "before_tree": "dd5fc8b3c674a48e6e58871a0951bd8e7b59ea21",
+      "after_tree": "1f991425a4662c1f488a35ccc141357bc9c0b930"
+    },
+    {
+      "original": "local/a16-usb-c-monitors",
+      "patch": "0312-drm-msm-dp-keep-the-LTTPR-mode-on-an-active-link.patch",
+      "disposition": "kept",
+      "note": "LTTPR mode is left alone on an active link, as in i915",
+      "before_tree": "1f991425a4662c1f488a35ccc141357bc9c0b930",
+      "after_tree": "f87d868465ac4a4f16372ec3583c423306e7a4d4"
     }
   ]
 }
