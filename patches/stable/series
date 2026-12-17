@@ -242,3 +242,5 @@
 0306-NOT-FOR-UPSTREAM-rtc-qcom-glink-use-the-SoCCP-GIO-ti.patch
 0307-NOT-FOR-UPSTREAM-rtc-qcom-glink-wake-alarm-via-the-S.patch
 0308-LOCAL-usb-dwc3-qcom-wake-root-hubs-on-Type-C-connect.patch
+0315-LOCAL-drm-msm-dp-add-HDR-output-Colorspace-HDR_OUTPU.patch
+0316-LOCAL-drm-msm-send-new-HDR-metadata-without-a-modese.patch

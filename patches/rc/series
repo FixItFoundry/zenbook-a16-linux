@@ -155,3 +155,5 @@
 0190-NOT-FOR-UPSTREAM-rtc-qcom-glink-wake-alarm-via-the-S.patch
 0191-LOCAL-usb-dwc3-qcom-wake-root-hubs-on-Type-C-connect.patch
 0192-phy-qcom-qmp-combo-do-not-disable-pipe_clk-in-usb_po.patch
+0193-LOCAL-drm-msm-dp-add-HDR-output-Colorspace-HDR_OUTPU.patch
+0194-LOCAL-drm-msm-send-new-HDR-metadata-without-a-modese.patch

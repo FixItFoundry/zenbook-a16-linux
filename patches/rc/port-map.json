@@ -1254,9 +1254,41 @@
       "note": "SoCCP RTC time and wake alarm; replaces 0067",
       "before_tree": "57f5144b09b7ac3837490ec3b031fef2b0a0dacd",
       "after_tree": "1a210a83952ea06dfee4373a0edbfd7adb0377bc"
+    },
+    {
+      "original": "stable 0308",
+      "patch": "0191-LOCAL-usb-dwc3-qcom-wake-root-hubs-on-Type-C-connect.patch",
+      "disposition": "ported",
+      "note": "Type-C root-hub wake on connect (#19)",
+      "before_tree": "1a210a83952ea06dfee4373a0edbfd7adb0377bc",
+      "after_tree": "49760736b4fb8f1fd9485123e849d57481e32f5d"
+    },
+    {
+      "original": "rc only",
+      "patch": "0192-phy-qcom-qmp-combo-do-not-disable-pipe_clk-in-usb_po.patch",
+      "disposition": "added_rc_only",
+      "note": "pipe_clk double disable on suspend",
+      "before_tree": "49760736b4fb8f1fd9485123e849d57481e32f5d",
+      "after_tree": "4dc829ab5f4785d3d07e3f12cfb06a7a8361485c"
+    },
+    {
+      "original": "rafi67000/zenbook-a16-dkms zenbook-a16-msm 0012",
+      "patch": "0193-LOCAL-drm-msm-dp-add-HDR-output-Colorspace-HDR_OUTPU.patch",
+      "disposition": "adapted",
+      "note": "HDR output: Colorspace, HDR_OUTPUT_METADATA and their SDPs; not tested on this queue",
+      "before_tree": "4dc829ab5f4785d3d07e3f12cfb06a7a8361485c",
+      "after_tree": "666324b423723c31cb1b980d4373eb9e23cc645d"
+    },
+    {
+      "original": "rafi67000/zenbook-a16-dkms zenbook-a16-msm 0013",
+      "patch": "0194-LOCAL-drm-msm-send-new-HDR-metadata-without-a-modese.patch",
+      "disposition": "adapted",
+      "note": "New HDR metadata goes out without a modeset; not tested on this queue",
+      "before_tree": "666324b423723c31cb1b980d4373eb9e23cc645d",
+      "after_tree": "1f8a7b0ab584b06255b7404e7dfc421c90a00665"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "1a210a83952ea06dfee4373a0edbfd7adb0377bc",
-  "patch_count": 155
+  "source_tree": "1f8a7b0ab584b06255b7404e7dfc421c90a00665",
+  "patch_count": 159
 }

@@ -1,0 +1,848 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: zenbook-a16-dkms <zenbook-a16-dkms@localhost>
+Date: Thu, 29 Oct 2026 16:31:34 -0400
+Subject: [PATCH] LOCAL: drm/msm/dp: add HDR output: Colorspace,
+ HDR_OUTPUT_METADATA and their SDPs
+
+msm's DP/eDP connectors had no way to carry HDR: no Colorspace or
+HDR_OUTPUT_METADATA property, which compositors require before they offer
+HDR, and the VSC SDP was only used to signal YCbCr 4:2:0.
+
+Attach both properties to every DP/eDP connector, and send what they ask
+for:
+
+- the colorimetry (BT.2020 RGB, DCI-P3 RGB or opRGB) in a revision 5 VSC
+  SDP in GENERIC0, with MISC1 bit 6 set, when the sink can take colorimetry
+  there (DPRX_FEATURE_ENUMERATION_LIST);
+- the HDR static metadata as an INFOFRAME SDP (CTA-861-G Dynamic Range and
+  Mastering) in GENERIC2, enabled by SDP_CFG bit 19 and SDP_CFG2 bit 20,
+  where Qualcomm's own driver puts it. GENERIC2 sits at 0x3d8 of the link
+  registers; upstream did not define it.
+
+On DP controllers from 1.2 on, SDP registers only reach the link with the
+display engine's peripheral flush, which the DPU only issued for 4:2:0
+modes; msm_dp_needs_periph_flush() now also asks for it while either SDP
+is in use. The hardware PSR VSC SDP (SEND_VSC) is no longer enabled next
+to a colorimetry VSC SDP; Qualcomm's driver never enables it.
+
+The DP bridge's .atomic_check() only runs for commits that already
+modeset, so msm_atomic_check() checks the two properties of each DP
+connector itself and forces a modeset when they change, as amdgpu does
+for entering and leaving HDR.
+
+The stream's bit depth does not change: msm already drives these links at
+30 bpp when the sink and the bandwidth allow.
+
+A dp_color debugfs file shows the colorimetry, the packed HDR SDP and the
+SDP registers as last programmed, and the kernel log gets one line each
+time the SDPs are set up.
+
+[ Carried from rafi67000/zenbook-a16-dkms, where it runs HDR end to end on
+  the A16's ATNA60HR07-0 OLED. Adapted to the rc queue, where msm/dp has
+  the MST stream rework:
+  - the VSC and HDR SDPs are turned off per stream in
+    msm_dp_display_disable(), which now owns that, not msm_dp_ctrl_off_link();
+  - the colour state is taken in msm_dp_display_atomic_pre_enable(), the
+    SST path, after msm_dp_display_set_mode_helper(); MST streams keep the
+    default colorimetry, as only the SST connector gets the properties;
+  - drm_atomic.h goes next to the other DRM includes in dp_display.c;
+  - DRM_MSM_DP selects DRM_DISPLAY_HDMI_HELPER for
+    drm_hdmi_infoframe_set_hdr_metadata(). ]
+Not-for-upstream: superseded by Xilin Wu's "drm/msm/dp: Add static HDR
+support for DP and eDP" series once that lands.
+Link: https://github.com/rafi67000/zenbook-a16-dkms/blob/633749e6792075a08bbd89026c952df781ebe179/packages/zenbook-a16-msm/patches/0012-drm-msm-dp-add-HDR-output-Colorspace-HDR_OUTPUT_META.patch
+Link: https://patchwork.kernel.org/series/1182019/
+---
+ drivers/gpu/drm/msm/Kconfig         |   1 +
+ drivers/gpu/drm/msm/dp/dp_ctrl.c    |   8 +-
+ drivers/gpu/drm/msm/dp/dp_debug.c   |  13 ++
+ drivers/gpu/drm/msm/dp/dp_display.c |  66 +++++-
+ drivers/gpu/drm/msm/dp/dp_drm.c     |  22 ++
+ drivers/gpu/drm/msm/dp/dp_panel.c   | 339 ++++++++++++++++++++++++++--
+ drivers/gpu/drm/msm/dp/dp_panel.h   |  27 +++
+ drivers/gpu/drm/msm/dp/dp_reg.h     |   5 +
+ drivers/gpu/drm/msm/dp/dp_utils.c   |   2 +-
+ drivers/gpu/drm/msm/dp/dp_utils.h   |   2 +-
+ drivers/gpu/drm/msm/msm_atomic.c    |  10 +
+ drivers/gpu/drm/msm/msm_drv.h       |   7 +
+ 12 files changed, 482 insertions(+), 20 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/Kconfig b/drivers/gpu/drm/msm/Kconfig
+index ed1c4775d1e9..e988e6509ec8 100644
+--- a/drivers/gpu/drm/msm/Kconfig
++++ b/drivers/gpu/drm/msm/Kconfig
+@@ -119,6 +119,7 @@ config DRM_MSM_DP
+ 	depends on DRM_MSM
+ 	depends on DRM_MSM_KMS
+ 	select DRM_DISPLAY_HDMI_AUDIO_HELPER
++	select DRM_DISPLAY_HDMI_HELPER
+ 	select RATIONAL
+ 	select DRM_DISPLAY_DP_AUX_BUS
+ 	select DRM_DISPLAY_DP_HELPER
+diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+index d9e4b7f05318..40a767151fe8 100644
+--- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
++++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+@@ -609,7 +609,13 @@ static void msm_dp_ctrl_config_ctrl_streams(struct msm_dp_ctrl_private *ctrl,
+ 
+ 	config |= tbd << DP_CONFIGURATION_CTRL_BPC_SHIFT;
+ 
+-	if (msm_dp_panel->psr_cap.version)
++	/*
++	 * The hardware VSC SDP for PSR would go out next to the one in
++	 * GENERIC0 that signals the colorimetry; Qualcomm's own driver never
++	 * sets SEND_VSC. PSR (off unless psr_enabled) and HDR colorimetry are
++	 * not supported together.
++	 */
++	if (msm_dp_panel->psr_cap.version && !msm_dp_panel_needs_vsc_sdp(msm_dp_panel))
+ 		config |= DP_CONFIGURATION_CTRL_SEND_VSC;
+ 
+ 	drm_dbg_dp(ctrl->drm_dev, "stream DP_CONFIGURATION_CTRL=0x%x\n", config);
+diff --git a/drivers/gpu/drm/msm/dp/dp_debug.c b/drivers/gpu/drm/msm/dp/dp_debug.c
+index fe164270e789..224a3c6dcd1f 100644
+--- a/drivers/gpu/drm/msm/dp/dp_debug.c
++++ b/drivers/gpu/drm/msm/dp/dp_debug.c
+@@ -198,6 +198,16 @@ static const struct file_operations test_active_fops = {
+ 	.write = msm_dp_test_active_write
+ };
+ 
++static int msm_dp_color_show(struct seq_file *seq, void *p)
++{
++	struct msm_dp_debug_private *debug = seq->private;
++
++	msm_dp_panel_color_show(debug->panel, seq);
++
++	return 0;
++}
++DEFINE_SHOW_ATTRIBUTE(msm_dp_color);
++
+ int msm_dp_debug_init(struct device *dev, struct msm_dp_panel *panel,
+ 		  struct msm_dp_link *link,
+ 		  struct drm_connector *connector,
+@@ -221,6 +231,9 @@ int msm_dp_debug_init(struct device *dev, struct msm_dp_panel *panel,
+ 	debugfs_create_file("dp_debug", 0444, root,
+ 			debug, &msm_dp_debug_fops);
+ 
++	debugfs_create_file("dp_color", 0444, root,
++			debug, &msm_dp_color_fops);
++
+ 	if (!is_edp) {
+ 		debugfs_create_file("dp_test_active", 0444,
+ 				    root,
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index 7291d222a8da..7e73b225c6b3 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -15,6 +15,7 @@
+ #include <linux/workqueue.h>
+ #include <drm/display/drm_dp_aux_bus.h>
+ #include <drm/display/drm_hdmi_audio_helper.h>
++#include <drm/drm_atomic.h>
+ #include <drm/drm_connector.h>
+ #include <drm/drm_edid.h>
+ #include <drm/drm_probe_helper.h>
+@@ -829,7 +830,7 @@ static int msm_dp_display_disable(struct msm_dp_display_private *dp,
+ 
+ 	msm_dp_display->active_stream_mask &= ~BIT(msm_dp_panel->stream_id);
+ 
+-	msm_dp_panel_disable_vsc_sdp(msm_dp_panel);
++	msm_dp_panel_disable_sdps(msm_dp_panel);
+ 
+ 	msm_dp_ctrl_off_pixel_clk(dp->ctrl, msm_dp_panel->stream_id);
+ 
+@@ -1559,7 +1560,60 @@ void __exit msm_dp_unregister(void)
+ bool msm_dp_needs_periph_flush(const struct msm_dp *msm_dp_display,
+ 			       const struct drm_display_mode *mode)
+ {
+-	return drm_mode_is_420_only(&msm_dp_display->connector->display_info, mode);
++	const struct msm_dp_display_private *dp =
++		container_of_const(msm_dp_display, struct msm_dp_display_private, msm_dp_display);
++
++	return drm_mode_is_420_only(&msm_dp_display->connector->display_info, mode) ||
++	       msm_dp_panel_sends_sdp(dp->panel);
++}
++
++/**
++ * msm_dp_atomic_check() - check colorimetry and HDR metadata changes
++ * @msm_dp_display: the DP or eDP display
++ * @state: the commit
++ *
++ * The DP bridge's .atomic_check() only runs for commits that already modeset,
++ * so changes of the connector's "Colorspace" and "HDR_OUTPUT_METADATA" are
++ * checked here, from the driver's own atomic check.
++ *
++ * Returns: 0 or a negative errno.
++ */
++int msm_dp_atomic_check(struct msm_dp *msm_dp_display, struct drm_atomic_commit *state)
++{
++	struct drm_connector *connector = msm_dp_display->connector;
++	struct drm_connector_state *old_conn_state, *new_conn_state;
++	struct drm_crtc_state *crtc_state;
++	int ret;
++
++	if (!connector)
++		return 0;
++
++	new_conn_state = drm_atomic_get_new_connector_state(state, connector);
++	if (!new_conn_state || !new_conn_state->crtc)
++		return 0;
++
++	ret = msm_dp_panel_check_color(new_conn_state);
++	if (ret)
++		return ret;
++
++	old_conn_state = drm_atomic_get_old_connector_state(state, connector);
++	if (old_conn_state->colorspace == new_conn_state->colorspace &&
++	    drm_connector_atomic_hdr_metadata_equal(old_conn_state, new_conn_state))
++		return 0;
++
++	/* Commit on the CRTC even if only the connector changed, to flush the SDPs */
++	crtc_state = drm_atomic_get_crtc_state(state, new_conn_state->crtc);
++	if (IS_ERR(crtc_state))
++		return PTR_ERR(crtc_state);
++
++	/*
++	 * A new colorimetry changes the MSA and the VSC SDP, and entering or
++	 * leaving HDR changes which SDPs the stream carries: both take a
++	 * modeset, as on amdgpu. So, for now, does new metadata.
++	 */
++	crtc_state->mode_changed = true;
++
++	return 0;
+ }
+ 
+ bool msm_dp_wide_bus_available(const struct msm_dp *msm_dp_display)
+@@ -1663,6 +1717,14 @@ void msm_dp_display_atomic_pre_enable(struct msm_dp *msm_dp_display,
+ 		return;
+ 	}
+ 
++	/*
++	 * Before the DPU encoder asks msm_dp_needs_periph_flush(). Only the SST
++	 * connector carries Colorspace and HDR_OUTPUT_METADATA, so MST streams
++	 * keep the default colorimetry.
++	 */
++	msm_dp_panel_set_color(dp->panel,
++			       drm_atomic_get_new_connector_state(state, msm_dp_display->connector));
++
+ 	rc = msm_dp_display_prepare_link(msm_dp_display);
+ 	if (rc) {
+ 		DRM_ERROR("DP display prepare failed, rc=%d\n", rc);
+diff --git a/drivers/gpu/drm/msm/dp/dp_drm.c b/drivers/gpu/drm/msm/dp/dp_drm.c
+index 1e2ba6db8f16..9cf1a085ffd6 100644
+--- a/drivers/gpu/drm/msm/dp/dp_drm.c
++++ b/drivers/gpu/drm/msm/dp/dp_drm.c
+@@ -375,11 +375,20 @@ int msm_dp_bridge_init(struct msm_dp *msm_dp_display, struct drm_device *dev,
+ 	return 0;
+ }
+ 
++/*
++ * RGB colorimetries the VSC SDP can signal; the stream is sent as RGB except
++ * for YCbCr 4:2:0-only modes, which keep their own colorimetry.
++ */
++#define MSM_DP_COLORSPACES	(BIT(DRM_MODE_COLORIMETRY_OPRGB) | \
++				 BIT(DRM_MODE_COLORIMETRY_DCI_P3_RGB_D65) | \
++				 BIT(DRM_MODE_COLORIMETRY_BT2020_RGB))
++
+ /* connector initialization */
+ struct drm_connector *msm_dp_drm_connector_init(struct msm_dp *msm_dp_display,
+ 					    struct drm_encoder *encoder)
+ {
+ 	struct drm_connector *connector = NULL;
++	int ret;
+ 
+ 	connector = drm_bridge_connector_init(msm_dp_display->drm_dev, encoder);
+ 	if (IS_ERR(connector))
+@@ -388,5 +397,18 @@ struct drm_connector *msm_dp_drm_connector_init(struct msm_dp *msm_dp_display,
+ 	if (!msm_dp_display->is_edp)
+ 		drm_connector_attach_dp_subconnector_property(connector);
+ 
++	/*
++	 * HDR: userspace sets the colorimetry and the HDR static metadata,
++	 * sent as a VSC SDP and an HDR infoframe SDP; msm_dp_atomic_check()
++	 * validates them.
++	 */
++	drm_connector_attach_hdr_output_metadata_property(connector);
++
++	ret = drm_mode_create_dp_colorspace_property(connector, MSM_DP_COLORSPACES);
++	if (!ret)
++		ret = drm_connector_attach_colorspace_property(connector);
++	if (ret)
++		drm_warn(msm_dp_display->drm_dev, "no Colorspace property: %d\n", ret);
++
+ 	return connector;
+ }
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.c b/drivers/gpu/drm/msm/dp/dp_panel.c
+index e070d34ce679..84cc218c2a82 100644
+--- a/drivers/gpu/drm/msm/dp/dp_panel.c
++++ b/drivers/gpu/drm/msm/dp/dp_panel.c
+@@ -7,17 +7,33 @@
+ #include "dp_reg.h"
+ #include "dp_utils.h"
+ 
++#include <drm/display/drm_hdmi_helper.h>
+ #include <drm/drm_connector.h>
+ #include <drm/drm_edid.h>
+ #include <drm/drm_of.h>
+ #include <drm/drm_print.h>
+ 
++#include <linux/hdmi.h>
+ #include <linux/io.h>
++#include <linux/seq_file.h>
++#include <linux/string_choices.h>
+ #include <linux/types.h>
+ #include <asm/byteorder.h>
+ 
+ #define DP_INTF_CONFIG_DATABUS_WIDEN     BIT(4)
+ 
++#define MSM_DP_SDP_REGS			10	/* GENERICn_0..9: 2 header + 8 payload */
++
++/* What the SDP registers held right after the driver last programmed them */
++struct msm_dp_panel_sdp_readback {
++	bool valid;
++	u32 sdp_cfg;
++	u32 sdp_cfg2;
++	u32 misc1_misc0;
++	u32 generic0[MSM_DP_SDP_REGS];
++	u32 generic2[MSM_DP_SDP_REGS];
++};
++
+ struct msm_dp_panel_private {
+ 	struct device *dev;
+ 	struct drm_device *drm_dev;
+@@ -29,6 +45,9 @@ struct msm_dp_panel_private {
+ 	void __iomem *mst3link_base;
+ 	void __iomem *pixel_base;
+ 	bool panel_on;
++	/* GENERIC2 carries the HDR metadata SDP; only clear what was set */
++	bool hdr_sdp_on;
++	struct msm_dp_panel_sdp_readback readback;
+ };
+ 
+ u32 msm_dp_stream_reg(enum msm_dp_stream_id id, u32 reg)
+@@ -544,24 +563,53 @@ void msm_dp_panel_clear_dsc_dto(struct msm_dp_panel *msm_dp_panel)
+ 	msm_dp_write_pn(panel, MMSS_DP_DSC_DTO, 0x0);
+ }
+ 
+-static void msm_dp_panel_send_vsc_sdp(struct msm_dp_panel_private *panel, struct dp_sdp *vsc_sdp)
++/*
++ * Write an SDP into one of the GENERICn register sets: the header bytes with
++ * their parity in the first two registers, then the 32 data bytes.
++ */
++static void msm_dp_panel_write_sdp(struct msm_dp_panel_private *panel, u32 base,
++				   const struct dp_sdp *sdp)
+ {
+ 	u32 header[2];
+ 	u32 val;
+ 	int i;
+ 
+-	msm_dp_utils_pack_sdp_header(&vsc_sdp->sdp_header, header);
++	msm_dp_utils_pack_sdp_header(&sdp->sdp_header, header);
+ 
+-	msm_dp_write_link(panel, MMSS_DP_GENERIC0_0, header[0]);
+-	msm_dp_write_link(panel, MMSS_DP_GENERIC0_1, header[1]);
++	msm_dp_write_link(panel, base, header[0]);
++	msm_dp_write_link(panel, base + 4, header[1]);
+ 
+-	for (i = 0; i < sizeof(vsc_sdp->db); i += 4) {
+-		val = ((vsc_sdp->db[i]) | (vsc_sdp->db[i + 1] << 8) | (vsc_sdp->db[i + 2] << 16) |
+-		       (vsc_sdp->db[i + 3] << 24));
+-		msm_dp_write_link(panel, MMSS_DP_GENERIC0_2 + i, val);
++	for (i = 0; i < sizeof(sdp->db); i += 4) {
++		val = ((sdp->db[i]) | (sdp->db[i + 1] << 8) | (sdp->db[i + 2] << 16) |
++		       (sdp->db[i + 3] << 24));
++		msm_dp_write_link(panel, base + 8 + i, val);
+ 	}
+ }
+ 
++static void msm_dp_panel_send_vsc_sdp(struct msm_dp_panel_private *panel, struct dp_sdp *vsc_sdp)
++{
++	msm_dp_panel_write_sdp(panel, MMSS_DP_GENERIC0_0, vsc_sdp);
++}
++
++/*
++ * Keep a copy of the SDP registers as programmed, for debugfs: reading them
++ * from debugfs could race with the link clocks being turned off.
++ */
++static void msm_dp_panel_snapshot_sdps(struct msm_dp_panel_private *panel)
++{
++	struct msm_dp_panel_sdp_readback *rb = &panel->readback;
++	int i;
++
++	rb->sdp_cfg = msm_dp_read_link(panel, MMSS_DP_SDP_CFG);
++	rb->sdp_cfg2 = msm_dp_read_link(panel, MMSS_DP_SDP_CFG2);
++	rb->misc1_misc0 = msm_dp_read_link(panel, REG_DP_MISC1_MISC0);
++	for (i = 0; i < MSM_DP_SDP_REGS; i++) {
++		rb->generic0[i] = msm_dp_read_link(panel, MMSS_DP_GENERIC0_0 + 4 * i);
++		rb->generic2[i] = msm_dp_read_link(panel, MMSS_DP_GENERIC2_0 + 4 * i);
++	}
++	rb->valid = true;
++}
++
+ static void msm_dp_panel_update_sdp(struct msm_dp_panel_private *panel)
+ {
+ 	u32 hw_revision = panel->msm_dp_panel.hw_revision;
+@@ -629,7 +677,256 @@ void msm_dp_panel_disable_vsc_sdp(struct msm_dp_panel *msm_dp_panel)
+ 	msm_dp_panel_update_sdp(panel);
+ }
+ 
+-static int msm_dp_panel_setup_vsc_sdp_yuv_420(struct msm_dp_panel *msm_dp_panel)
++/*
++ * HDR static metadata travels as an INFOFRAME SDP carrying the CTA-861-G
++ * Dynamic Range and Mastering InfoFrame (DP 1.4a, Tables 2-100 and 2-101),
++ * packed the same way i915 does it.
++ */
++static int msm_dp_panel_pack_hdr_sdp(const struct drm_connector_state *conn_state,
++				     struct dp_sdp *sdp)
++{
++	u8 buf[HDMI_INFOFRAME_HEADER_SIZE + HDMI_DRM_INFOFRAME_SIZE];
++	struct hdmi_drm_infoframe frame;
++	ssize_t len;
++	int ret;
++
++	ret = drm_hdmi_infoframe_set_hdr_metadata(&frame, conn_state);
++	if (ret)
++		return ret;
++
++	len = hdmi_drm_infoframe_pack_only(&frame, buf, sizeof(buf));
++	if (len < 0)
++		return len;
++	if (len != sizeof(buf))
++		return -EINVAL;
++
++	memset(sdp, 0, sizeof(*sdp));
++	sdp->sdp_header.HB0 = 0;		/* Secondary-Data Packet ID */
++	sdp->sdp_header.HB1 = frame.type;	/* 80h + InfoFrame type 07h */
++	sdp->sdp_header.HB2 = 0x1d;		/* data byte count - 1 */
++	sdp->sdp_header.HB3 = 0x13 << 2;	/* INFOFRAME SDP version 1.3 */
++	sdp->db[0] = frame.version;		/* CTA header byte 2 */
++	sdp->db[1] = frame.length;		/* CTA header byte 3 */
++	memcpy(&sdp->db[2], &buf[HDMI_INFOFRAME_HEADER_SIZE], HDMI_DRM_INFOFRAME_SIZE);
++
++	return 0;
++}
++
++/* The VSC SDP colorimetry for RGB output of a connector "Colorspace" value */
++static enum dp_colorimetry msm_dp_panel_rgb_colorimetry(u32 colorspace)
++{
++	switch (colorspace) {
++	case DRM_MODE_COLORIMETRY_OPRGB:
++		return DP_COLORIMETRY_OPRGB;
++	case DRM_MODE_COLORIMETRY_DCI_P3_RGB_D65:
++		return DP_COLORIMETRY_DCI_P3_RGB;
++	case DRM_MODE_COLORIMETRY_BT2020_RGB:
++		return DP_COLORIMETRY_BT2020_RGB;
++	default:
++		return DP_COLORIMETRY_DEFAULT;
++	}
++}
++
++/**
++ * msm_dp_panel_check_color() - validate the colour state of a connector
++ * @conn_state: new connector state
++ *
++ * Returns: 0 if the HDR metadata, if any, can be sent, else a negative errno.
++ */
++int msm_dp_panel_check_color(const struct drm_connector_state *conn_state)
++{
++	const struct hdr_output_metadata *metadata;
++	struct dp_sdp sdp;
++
++	if (!conn_state->hdr_output_metadata)
++		return 0;
++
++	metadata = conn_state->hdr_output_metadata->data;
++	if (metadata->metadata_type != HDMI_STATIC_METADATA_TYPE1)
++		return -EINVAL;
++
++	return msm_dp_panel_pack_hdr_sdp(conn_state, &sdp);
++}
++
++/**
++ * msm_dp_panel_set_color() - take the stream's colorimetry and HDR metadata
++ * @msm_dp_panel: the panel
++ * @conn_state: connector state of the commit enabling the stream, or NULL
++ *
++ * Called before the stream is enabled; msm_dp_panel_timing_cfg() then sends
++ * the SDPs this asks for.
++ */
++void msm_dp_panel_set_color(struct msm_dp_panel *msm_dp_panel,
++			    const struct drm_connector_state *conn_state)
++{
++	struct msm_dp_panel_color *color = &msm_dp_panel->color;
++
++	color->colorimetry = DP_COLORIMETRY_DEFAULT;
++	color->hdr_sdp_valid = false;
++
++	if (!conn_state)
++		return;
++
++	color->colorimetry = msm_dp_panel_rgb_colorimetry(conn_state->colorspace);
++	if (conn_state->hdr_output_metadata)
++		color->hdr_sdp_valid = !msm_dp_panel_pack_hdr_sdp(conn_state, &color->hdr_sdp);
++}
++
++/**
++ * msm_dp_panel_needs_vsc_sdp() - whether the stream needs a VSC SDP
++ * @msm_dp_panel: the panel
++ *
++ * YCbCr 4:2:0 and RGB colorimetries the MSA cannot express (BT.2020, DCI-P3,
++ * opRGB) are signalled in a VSC SDP, if the sink can take colorimetry there.
++ */
++bool msm_dp_panel_needs_vsc_sdp(const struct msm_dp_panel *msm_dp_panel)
++{
++	if (msm_dp_panel->msm_dp_mode.out_fmt_is_yuv_420)
++		return true;
++
++	return msm_dp_panel->vsc_sdp_supported &&
++	       msm_dp_panel->color.colorimetry != DP_COLORIMETRY_DEFAULT;
++}
++
++/**
++ * msm_dp_panel_sends_sdp() - whether the stream carries VSC or HDR SDPs
++ * @msm_dp_panel: the panel
++ *
++ * SDP register writes only reach the link with a peripheral flush.
++ */
++bool msm_dp_panel_sends_sdp(const struct msm_dp_panel *msm_dp_panel)
++{
++	return msm_dp_panel_needs_vsc_sdp(msm_dp_panel) ||
++	       msm_dp_panel->color.hdr_sdp_valid;
++}
++
++static void msm_dp_panel_enable_hdr_sdp(struct msm_dp_panel_private *panel)
++{
++	u32 cfg, cfg2;
++
++	msm_dp_panel_write_sdp(panel, MMSS_DP_GENERIC2_0, &panel->msm_dp_panel.color.hdr_sdp);
++
++	cfg = msm_dp_read_link(panel, MMSS_DP_SDP_CFG);
++	cfg2 = msm_dp_read_link(panel, MMSS_DP_SDP_CFG2);
++
++	cfg |= GEN2_SDP_EN;
++	msm_dp_write_link(panel, MMSS_DP_SDP_CFG, cfg);
++
++	cfg2 |= GENERIC2_SDPSIZE_VALID;
++	msm_dp_write_link(panel, MMSS_DP_SDP_CFG2, cfg2);
++
++	msm_dp_panel_update_sdp(panel);
++	panel->hdr_sdp_on = true;
++}
++
++static void msm_dp_panel_disable_hdr_sdp(struct msm_dp_panel_private *panel)
++{
++	u32 cfg, cfg2;
++
++	if (!panel->hdr_sdp_on)
++		return;
++
++	cfg = msm_dp_read_link(panel, MMSS_DP_SDP_CFG);
++	cfg2 = msm_dp_read_link(panel, MMSS_DP_SDP_CFG2);
++
++	cfg &= ~GEN2_SDP_EN;
++	msm_dp_write_link(panel, MMSS_DP_SDP_CFG, cfg);
++
++	cfg2 &= ~GENERIC2_SDPSIZE_VALID;
++	msm_dp_write_link(panel, MMSS_DP_SDP_CFG2, cfg2);
++
++	msm_dp_panel_update_sdp(panel);
++	panel->hdr_sdp_on = false;
++}
++
++static void msm_dp_panel_log_sdps(struct msm_dp_panel_private *panel)
++{
++	const struct msm_dp_panel_sdp_readback *rb = &panel->readback;
++
++	msm_dp_panel_snapshot_sdps(panel);
++
++	dev_info(panel->dev,
++		 "SDPs: vsc %s colorimetry %u, hdr %s; SDP_CFG %08x CFG2 %08x MISC %08x GENERIC2 %*ph\n",
++		 str_on_off(msm_dp_panel_needs_vsc_sdp(&panel->msm_dp_panel)),
++		 panel->msm_dp_panel.color.colorimetry,
++		 str_on_off(panel->msm_dp_panel.color.hdr_sdp_valid),
++		 rb->sdp_cfg, rb->sdp_cfg2, rb->misc1_misc0,
++		 (int)sizeof(rb->generic2), rb->generic2);
++}
++
++/**
++ * msm_dp_panel_update_hdr_sdp() - change the HDR metadata of a running stream
++ * @msm_dp_panel: the panel
++ * @conn_state: the new connector state
++ *
++ * The new SDP reaches the link with the next peripheral flush.
++ */
++void msm_dp_panel_update_hdr_sdp(struct msm_dp_panel *msm_dp_panel,
++				 const struct drm_connector_state *conn_state)
++{
++	struct msm_dp_panel_private *panel =
++		container_of(msm_dp_panel, struct msm_dp_panel_private, msm_dp_panel);
++	struct msm_dp_panel_color *color = &msm_dp_panel->color;
++
++	color->hdr_sdp_valid = conn_state->hdr_output_metadata &&
++			       !msm_dp_panel_pack_hdr_sdp(conn_state, &color->hdr_sdp);
++
++	if (color->hdr_sdp_valid)
++		msm_dp_panel_enable_hdr_sdp(panel);
++	else
++		msm_dp_panel_disable_hdr_sdp(panel);
++
++	msm_dp_panel_log_sdps(panel);
++}
++
++/**
++ * msm_dp_panel_disable_sdps() - stop sending the VSC and HDR metadata SDPs
++ * @msm_dp_panel: the panel
++ */
++void msm_dp_panel_disable_sdps(struct msm_dp_panel *msm_dp_panel)
++{
++	struct msm_dp_panel_private *panel =
++		container_of(msm_dp_panel, struct msm_dp_panel_private, msm_dp_panel);
++
++	msm_dp_panel_disable_vsc_sdp(msm_dp_panel);
++	msm_dp_panel_disable_hdr_sdp(panel);
++}
++
++/**
++ * msm_dp_panel_color_show() - debugfs view of the colorimetry and HDR SDPs
++ * @msm_dp_panel: the panel
++ * @s: debugfs file
++ */
++void msm_dp_panel_color_show(struct msm_dp_panel *msm_dp_panel, struct seq_file *s)
++{
++	struct msm_dp_panel_private *panel =
++		container_of(msm_dp_panel, struct msm_dp_panel_private, msm_dp_panel);
++	const struct msm_dp_panel_color *color = &msm_dp_panel->color;
++	const struct msm_dp_panel_sdp_readback *rb = &panel->readback;
++
++	seq_printf(s, "hw_revision: 0x%08x\n", msm_dp_panel->hw_revision);
++	seq_printf(s, "sink_vsc_sdp_colorimetry: %s\n",
++		   str_yes_no(msm_dp_panel->vsc_sdp_supported));
++	seq_printf(s, "bpc: %u\n", msm_dp_panel->msm_dp_mode.bpp / 3);
++	seq_printf(s, "colorimetry: %u\n", color->colorimetry);
++	seq_printf(s, "vsc_sdp: %s\n", str_on_off(msm_dp_panel_needs_vsc_sdp(msm_dp_panel)));
++	seq_printf(s, "hdr_sdp: %s\n", str_on_off(color->hdr_sdp_valid));
++	if (color->hdr_sdp_valid)
++		seq_printf(s, "hdr_sdp_bytes: %*ph | %*ph\n",
++			   (int)sizeof(color->hdr_sdp.sdp_header), &color->hdr_sdp.sdp_header,
++			   (int)sizeof(color->hdr_sdp.db), color->hdr_sdp.db);
++
++	if (!rb->valid)
++		return;
++
++	seq_puts(s, "registers as last programmed:\n");
++	seq_printf(s, "  SDP_CFG: 0x%08x\n  SDP_CFG2: 0x%08x\n  MISC1_MISC0: 0x%08x\n",
++		   rb->sdp_cfg, rb->sdp_cfg2, rb->misc1_misc0);
++	seq_printf(s, "  GENERIC0: %*ph\n", (int)sizeof(rb->generic0), rb->generic0);
++	seq_printf(s, "  GENERIC2: %*ph\n", (int)sizeof(rb->generic2), rb->generic2);
++}
++
++static int msm_dp_panel_setup_vsc_sdp(struct msm_dp_panel *msm_dp_panel)
+ {
+ 	struct msm_dp_display_mode *msm_dp_mode;
+ 	struct drm_dp_vsc_sdp vsc_sdp_data;
+@@ -651,12 +948,18 @@ static int msm_dp_panel_setup_vsc_sdp_yuv_420(struct msm_dp_panel *msm_dp_panel)
+ 	vsc_sdp_data.length = 0x13;
+ 
+ 	/* VSC SDP Payload for DB16 */
+-	vsc_sdp_data.pixelformat = DP_PIXELFORMAT_YUV420;
+-	vsc_sdp_data.colorimetry = DP_COLORIMETRY_DEFAULT;
++	if (msm_dp_mode->out_fmt_is_yuv_420) {
++		vsc_sdp_data.pixelformat = DP_PIXELFORMAT_YUV420;
++		vsc_sdp_data.colorimetry = DP_COLORIMETRY_DEFAULT;
++	} else {
++		vsc_sdp_data.pixelformat = DP_PIXELFORMAT_RGB;
++		vsc_sdp_data.colorimetry = msm_dp_panel->color.colorimetry;
++	}
+ 
+-	/* VSC SDP Payload for DB17 */
++	/* VSC SDP Payload for DB17: RGB is sent full range, YCbCr limited */
+ 	vsc_sdp_data.bpc = msm_dp_mode->bpp / 3;
+-	vsc_sdp_data.dynamic_range = DP_DYNAMIC_RANGE_CTA;
++	vsc_sdp_data.dynamic_range = msm_dp_mode->out_fmt_is_yuv_420 ?
++				     DP_DYNAMIC_RANGE_CTA : DP_DYNAMIC_RANGE_VESA;
+ 
+ 	/* VSC SDP Payload for DB18 */
+ 	vsc_sdp_data.content_type = DP_CONTENT_TYPE_GRAPHICS;
+@@ -741,8 +1044,14 @@ int msm_dp_panel_timing_cfg(struct msm_dp_panel *msm_dp_panel, bool wide_bus_en)
+ 
+ 	msm_dp_write_pn(panel, MMSS_DP_INTF_CONFIG, reg);
+ 
+-	if (msm_dp_panel->msm_dp_mode.out_fmt_is_yuv_420)
+-		msm_dp_panel_setup_vsc_sdp_yuv_420(msm_dp_panel);
++	if (msm_dp_panel_needs_vsc_sdp(msm_dp_panel))
++		msm_dp_panel_setup_vsc_sdp(msm_dp_panel);
++
++	if (msm_dp_panel->color.hdr_sdp_valid)
++		msm_dp_panel_enable_hdr_sdp(panel);
++
++	if (msm_dp_panel_sends_sdp(msm_dp_panel))
++		msm_dp_panel_log_sdps(panel);
+ 
+ 	panel->panel_on = true;
+ 
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.h b/drivers/gpu/drm/msm/dp/dp_panel.h
+index 9f34cc9010d3..e1ab8010df94 100644
+--- a/drivers/gpu/drm/msm/dp/dp_panel.h
++++ b/drivers/gpu/drm/msm/dp/dp_panel.h
+@@ -6,6 +6,7 @@
+ #ifndef _DP_PANEL_H_
+ #define _DP_PANEL_H_
+ 
++#include <drm/display/drm_dp.h>
+ #include <drm/drm_modes.h>
+ #include <drm/msm_drm.h>
+ 
+@@ -13,6 +14,8 @@
+ #include "dp_link.h"
+ 
+ struct edid;
++struct drm_connector_state;
++struct seq_file;
+ 
+ struct msm_dp_display_mode {
+ 	struct drm_display_mode drm_mode;
+@@ -22,6 +25,19 @@ struct msm_dp_display_mode {
+ 	bool out_fmt_is_yuv_420;
+ };
+ 
++/**
++ * struct msm_dp_panel_color - colorimetry and HDR signalling of the stream
++ * @colorimetry: DP_COLORIMETRY_* value carried in the VSC SDP for RGB output;
++ *               DP_COLORIMETRY_DEFAULT leaves the colorimetry to the MSA
++ * @hdr_sdp_valid: @hdr_sdp holds an HDR static metadata infoframe SDP to send
++ * @hdr_sdp: the packed INFOFRAME SDP (CTA-861-G Dynamic Range and Mastering)
++ */
++struct msm_dp_panel_color {
++	enum dp_colorimetry colorimetry;
++	bool hdr_sdp_valid;
++	struct dp_sdp hdr_sdp;
++};
++
+ struct msm_dp_panel_psr {
+ 	u8 version;
+ 	u8 capabilities;
+@@ -50,6 +66,7 @@ struct msm_dp_panel {
+ 	struct msm_dp_link_info link_info;
+ 	struct drm_connector *connector;
+ 	struct msm_dp_display_mode msm_dp_mode;
++	struct msm_dp_panel_color color;
+ 	struct msm_dp_panel_psr psr_cap;
+ 	bool video_test;
+ 	bool vsc_sdp_supported;
+@@ -80,6 +97,16 @@ void msm_dp_panel_disable_vsc_sdp(struct msm_dp_panel *msm_dp_panel);
+ 
+ void msm_dp_panel_mst_async_fifo(struct msm_dp_panel *msm_dp_panel, bool mst_en);
+ 
++int msm_dp_panel_check_color(const struct drm_connector_state *conn_state);
++void msm_dp_panel_set_color(struct msm_dp_panel *msm_dp_panel,
++			    const struct drm_connector_state *conn_state);
++bool msm_dp_panel_needs_vsc_sdp(const struct msm_dp_panel *msm_dp_panel);
++bool msm_dp_panel_sends_sdp(const struct msm_dp_panel *msm_dp_panel);
++void msm_dp_panel_update_hdr_sdp(struct msm_dp_panel *msm_dp_panel,
++				 const struct drm_connector_state *conn_state);
++void msm_dp_panel_disable_sdps(struct msm_dp_panel *msm_dp_panel);
++void msm_dp_panel_color_show(struct msm_dp_panel *msm_dp_panel, struct seq_file *s);
++
+ /**
+  * is_link_rate_valid() - validates the link rate
+  * @bw_code: link rate requested by the sink
+diff --git a/drivers/gpu/drm/msm/dp/dp_reg.h b/drivers/gpu/drm/msm/dp/dp_reg.h
+index 36cfd94ac162..b9bbd61dbad2 100644
+--- a/drivers/gpu/drm/msm/dp/dp_reg.h
++++ b/drivers/gpu/drm/msm/dp/dp_reg.h
+@@ -248,10 +248,12 @@
+ 
+ #define MMSS_DP_SDP_CFG				(0x00000228)
+ #define GEN0_SDP_EN				(0x00020000)
++#define GEN2_SDP_EN				(0x00080000)
+ #define MMSS_DP_SDP_CFG2			(0x0000022C)
+ #define MMSS_DP_AUDIO_TIMESTAMP_0		(0x00000230)
+ #define MMSS_DP_AUDIO_TIMESTAMP_1		(0x00000234)
+ #define GENERIC0_SDPSIZE_VALID			(0x00010000)
++#define GENERIC2_SDPSIZE_VALID			(0x00100000)
+ 
+ #define MMSS_DP_AUDIO_STREAM_0			(0x00000240)
+ #define MMSS_DP_AUDIO_STREAM_1			(0x00000244)
+@@ -306,6 +308,9 @@
+ #define MMSS_DP_GENERIC1_8			(0x00000348)
+ #define MMSS_DP_GENERIC1_9			(0x0000034C)
+ 
++/* GENERIC2 carries the HDR static metadata infoframe SDP */
++#define MMSS_DP_GENERIC2_0			(0x000003D8)
++
+ #define MMSS_DP_VSCEXT_0			(0x000002D0)
+ #define MMSS_DP_VSCEXT_1			(0x000002D4)
+ #define MMSS_DP_VSCEXT_2			(0x000002D8)
+diff --git a/drivers/gpu/drm/msm/dp/dp_utils.c b/drivers/gpu/drm/msm/dp/dp_utils.c
+index 4a5ebb0c33b8..ac51e9026417 100644
+--- a/drivers/gpu/drm/msm/dp/dp_utils.c
++++ b/drivers/gpu/drm/msm/dp/dp_utils.c
+@@ -74,7 +74,7 @@ u8 msm_dp_utils_calculate_parity(u32 data)
+ 	return parity_byte;
+ }
+ 
+-void msm_dp_utils_pack_sdp_header(struct dp_sdp_header *sdp_header, u32 header_buff[2])
++void msm_dp_utils_pack_sdp_header(const struct dp_sdp_header *sdp_header, u32 header_buff[2])
+ {
+ 	header_buff[0] = FIELD_PREP(HEADER_0_MASK, sdp_header->HB0) |
+ 		FIELD_PREP(PARITY_0_MASK, msm_dp_utils_calculate_parity(sdp_header->HB0)) |
+diff --git a/drivers/gpu/drm/msm/dp/dp_utils.h b/drivers/gpu/drm/msm/dp/dp_utils.h
+index 2e4f98a863c4..ab137c557f88 100644
+--- a/drivers/gpu/drm/msm/dp/dp_utils.h
++++ b/drivers/gpu/drm/msm/dp/dp_utils.h
+@@ -31,6 +31,6 @@
+ u8 msm_dp_utils_get_g0_value(u8 data);
+ u8 msm_dp_utils_get_g1_value(u8 data);
+ u8 msm_dp_utils_calculate_parity(u32 data);
+-void msm_dp_utils_pack_sdp_header(struct dp_sdp_header *sdp_header, u32 header_buff[2]);
++void msm_dp_utils_pack_sdp_header(const struct dp_sdp_header *sdp_header, u32 header_buff[2]);
+ 
+ #endif /* _DP_UTILS_H_ */
+diff --git a/drivers/gpu/drm/msm/msm_atomic.c b/drivers/gpu/drm/msm/msm_atomic.c
+index c74c19d38188..135d6fc6de3e 100644
+--- a/drivers/gpu/drm/msm/msm_atomic.c
++++ b/drivers/gpu/drm/msm/msm_atomic.c
+@@ -203,6 +203,16 @@ int msm_atomic_check(struct drm_device *dev, struct drm_atomic_commit *state)
+ 		}
+ 	}
+ 
++	/* HDR metadata and colorimetry changes of DP connectors may need a modeset */
++	for (i = 0; kms && i < ARRAY_SIZE(kms->dp); i++) {
++		if (!kms->dp[i])
++			continue;
++
++		ret = msm_dp_atomic_check(kms->dp[i], state);
++		if (ret)
++			return ret;
++	}
++
+ 	if (kms && kms->funcs && kms->funcs->check_mode_changed)
+ 		ret = kms->funcs->check_mode_changed(kms, state);
+ 	if (ret)
+diff --git a/drivers/gpu/drm/msm/msm_drv.h b/drivers/gpu/drm/msm/msm_drv.h
+index 0ce41ae0dc73..1955ea33c130 100644
+--- a/drivers/gpu/drm/msm/msm_drv.h
++++ b/drivers/gpu/drm/msm/msm_drv.h
+@@ -363,6 +363,7 @@ void msm_dp_snapshot(struct msm_disp_state *disp_state, struct msm_dp *dp_displa
+ bool msm_dp_needs_periph_flush(const struct msm_dp *dp_display,
+ 			       const struct drm_display_mode *mode);
+ bool msm_dp_wide_bus_available(const struct msm_dp *dp_display);
++int msm_dp_atomic_check(struct msm_dp *dp_display, struct drm_atomic_commit *state);
+ 
+ #else
+ static inline int __init msm_dp_register(void)
+@@ -395,6 +396,12 @@ static inline bool msm_dp_wide_bus_available(const struct msm_dp *dp_display)
+ 	return false;
+ }
+ 
++static inline int msm_dp_atomic_check(struct msm_dp *dp_display,
++				      struct drm_atomic_commit *state)
++{
++	return 0;
++}
++
+ #endif
+ 
+ #ifdef CONFIG_DRM_MSM_MDP4
+-- 
+2.56.1
+

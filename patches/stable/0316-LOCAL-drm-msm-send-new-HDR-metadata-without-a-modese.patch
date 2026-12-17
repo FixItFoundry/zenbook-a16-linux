@@ -1,0 +1,213 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: zenbook-a16-dkms <zenbook-a16-dkms@localhost>
+Date: Thu, 29 Oct 2026 16:31:41 -0400
+Subject: [PATCH] LOCAL: drm/msm: send new HDR metadata without a modeset
+
+Compositors and games update the HDR static metadata of a running HDR
+stream, for instance the content light levels of a new video. That took a
+full modeset, which on eDP turns the panel off and on.
+
+Only entering or leaving HDR and a new colorimetry need a modeset. For
+other metadata changes, msm_dp_atomic_update(), called from the commit
+tail after the modeset enables, rewrites the HDR infoframe SDP, and the
+DPU encoder adds the peripheral flush that latches it with the next frame.
+
+[ Carried from rafi67000/zenbook-a16-dkms; applies unchanged on top of the
+  adapted HDR output patch. ]
+Not-for-upstream: Xilin Wu's series forces a modeset instead; carry this
+until that series lands, then revisit.
+Link: https://github.com/rafi67000/zenbook-a16-dkms/blob/633749e6792075a08bbd89026c952df781ebe179/packages/zenbook-a16-msm/patches/0013-drm-msm-send-new-HDR-metadata-without-a-modeset.patch
+---
+ drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c | 24 +++++++++
+ drivers/gpu/drm/msm/dp/dp_display.c         | 57 ++++++++++++++++++++-
+ drivers/gpu/drm/msm/dp/dp_display.h         |  3 ++
+ drivers/gpu/drm/msm/msm_atomic.c            |  6 +++
+ drivers/gpu/drm/msm/msm_drv.h               | 12 +++++
+ 5 files changed, 100 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
+index 0a6be69a3e83..7cb477b8f5e8 100644
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
+@@ -2057,6 +2057,29 @@ static void dpu_encoder_prep_dsc(struct dpu_encoder_virt *dpu_enc,
+ 					 dsc, dsc_common_mode, initial_lines);
+ }
+ 
++/*
++ * SDPs that DP rewrote while the stream runs, such as new HDR metadata, only
++ * reach the link with a peripheral flush.
++ */
++static void _dpu_encoder_flush_dp_sdps(struct dpu_encoder_virt *dpu_enc)
++{
++	struct msm_drm_private *priv = dpu_enc->base.dev->dev_private;
++	struct dpu_encoder_phys *phys = dpu_enc->cur_master;
++	struct msm_dp *dp;
++
++	if (dpu_enc->disp_info.intf_type != INTF_DP || !phys ||
++	    !phys->hw_ctl || !phys->hw_intf)
++		return;
++
++	dp = priv->kms->dp[dpu_enc->disp_info.h_tile_instance[0]];
++	if (!dp || !msm_dp_take_sdp_flush(dp))
++		return;
++
++	if (phys->hw_ctl->ops.update_pending_flush_periph)
++		phys->hw_ctl->ops.update_pending_flush_periph(phys->hw_ctl,
++							      phys->hw_intf->idx);
++}
++
+ /**
+  * dpu_encoder_prepare_for_kickoff - schedule double buffer flip of the ctl
+  *	path (i.e. ctl flush and start) at next appropriate time.
+@@ -2084,6 +2107,7 @@ void dpu_encoder_prepare_for_kickoff(struct drm_encoder *drm_enc)
+ 		if (phys->enable_state == DPU_ENC_ERR_NEEDS_HW_RESET)
+ 			needs_hw_reset = true;
+ 	}
++	_dpu_encoder_flush_dp_sdps(dpu_enc);
+ 	DPU_ATRACE_END("enc_prepare_for_kickoff");
+ 
+ 	dpu_encoder_resource_control(drm_enc, DPU_ENC_RC_EVENT_KICKOFF);
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index 38e5753277cd..63bf5ab1944c 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -1508,13 +1508,66 @@ int msm_dp_atomic_check(struct msm_dp *msm_dp_display, struct drm_atomic_commit
+ 	/*
+ 	 * A new colorimetry changes the MSA and the VSC SDP, and entering or
+ 	 * leaving HDR changes which SDPs the stream carries: both take a
+-	 * modeset, as on amdgpu. So, for now, does new metadata.
++	 * modeset, as on amdgpu. New metadata for an HDR stream only rewrites
++	 * its SDP, in msm_dp_atomic_update().
+ 	 */
+-	crtc_state->mode_changed = true;
++	if (old_conn_state->colorspace != new_conn_state->colorspace ||
++	    !old_conn_state->hdr_output_metadata != !new_conn_state->hdr_output_metadata)
++		crtc_state->mode_changed = true;
+ 
+ 	return 0;
+ }
+ 
++/**
++ * msm_dp_atomic_update() - send new HDR metadata without a modeset
++ * @msm_dp_display: the DP or eDP display
++ * @state: the commit, after its modeset enables
++ */
++void msm_dp_atomic_update(struct msm_dp *msm_dp_display, struct drm_atomic_commit *state)
++{
++	struct msm_dp_display_private *dp =
++		container_of(msm_dp_display, struct msm_dp_display_private, msm_dp_display);
++	struct drm_connector *connector = msm_dp_display->connector;
++	struct drm_connector_state *old_conn_state, *new_conn_state;
++	struct drm_crtc_state *crtc_state;
++
++	if (!connector)
++		return;
++
++	new_conn_state = drm_atomic_get_new_connector_state(state, connector);
++	if (!new_conn_state || !new_conn_state->crtc)
++		return;
++
++	crtc_state = drm_atomic_get_new_crtc_state(state, new_conn_state->crtc);
++	if (!crtc_state || !crtc_state->active || drm_atomic_crtc_needs_modeset(crtc_state))
++		return;
++
++	old_conn_state = drm_atomic_get_old_connector_state(state, connector);
++	if (drm_connector_atomic_hdr_metadata_equal(old_conn_state, new_conn_state))
++		return;
++
++	if (!msm_dp_display->power_on)
++		return;
++
++	msm_dp_panel_update_hdr_sdp(dp->panel, new_conn_state);
++	WRITE_ONCE(msm_dp_display->sdp_flush_pending, true);
++}
++
++/**
++ * msm_dp_take_sdp_flush() - whether the next frame must flush the SDPs
++ * @msm_dp_display: the DP or eDP display
++ *
++ * Returns: true once after msm_dp_atomic_update() rewrote an SDP.
++ */
++bool msm_dp_take_sdp_flush(struct msm_dp *msm_dp_display)
++{
++	if (!READ_ONCE(msm_dp_display->sdp_flush_pending))
++		return false;
++
++	WRITE_ONCE(msm_dp_display->sdp_flush_pending, false);
++	return true;
++}
++
+ bool msm_dp_wide_bus_available(const struct msm_dp *msm_dp_display)
+ {
+ 	struct msm_dp_display_private *dp;
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.h b/drivers/gpu/drm/msm/dp/dp_display.h
+index 83117e7619f3..bffcc97fcad5 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.h
++++ b/drivers/gpu/drm/msm/dp/dp_display.h
+@@ -24,6 +24,9 @@ struct msm_dp {
+ 
+ 	struct msm_dp_audio *msm_dp_audio;
+ 	bool psr_supported;
++
++	/* SDPs were rewritten while the stream runs: flush them with the next frame */
++	bool sdp_flush_pending;
+ };
+ 
+ int msm_dp_display_get_modes(struct msm_dp *msm_dp_display);
+diff --git a/drivers/gpu/drm/msm/msm_atomic.c b/drivers/gpu/drm/msm/msm_atomic.c
+index 6dd981d21830..b00570041903 100644
+--- a/drivers/gpu/drm/msm/msm_atomic.c
++++ b/drivers/gpu/drm/msm/msm_atomic.c
+@@ -239,6 +239,7 @@ void msm_atomic_commit_tail(struct drm_atomic_commit *state)
+ 	struct drm_crtc *async_crtc = NULL;
+ 	unsigned crtc_mask = get_crtc_mask(state);
+ 	bool async = can_do_async(state, &async_crtc);
++	int i;
+ 
+ 	trace_msm_atomic_commit_tail_start(async, crtc_mask);
+ 
+@@ -269,6 +270,11 @@ void msm_atomic_commit_tail(struct drm_atomic_commit *state)
+ 	drm_atomic_helper_commit_planes(dev, state, 0);
+ 	drm_atomic_helper_commit_modeset_enables(dev, state);
+ 
++	/* New HDR metadata for running DP streams, flushed with this frame */
++	for (i = 0; i < ARRAY_SIZE(kms->dp); i++)
++		if (kms->dp[i])
++			msm_dp_atomic_update(kms->dp[i], state);
++
+ 	if (async) {
+ 		struct msm_pending_timer *timer =
+ 			&kms->pending_timers[drm_crtc_index(async_crtc)];
+diff --git a/drivers/gpu/drm/msm/msm_drv.h b/drivers/gpu/drm/msm/msm_drv.h
+index 3276781c8c9d..60bcd2b1a010 100644
+--- a/drivers/gpu/drm/msm/msm_drv.h
++++ b/drivers/gpu/drm/msm/msm_drv.h
+@@ -361,6 +361,8 @@ bool msm_dp_needs_periph_flush(const struct msm_dp *dp_display,
+ 			       const struct drm_display_mode *mode);
+ bool msm_dp_wide_bus_available(const struct msm_dp *dp_display);
+ int msm_dp_atomic_check(struct msm_dp *dp_display, struct drm_atomic_commit *state);
++void msm_dp_atomic_update(struct msm_dp *dp_display, struct drm_atomic_commit *state);
++bool msm_dp_take_sdp_flush(struct msm_dp *dp_display);
+ 
+ #else
+ static inline int __init msm_dp_register(void)
+@@ -399,6 +401,16 @@ static inline int msm_dp_atomic_check(struct msm_dp *dp_display,
+ 	return 0;
+ }
+ 
++static inline void msm_dp_atomic_update(struct msm_dp *dp_display,
++					struct drm_atomic_commit *state)
++{
++}
++
++static inline bool msm_dp_take_sdp_flush(struct msm_dp *dp_display)
++{
++	return false;
++}
++
+ #endif
+ 
+ #ifdef CONFIG_DRM_MSM_MDP4
+-- 
+2.56.1
+

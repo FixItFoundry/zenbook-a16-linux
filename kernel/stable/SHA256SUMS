@@ -1,4 +1,4 @@
-86bb7285cda34c8f3822f69ee0970e48584295cd5e6de862230b0e0fe8dc076b  kernel/stable/build.json
+dd40e5d14ea05fd58c1b3bab1a98b6a2cd4afcbcfbd054bc884fa8855d20ba33  kernel/stable/build.json
 34a90747b0afe950f8e86b4507b14ec5a65ac1dc82a32e988456c1cc0abf5ad7  kernel/stable/build.sh
 289714c9318757b60bf7b4d9809ca693908cfe854059e41506d958d7920e9e84  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -246,5 +246,7 @@ d0b5eab9027e376e4f606b0c5cde255676d245001e4b745b14c59129029c169c  patches/stable
 a8b16036c9443569b7f39b2a4a45d232dd850324d8c5a3de70047be9719b2f2b  patches/stable/0306-NOT-FOR-UPSTREAM-rtc-qcom-glink-use-the-SoCCP-GIO-ti.patch
 057c0b6e213959d7517fd60a16c41a11f2e1a2364943ec3c992d76ddcffc09f0  patches/stable/0307-NOT-FOR-UPSTREAM-rtc-qcom-glink-wake-alarm-via-the-S.patch
 b3909706eeed29d330fbb14316dc6b879a2192db1d32d8235574a6b393b8c6d4  patches/stable/0308-LOCAL-usb-dwc3-qcom-wake-root-hubs-on-Type-C-connect.patch
-a1b6cb30fb483b64b4df214c4284ae2eb0c68d3a5ec69e20d48ccc81e884c16e  patches/stable/port-map.json
-cda581de109816a5db50e36a37b4fdb3ed9bf1dc1c0e22e144bfdf29f9d854ec  patches/stable/series
+e677f164f1c016995b0c8a019712ec0fa8f0ba04cb2d4a81ac98b06a6f9a198a  patches/stable/0315-LOCAL-drm-msm-dp-add-HDR-output-Colorspace-HDR_OUTPU.patch
+c20809ea79cdee003f355505b94570d2f8270ed1f15d3965ad80da566232d3a6  patches/stable/0316-LOCAL-drm-msm-send-new-HDR-metadata-without-a-modese.patch
+f043d8f0112442005428f204ec14a6fc040b322ae738cb12ca73b6054893a9f1  patches/stable/port-map.json
+188f60e5d749683906296c79859652acdb93beba6df11ede226a0f06532012df  patches/stable/series
