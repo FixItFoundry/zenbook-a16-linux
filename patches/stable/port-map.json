@@ -3991,7 +3991,7 @@
       "original": "local/a16-usb-c-monitors",
       "patch": "0311-drm-msm-dp-run-the-AUX-and-link-training-recovery-on.patch",
       "disposition": "kept",
-      "note": "AUX reset and link training fallback also run on USB-C (#20); recovery not exercised on hardware yet",
+      "note": "AUX reset and link training fallback also run on USB-C (#20); fallback worked once on the A16, AUX reset not exercised yet",
       "before_tree": "dd5fc8b3c674a48e6e58871a0951bd8e7b59ea21",
       "after_tree": "1f991425a4662c1f488a35ccc141357bc9c0b930"
     },

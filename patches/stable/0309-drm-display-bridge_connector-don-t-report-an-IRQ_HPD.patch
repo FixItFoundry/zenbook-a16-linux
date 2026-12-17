@@ -27,10 +27,11 @@ with both monitors connected:
 
 - before: 24 to 27 events in 8 s, KWin blocked in connector probes about
   98% of the time, screens never came back
-- after: the sinks kept signalling, no event reached userspace, KWin
-  blocked at most 2% of the time, all screens came back
+- after: the sink on the second port kept signalling, no event reached
+  userspace, KWin blocked at most 2% of the time, all screens came back
 
-Plugging in both monitors after boot still works.
+Four more rounds of 7 to 30 s on Linux 7.3.9 (pkg18 queue) gave the same
+result. Plugging in both monitors after boot still works.
 
 Link: https://github.com/FixItFoundry/zenbook-a16-linux/issues/22
 Assisted-by: LLM

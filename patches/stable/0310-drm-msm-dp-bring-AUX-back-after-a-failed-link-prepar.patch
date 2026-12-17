@@ -21,7 +21,8 @@ Reinitialize the PHY in that case, so that a replug or another modeset can
 recover the port.
 
 No link preparation has failed since, so this path has not been exercised
-on hardware yet. The driver runs with it without regressions.
+on hardware yet. The driver runs with it on Linux 7.3.8 and 7.3.9 without
+regressions.
 
 Assisted-by: LLM
 Signed-off-by: Cyprien Singez <71818947+OxYz0n3@users.noreply.github.com>

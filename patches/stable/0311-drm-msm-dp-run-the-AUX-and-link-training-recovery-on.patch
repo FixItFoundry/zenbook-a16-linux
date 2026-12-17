@@ -22,9 +22,11 @@ The fallback can now pick a link that is too small for the mode on an
 external display as well, so let the existing check against that cover
 every connector type instead of only eDP.
 
-No transfer or link training has failed since, so the recovery itself has
-not been exercised on hardware yet. The driver runs with it without
-regressions on the A16 with Linux 7.3.8.
+Tested on the A16 with Linux 7.3.8: after a replug, training the LTTPR on
+port1 failed once ("link training #2 on phy 1 failed. ret=-110"). The
+driver then trained HBR2 x4 by itself, and the sink counted no symbol
+errors in 60 s. No transfer has failed since, so the AUX reset has not been
+exercised yet. The driver also runs on 7.3.9 without regressions.
 
 Link: https://github.com/FixItFoundry/zenbook-a16-linux/issues/20
 Assisted-by: LLM
