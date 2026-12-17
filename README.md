@@ -6,16 +6,24 @@
 
 ![Zenbook A16 running Linux](img/screenshot_20260816_080455.png)
 
-## Project Status: Maintenance & Weekly Upstream Sync
+## Project Status (`pkg18` — Linux `7.3.9` `stable`, `next-20261211` `rc pkg4`)
 
-Core hardware bringup on the ASUS Zenbook A16 (`UX3607OA`) is **feature-complete on Linux `7.3.9`** (`stable`, package revision 18). All primary laptop subsystems—built-in 3K 120 Hz OLED eDP, three simultaneous displays (eDP + HDMI + USB-C DP), HDMI/USB-C DP audio, 4× WSA884x speakers, internal DMICs, hardware video decode/encode (`iris`), RGB + IR cameras with IR emitter, Wi-Fi 7, QCC2072 Bluetooth, Adreno X2 GPU, EC fan control (including post-suspend recovery), SoCCP GIO RTC + `rtcwake`, Energy-Aware Scheduling (`schedutil` default), PCIe PHY thermal recalibration, SPEL power reporting, USB3 (including cold reverse-orientation plugs under `power/control=auto`), and `s2idle` suspend/resume (without `clk_ignore_unused`, `pd_ignore_unused`, or `glymur_pci_skip=5`)—are working and verified on hardware. Since `pkg15`, `s2idle` no longer reaches the `CXSD`/`AOSD`/`DDR` collapse that `pkg13`/`pkg14` did; that regression is under investigation.
+Day-to-day work is in **weekly maintenance** (tracking `7.3.y`, `linux-next`, `qcom-next`, and LKML, retiring local carries as mainline absorbs them, and shipping updated Fedora/Ubuntu builds).
 
-Day-to-day work has moved to **upkeep and maintenance**:
-- Checking upstream (`7.3.y` stable, `linux-next`, `qcom-next`, `linux-arm-msm` LKML, and `omacom/omarchy-pkgs`) weekly.
-- Retiring local patches as mainline absorbs them and upstreaming remaining clean fixes.
-- Building and shipping updated kernel packages for Fedora/Ubuntu A16 users.
+**Working (verified on hardware):**
+- **Display & GPU:** 3K 120 Hz OLED eDP (PHY v8 v2), 3 simultaneous displays (eDP + HDMI + USB-C DP), Adreno X2 GPU, hardware video decode/encode (`iris` / VA-API via `qcom-va-driver`).
+- **Audio & Cameras:** 4× WSA884x speakers, internal DMICs, HDMI/USB-C DP audio, OV02C10 RGB + HM1092 IR cameras with IR emitter.
+- **Connectivity & I/O:** Wi-Fi 7 (single-link) & QCC2072 Bluetooth (both survive `s2idle`), USB3 10 Gbps on both USB-C ports under runtime PM `auto` (normal & reverse plugs), keyboard/backlight/touchpad.
+- **System, Power & Storage:** Gen4 x4 NVMe with live PCIe PHY thermal recalibration, Energy-Aware Scheduling (`schedutil` default), EC fans (including post-suspend recovery), SoCCP GIO RTC read + `rtcwake`, SPEL powercap, `s2idle` suspend/resume, and direct `--from-asus` firmware download (no Windows partition needed).
 
-Remaining optional/minor items: 3.5 mm WCD9378 headset playback (the jack and SDCA codec are carried in `pkg17`), USB4 host-router DT nodes, GPU zap shader TrustZone signing (fallback works), tracking `linux-next` on the `rc` development track (`7.4-rc`), monitoring load-correlated USB-C PD-hub resets under heavy draw, and confirming that `pkg17`'s eDP PHY v8 v2 (`0002`–`0003`) ends the rare black-screen flicker after a marginal link-training pass (a DPMS off/on cycle or refresh-rate change still recovers it).
+**Known limits / not yet durable:**
+- **Deep-sleep residency (`s2idle`):** Suspend/resume works reliably, but `CXSD`/`AOSD`/`DDR` collapse has stayed at `0` since `pkg15` (`pkg13`/`pkg14` reached 97–99%).
+- **PCIe Gen5 NVMe:** Gen4 x4 is rock-solid; Gen5 drives hit a known Linux throughput ceiling and stability reports under load.
+- **USB-C docks & external DP edge cases:** Heavy-load VIA PD-hub resets, dock HID stalls under USB3 Ethernet traffic (#24, partially mitigated by `0278`), and dual USB-C DP / LTTPR wake edge cases (#20/#22) remain open.
+- **Workarounds & delivery:** Speaker SoundWire buses stay runtime-active while awake (`0058`); combo PHYs stay runtime-active while awake (`0227`, suspend in `s2idle`); RTC writes are intentionally disabled (protects dual-boot Windows clocks); Fedora Anaconda is rough (#28); kernels are unsigned for Secure Boot, ship with `selinux=0`, and have no binary repo yet.
+
+**Not working / untested:**
+- **3.5 mm WCD9378 headset playback** (jack + SDCA codec carried, audio unverified), **Wi-Fi 7 MLO** (single-link AP only), **USB4** (missing host-router DT nodes), **hibernation (S4)**, and **GPU zap shader TrustZone signing** (fallback works).
 
 ---
 
@@ -122,11 +130,11 @@ A core goal of this repository is contributing back to mainline Linux (`Author:`
   - `regulator: qcom-rpmh: Don't overwrite the initial mode with the boot readback` (`0144`) — applied by Mark Brown (`2026-11-17`).
   - `media: qcom: camss: x1e80100: Use the lite clocks for the lite CSIDs` (`0159`) — applied by Bryan O'Donoghue (`2026-11-26`).
   - `Bluetooth: hci_qca: Add M.2 pwrseq support` (`monza-wireless` v9 1/8, `0153`, carrying `Tested-by:`) — applied to `bluetooth-next` (`7fea07497112`).
+  - `arm64: dts: qcom: glymur-asus-zenbook-a16: Describe the IR LED` (`6005fcc00ee1`) — merged in `qcom-arm64-for-7.5-2` (`2026-12-10`).
+  - `drm/msm/dp` eDP 1.4 `LINK_RATE_SET` 2-patch series (`0001`, `0147`–`0149`) and `drm/msm/dpu: link Glymur layer mixers 4-7 to DSPPs 4-7` (`0198`) — applied to `msm-next` (`b8d3101f5849`, `57194293016a`, `b8c2f7b2381c`, `2026-12-12`).
 - **Reviewed / On LKML**:
-  - `drm/msm/dp` eDP 1.4 `LINK_RATE_SET` 2-patch series (`0001`, `0147`–`0149`) — `Reviewed-by: Dmitry Baryshkov` (`2026-11-27`).
-  - `drm/msm/dpu: link Glymur layer mixers 4-7 to DSPPs 4-7` (`0198`) — `Reviewed-by: Dmitry Baryshkov` (`2026-12-06`; `20261127210857.65336-1-jesse.casco@gmail.com`).
   - `drm/msm/dp: retry eDP link training when no fallback can carry the mode` (`0158`) — v2 sent `2026-12-09` (`20261209122226.85817-1-jesse.casco@gmail.com`; v1 also merged in `omacom/omarchy-pkgs#3628`).
-  - `clk: qcom: gdsc: unwind domains when registration fails` (`0112`), `rtc: interface` wakeup-source leak (`0145`), and `rtc: qcom-glink` read-only ops (`0146`) — sent to LKML.
+  - `clk: qcom: gdsc: unwind domains when registration fails` (`0112`) and `rtc: interface` wakeup-source leak (`0145`) — sent to LKML (`rtc: qcom-glink` read-only ops `0146` was retired in `pkg18`, superseded by `0306`–`0307`).
 - **Local / board-specific carries** (`patches/stable/`):
   - `HID: asus` Zenbook A16 keyboard & backlight (`0004`), `q6apm` SPF fast-retry (`0011`), SoundWire `qcom,keep-runtime-active` (`0058`), M.2 Wi-Fi/BT wiring (`0154`), RGB MCLK4 6 mA (`0155`), 7.3 `hm1092` `.set_fmt` (`0156`), PMH0101 IR emitter (`0157`), HDMI HPD on `&mdss_dp2` (`0170`), `iris` timeout firmware reload (`0201`), A16 DP/HDMI audio DAI links (now Srinivas Kandagatla's upstream DT, `0252`), `mahua.dtsi` recalib thermal-zone fix (`0287`), `dwc3-qcom` Type-C root-hub wake on connect (`0308`, #19), and `rc` `qmp_combo` `pipe_clk` suspend-WARN fix (`rc` `0192`).
   - Older combined snapshots (`0028`, `0050`–`0061`, `0104`–`0111`) remain local carries as individual fixes continue landing upstream.
@@ -146,16 +154,16 @@ See [`docs/current-build.md`](docs/current-build.md) and [`docs/omarchy-status.m
 
 | Subsystem | Status on `stable` (`v7.3.9`) |
 |---|---|
-| **Boot, NVMe & Btrfs** | **Working**: early-DSP (`qcadsp8480.mbn`, `qccdsp8480.mbn`) pre-root initramfs barrier (`pre-root-v1`), built-in `QCOM_TSENS`/`QFPROM` + PCIe PHY thermal recalibration (`0279`–`0283`, `0287`; 6/6 live recalibrations held `16.0 GT/s` with `0/0` AER), clean cmdline without `clk_ignore_unused`/`pd_ignore_unused`/`glymur_pci_skip=5`. |
-| **Built-in 3K OLED eDP Display** | **Working**: native 2880x1800 @ 120 Hz (`phy-qcom-edp` v8 + `drm/msm/dp` `LINK_RATE_SET` and eDP fallback fixes). `pkg17` carries eDP PHY v8 v2 (`0002`–`0003`), which programs the lane drive levels behind the rare marginal-pass flicker; `ret=-110` failures self-retry via `0158`. |
-| **External Displays (HDMI / USB-C DP)** | **Working**: 3 simultaneous displays (`eDP-1` 2880x1800@120 + `HDMI-A-1` 1920x1080@60 + `DP-1` 1920x1080@120) from power-on and across DPMS cycles (`0162`–`0170`, `0176`–`0177`, `0183`–`0189`, `0198`). |
+| **Boot, NVMe & Btrfs** | **Working (Gen4 x4)**: early-DSP (`qcadsp8480.mbn`, `qccdsp8480.mbn`) pre-root initramfs barrier (`pre-root-v1`), built-in `QCOM_TSENS`/`QFPROM` + PCIe PHY thermal recalibration (`0279`–`0283`, `0287`; live recalibrations hold `16.0 GT/s` with `0/0` AER), clean cmdline without `clk_ignore_unused`/`pd_ignore_unused`/`glymur_pci_skip=5`. **Open:** PCIe Gen5 NVMe throughput ceiling & load stability; Fedora Anaconda friction (#28). |
+| **Built-in 3K OLED eDP Display** | **Working**: native 2880x1800 @ 120 Hz (`phy-qcom-edp` v8 v2 `0002`–`0003` + `drm/msm/dp` `LINK_RATE_SET` and eDP retry `0158`). |
+| **External Displays (HDMI / USB-C DP)** | **Working**: 3 simultaneous displays (`eDP-1` 2880x1800@120 + `HDMI-A-1` 1920x1080@60 + `DP-1` 1920x1080@120) from power-on and across DPMS cycles (`0170`, `0176`–`0177`, `0183`–`0189`, `0198`, `0230`–`0240`, `0285`–`0286`). **Open:** dual USB-C DP / LTTPR wake edge cases (#20, #22). |
 | **Hardware Video Codec (`iris`)** | **Working**: bit-exact H264/HEVC/VP9 decode (60/60 GStreamer), H264 encode (20/20 FFmpeg), and 5/5 forced firmware-hang recovery with clean runtime suspend (`0178`–`0179`, `0199`, `0201`–`0202`). Already includes the five Iris HFI Gen2 patches required by [`radxa-pkg/qcom-va-driver`](#optional-userspace-va-api--community-flakes). |
-| **Speakers, DMICs & HDMI/DP Audio** | **Working**: 4× WSA884x speakers (`MM1`), internal DMICs (`MM2`), and HDMI/USB-C DP audio (`MM3`/`MM4`/`MM7` via `0252` + UCM `HDMI0`/`1`/`2` + scoped WirePlumber rules) on upstream `audioreach-topology` (`31eaaac0`). 3.5 mm WCD9378 headset jack and SDCA codec carried (`0242`–`0251`); headset playback not yet verified. |
+| **Speakers, DMICs & HDMI/DP Audio** | **Working**: 4× WSA884x speakers (`MM1`), internal DMICs (`MM2`), and HDMI/USB-C DP audio (`MM3`/`MM4`/`MM7` via `0252` + UCM `HDMI0`/`1`/`2` + scoped WirePlumber rules) on upstream `audioreach-topology` (`31eaaac0`). Speaker SoundWire buses stay runtime-active while awake (`0058`). **Untested:** 3.5 mm WCD9378 headset playback (jack + SDCA codec carried via `0242`–`0251`). |
 | **Cameras (OV02C10 RGB / HM1092 IR)** | **Working**: full X1E80100 CSID/VFE tables (`0159`–`0161`), 6 mA RGB MCLK4 (`0155`), ganged PMH0101 IR emitter (`0157`), and `libcamera` `simple` IPA black-level tuning. See [Optional Userspace](#optional-userspace-va-api--community-flakes) for NixOS flakes and `libcamera 0.8.0` calibration work. |
 | **Keyboard, Backlight & Touchpad** | **Working**: `hid-asus` UX3607OA I2C HID feature reports (`fnlock_default` via `0175`) and `i2c_hid_of`. |
-| **Wi-Fi 7 & Bluetooth (QCC2072)** | **Working**: mainline M.2 connector (`0150`–`0154`), `board-2.bin`/`firmware-2.bin`, and `linux-firmware` `qca/orn*`; both resume cleanly from `s2idle`. |
-| **Power, EC Fan, RTC & `s2idle`** | **Working**: Energy-Aware Scheduling (`schedutil` default, `sched_energy_aware=1`), USB-PD, `asus_glymur_ec` fan profile 2 + post-suspend recovery (`0305`), SoCCP GIO RTC + `rtcwake` (`0306`–`0307`), `SPEL`, `cluster_cl5` 1000 s runtime guard, and `s2idle` with clean NVMe/Wi-Fi/BT/speaker resume via `90-asus-zenbook-a16-power.rules` + `zenbook-a16-sleep`. **Regressed:** `pkg13`/`pkg14` reached 97.7–99.7% `APSS + CXSD + AOSD + DDR` residency; since `pkg15`, `CXSD`/`AOSD`/`DDR` stay at 0. |
-| **USB-C / USB3 (`usb0`, `usb1`)** | **Working**: `0143`, `0284` (USB3 PLL bias/PCS), and `0308` (`dwc3-qcom` Type-C root-hub wake on connect, #19) verified 4/4 at 10 Gbps on untouched `power/control=auto` including cold reverse plugs; USB4 host-router DT nodes and heavy-load VIA PD-hub resets remain open. |
+| **Wi-Fi 7 & Bluetooth (QCC2072)** | **Working (single-link)**: mainline M.2 connector (`0150`–`0154`), uncompressed `/lib/firmware/updates/ath12k/QCC2072/hw1.0/board.bin` override (required on BIOS 314), and `linux-firmware` `qca/orn*`; both resume cleanly from `s2idle`. **Untested:** Wi-Fi 7 MLO association. |
+| **Power, EC Fan, RTC & `s2idle`** | **Working**: Energy-Aware Scheduling (`schedutil` default, `sched_energy_aware=1`), USB-PD, `asus_glymur_ec` fan profile 2 + post-suspend recovery (`0305`), SoCCP GIO RTC read + `rtcwake` (`0306`–`0307`; writes intentionally disabled for dual-boot Windows safety), `SPEL`, `cluster_cl5` 1000 s runtime guard, and `s2idle` with clean NVMe/Wi-Fi/BT/speaker resume. **Regressed / Untested:** `CXSD`/`AOSD`/`DDR` stay at `0` since `pkg15` (`pkg13`/`pkg14` reached 97.7–99.7%); hibernation (S4) untested. |
+| **USB-C / USB3 (`usb0`, `usb1`)** | **Working**: `0143`, `0284` (USB3 PLL bias/PCS), and `0308` (`dwc3-qcom` Type-C root-hub wake on connect, #19) verified 4/4 at 10 Gbps on untouched `power/control=auto` including cold reverse plugs (controllers/root hubs runtime-suspend cleanly; combo PHYs stay runtime-active while awake via `0227`, suspend in `s2idle`). **Open:** dock HID stalls under USB3 Ethernet traffic (#24, mitigated by `0278`), heavy-load VIA PD-hub resets, and USB4 host-router DT nodes. |
 
 ### Optional Userspace: VA-API & Community Flakes
 
