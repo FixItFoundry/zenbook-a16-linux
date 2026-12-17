@@ -24,6 +24,10 @@ new fixes (`0112`–`0143`) from in-repo overlays, LKML, `qcom-next`, and
 overlap), plus the November 12 RPMh/RTC fixes (`0144`–`0146`) and nine carried-forward patches (`0147`–`0155`). Its [patch map](patches/stable/port-map.json) preserves original
 provenance and authorship trailers on every patch.
 
+## December 17, 2026 — HDR output (`stable` `0315`–`0316`, `rc` `0193`–`0194`)
+
+- **HDR output and metadata updates without a modeset**: [`rafi67000/zenbook-a16-dkms`](https://github.com/rafi67000/zenbook-a16-dkms) (GPL-2.0), `packages/zenbook-a16-msm/patches/0012` and `0013` at `633749e`, committed there as `zenbook-a16-dkms` without a `Signed-off-by:`. Carried as `LOCAL` with that authorship and a `Link:` to the source, adapted to both queues (context, a Kconfig select, and on `rc` the MST stream rework). Upstream, **Xilin Wu**'s "drm/msm/dp: Add static HDR support for DP and eDP" ([patchwork series 1182019](https://patchwork.kernel.org/series/1182019/)) covers the same ground and is listed under [Referenced, not yet adopted](#referenced-not-yet-adopted).
+
 ## December 15–16, 2026 — `pkg18` (`stable` `v7.3.9` `0279`–`0308`, `rc` `0177`–`0192`): EAS, ASUS firmware fetch, PCIe recalibration, EC fans, SoCCP RTC, and Type-C root-hub wake
 
 - **PCIe PHY temperature-drift recalibration (`stable` `0279`–`0282`, `rc` `0177`–`0180`)**: **Manivannan Sadhasivam**, upstream LKML `[PATCH 0/4] PCI: qcom: Recalibrate the PHY on temperature drift` (`20261125-glymur-thermal-fix-v1-0-b93a9feae156@oss.qualcomm.com`, flagged by **`@rusnikola`** on [#13](https://github.com/FixItFoundry/zenbook-a16-linux/issues/13)). Carried verbatim on `stable`; `rc` `0179` adapts one context line in `qcom_pcie_suspend()` (`dw_pcie_suspend_noirq(pcie->pci, force)`). Built `CONFIG_NVMEM_QCOM_QFPROM=y` and `CONFIG_QCOM_TSENS=y` into both kernel configs so `pcie5` (root NVMe) does not defer waiting for `thermal_aoss_6` in initramfs.
@@ -181,6 +185,7 @@ local work, not new work attributed to the upstream authors below.
 | Glymur eDP/DP PHY v8 support (base) | **Abel Vesa**, applied by **Vinod Koul** | `phy: qcom: edp: Add support for Glymur platform` (v6), Dec 2025/Jan 2026 | Already in our v7.1 tree. |
 | Zenbook A14 (x1e/x1p) reference | **Alex Vinarskis** | `github.com/alexVinarskis/linux-x1e80100-zenbook-a14` | Closest working reference for eDP + suspend on this SoC family. |
 | A16 DT reviews | **Dmitry Baryshkov**, **Abel Vesa** | — | Reviewed-by on Konrad's A16 series. |
+| Static HDR for DP and eDP | **Xilin Wu** | `drm/msm/dp: Add static HDR support for DP and eDP` v2 (20 patches, `20261009-msm-dp-hdr10-v2-*@radxa.com`) | Upstream route for `stable` `0315`–`0316`. Requires 10 bpc for HDR, which the A16's HBR2 link cannot carry; Wu's later Radxa commit `526fef7` drops that requirement. Its runtime-PM and stream-failure patches overlap our local `0241`, `0259`–`0262`. |
 
 ## Our own contributions, for contrast
 

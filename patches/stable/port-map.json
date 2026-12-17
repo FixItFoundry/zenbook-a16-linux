@@ -1,6 +1,6 @@
 {
   "base": "d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5",
-  "source_tree": "b389538835d91f51db11de53eb6fe759d73aedc2",
+  "source_tree": "9d32eba137fd335c5e4701cf65d004b4e4712863",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2017,7 +2017,7 @@
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 243,
+  "patch_count": 246,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",
@@ -3962,6 +3962,30 @@
       "note": "SoCCP RTC time and wake alarm; replaces 0146",
       "before_tree": "b981c3a0eb8af80c8a52545bc924a295793fa830",
       "after_tree": "b389538835d91f51db11de53eb6fe759d73aedc2"
+    },
+    {
+      "original": "local/a16-typec-root-hub-wake",
+      "patch": "0308-LOCAL-usb-dwc3-qcom-wake-root-hubs-on-Type-C-connect.patch",
+      "disposition": "kept",
+      "note": "Type-C root-hub wake on connect (#19)",
+      "before_tree": "b389538835d91f51db11de53eb6fe759d73aedc2",
+      "after_tree": "a9a6c23fadd5cd0774ab408bf963e9890578adae"
+    },
+    {
+      "original": "rafi67000/zenbook-a16-dkms zenbook-a16-msm 0012",
+      "patch": "0315-LOCAL-drm-msm-dp-add-HDR-output-Colorspace-HDR_OUTPU.patch",
+      "disposition": "adapted",
+      "note": "HDR output: Colorspace, HDR_OUTPUT_METADATA and their SDPs; tested on the A16 panel",
+      "before_tree": "a9a6c23fadd5cd0774ab408bf963e9890578adae",
+      "after_tree": "3666a2cc02b6147206eb6660ea1284e78302286c"
+    },
+    {
+      "original": "rafi67000/zenbook-a16-dkms zenbook-a16-msm 0013",
+      "patch": "0316-LOCAL-drm-msm-send-new-HDR-metadata-without-a-modese.patch",
+      "disposition": "kept",
+      "note": "New HDR metadata goes out without a modeset; boots, update path not exercised",
+      "before_tree": "3666a2cc02b6147206eb6660ea1284e78302286c",
+      "after_tree": "9d32eba137fd335c5e4701cf65d004b4e4712863"
     }
   ]
 }

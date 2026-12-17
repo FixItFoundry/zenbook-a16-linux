@@ -1,4 +1,4 @@
-daeaa7fa7b5a7ff7a16a69ad274b60f746c4364ead22502c7459b400948d338b  kernel/rc/build.json
+5aff6045d95dbec335392d9cb55554329fb572931613d2098fce884ed0335de4  kernel/rc/build.json
 2ef9245583068bd0da57c1aad71262b3d3517241a65d94fcd0804be563d33d22  kernel/rc/build.sh
 5905abdfd5563607a4fb9af631f93dc22ba98e277e8e0fb39ed02b0a6ade701c  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -159,5 +159,7 @@ a8b16036c9443569b7f39b2a4a45d232dd850324d8c5a3de70047be9719b2f2b  patches/rc/018
 057c0b6e213959d7517fd60a16c41a11f2e1a2364943ec3c992d76ddcffc09f0  patches/rc/0190-NOT-FOR-UPSTREAM-rtc-qcom-glink-wake-alarm-via-the-S.patch
 64f2f22fb9e7e259ae6d000bafd03cb7b6dc47d006b5388ceae18058479ad4fd  patches/rc/0191-LOCAL-usb-dwc3-qcom-wake-root-hubs-on-Type-C-connect.patch
 7c4c964fef4b8d474789ca0094955c1571ea634b78455e617e7b5f879ebcf10b  patches/rc/0192-phy-qcom-qmp-combo-do-not-disable-pipe_clk-in-usb_po.patch
-92ac3610083ddfff9dca1be9863295a8541882daa6735a1ec4f7ec58a70bb226  patches/rc/port-map.json
-0412602f3424d951b61bb27619a823d74dd3fdca6f2f89d28424a95cc6a5abc1  patches/rc/series
+c9e5c37cfb20220e74bdebfbc4b0eb2b5aed316215e753737e20109efef28dd9  patches/rc/0193-LOCAL-drm-msm-dp-add-HDR-output-Colorspace-HDR_OUTPU.patch
+fcc40862ec7a739ba433d7ee00d2f2dcaf5f98a46f1b37ddc42d459f519c7272  patches/rc/0194-LOCAL-drm-msm-send-new-HDR-metadata-without-a-modese.patch
+b3f1e994f3c83b6de8999205b109b2b920891b937351cc1d8de99f683f181040  patches/rc/port-map.json
+520665d704e78e7ef24c0e22c0ad81439075587095586a78f6c1571af902b5a5  patches/rc/series
