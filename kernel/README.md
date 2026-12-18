@@ -4,7 +4,7 @@ Active kernel build recipes are organized into two maintained tracks (`stable` a
 
 | Directory | Track | Upstream Base | Patches | Replayed Source Tree | Status |
 |---|---|---|---:|---|---|
-| [`stable/`](stable/README.md) | **Stable Release Track** (`main`) | Linux `v7.3.9` (`d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5`) | [244](../patches/stable/README.md) | `a9a6c23fadd5cd0774ab408bf963e9890578adae` | `pkg18` (EAS `schedutil` default, PCIe PHY thermal recalibration + speed-switch wait, USB3 PLL tuning + Type-C root-hub wake `#19`, DPU SSPP handover, 17 upstream stability backports, EC post-suspend fan fix, SoCCP GIO RTC + `rtcwake`); `pkg17` is the fallback. |
+| [`stable/`](stable/README.md) | **Stable Release Track** (`main`) | Linux `v7.3.9` (`d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5`) | [248](../patches/stable/README.md) | `f87d868465ac4a4f16372ec3583c423306e7a4d4` | `pkg18` (EAS `schedutil` default, PCIe PHY thermal recalibration + speed-switch wait, USB3 PLL tuning + Type-C root-hub wake `#19`, DPU SSPP handover, 17 upstream stability backports, EC post-suspend fan fix, SoCCP GIO RTC + `rtcwake`); `pkg17` is the fallback. |
 | [`rc/`](rc/README.md) | **RC / Upstream Development Track** (`rc`) | Linux `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`, `v7.4-rc6`) | [157](../patches/rc/README.md) | `4dc829ab5f4785d3d07e3f12cfb06a7a8361485c` | Mirrors `stable`'s `pkg18` queue onto `next-20261211` (`PACKAGE_REVISION=4`), plus PDC extended SPI lid fix (`0182`) and `qmp_combo` `pipe_clk` suspend-WARN fix (`0192`). |
 | [`arch-7.2.10/`](arch-7.2.10/BUILD-AND-UPGRADE.txt) | **Arch Linux 7.2.10 Recipe** | Linux `v7.2.10` | 127 | `4d6a5f56ffa9571ec5b5f053ecbe4861c158b2b2` | Standalone `PKGBUILD` generator with side-by-side UKI and header support. |
 | [`../archive/kernel/`](../archive/kernel/) | **Retired Snapshots** | `v7.3-rc3` / `v7.3-rc5` | — | Historical | Retained `rc3-20260919`, `rc5-20261002`, `rc5-20261008`, `rc5-20261013`, and `rc5-20261031` recipes. |
@@ -12,7 +12,7 @@ Active kernel build recipes are organized into two maintained tracks (`stable` a
 ## Replay and Build Commands
 
 ```sh
-# Stable track (Linux 7.3.9, 244 patches):
+# Stable track (Linux 7.3.9, 248 patches):
 python3 kernel/stable/replay.py /path/to/linux
 JOBS=4 PACKAGE_REVISION=18 ./kernel/stable/build.sh /path/to/linux /path/to/stable-output
 

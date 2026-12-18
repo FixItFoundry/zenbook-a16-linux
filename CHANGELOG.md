@@ -2,6 +2,12 @@
 
 Dated changes and corrections; [current status](docs/current-build.md) is recorded separately.
 
+## 2026-12-17 — USB-C monitors wake after screen-off (`stable`, not yet packaged)
+
+- [`patches/stable/`](patches/stable/README.md): 244 → **248 patches** (tree `f87d868465ac4a4f16372ec3583c423306e7a4d4`). `0309` stops reporting a monitor's `IRQ_HPD` as a hotplug, which kept KWin too busy to turn the screens on again (#22). Not ported to `rc`.
+- `0310`–`0311` let AUX and link training recover on USB-C (#20), and `0312` keeps the LTTPR mode on an active link.
+- Tested on the A16 with two USB-C monitors, on `7.3.8` (`pkg17` plus BTF and the mic-mute patches): after a minute with the screens off, all of them came back. Four shorter rounds on `7.3.9` gave the same result. The link training fallback in `0311` worked once, after a failed setup on port1. The recovery in `0310` and the AUX reset in `0311` have not been needed yet.
+
 ## 2026-12-16 — `pkg18`: Linux `7.3.9` (`stable`) and `next-20261211` `pkg4` (`rc`)
 
 - [`patches/stable/`](patches/stable/README.md): rebased onto **Linux `v7.3.9`** (`d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5`), 215 → **244 patches** (tree `a9a6c23fadd5cd0774ab408bf963e9890578adae`, `7.3.9-ZenbookA16-20261216-final1-a16pkg18+`).

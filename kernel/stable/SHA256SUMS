@@ -1,4 +1,4 @@
-86bb7285cda34c8f3822f69ee0970e48584295cd5e6de862230b0e0fe8dc076b  kernel/stable/build.json
+a960f3bdd01cfb63043ddd0623b21ed58ddf0cbec67b86f1eed426f4736fbae4  kernel/stable/build.json
 34a90747b0afe950f8e86b4507b14ec5a65ac1dc82a32e988456c1cc0abf5ad7  kernel/stable/build.sh
 289714c9318757b60bf7b4d9809ca693908cfe854059e41506d958d7920e9e84  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -246,5 +246,9 @@ d0b5eab9027e376e4f606b0c5cde255676d245001e4b745b14c59129029c169c  patches/stable
 a8b16036c9443569b7f39b2a4a45d232dd850324d8c5a3de70047be9719b2f2b  patches/stable/0306-NOT-FOR-UPSTREAM-rtc-qcom-glink-use-the-SoCCP-GIO-ti.patch
 057c0b6e213959d7517fd60a16c41a11f2e1a2364943ec3c992d76ddcffc09f0  patches/stable/0307-NOT-FOR-UPSTREAM-rtc-qcom-glink-wake-alarm-via-the-S.patch
 b3909706eeed29d330fbb14316dc6b879a2192db1d32d8235574a6b393b8c6d4  patches/stable/0308-LOCAL-usb-dwc3-qcom-wake-root-hubs-on-Type-C-connect.patch
-a1b6cb30fb483b64b4df214c4284ae2eb0c68d3a5ec69e20d48ccc81e884c16e  patches/stable/port-map.json
-cda581de109816a5db50e36a37b4fdb3ed9bf1dc1c0e22e144bfdf29f9d854ec  patches/stable/series
+9fa2a1b2a06415078cd2bebcd5fe803cf8daafaa6b6fb0aab6310e51a3f1e900  patches/stable/0309-drm-display-bridge_connector-don-t-report-an-IRQ_HPD.patch
+c15fc3d1036212627e4fa29b4754d4cd2e0d7a46fdbb19c7d3ecced5a69820ba  patches/stable/0310-drm-msm-dp-bring-AUX-back-after-a-failed-link-prepar.patch
+752ed889742cfb7dc384aa59fb30b6a04ccb72aa7c39a855a0e39ae858a35259  patches/stable/0311-drm-msm-dp-run-the-AUX-and-link-training-recovery-on.patch
+1770d080a487ce9f9b68fe7607975d2f9cb9a0524ca106b554549b3ad3994aab  patches/stable/0312-drm-msm-dp-keep-the-LTTPR-mode-on-an-active-link.patch
+b3e89074087f171ff64c9ae9287707ac91f7fad93b84e18ee23896cf81c4fd21  patches/stable/port-map.json
+36500b4730536e9a06083e66764444212633bccd5c514a58efce3f0e45b504cf  patches/stable/series

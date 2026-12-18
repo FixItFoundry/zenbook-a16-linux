@@ -1,0 +1,78 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Cyprien Singez <71818947+OxYz0n3@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 13:02:49 +0100
+Subject: [PATCH] drm/display: bridge_connector: don't report an IRQ_HPD as a
+ hotplug
+
+On USB-C, pmic_glink_altmode forwards every HPD notification from the
+firmware as a connector status. A sink's IRQ_HPD therefore arrives as one
+more "connected", and drm_bridge_connector sends userspace a hotplug event
+for it. A compositor answers by probing every connector, which takes
+several hundred ms of DPCD and EDID reads.
+
+A sink keeps raising IRQ_HPD while its link is off or damaged. With two
+monitors (2x AOC CU34V5C, one per USB-C port) and the screens turned off,
+that is about three events per second, faster than KWin can handle them.
+It never gets to the modeset that would turn the screens on again, and all
+outputs, eDP included, stay dark until the cables are unplugged or the
+laptop is restarted.
+
+Only send the event when something changed for userspace: the status, or
+the epoch counter, which changes when another sink's EDID is read. The
+bridges still get every notification.
+
+Tested on the Zenbook A16 with Linux 7.3.8 (pkg17 queue plus BTF and the
+mic-mute patches) and KWin 6.8.4, turning the screens off for a minute
+with both monitors connected:
+
+- before: 24 to 27 events in 8 s, KWin blocked in connector probes about
+  98% of the time, screens never came back
+- after: the sink on the second port kept signalling, no event reached
+  userspace, KWin blocked at most 2% of the time, all screens came back
+
+Four more rounds of 7 to 30 s on Linux 7.3.9 (pkg18 queue) gave the same
+result. Plugging in both monitors after boot still works.
+
+Link: https://github.com/FixItFoundry/zenbook-a16-linux/issues/22
+Assisted-by: LLM
+Signed-off-by: Cyprien Singez <71818947+OxYz0n3@users.noreply.github.com>
+---
+ drivers/gpu/drm/display/drm_bridge_connector.c | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/drivers/gpu/drm/display/drm_bridge_connector.c b/drivers/gpu/drm/display/drm_bridge_connector.c
+index 8b54069fa53a..f9f508761aef 100644
+--- a/drivers/gpu/drm/display/drm_bridge_connector.c
++++ b/drivers/gpu/drm/display/drm_bridge_connector.c
+@@ -158,13 +158,28 @@ static void drm_bridge_connector_handle_hpd(struct drm_bridge_connector *drm_bri
+ {
+ 	struct drm_connector *connector = &drm_bridge_connector->base;
+ 	struct drm_device *dev = connector->dev;
++	enum drm_connector_status old_status;
++	u64 old_epoch_counter;
+ 
+ 	mutex_lock(&dev->mode_config.mutex);
++	old_status = connector->status;
++	old_epoch_counter = connector->epoch_counter;
+ 	connector->status = status;
+ 	mutex_unlock(&dev->mode_config.mutex);
+ 
+ 	drm_bridge_connector_hpd_notify(connector, status);
+ 
++	/*
++	 * On USB-C a sink's IRQ_HPD arrives as one more "connected". That is a
++	 * request to the source, not a hotplug: userspace would read every
++	 * connector again, and a sink that keeps asking (e.g. because its link
++	 * is off or damaged) would keep the compositor blocked in those reads.
++	 * Another sink changes the status or, when its EDID is read, the epoch.
++	 */
++	if (status == connector_status_connected && old_status == status &&
++	    connector->epoch_counter == old_epoch_counter)
++		return;
++
+ 	drm_kms_helper_connector_hotplug_event(connector);
+ }
+ 
+-- 
+2.56.1
+
