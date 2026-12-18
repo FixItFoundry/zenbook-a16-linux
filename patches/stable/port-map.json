@@ -1,6 +1,6 @@
 {
   "base": "d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5",
-  "source_tree": "b389538835d91f51db11de53eb6fe759d73aedc2",
+  "source_tree": "7aa4fddd4deb56ed5cc69b4540fbbe5ddd820edf",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2017,7 +2017,7 @@
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 243,
+  "patch_count": 246,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",
@@ -3962,6 +3962,30 @@
       "note": "SoCCP RTC time and wake alarm; replaces 0146",
       "before_tree": "b981c3a0eb8af80c8a52545bc924a295793fa830",
       "after_tree": "b389538835d91f51db11de53eb6fe759d73aedc2"
+    },
+    {
+      "original": "local/a16-typec-root-hub-wake",
+      "patch": "0308-LOCAL-usb-dwc3-qcom-wake-root-hubs-on-Type-C-connect.patch",
+      "disposition": "kept",
+      "note": "Type-C root-hub wake on connect (#19)",
+      "before_tree": "b389538835d91f51db11de53eb6fe759d73aedc2",
+      "after_tree": "a9a6c23fadd5cd0774ab408bf963e9890578adae"
+    },
+    {
+      "original": "local/a16-mic-mute",
+      "patch": "0313-ASoC-codecs-lpass-va-macro-add-a-capture-mute-switch.patch",
+      "disposition": "kept",
+      "note": "VA Capture Switch: hardware mute for the digital microphones, flagged as a mic-mute LED source",
+      "before_tree": "a9a6c23fadd5cd0774ab408bf963e9890578adae",
+      "after_tree": "d4dc2bd2e20525ebc91147b5a2123d5408f8c5e6"
+    },
+    {
+      "original": "local/a16-mic-mute",
+      "patch": "0314-arm64-dts-qcom-glymur-asus-zenbook-a16-drive-the-mic.patch",
+      "disposition": "kept",
+      "note": "A16 mic-mute LED uses the audio-micmute trigger",
+      "before_tree": "d4dc2bd2e20525ebc91147b5a2123d5408f8c5e6",
+      "after_tree": "7aa4fddd4deb56ed5cc69b4540fbbe5ddd820edf"
     }
   ]
 }

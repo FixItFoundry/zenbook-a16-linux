@@ -1,4 +1,4 @@
-86bb7285cda34c8f3822f69ee0970e48584295cd5e6de862230b0e0fe8dc076b  kernel/stable/build.json
+f7ac74c81d0bdeea51ce22f1ce75c3c2204bf8a8aefb5bcdcb20fff4ead1af76  kernel/stable/build.json
 34a90747b0afe950f8e86b4507b14ec5a65ac1dc82a32e988456c1cc0abf5ad7  kernel/stable/build.sh
 289714c9318757b60bf7b4d9809ca693908cfe854059e41506d958d7920e9e84  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -246,5 +246,7 @@ d0b5eab9027e376e4f606b0c5cde255676d245001e4b745b14c59129029c169c  patches/stable
 a8b16036c9443569b7f39b2a4a45d232dd850324d8c5a3de70047be9719b2f2b  patches/stable/0306-NOT-FOR-UPSTREAM-rtc-qcom-glink-use-the-SoCCP-GIO-ti.patch
 057c0b6e213959d7517fd60a16c41a11f2e1a2364943ec3c992d76ddcffc09f0  patches/stable/0307-NOT-FOR-UPSTREAM-rtc-qcom-glink-wake-alarm-via-the-S.patch
 b3909706eeed29d330fbb14316dc6b879a2192db1d32d8235574a6b393b8c6d4  patches/stable/0308-LOCAL-usb-dwc3-qcom-wake-root-hubs-on-Type-C-connect.patch
-a1b6cb30fb483b64b4df214c4284ae2eb0c68d3a5ec69e20d48ccc81e884c16e  patches/stable/port-map.json
-cda581de109816a5db50e36a37b4fdb3ed9bf1dc1c0e22e144bfdf29f9d854ec  patches/stable/series
+a1061fc6dd232351659d09a13d6aa67421a62963b367add90a97dd5f05aea190  patches/stable/0313-ASoC-codecs-lpass-va-macro-add-a-capture-mute-switch.patch
+9d068338698e51b4ce60fd2f41df2eda7e47425a9ad2c0a873a9c04754dfed6d  patches/stable/0314-arm64-dts-qcom-glymur-asus-zenbook-a16-drive-the-mic.patch
+de451187a0eb872702431a23e047a2d1914d4c2e9f5ced9d51b2b8ce721c4ef1  patches/stable/port-map.json
+8c12300c5412aee6620732789d0d4e09067e491f4c1f57bd3859eee5d5ff0ced  patches/stable/series

@@ -2,6 +2,12 @@
 
 Dated changes and corrections; [current status](docs/current-build.md) is recorded separately.
 
+## 2026-12-17 — Hardware mic mute and mic-mute LED (`stable`, not yet packaged)
+
+- [`patches/stable/`](patches/stable/README.md): 244 → **246 patches** (tree `7aa4fddd4deb56ed5cc69b4540fbbe5ddd820edf`). `0313` adds a `VA Capture Switch` that mutes the built-in microphones in the codec, and `0314` points the mic-mute LED at the `audio-micmute` trigger. Not ported to `rc`.
+- `HiFi.conf` uses the switch when the kernel has it, so PipeWire mutes in hardware; `snd_ctl_led` is loaded at boot.
+- Tested on the A16 on `7.3.8` (`pkg17` plus BTF) with both patches built in: muting in PipeWire turns the switch off and the LED on, and unmuting reverses both. With `0313` as a separate module, the peak sample was 7774 unmuted and 0 muted. On `7.3.9` the driver and device tree are compile-tested only.
+
 ## 2026-12-16 — `pkg18`: Linux `7.3.9` (`stable`) and `next-20261211` `pkg4` (`rc`)
 
 - [`patches/stable/`](patches/stable/README.md): rebased onto **Linux `v7.3.9`** (`d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5`), 215 → **244 patches** (tree `a9a6c23fadd5cd0774ab408bf963e9890578adae`, `7.3.9-ZenbookA16-20261216-final1-a16pkg18+`).
