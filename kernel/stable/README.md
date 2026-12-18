@@ -67,6 +67,10 @@ JOBS=4 PACKAGE_REVISION=18 BUILD_RPM=0 BUILD_DEB=1 \
   ./kernel/stable/build.sh /path/to/linux-git /path/to/final-deb-output
 ```
 
+The config enables BTF (`/sys/kernel/btf/vmlinux`) for eBPF tools. `pahole` generates it
+from DWARF debug info, so the build takes more time and much more disk space than one
+without debug info. The helper strips the debug info from the packaged modules.
+
 The build helper uses an isolated worktree and `git apply --index` so both mail
 patches and the raw camera diffs apply without making commits. HEAD stays on
 the pinned upstream base; the staged index records the complete source tree.

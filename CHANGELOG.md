@@ -2,6 +2,11 @@
 
 Dated changes and corrections; [current status](docs/current-build.md) is recorded separately.
 
+## 2026-12-17 — BTF in the stable kernel (not yet packaged)
+
+- [`kernel/stable/config`](kernel/stable/config) enables `DEBUG_INFO_DWARF5`, `DEBUG_INFO_BTF` and `DEBUG_INFO_BTF_MODULES`, so eBPF tools that need `/sys/kernel/btf/vmlinux` work. `build.sh` strips the debug info from the packaged modules.
+- Tested on the A16 with `pkg17` (`7.3.8`) rebuilt this way. Without BTF, an endpoint security agent fell back to the audit subsystem, and a full audit queue stalled KWin for up to 11 s; with BTF it loads its eBPF programs and the stalls are gone. On `7.3.9` only the configuration was checked. `rc` is unchanged.
+
 ## 2026-12-16 — `pkg18`: Linux `7.3.9` (`stable`) and `next-20261211` `pkg4` (`rc`)
 
 - [`patches/stable/`](patches/stable/README.md): rebased onto **Linux `v7.3.9`** (`d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5`), 215 → **244 patches** (tree `a9a6c23fadd5cd0774ab408bf963e9890578adae`, `7.3.9-ZenbookA16-20261216-final1-a16pkg18+`).
