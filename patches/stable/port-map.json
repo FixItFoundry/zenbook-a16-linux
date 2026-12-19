@@ -476,14 +476,8 @@
     },
     {
       "original": "rc5-20261013/0059-LOCAL-keep-A16-speaker-controllers-runtime-active-for-audio-prevention-baseline.patch",
-      "status": "unchanged",
-      "patch": "0058-LOCAL-keep-A16-speaker-controllers-runtime-active-for-audio-prevention-baseline.patch",
-      "before": "dcac2ea33f80749b5788cb8e20ba9d7bf84953f6",
-      "after": "4a27ae2c7c92c43fdd9fb6425536def0e3f4a308",
-      "before_tree": "4dfb8690f19e7faeff9b283a6af05f2120971e7f",
-      "after_tree": "dd91fcac358bb806c3690d0c4ccb8c0fb14d65f0",
-      "disposition": "adapted",
-      "note": "Rebased onto qcom.c without the retired 0009"
+      "disposition": "retired",
+      "reason": "0226 waits for the link to stop before gating the clock; speaker buses can runtime-suspend"
     },
     {
       "original": "rc5-20261013/0060-Integrate-16-private-A16-review-source-fixes.patch",
@@ -2357,11 +2351,8 @@
     },
     {
       "original": "0058-LOCAL-keep-A16-speaker-controllers-runtime-active-for-audio-prevention-baseline.patch",
-      "patch": "0058-LOCAL-keep-A16-speaker-controllers-runtime-active-for-audio-prevention-baseline.patch",
-      "disposition": "kept",
-      "note": "",
-      "before_tree": "edb650669925a763a04f791cb8125bb9087409ae",
-      "after_tree": "30b4a2f7d12521b6cf45f895f585c4e7dc9eece1"
+      "disposition": "retired",
+      "reason": "0226 waits for the link to stop before gating the clock; speaker buses can runtime-suspend"
     },
     {
       "original": "0059-Integrate-16-private-A16-review-source-fixes.patch",

@@ -64,9 +64,8 @@ class Packages(unittest.TestCase):
         self.assertEqual(args[0], 'fdtget')
         if args[-1] == 'compatible':
             return 'asus,zenbook-a16-ux3607oa\n' if args[-2] == '/' else 'qcom,soundwire-v3.1.0\n'
-        if args[-1] == 'status':
-            return 'okay\n'
-        return 'qcom,keep-runtime-active\n'
+        self.assertEqual(args[-1], 'status')
+        return 'okay\n'
 
     def stage(self, distro, suffix):
         with patch.dict(os.environ, self.env), patch.object(package.subprocess, 'check_output', side_effect=self.dt_tools):

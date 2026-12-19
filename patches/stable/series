@@ -40,7 +40,6 @@
 0055-Reset-successful-DP-configuration-byte-count-before-repeater-training.patch
 0056-Keep-pending-I2C-mappings-owned-until-completion-or-termination.patch
 0057-dmaengine-qcom-gpi-retire-linked-I2C-command-descriptors.patch
-0058-LOCAL-keep-A16-speaker-controllers-runtime-active-for-audio-prevention-baseline.patch
 0059-Integrate-16-private-A16-review-source-fixes.patch
 0061-Integrate-tested-A16-Bluetooth-DMA-SoundWire-and-DP-.patch
 0063-Release-GPI-caller-ring-only-on-failures-before-hard.patch

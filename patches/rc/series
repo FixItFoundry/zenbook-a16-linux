@@ -21,7 +21,6 @@
 0023-Repair-GMU-lifetime-SoundWire-PM-I2C-DMA-accounting-.patch
 0024-Reset-successful-DP-configuration-byte-count-before-.patch
 0025-Keep-pending-I2C-mappings-owned-until-completion-or-.patch
-0026-LOCAL-keep-A16-speaker-controllers-runtime-active-fo.patch
 0027-Integrate-16-private-A16-review-source-fixes.patch
 0028-Integrate-tested-A16-Bluetooth-DMA-SoundWire-and-DP-.patch
 0029-Release-GPI-caller-ring-only-on-failures-before-hard.patch

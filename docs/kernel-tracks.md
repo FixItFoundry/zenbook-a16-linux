@@ -36,6 +36,6 @@ Historical bringup recipes (`rc3-*`, `rc5-20261002`, `rc5-20261008`, `rc5-202610
    ```sh
    JOBS=4 PACKAGE_REVISION=18 ./kernel/stable/build.sh /path/to/linux.git /path/to/output
    ```
-   Verifies `CONFIG_LOCALVERSION`, required Kconfig symbols (`kernel/stable/required.config`), `qcom,keep-runtime-active;` in the compiled `glymur-asus-zenbook-a16-ux3607oa.dtb`, external-module build headers, portable bundle metadata, and `aarch64` RPM/DEB packages.
+   Verifies `CONFIG_LOCALVERSION`, required Kconfig symbols (`kernel/stable/required.config`), a decompilable `glymur-asus-zenbook-a16-ux3607oa.dtb`, external-module build headers, portable bundle metadata, and `aarch64` RPM/DEB packages.
 4. **Hardware & Rollback Acceptance**:
    Every package revision uses a distinct `-a16pkgN+` release identity and preserves the previously booted kernel and Windows boot manager entry for rollback.
