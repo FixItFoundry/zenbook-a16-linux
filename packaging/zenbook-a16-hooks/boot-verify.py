@@ -230,12 +230,10 @@ def verify_dtb(dtb_path):
     if "asus,zenbook-a16-ux3607oa" not in compatible:
         raise ValueError(f"DTB is not for the ASUS A16: {dtb_path}")
     for node in ("/soc@0/soundwire@6c80000", "/soc@0/soundwire@6ca0000"):
-        properties = checked_output(["fdtget", "-p", str(dtb_path), node]).split()
         status = checked_output(["fdtget", "-t", "s", str(dtb_path), node, "status"]).strip()
         compatible = checked_output(["fdtget", "-t", "s", str(dtb_path), node, "compatible"]).split()
-        if ("qcom,keep-runtime-active" not in properties or status not in ("okay", "ok")
-                or "qcom,soundwire-v3.1.0" not in compatible):
-            raise ValueError(f"DTB lacks an enabled SoundWire controller with qcom,keep-runtime-active: {node}")
+        if status not in ("okay", "ok") or "qcom,soundwire-v3.1.0" not in compatible:
+            raise ValueError(f"DTB lacks an enabled SoundWire controller: {node}")
     return True
 
 

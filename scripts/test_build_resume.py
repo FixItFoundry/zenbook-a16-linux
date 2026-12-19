@@ -69,7 +69,7 @@ class BuildResumeChecks(unittest.TestCase):
         commands.mkdir()
         for name in ("dtc", "fdtget"):
             command = commands / name
-            command.write_text("#!/bin/sh\necho 'qcom,keep-runtime-active;'\n")
+            command.write_text("#!/bin/sh\necho '// fixture'\n")
             command.chmod(0o755)
         self.env["PATH"] = f"{commands}:{os.environ['PATH']}"
         self.other = self.root / "other.git"

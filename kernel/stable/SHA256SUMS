@@ -1,5 +1,5 @@
-86bb7285cda34c8f3822f69ee0970e48584295cd5e6de862230b0e0fe8dc076b  kernel/stable/build.json
-34a90747b0afe950f8e86b4507b14ec5a65ac1dc82a32e988456c1cc0abf5ad7  kernel/stable/build.sh
+67b70be9222d26fce19703b5687f7ecb91da1301040b9819db68e07f8e5b5b73  kernel/stable/build.json
+1a3c36ca90891aa0aee5fd7a2e75f05de78c9c948a9420a9f1d7e4d4a8989319  kernel/stable/build.sh
 289714c9318757b60bf7b4d9809ca693908cfe854059e41506d958d7920e9e84  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
 73d754992616b6c879f2d27381b51ab9171babce4b4fcd63828dd6551738ef8f  patches/stable/0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch
@@ -44,7 +44,6 @@ ecfe1156567f4886af72a7fd7c806f968a342a765414daa269e9af4ddced657a  patches/stable
 c6ff4e23a19a52f55d1423dbfeb61f94dbb0bdf1372775b63ac5f7d00d8eae41  patches/stable/0055-Reset-successful-DP-configuration-byte-count-before-repeater-training.patch
 282a720f77195bac4094f23b4a05ab926dc40d2f833190169a58ecb85e009e5e  patches/stable/0056-Keep-pending-I2C-mappings-owned-until-completion-or-termination.patch
 cb3b1166a78cf9a15775e2d7db8d61a0f70fa9cc19f7ada9ac10caca6e624da1  patches/stable/0057-dmaengine-qcom-gpi-retire-linked-I2C-command-descriptors.patch
-dc784237a4cb8a1cd007974c7d6878700ced31425a07f5a478c553b2d9c965b0  patches/stable/0058-LOCAL-keep-A16-speaker-controllers-runtime-active-for-audio-prevention-baseline.patch
 6ebf18fa71a81ee83f1d61e0f4fb4dddb1478aa0b0fe5dbb190ec56d7258d7a8  patches/stable/0059-Integrate-16-private-A16-review-source-fixes.patch
 28a974253c415d1fe88965fadef8bb888827ff6a092d1177ddb2140e944772df  patches/stable/0061-Integrate-tested-A16-Bluetooth-DMA-SoundWire-and-DP-.patch
 c222ae2004ded4e0e1d74d9067764a5d71cffa88fc9145178cc98dfeaf90f95c  patches/stable/0063-Release-GPI-caller-ring-only-on-failures-before-hard.patch
@@ -246,5 +245,5 @@ d0b5eab9027e376e4f606b0c5cde255676d245001e4b745b14c59129029c169c  patches/stable
 a8b16036c9443569b7f39b2a4a45d232dd850324d8c5a3de70047be9719b2f2b  patches/stable/0306-NOT-FOR-UPSTREAM-rtc-qcom-glink-use-the-SoCCP-GIO-ti.patch
 057c0b6e213959d7517fd60a16c41a11f2e1a2364943ec3c992d76ddcffc09f0  patches/stable/0307-NOT-FOR-UPSTREAM-rtc-qcom-glink-wake-alarm-via-the-S.patch
 b3909706eeed29d330fbb14316dc6b879a2192db1d32d8235574a6b393b8c6d4  patches/stable/0308-LOCAL-usb-dwc3-qcom-wake-root-hubs-on-Type-C-connect.patch
-a1b6cb30fb483b64b4df214c4284ae2eb0c68d3a5ec69e20d48ccc81e884c16e  patches/stable/port-map.json
-cda581de109816a5db50e36a37b4fdb3ed9bf1dc1c0e22e144bfdf29f9d854ec  patches/stable/series
+3332bfb4d800e65a50866b2ead9a5bd71b6462a2c3bf4cbfae56ae3798fc013d  patches/stable/port-map.json
+e49ea2690a32cd5061d3ffa30adf38bb04ad2bc82971cc93cceff5ad3413a130  patches/stable/series

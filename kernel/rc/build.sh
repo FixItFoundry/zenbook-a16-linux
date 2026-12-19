@@ -170,15 +170,10 @@ dtc_bin="dtc"
 if [[ -x "$object_dir/scripts/dtc/dtc" ]]; then
     dtc_bin="$object_dir/scripts/dtc/dtc"
 fi
-dt_source=$("$dtc_bin" -I dtb -O dts "$dtb_file" 2>/dev/null) || {
+"$dtc_bin" -I dtb -O dts "$dtb_file" >/dev/null 2>&1 || {
     echo "error: failed to decompile built DTB with $dtc_bin: $dtb_file" >&2
     exit 1
 }
-grep -q 'qcom,keep-runtime-active;' <<< "$dt_source" || {
-    echo "error: built DTB is missing required 'qcom,keep-runtime-active;' property" >&2
-    exit 1
-}
-echo "Verified: DTB contains qcom,keep-runtime-active;"
 
 if [[ "$stage_bundle" == 1 || "$build_rpm" == 1 || "$build_deb" == 1 ]]; then
     echo "Staging versioned build at $payload..."

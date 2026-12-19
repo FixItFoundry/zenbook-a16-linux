@@ -201,11 +201,8 @@
     },
     {
       "original": "0026-LOCAL-keep-A16-speaker-controllers-runtime-active-fo.patch",
-      "patch": "0026-LOCAL-keep-A16-speaker-controllers-runtime-active-fo.patch",
-      "disposition": "kept",
-      "note": "",
-      "before_tree": "5f6b55e84e4f4c5e834545698e43f54996879217",
-      "after_tree": "c34d3d7826aad8a7f7e9989815e546f6c4b644f3"
+      "disposition": "retired",
+      "reason": "0135 waits for the link to stop before gating the clock; speaker buses can runtime-suspend"
     },
     {
       "original": "0027-Integrate-16-private-A16-review-source-fixes.patch",

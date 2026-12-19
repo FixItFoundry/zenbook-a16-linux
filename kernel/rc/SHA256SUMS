@@ -1,5 +1,5 @@
-daeaa7fa7b5a7ff7a16a69ad274b60f746c4364ead22502c7459b400948d338b  kernel/rc/build.json
-2ef9245583068bd0da57c1aad71262b3d3517241a65d94fcd0804be563d33d22  kernel/rc/build.sh
+6defd315fc9082c22ed2f51d234eb783bf572ff33cb5f62a5dafdfd43fce3789  kernel/rc/build.json
+3b9c1592d857d5dd68cfffda242d05a13fc5bf9ae6178f0de61428395ffb18d5  kernel/rc/build.sh
 5905abdfd5563607a4fb9af631f93dc22ba98e277e8e0fb39ed02b0a6ade701c  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
 14b0cf4fb242c280d92cdfee91a536ee2e4ce357092b598c3fc64ac255454164  patches/rc/0002-phy-qcom-edp-split-power-on-sequencing-by-PHY-versio.patch
@@ -25,7 +25,6 @@ f8d634ba798889ea7951b55e5a7d34a56302339c1c95245454e75943c59a4099  patches/rc/001
 e0de03f20fa57ff2be24ea483af3a698069757eee60886dd4e8be3180016a225  patches/rc/0023-Repair-GMU-lifetime-SoundWire-PM-I2C-DMA-accounting-.patch
 1994ec9cc78fa20385f7b0ea3575841cd53ea67b4ff9ed9b308270b58767eac0  patches/rc/0024-Reset-successful-DP-configuration-byte-count-before-.patch
 4b0f95cd279207530745148e87f3f4a9fd3a1f5c0f96d10d03631760ce010e36  patches/rc/0025-Keep-pending-I2C-mappings-owned-until-completion-or-.patch
-0f4989493dc599920a44800d412b74ef9f983d1779da7e0ae41b4e2fc85aba3f  patches/rc/0026-LOCAL-keep-A16-speaker-controllers-runtime-active-fo.patch
 3812836983d624744fdd4ffb1df24d13868bfa2d57bbb70ccb2f4e8eef0f5fb4  patches/rc/0027-Integrate-16-private-A16-review-source-fixes.patch
 7467a329499da351737fded6e31ff67511f9ef681a485600c4948f444ac06606  patches/rc/0028-Integrate-tested-A16-Bluetooth-DMA-SoundWire-and-DP-.patch
 954712e4be494724144f652987d7b1998aa2ea6bf08716c115625ac42d303455  patches/rc/0029-Release-GPI-caller-ring-only-on-failures-before-hard.patch
@@ -159,5 +158,5 @@ a8b16036c9443569b7f39b2a4a45d232dd850324d8c5a3de70047be9719b2f2b  patches/rc/018
 057c0b6e213959d7517fd60a16c41a11f2e1a2364943ec3c992d76ddcffc09f0  patches/rc/0190-NOT-FOR-UPSTREAM-rtc-qcom-glink-wake-alarm-via-the-S.patch
 64f2f22fb9e7e259ae6d000bafd03cb7b6dc47d006b5388ceae18058479ad4fd  patches/rc/0191-LOCAL-usb-dwc3-qcom-wake-root-hubs-on-Type-C-connect.patch
 7c4c964fef4b8d474789ca0094955c1571ea634b78455e617e7b5f879ebcf10b  patches/rc/0192-phy-qcom-qmp-combo-do-not-disable-pipe_clk-in-usb_po.patch
-92ac3610083ddfff9dca1be9863295a8541882daa6735a1ec4f7ec58a70bb226  patches/rc/port-map.json
-0412602f3424d951b61bb27619a823d74dd3fdca6f2f89d28424a95cc6a5abc1  patches/rc/series
+baa09dac2345333c49e9157e4fc18c4d3fb3fb4720bda61987940649638c8c2e  patches/rc/port-map.json
+0921207c4847560c5dc5b5481e7fb7f9a72f24664bdf059d42326ef58b95104e  patches/rc/series

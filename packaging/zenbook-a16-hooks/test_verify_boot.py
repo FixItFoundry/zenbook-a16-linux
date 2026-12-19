@@ -250,7 +250,7 @@ class GrubVerification(unittest.TestCase):
         self.nodes = {"/": {"compatible": "asus,zenbook-a16-ux3607oa"}}
         for address in ("6c80000", "6ca0000"):
             self.nodes[f"/soc@0/soundwire@{address}"] = {
-                "compatible": "qcom,soundwire-v3.1.0", "status": "okay", "qcom,keep-runtime-active": None}
+                "compatible": "qcom,soundwire-v3.1.0", "status": "okay"}
         self.dtb.write_bytes(dtb_image(self.nodes))
         self.params = ["clk_ignore_unused", "pd_ignore_unused", "cma=128M", "glymur_pci_skip=5",
                        "selinux=0", "asus_glymur_ec.fan_profile=2",
@@ -498,18 +498,17 @@ class GrubVerification(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, tool):
                             boot.verify_grub_bls(self.root, self.release)
 
-    def test_invalid_dtb_or_property_on_wrong_node_fails(self):
-        self.dtb.write_bytes(b"not a dtb qcom,keep-runtime-active;")
+    def test_invalid_dtb_or_soundwire_node_fails(self):
+        self.dtb.write_bytes(b"not a dtb")
         self.write_metadata()
         with self.assertRaisesRegex(ValueError, "dtc"):
             boot.verify_grub_bls(self.root, self.release)
         self.dtb.write_bytes(dtb_image(self.nodes))
         self.write_metadata()
-        self.nodes["/"]["qcom,keep-runtime-active"] = None
-        del self.nodes["/soc@0/soundwire@6ca0000"]["qcom,keep-runtime-active"]
+        self.nodes["/soc@0/soundwire@6ca0000"]["compatible"] = "qcom,soundwire-v2.0.0"
         with self.assertRaisesRegex(ValueError, "SoundWire"):
             boot.verify_grub_bls(self.root, self.release)
-        self.nodes["/soc@0/soundwire@6ca0000"]["qcom,keep-runtime-active"] = None
+        self.nodes["/soc@0/soundwire@6ca0000"]["compatible"] = "qcom,soundwire-v3.1.0"
         self.nodes["/soc@0/soundwire@6c80000"]["status"] = "disabled"
         with self.assertRaisesRegex(ValueError, "SoundWire"):
             boot.verify_grub_bls(self.root, self.release)
