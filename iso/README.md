@@ -1,9 +1,11 @@
 # Zenbook A16 live images and installation
 
 `build-live-images.sh` assembles Fedora or Ubuntu live media around the recorded
-A16 kernel. `zenbook-install-to-disk.sh` installs that bundle after the distro
-installer has created the target system. These scripts require native aarch64
-Linux; the local regression tests do not establish hardware boot acceptance.
+A16 kernel, or patches an official Fedora aarch64 raw disk image (`fedora-raw`)
+so you can flash an install directly without running Anaconda.
+`zenbook-install-to-disk.sh` installs that bundle after the distro installer
+has created the target system. These scripts require native aarch64 Linux; the
+local regression tests do not establish hardware boot acceptance.
 
 ## Supported installation contract
 
@@ -66,12 +68,53 @@ arm64 ISO (`ubuntu-*-desktop-arm64.iso`) under `$STAGE`. The Fedora target also 
 
 ```sh
 sudo -E bash iso/build-live-images.sh
-# This branch defaults to fedora; explicit fedora, ubuntu and --all still work.
+# This branch defaults to fedora; explicit fedora, fedora-raw, ubuntu and --all work
+# (--all builds the live targets: fedora and ubuntu).
 ```
 
 Output is a compressed partitioned live disk image under `$STAGE/out-live/`.
 Write it to a dedicated USB drive using a disk-image writer. It contains an
 installer bundle inside the live root filesystem, independent of the mounted ESP.
+
+## Build a raw flashable Fedora disk image (`fedora-raw`)
+
+To bypass Anaconda and flash Fedora directly to a dedicated USB SSD or NVMe
+drive, stage the kernel bundle and firmware under `$STAGE` as above and place
+an official Fedora aarch64 raw disk image (for example
+`Fedora-KDE-Desktop-Disk-44-1.7.aarch64.raw.xz` or
+`Fedora-Workstation-Disk-*.aarch64.raw.xz`, or its uncompressed `.raw`) in
+`$STAGE`. `fedora-raw` does not require `initramfs-live-$KREL.img` or
+`systemd-bootaa64.efi`; host prerequisites add `xz`, `zstd`, `sfdisk`,
+`udevadm`, `cmp` and `dnf` (with network access if `dtc`, `grubby`, `xz` or
+`zstd` are missing from the target image).
+
+If `$STAGE/rpms/` contains the exact three current A16 RPMs, they are installed
+natively inside the image's chroot and checked against the staged kernel/DTB;
+otherwise the loose bundle and hooks are installed directly. Both paths run
+`activate-hardware --force` so non-A16 aarch64 build hosts still enable A16
+audio, power and suspend configuration, convert Fedora's MBR disk table to GPT
+with the ARM64 root partition GUID and `GrowFileSystem=yes` in
+`/etc/repart.d/50-root.conf` so `systemd-repart` auto-expands the root
+partition and filesystem on first boot, verify GRUB BLS boot artifacts with
+`verify-boot.py`, and preserve Fedora's first-boot setup (`plasma-setup` /
+`gnome-initial-setup`).
+
+```sh
+sudo -E bash iso/build-live-images.sh fedora-raw
+```
+
+Output is `$STAGE/out-live/fedora-glymur-kde-raw.img.zst` (or
+`fedora-glymur-workstation-raw.img.zst`). Flash directly to a whole block
+device:
+
+```sh
+zstdcat "$STAGE/out-live/fedora-glymur-kde-raw.img.zst" \
+  | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync
+```
+
+This overwrites the entire target disk (not for dual-booting alongside Windows
+on the same drive). As with the live images, build-time verification establishes
+artifact consistency, not hardware boot acceptance.
 
 ## Install onto disk
 
