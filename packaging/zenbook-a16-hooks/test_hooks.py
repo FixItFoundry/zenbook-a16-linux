@@ -214,6 +214,12 @@ class BootHooks(unittest.TestCase):
                     self.root, {'fedora': 'lsinitrd', 'ubuntu': 'unmkinitramfs'}[distro]):
                 self.assertTrue(source.is_file(), source)
 
+    def test_ubuntu_initramfs_tool(self):
+        self.put('usr/bin/lsinitrd', b'dracut')
+        self.assertEqual(verifier.ubuntu_initramfs_tool(self.root), 'lsinitrd')
+        self.put('usr/bin/unmkinitramfs', b'initramfs-tools')
+        self.assertEqual(verifier.ubuntu_initramfs_tool(self.root), 'unmkinitramfs')
+
     def test_arch_rejected_without_writes(self):
         result = subprocess.run(['bash', str(HERE / 'install-hooks.sh'), '--root', str(self.root),
                                  '--distro', 'arch'], capture_output=True, text=True)

@@ -37,6 +37,12 @@ Builds do not install packages, generate host boot entries or change the default
 `BUILD_RPM=0 BUILD_DEB=0` stages only the portable bundle. Packages go in
 `bundle/rpms/` or `bundle/debs/`.
 
+On Ubuntu 26.10, the support package works with either `initramfs-tools` or
+`dracut` (107-2 or newer). Both provide the `update-initramfs` command.
+The kernel package also installs the board DTB under
+`/usr/lib/linux-image-<release>/qcom/` so `flash-kernel` can find it when
+the initramfs is updated.
+
 The release ends in `-a16pkgN+`, replacing the recipe's final `+`, so its modules
 cannot overwrite the installed baseline. Increase `PACKAGE_REVISION` for each
 new rebuild; never distribute different bytes with the same release identity.
