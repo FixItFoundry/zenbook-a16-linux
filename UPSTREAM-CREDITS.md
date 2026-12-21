@@ -200,3 +200,28 @@ local work, not new work attributed to the upstream authors below.
 
 Raw patches we've adopted or are evaluating live in `upstream/patches/`, in original mbox
 form with authorship headers intact.
+
+## WCD9378 wired audio
+
+The optional headphone and microphone routes in HiFi.conf adapt the [Omarchy UX3607OA profile](https://github.com/omacom/omarchy-pkgs/blob/2d6e5bd469b514910900972b03314dedf19dc642/pkgbuilds/asus-zenbook-a16-audio/GLYMUR-ASUS-Zenbook-A16-UX3607OA-HiFi.conf), including the [separate microphone jack policy](https://github.com/omacom/omarchy-pkgs/pull/6010).
+
+Copyright (c) David Heinemeier Hansson
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
