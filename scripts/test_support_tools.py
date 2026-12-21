@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise firmware checks and CPU-profile errors without touching host sysfs."""
 import os
+import runpy
 import hashlib
 from pathlib import Path
 import subprocess
@@ -8,6 +9,7 @@ import tempfile
 import unittest
 
 REPO = Path(__file__).resolve().parents[1]
+board2 = runpy.run_path(str(REPO / "scripts/board2_fixture.py"))["board2"]
 
 
 class BuildManifestChecks(unittest.TestCase):
@@ -34,7 +36,7 @@ class FirmwareChecks(unittest.TestCase):
             "qcom/glymur/ASUSTeK/UX3607OA/qcvss8480.mbn",
             "qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin",
         ]
-        board = b"bus=pci,vendor=17cb,device=1112,subsystem-vendor=105b,subsystem-device=e14f,qmi-chip-id=33"
+        board = board2()
         tplg = b"\0".join(f"MultiMedia{n} {d}".encode() for n, d in (
             (1, "Playback"), (2, "Capture"), (3, "Playback"), (4, "Playback"),
             (5, "Playback"), (6, "Capture"), (7, "Playback")))
@@ -83,7 +85,7 @@ class FirmwareChecks(unittest.TestCase):
             self.assertNotEqual(check().returncode, 0)
             rampatch.write_bytes(b"firmware fixture")
             self.assertEqual(check().returncode, 0)
-            # Stock linux-firmware board-2.bin lacks the A16 entry; board.bin is ath12k's fallback.
+            # An older board-2.bin lacks the A16 entry; board.bin is ath12k's fallback.
             board_path = root / "ath12k/QCC2072/hw1.0/board-2.bin"
             board_path.write_bytes(board.replace(b"e14f", b"e15a"))
             result = check()
@@ -139,7 +141,7 @@ class FirmwareChecks(unittest.TestCase):
         tp.write_bytes(encode(tplg_bytes, tplg_ext))
 
     def test_updates_precedence_shadowing_and_crd_symlinks(self):
-        a16_board = b"bus=pci,vendor=17cb,device=1112,subsystem-vendor=105b,subsystem-device=e14f,qmi-chip-id=33"
+        a16_board = board2()
         stock_board = a16_board.replace(b"e14f", b"e15a")
         good_tplg = b"\0".join(f"MultiMedia{n} {d}".encode() for n, d in (
             (1, "Playback"), (2, "Capture"), (3, "Playback"), (4, "Playback"),
@@ -201,7 +203,7 @@ class FirmwareChecks(unittest.TestCase):
             self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
 
     def test_install_updates_migrate_and_from_linux_roundtrip(self):
-        a16_board = b"bus=pci,vendor=17cb,device=1112,subsystem-vendor=105b,subsystem-device=e14f,qmi-chip-id=33"
+        a16_board = board2()
         stock_board = a16_board.replace(b"e14f", b"e15a")
         good_tplg = b"\0".join(f"MultiMedia{n} {d}".encode() for n, d in (
             (1, "Playback"), (2, "Capture"), (3, "Playback"), (4, "Playback"),

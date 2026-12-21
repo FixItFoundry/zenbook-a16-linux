@@ -15,7 +15,7 @@ establish successful firmware loading or hardware acceptance.
 | ASUS CDSP | `qcom/glymur/ASUSTeK/UX3607OA/{qccdsp8480.mbn,cdsp_dtbs.elf}` |
 | Audio topology | `qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin`, built from [`tplg/`](tplg/README.md); the `linux-firmware` link of that name points to the reference-board (CRD) file and is rejected, as is a topology built before November 27 (old PCM layout) |
 
-Fedora's `atheros-firmware` / `linux-firmware` `board-2.bin` has no A16 board data ([#13](https://github.com/FixItFoundry/zenbook-a16-linux/issues/13)).
+[linux-firmware 1719b915](https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/1719b915d60b122a97aaf0ceb3f3386eafc96c53) includes the bare A16 name below. Older distro packages may lack it ([#13](https://github.com/FixItFoundry/zenbook-a16-linux/issues/13)). Run `--check` with Python 3, xz and zstd available before adding an override. It checks the exact PCI and QMI IDs and the presence of board data. It cannot verify radio calibration.
 In addition, **BIOS `UX3607OA.314`** removed SMBIOS Type 248 (`BDF_UX3407Q`), so `ath12k` no longer queries `,variant=UX3407Q` and instead looks up the bare name:
 `bus=pci,vendor=17cb,device=1112,subsystem-vendor=105b,subsystem-device=e14f,qmi-chip-id=33,qmi-board-id=255`.
 An older `,variant=UX3407Q`-only patched `board-2.bin` (such as the original [asus-zenbook-a16-wifi-firmware-patch](https://github.com/misyltoad/asus-zenbook-a16-wifi-firmware-patch) patch) stops matching on BIOS 314 and is rejected by `--check`.

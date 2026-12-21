@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Installer regression checks using temporary files and command stubs only."""
 import os
+import runpy
 from pathlib import Path
 import shutil
 import subprocess
@@ -8,6 +9,8 @@ import tempfile
 import unittest
 
 ISO = Path(__file__).resolve().parent
+fixture = runpy.run_path(str(ISO.parent / "scripts/board2_fixture.py"))
+board2 = fixture["board2"]
 
 
 class InstallSafety(unittest.TestCase):
@@ -441,8 +444,10 @@ class InstallSafety(unittest.TestCase):
             path = stage / 'firmware' / name
             path.parent.mkdir(parents=True, exist_ok=True)
             # Valid board/topology content so only the cp failure below can abort the build.
-            path.write_text('subsystem-vendor=105b,subsystem-device=e14f' if name.endswith('board-2.bin') else
-                            ' '.join(f'MultiMedia{n} {d}' for n, d in ((1, 'Playback'), (2, 'Capture'),
+            if name.endswith('board-2.bin'):
+                path.write_bytes(board2())
+                continue
+            path.write_text(' '.join(f'MultiMedia{n} {d}' for n, d in ((1, 'Playback'), (2, 'Capture'),
                                      (3, 'Playback'), (4, 'Playback'), (5, 'Playback'), (6, 'Capture'),
                                      (7, 'Playback'))) if name.endswith('-tplg.bin') else 'firmware')
         for name in ('vmlinuz-k' , 'initramfs-live-k.img', 'k.dtb', 'systemd-bootaa64.efi'):
@@ -450,7 +455,7 @@ class InstallSafety(unittest.TestCase):
         stubs = self.root / 'stubs.sh'
         stubs.write_text('''
             uname() { echo aarch64; }; id() { echo 0; }; chroot() { :; }
-            install() { :; }; python3() { :; }; lsinitrd() { echo 'btrfs.ko dmsquash'; }
+            install() { :; }; python3() { if [[ $1 == -I ]]; then command python3 "$@"; fi; }; lsinitrd() { echo 'btrfs.ko dmsquash'; }
             mksquashfs() { :; }; parted() { :; }; losetup() { :; }
             mkfs.vfat() { :; }; mkfs.ext4() { :; }; blkid() { :; }
             dtc() { :; }; fdtget() { :; }; mountpoint() { return 1; }
@@ -554,7 +559,7 @@ class InstallSafety(unittest.TestCase):
         tp.write_bytes(enc(tplg_bytes, tplg_ext))
 
     def test_addfw_and_install_firmware_survive_distro_firmware_upgrades(self):
-        a16_board = b'bus=pci,vendor=17cb,device=1112,subsystem-vendor=105b,subsystem-device=e14f,qmi-chip-id=33'
+        a16_board = board2()
         stock_board = a16_board.replace(b'e14f', b'e15a')
         good_tplg = b'\0'.join(f'MultiMedia{n} {d}'.encode() for n, d in (
             (1, 'Playback'), (2, 'Capture'), (3, 'Playback'), (4, 'Playback'),
@@ -653,17 +658,27 @@ class InstallSafety(unittest.TestCase):
         good_tplg = b'\0'.join(f'MultiMedia{n} {d}'.encode() for n, d in (
             (1, 'Playback'), (2, 'Capture'), (3, 'Playback'), (4, 'Playback'),
             (5, 'Playback'), (6, 'Capture'), (7, 'Playback')))
-        variant_only = (
-            b'\xff\xfeQCA-ATH12K-BOARD\0\x01\x00\x00\x00'
-            b'bus=pci,vendor=17cb,device=1112,subsystem-vendor=105b,subsystem-device=e14f,'
-            b'qmi-chip-id=33,qmi-board-id=255,variant=UX3407Q\0\x00\x80\xff'
-        )
-        bare_board = (
-            b'\xff\xfeQCA-ATH12K-BOARD\0\x01\x00\x00\x00'
-            b'bus=pci,vendor=17cb,device=1112,subsystem-vendor=105b,subsystem-device=e14f,'
-            b'qmi-chip-id=33,qmi-board-id=255\0\x00\x80\xff'
-        )
-        dual_board = variant_only + bare_board
+        name = fixture["NAME"]
+        variant = name + b",variant=UX3407Q"
+        variant_only = board2(variant)
+        bare_board = board2()
+        dual_board = board2(variant, name)
+
+        for i, (payload, ext) in enumerate((
+                (board2(name.replace(b"1112", b"1111")), ""),
+                (board2(name.replace(b"=33", b"=32")), ".zst"),
+                (board2(name.replace(b"=255", b"=254")), ".xz"),
+                (board2(variant, data=name), ""),
+                (board2(data=b""), ""),
+                (bare_board[:-1], ""),
+                (name, ""))):
+            with self.subTest(invalid=i):
+                bad = self.root / f"bad-board-{i}"
+                self._populate_firmware_stage(bad, payload, good_tplg, board_ext=ext)
+                result = subprocess.run(["bash", str(ISO / "glymur-fetch-firmware.sh"), "--check"],
+                                        env={**os.environ, "DEST": str(bad)}, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("WRONG    ath12k/QCC2072/hw1.0/board-2.bin", result.stdout)
 
         # 1. BIOS-312-only variant=UX3407Q board-2.bin without board.bin is rejected.
         fw_vonly = self.root / 'fw-variant-only'

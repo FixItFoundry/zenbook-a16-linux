@@ -63,16 +63,45 @@ contains() {
     (( ${n:-0} > 0 ))
 }
 
-# Require a non-variant A16 entry: BIOS 314 dropped SMBIOS type 248 (BDF_UX3407Q),
-# and ath12k falls back from variant to the bare entry on BIOS <= 312 automatically.
+# BIOS 314 dropped the SMBIOS variant. Earlier firmware can also use the
+# bare name. Match the full BOARD_NAME and its BOARD_DATA in the same IE.
 has_a16_board2() {
-    local n
     case $1 in
-        *.xz)  n=$(xz -dc -- "$1" 2>/dev/null | LC_ALL=C tr -c '[:print:]' '\n' | LC_ALL=C grep -F 'subsystem-vendor=105b,subsystem-device=e14f' | LC_ALL=C grep -c -v ',variant=') ;;
-        *.zst) n=$(zstd -dc -- "$1" 2>/dev/null | LC_ALL=C tr -c '[:print:]' '\n' | LC_ALL=C grep -F 'subsystem-vendor=105b,subsystem-device=e14f' | LC_ALL=C grep -c -v ',variant=') ;;
-        *)     n=$(LC_ALL=C tr -c '[:print:]' '\n' < "$1" 2>/dev/null | LC_ALL=C grep -F 'subsystem-vendor=105b,subsystem-device=e14f' | LC_ALL=C grep -c -v ',variant=') ;;
-    esac || true
-    (( ${n:-0} > 0 ))
+        *.xz)  xz -dc -- "$1" ;;
+        *.zst) zstd -dc -- "$1" ;;
+        *)     cat -- "$1" ;;
+    esac | python3 -I -c '
+import struct
+import sys
+
+name = (b"bus=pci,vendor=17cb,device=1112,subsystem-vendor=105b,subsystem-device=e14f,"
+        b"qmi-chip-id=33,qmi-board-id=255")
+
+def fields(data):
+    while data:
+        if len(data) < 8:
+            sys.exit(1)
+        tag, size = struct.unpack_from("<II", data)
+        end = 8 + ((size + 3) & ~3)
+        if end > len(data):
+            sys.exit(1)
+        yield tag, data[8:8 + size]
+        data = data[end:]
+
+blob = memoryview(sys.stdin.buffer.read())
+if blob[:17] != b"QCA-ATH12K-BOARD\0":
+    sys.exit(1)
+for kind, record in fields(blob[20:]):
+    if kind != 0:
+        continue
+    matched = False
+    for tag, value in fields(record):
+        if tag == 0 and value == name:
+            matched = True
+        elif tag == 1 and matched and value:
+            sys.exit(0)
+sys.exit(1)
+'
 }
 
 is_crd_topology() {
@@ -109,7 +138,7 @@ problem() {
             # ath12k falls back to board.bin when board-2.bin has no matching entry.
             [[ -n "$(find_firmware "$dest" "${file%board-2.bin}board.bin")" ]] && return
             if contains "$path" 'subsystem-vendor=105b,subsystem-device=e14f'; then
-                echo "only variant-tagged A16 board data (breaks on BIOS 314+); add bare qmi-board-id=255 entry or board.bin; see firmware/README.md"
+                echo "no usable bare A16 entry for BIOS 314+ (chip 33, board 255) or board.bin; see firmware/README.md"
             else
                 echo "no A16 board data (105b:e14f) and no board.bin; see firmware/README.md"
             fi
