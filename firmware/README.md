@@ -96,7 +96,7 @@ for every file in an OEM package.
 
 You can download and extract the ASUS board-specific files (`board.bin`, ADSP,
 CDSP, and `iris` video firmware) directly from ASUS's pinned UX3607OA Qualcomm
-SoC driver archive (`SOCPackage_forWebSite_Qualcomm_Z_V1.312.4500.0_50616.exe`)
+SoC driver archive (`SOCPackage_forWebSite_Qualcomm_Z_V1.314.4500.0_53534.exe`)
 without keeping a Windows partition. The script never executes the `.exe`: it
 verifies the archive size and SHA-256, unpacks only the mapped firmware files
 with `7z`/`7zz` (`sudo dnf install 7zip` on Fedora; `sudo apt install 7zip` on
@@ -108,7 +108,7 @@ and installs the Wi-Fi BDF uncompressed under `updates/ath12k/QCC2072/hw1.0/boar
 ```sh
 sudo iso/glymur-fetch-firmware.sh --from-asus
 # Or from an already-downloaded local archive:
-sudo iso/glymur-fetch-firmware.sh --from-asus /path/to/SOCPackage_forWebSite_Qualcomm_Z_V1.312.4500.0_50616.exe
+sudo iso/glymur-fetch-firmware.sh --from-asus /path/to/SOCPackage_forWebSite_Qualcomm_Z_V1.314.4500.0_53534.exe
 # Then verify the full set (including distro linux-firmware + built audio topology):
 iso/glymur-fetch-firmware.sh --check
 ```

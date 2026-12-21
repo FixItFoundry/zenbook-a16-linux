@@ -316,12 +316,12 @@ copy_from_linux() {
     check_all
 }
 
-# Pinned ASUS UX3607OA Qualcomm SoC package (V1.312.4500.0, build 50616).
+# Pinned ASUS UX3607OA Qualcomm SoC package (V1.314.4500.0, build 53534).
 # Archive layout and SHA-256 manifest credited to zenbook-a16-dkms (surfaced via #26).
-asus_soc_file="SOCPackage_forWebSite_Qualcomm_Z_V1.312.4500.0_50616.exe"
-asus_soc_default_url="https://dlcdnets.asus.com/pub/ASUS/nb/Image/Driver/DriverPackage/50616/${asus_soc_file}"
-asus_soc_default_size="413880752"
-asus_soc_default_sha256="e8f2389ac5d4dfd30a1a8481ec3c1e282f24baea2898414351d0b6eb1fa8a0b3"
+asus_soc_file="SOCPackage_forWebSite_Qualcomm_Z_V1.314.4500.0_53534.exe"
+asus_soc_default_url="https://dlcdnets.asus.com/pub/ASUS/nb/Image/Driver/DriverPackage/53534/${asus_soc_file}"
+asus_soc_default_size="414307760"
+asus_soc_default_sha256="7a3b40566f6452349b13cd35ca9679c8ebbf902ad3354bd75e4b50cc599b2ed3"
 
 asus_firmware_map=(
     "updates/ath12k/QCC2072/hw1.0/board.bin QualcommBSP/WIFI_BT/qcwlancol8480/bdwlan_qcc2072_1p0_ncm820A.elf eeb1311ec3e4955323f1b62247d4caeaad1f292938e2077dfdc466d6a4d3be86"

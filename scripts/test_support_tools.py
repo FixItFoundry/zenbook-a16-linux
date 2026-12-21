@@ -423,7 +423,7 @@ cp "{archive}" "$out"
                                       "ASUS_FIRMWARE_UNPINNED": "1"},
                                  capture_output=True, text=True)
             self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
-            self.assertTrue((cache_dir / "SOCPackage_forWebSite_Qualcomm_Z_V1.312.4500.0_50616.exe").is_file())
+            self.assertTrue((cache_dir / "SOCPackage_forWebSite_Qualcomm_Z_V1.314.4500.0_53534.exe").is_file())
             self.assertTrue((dest_dl / "updates/ath12k/QCC2072/hw1.0/board.bin").is_file())
 
 
