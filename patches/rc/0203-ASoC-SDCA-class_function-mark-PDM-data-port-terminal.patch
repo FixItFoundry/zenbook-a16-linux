@@ -1,0 +1,80 @@
+From 935e872c5b9ee7ce2b56033c440c2699286906da Mon Sep 17 00:00:00 2001
+From: Srinivas Kandagatla <srinivas.kandagatla@oss.qualcomm.com>
+Date: Tue, 20 Oct 2026 06:55:30 +0000
+Subject: [PATCH] ASoC: SDCA: class_function: mark PDM data-port terminals
+
+snd_sdw_params_to_config() leaves sconfig.type at SDW_STREAM_PCM,
+which is wrong when the DAI is routed to a PDM data-port terminal.
+
+Set sconfig.type to SDW_STREAM_PDM for PDM terminals so the SoundWire
+core sees the right type and does not enforce bps match against the
+PCM-container-width value stamped by the helper.
+
+Link: https://github.com/Srinivas-Kandagatla/linux/commit/56b410c0030ff02da9bf80e03f8859d8981753d8
+Link: https://github.com/Srinivas-Kandagatla/linux/commit/e76bc2a1e85847b5da33d268568737cacac72515
+Reviewed-by: Charles Keepax <ckeepax@opensource.cirrus.com>
+Signed-off-by: Srinivas Kandagatla <srinivas.kandagatla@oss.qualcomm.com>
+[Includes the sdca_asoc_dai_is_pdm() helper from e76bc2a1e858.]
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ include/sound/sdca_asoc.h            |  2 ++
+ sound/soc/sdca/sdca_asoc.c           | 23 +++++++++++++++++++++++
+ sound/soc/sdca/sdca_class_function.c |  3 +++
+ 3 files changed, 28 insertions(+)
+
+diff --git a/include/sound/sdca_asoc.h b/include/sound/sdca_asoc.h
+index 26740f69f2be..76f713e29426 100644
+--- a/include/sound/sdca_asoc.h
++++ b/include/sound/sdca_asoc.h
+@@ -115,4 +115,6 @@ int sdca_asoc_pde_poll_actual_ps(struct regmap *regmap,
+ 				 int from_ps, int to_ps,
+ 				 const struct sdca_pde_delay *pde_delays,
+ 				 int num_delays);
++bool sdca_asoc_dai_is_pdm(struct sdca_function_data *function,
++			  struct snd_soc_dai *dai);
+ #endif // __SDCA_ASOC_H__
+diff --git a/sound/soc/sdca/sdca_asoc.c b/sound/soc/sdca/sdca_asoc.c
+index bf447d0f34a1..1e69156ed13e 100644
+--- a/sound/soc/sdca/sdca_asoc.c
++++ b/sound/soc/sdca/sdca_asoc.c
+@@ -1917,3 +1917,26 @@ int sdca_asoc_hw_params(struct device *dev, struct regmap *regmap,
+ 	return 0;
+ }
+ EXPORT_SYMBOL_NS(sdca_asoc_hw_params, "SND_SOC_SDCA");
++
++/**
++ * sdca_asoc_dai_is_pdm - True if the DAI is routed to a PDM data-port terminal
++ * @function: Pointer to the Function information.
++ * @dai: Pointer to the ASoC DAI.
++ *
++ * Return: true for SDCA_TERM_TYPE_RAW_PDM_MIC and
++ * SDCA_TERM_TYPE_PDM_RENDER_STREAM, false otherwise.
++ */
++bool sdca_asoc_dai_is_pdm(struct sdca_function_data *function,
++			  struct snd_soc_dai *dai)
++{
++	struct sdca_entity *entity = &function->entities[dai->id];
++
++	switch (entity->iot.type) {
++	case SDCA_TERM_TYPE_RAW_PDM_MIC:
++	case SDCA_TERM_TYPE_PDM_RENDER_STREAM:
++		return true;
++	default:
++		return false;
++	}
++}
++EXPORT_SYMBOL_NS(sdca_asoc_dai_is_pdm, "SND_SOC_SDCA");
+diff --git a/sound/soc/sdca/sdca_class_function.c b/sound/soc/sdca/sdca_class_function.c
+index 1f0b5954a948..2483ecca7469 100644
+--- a/sound/soc/sdca/sdca_class_function.c
++++ b/sound/soc/sdca/sdca_class_function.c
+@@ -143,6 +143,9 @@ static int class_function_sdw_add_peripheral(struct snd_pcm_substream *substream
+ 
+ 	snd_sdw_params_to_config(substream, params, &sconfig, &pconfig);
+ 
++	if (sdca_asoc_dai_is_pdm(drv->function, dai))
++		sconfig.type = SDW_STREAM_PDM;
++
+ 	/*
+ 	 * FIXME: As also noted in sdca_asoc_get_port(), currently only
+ 	 * a single unshared port is supported for each DAI.

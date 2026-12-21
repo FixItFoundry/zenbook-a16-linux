@@ -1,0 +1,154 @@
+From b090cf675dd7adb44667e53f3b861f5dbff01b60 Mon Sep 17 00:00:00 2001
+From: Gopi Chandra Sekhar Reddy Kanala <gopi.kanala@oss.qualcomm.com>
+Date: Sun, 13 Dec 2026 13:25:10 +0530
+Subject: [PATCH] soundwire: qcom: unmask a wake IRQ masked during system sleep
+
+The wake IRQ handler cannot resume the controller while runtime PM is
+disabled for system sleep: pm_runtime_get_sync() returns -EACCES and
+the handler only masks the wake IRQ.
+
+The PM core disables runtime PM from suspend_late to resume_early, and
+device interrupts are resumed before resume_early. If a peripheral
+signals a wake while the controller is runtime suspended across system
+sleep, the wake IRQ fires in that window and gets masked. Nothing
+unmasks it until the controller is runtime resumed for another reason,
+so the wake is never serviced and later wakes are missed as well. With
+a WCD93xx headset codec on the bus, jack and button events are lost.
+
+Add a system resume callback, which runs after runtime PM is enabled
+again. Wait for a wake IRQ handler that may still be running, and then,
+if the controller is runtime suspended with its wake IRQ masked, unmask
+it. The peripheral keeps the data line high until the bus clock
+restarts, so the wake IRQ fires again and the handler resumes the
+controller.
+
+The handler and the runtime PM callbacks check whether the wake IRQ is
+masked before masking or unmasking it. Do that under a new mutex, and
+make the runtime PM status check and the unmask in the new callback
+under it too. Otherwise the unmask can race with a runtime resume and
+leave the wake IRQ unmasked while the controller is active, and the
+handler and a runtime resume can both mask it, which leaves it masked
+after the next runtime suspend.
+
+Link: https://lore.kernel.org/all/20261213-qcom-swr-system-sleep-v4-3-1f94cd0d842d@oss.qualcomm.com/
+Fixes: 04d46a7b3837 ("soundwire: qcom: add in-band wake up interrupt support")
+Reported-by: Sashiko <sashiko-bot@kernel.org>
+Closes: https://lore.kernel.org/r/sashiko-outbox-240601@kernel.org
+Signed-off-by: Gopi Chandra Sekhar Reddy Kanala <gopi.kanala@oss.qualcomm.com>
+[swrm_runtime_resume() keeps its wake_irq_disabled rollback, now under
+ wake_irq_lock; restore_intr_mask stays in swrm_runtime_suspend().]
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/soundwire/qcom.c | 49 ++++++++++++++++++++++++++++++++--------
+ 1 file changed, 40 insertions(+), 9 deletions(-)
+
+diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
+index 29c64deb0ba7..106aa6c9cafc 100644
+--- a/drivers/soundwire/qcom.c
++++ b/drivers/soundwire/qcom.c
+@@ -234,6 +234,8 @@ struct qcom_swrm_ctrl {
+ 	u32 ee;
+ 	unsigned int version;
+ 	int wake_irq;
++	/* wake_irq mask/unmask lock */
++	struct mutex wake_irq_lock;
+ 	int num_din_ports;
+ 	int num_dout_ports;
+ 	int nports;
+@@ -779,6 +781,20 @@ static int qcom_swrm_enumerate(struct sdw_bus *bus)
+ 	return 0;
+ }
+ 
++static void qcom_swrm_mask_wake_irq(struct qcom_swrm_ctrl *ctrl)
++{
++	guard(mutex)(&ctrl->wake_irq_lock);
++	if (!irqd_irq_disabled(irq_get_irq_data(ctrl->wake_irq)))
++		disable_irq_nosync(ctrl->wake_irq);
++}
++
++static void qcom_swrm_unmask_wake_irq(struct qcom_swrm_ctrl *ctrl)
++{
++	guard(mutex)(&ctrl->wake_irq_lock);
++	if (irqd_irq_disabled(irq_get_irq_data(ctrl->wake_irq)))
++		enable_irq(ctrl->wake_irq);
++}
++
+ static irqreturn_t qcom_swrm_wake_irq_handler(int irq, void *dev_id)
+ {
+ 	struct qcom_swrm_ctrl *ctrl = dev_id;
+@@ -793,10 +809,8 @@ static irqreturn_t qcom_swrm_wake_irq_handler(int irq, void *dev_id)
+ 		return ret;
+ 	}
+ 
+-	if (ctrl->wake_irq > 0) {
+-		if (!irqd_irq_disabled(irq_get_irq_data(ctrl->wake_irq)))
+-			disable_irq_nosync(ctrl->wake_irq);
+-	}
++	if (ctrl->wake_irq > 0)
++		qcom_swrm_mask_wake_irq(ctrl);
+ 
+ 	pm_runtime_mark_last_busy(ctrl->dev);
+ 	pm_runtime_put_autosuspend(ctrl->dev);
+@@ -1975,6 +1989,7 @@ static int qcom_swrm_probe(struct platform_device *pdev)
+ 	ctrl->dev = dev;
+ 	dev_set_drvdata(&pdev->dev, ctrl);
+ 	mutex_init(&ctrl->port_lock);
++	mutex_init(&ctrl->wake_irq_lock);
+ 	init_completion(&ctrl->broadcast);
+ 	init_completion(&ctrl->enumeration);
+ 
+@@ -2173,6 +2188,7 @@ static int swrm_runtime_resume(struct device *dev)
+ 		return ret;
+ 
+ 	if (ctrl->wake_irq > 0) {
++		guard(mutex)(&ctrl->wake_irq_lock);
+ 		if (!irqd_irq_disabled(irq_get_irq_data(ctrl->wake_irq))) {
+ 			disable_irq_nosync(ctrl->wake_irq);
+ 			wake_irq_disabled = true;
+@@ -2268,7 +2284,7 @@ static int swrm_runtime_resume(struct device *dev)
+ 	dev_err(dev, "runtime resume failed: %d\n", ret);
+ 	clk_disable_unprepare(ctrl->hclk);
+ 	if (wake_irq_disabled)
+-		enable_irq(ctrl->wake_irq);
++		qcom_swrm_unmask_wake_irq(ctrl);
+ 	return ret;
+ }
+ 
+@@ -2317,10 +2333,8 @@ static int swrm_runtime_suspend(struct device *dev)
+ 
+ 	usleep_range(300, 305);
+ 
+-	if (ctrl->wake_irq > 0) {
+-		if (irqd_irq_disabled(irq_get_irq_data(ctrl->wake_irq)))
+-			enable_irq(ctrl->wake_irq);
+-	}
++	if (ctrl->wake_irq > 0)
++		qcom_swrm_unmask_wake_irq(ctrl);
+ 
+ 	return 0;
+ 
+@@ -2336,7 +2350,24 @@ static int swrm_runtime_suspend(struct device *dev)
+ 	return ret;
+ }
+ 
++static int swrm_resume(struct device *dev)
++{
++	struct qcom_swrm_ctrl *ctrl = dev_get_drvdata(dev);
++
++	if (ctrl->wake_irq > 0) {
++		synchronize_irq(ctrl->wake_irq);
++		/* a runtime resume masks it under the same lock */
++		guard(mutex)(&ctrl->wake_irq_lock);
++		if (pm_runtime_status_suspended(dev) &&
++		    irqd_irq_disabled(irq_get_irq_data(ctrl->wake_irq)))
++			enable_irq(ctrl->wake_irq);
++	}
++
++	return 0;
++}
++
+ static const struct dev_pm_ops swrm_dev_pm_ops = {
++	SYSTEM_SLEEP_PM_OPS(NULL, swrm_resume)
+ 	RUNTIME_PM_OPS(swrm_runtime_suspend, swrm_runtime_resume, NULL)
+ };
+ 

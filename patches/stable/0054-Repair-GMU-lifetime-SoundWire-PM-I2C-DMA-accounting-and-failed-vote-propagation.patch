@@ -6,21 +6,21 @@ Subject: [PATCH] Repair GMU lifetime, SoundWire PM, I2C DMA accounting and
 
 [jc: qcom.c: restore the clash interrupt unconditionally; the recovery_pending guard belonged to the retired LOCAL EXPERIMENT SoundWire recovery code]
 ---
- drivers/gpu/drm/msm/adreno/a6xx_gmu.c     | 132 ++++++++++++++++------
- drivers/gpu/drm/msm/dp/dp_ctrl.c          |  36 +++---
- drivers/i2c/busses/i2c-qcom-geni.c        |  67 ++++++-----
+ drivers/gpu/drm/msm/adreno/a6xx_gmu.c     | 132 +++++++++++++++++++-------
+ drivers/gpu/drm/msm/dp/dp_ctrl.c          |  36 ++++---
+ drivers/i2c/busses/i2c-qcom-geni.c        |  67 +++++++------
  drivers/net/wireless/ath/ath12k/core.c    |   2 -
- drivers/net/wireless/ath/ath12k/debugfs.c |  17 ++-
+ drivers/net/wireless/ath/ath12k/debugfs.c |  17 ++--
  drivers/net/wireless/ath/ath12k/debugfs.h |   4 -
  drivers/soc/qcom/rpmh.c                   |   2 +-
- drivers/soundwire/qcom.c                  |  25 +++-
+ drivers/soundwire/qcom.c                  |  25 ++++-
  8 files changed, 185 insertions(+), 100 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
-index 92d1e01a4cda..c229a26057e4 100644
+index c43cc5631aef..a51836afeb48 100644
 --- a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
 +++ b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
-@@ -1545,6 +1545,7 @@ static int a6xx_gmu_memory_alloc(struct a6xx_gmu *gmu, struct a6xx_gmu_bo *bo,
+@@ -1555,6 +1555,7 @@ static int a6xx_gmu_memory_alloc(struct a6xx_gmu *gmu, struct a6xx_gmu_bo *bo,
  {
  	struct a6xx_gpu *a6xx_gpu = container_of(gmu, struct a6xx_gpu, gmu);
  	struct drm_device *dev = a6xx_gpu->base.base.dev;
@@ -28,7 +28,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  	uint32_t flags = MSM_BO_WC;
  	u64 range_start, range_end;
  	int ret;
-@@ -1562,23 +1563,32 @@ static int a6xx_gmu_memory_alloc(struct a6xx_gmu *gmu, struct a6xx_gmu_bo *bo,
+@@ -1572,23 +1573,32 @@ static int a6xx_gmu_memory_alloc(struct a6xx_gmu *gmu, struct a6xx_gmu_bo *bo,
  		flags |= MSM_BO_MAP_PRIV;
  	}
  
@@ -70,7 +70,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  }
  
  static int a6xx_gmu_memory_probe(struct drm_device *drm, struct a6xx_gmu *gmu)
-@@ -1590,8 +1600,10 @@ static int a6xx_gmu_memory_probe(struct drm_device *drm, struct a6xx_gmu *gmu)
+@@ -1600,8 +1610,10 @@ static int a6xx_gmu_memory_probe(struct drm_device *drm, struct a6xx_gmu *gmu)
  		return PTR_ERR(mmu);
  
  	gmu->vm = msm_gem_vm_create(drm, mmu, "gmu", 0x0, 0x80000000, true);
@@ -82,7 +82,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  
  	return 0;
  }
-@@ -1727,7 +1739,10 @@ static const u16 *a6xx_gmu_rpmh_read_arc(const char *id, size_t *count)
+@@ -1737,7 +1749,10 @@ static const u16 *a6xx_gmu_rpmh_read_arc(const char *id, size_t *count)
  	if (IS_ERR(vals))
  		return vals;
  
@@ -94,7 +94,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  	/* Exclude the trailing zero paddings if there are any */
  	while (*count && !vals[*count - 1])
  		(*count)--;
-@@ -1828,6 +1843,8 @@ static int a6xx_gmu_rpmh_dep_votes_init(struct device *dev, u32 *votes,
+@@ -1838,6 +1853,8 @@ static int a6xx_gmu_rpmh_dep_votes_init(struct device *dev, u32 *votes,
  	 */
  	gbx = a6xx_gmu_rpmh_read_arc("gbx.lvl", &gbx_count);
  	if (IS_ERR(gbx)) {
@@ -103,7 +103,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  		gbx = NULL;
  	} else {
  		gx = a6xx_gmu_rpmh_read_arc("gfx.lvl", &gx_count);
-@@ -1862,6 +1879,10 @@ static int a6xx_gmu_rpmh_dep_votes_init(struct device *dev, u32 *votes,
+@@ -1872,6 +1889,10 @@ static int a6xx_gmu_rpmh_dep_votes_init(struct device *dev, u32 *votes,
  		 * back to the highest BX corner if none is high enough.
  		 */
  		bx = a6xx_gmu_rpmh_arc_index(dev, gbx, gbx_count, gx[index], true);
@@ -114,7 +114,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  		FIELD_MODIFY(GMU_BX_MASK, &votes[i], bx);
  	}
  
-@@ -1897,16 +1918,23 @@ static int a6xx_gmu_rpmh_votes_init(struct a6xx_gmu *gmu)
+@@ -1907,16 +1928,23 @@ static int a6xx_gmu_rpmh_votes_init(struct a6xx_gmu *gmu)
  	ret = a6xx_gmu_rpmh_arc_votes_init(&gpu->pdev->dev, gmu->gx_arc_votes,
  		gmu->gpu_freqs, gmu->nr_gpu_freqs, "gfx.lvl", sec_id);
  
@@ -135,13 +135,13 @@ index 92d1e01a4cda..c229a26057e4 100644
 +		return ret;
  
  	/* Build the interconnect votes */
- 	if (info->bcms && gmu->nr_gpu_bws > 1)
+ 	if (a6xx_gmu_scales_bw(gmu))
 -		ret |= a6xx_gmu_rpmh_bw_votes_init(adreno_gpu, info, gmu);
 +		ret = a6xx_gmu_rpmh_bw_votes_init(adreno_gpu, info, gmu);
  
  	return ret;
  }
-@@ -2112,6 +2140,8 @@ static int a6xx_gmu_get_irq(struct a6xx_gmu *gmu, struct platform_device *pdev,
+@@ -2122,6 +2150,8 @@ static int a6xx_gmu_get_irq(struct a6xx_gmu *gmu, struct platform_device *pdev,
  	int irq, ret;
  
  	irq = platform_get_irq_byname(pdev, name);
@@ -150,7 +150,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  
  	ret = request_irq(irq, handler, IRQF_TRIGGER_HIGH | IRQF_NO_AUTOEN, name, gmu);
  	if (ret) {
-@@ -2154,6 +2184,7 @@ void a6xx_gmu_remove(struct a6xx_gpu *a6xx_gpu)
+@@ -2164,6 +2194,7 @@ void a6xx_gmu_remove(struct a6xx_gpu *a6xx_gpu)
  {
  	struct adreno_gpu *adreno_gpu = &a6xx_gpu->base;
  	struct a6xx_gmu *gmu = &a6xx_gpu->gmu;
@@ -158,7 +158,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  
  	mutex_lock(&gmu->lock);
  	if (!gmu->initialized) {
-@@ -2165,7 +2196,10 @@ void a6xx_gmu_remove(struct a6xx_gpu *a6xx_gpu)
+@@ -2175,7 +2206,10 @@ void a6xx_gmu_remove(struct a6xx_gpu *a6xx_gpu)
  
  	mutex_unlock(&gmu->lock);
  
@@ -170,7 +170,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  
  	/*
  	 * Since cxpd is a virt device, the devlink with gmu-dev will be removed
-@@ -2193,6 +2227,8 @@ void a6xx_gmu_remove(struct a6xx_gpu *a6xx_gpu)
+@@ -2203,6 +2237,8 @@ void a6xx_gmu_remove(struct a6xx_gpu *a6xx_gpu)
  		free_irq(gmu->hfi_irq, gmu);
  	}
  
@@ -179,7 +179,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  	/* Drop reference taken in of_find_device_by_node */
  	put_device(gmu->dev);
  }
-@@ -2236,6 +2272,7 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+@@ -2246,6 +2282,7 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
  	struct adreno_gpu *adreno_gpu = &a6xx_gpu->base;
  	struct msm_gpu *gpu = &adreno_gpu->base;
  	struct a6xx_gmu *gmu = &a6xx_gpu->gmu;
@@ -187,7 +187,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  	resource_size_t start;
  	struct resource *res;
  	int ret;
-@@ -2247,7 +2284,12 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+@@ -2257,7 +2294,12 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
  
  	ret = of_dma_configure(gmu->dev, node, true);
  	if (ret)
@@ -201,7 +201,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  
  	pm_runtime_enable(gmu->dev);
  
-@@ -2265,7 +2307,7 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+@@ -2275,7 +2317,7 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
  	gmu->mmio = a6xx_gmu_get_mmio(pdev, &start);
  	if (IS_ERR(gmu->mmio)) {
  		ret = PTR_ERR(gmu->mmio);
@@ -210,7 +210,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  	}
  
  	res = platform_get_resource_byname(gpu->pdev, IORESOURCE_MEM, "kgsl_3d0_reg_memory");
-@@ -2283,7 +2325,8 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+@@ -2293,7 +2335,8 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
  		goto err_mmio;
  	}
  
@@ -220,7 +220,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  		ret = -ENODEV;
  		goto detach_cxpd;
  	}
-@@ -2296,13 +2339,17 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+@@ -2306,13 +2349,17 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
  	gmu->gxpd = dev_pm_domain_attach_by_name(gmu->dev, "gx");
  	if (IS_ERR(gmu->gxpd)) {
  		ret = PTR_ERR(gmu->gxpd);
@@ -239,7 +239,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  detach_cxpd:
  	dev_pm_domain_detach(gmu->cxpd, false);
  
-@@ -2310,6 +2357,9 @@ int a6xx_gmu_wrapper_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+@@ -2320,6 +2367,9 @@ err_mmio:
  	iounmap(gmu->mmio);
  
  err_clk:
@@ -249,7 +249,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  	/* Drop reference taken in of_find_device_by_node */
  	put_device(gmu->dev);
  
-@@ -2334,7 +2384,12 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+@@ -2344,7 +2394,12 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
  
  	ret = of_dma_configure(gmu->dev, node, true);
  	if (ret)
@@ -263,7 +263,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  
  	/* Set GMU idle level */
  	gmu->idle_level = (adreno_gpu->info->quirks & ADRENO_QUIRK_IFPC) ?
-@@ -2345,11 +2400,11 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+@@ -2355,11 +2410,11 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
  	/* Get the list of clocks */
  	ret = a6xx_gmu_clocks_probe(gmu);
  	if (ret)
@@ -277,7 +277,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  
  
  	/* A660 now requires handling "prealloc requests" in GMU firmware
-@@ -2440,7 +2495,7 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+@@ -2450,7 +2505,7 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
  	    adreno_is_a7xx(adreno_gpu)) {
  		gmu->rscc = devm_platform_ioremap_resource_byname(pdev, "rscc");
  		if (IS_ERR(gmu->rscc)) {
@@ -286,7 +286,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  			goto err_mmio;
  		}
  	} else if (adreno_is_a8xx(adreno_gpu)) {
-@@ -2456,17 +2511,21 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+@@ -2466,17 +2521,21 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
  
  	/* Get the HFI and GMU interrupts */
  	gmu->hfi_irq = a6xx_gmu_get_irq(gmu, pdev, "hfi", a6xx_hfi_irq);
@@ -313,7 +313,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  	}
  
  	link = device_link_add(gmu->dev, gmu->cxpd, DL_FLAG_PM_RUNTIME);
-@@ -2479,7 +2538,7 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+@@ -2489,7 +2548,7 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
  	gmu->qmp = qmp_get(gmu->dev);
  	if (PTR_ERR_OR_ZERO(gmu->qmp) == -EPROBE_DEFER) {
  		ret = -EPROBE_DEFER;
@@ -322,7 +322,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  	}
  
  	init_completion(&gmu->pd_gate);
-@@ -2493,7 +2552,9 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+@@ -2503,7 +2562,9 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
  	gmu->gxpd = dev_pm_domain_attach_by_name(gmu->dev, "gx");
  
  	/* Get the power levels for the GMU and GPU */
@@ -333,7 +333,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  
  	ret = a6xx_gmu_acd_probe(gmu);
  	if (ret)
-@@ -2505,6 +2566,7 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+@@ -2515,6 +2576,7 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
  	/* Initialize RPMh */
  	a6xx_gmu_rpmh_init(gmu);
  
@@ -341,7 +341,7 @@ index 92d1e01a4cda..c229a26057e4 100644
  	gmu->initialized = true;
  
  	return 0;
-@@ -2516,18 +2578,24 @@ int a6xx_gmu_init(struct a6xx_gpu *a6xx_gpu, struct device_node *node)
+@@ -2526,18 +2588,24 @@ detach_gxpd:
  	if (!IS_ERR_OR_NULL(gmu->qmp))
  		qmp_put(gmu->qmp);
  
@@ -474,7 +474,7 @@ index 6d1f4bf671dc..fe687e768df1 100644
  
  	for (i = ctrl->link->lttpr_count - 1; i >= 0; i--) {
 diff --git a/drivers/i2c/busses/i2c-qcom-geni.c b/drivers/i2c/busses/i2c-qcom-geni.c
-index c4c6202ff15a..75387f7e0eaa 100644
+index e9bf342f9a7e..b83142ae24e9 100644
 --- a/drivers/i2c/busses/i2c-qcom-geni.c
 +++ b/drivers/i2c/busses/i2c-qcom-geni.c
 @@ -346,7 +346,7 @@ static irqreturn_t geni_i2c_irq(int irq, void *dev)
@@ -495,7 +495,7 @@ index c4c6202ff15a..75387f7e0eaa 100644
  	unsigned long flags;
  
  	reinit_completion(&gi2c->cancel_done);
-@@ -635,15 +635,13 @@ static void geni_i2c_gpi_unmap(struct geni_i2c_dev *gi2c, struct i2c_msg *msg,
+@@ -637,15 +637,13 @@ static void geni_i2c_gpi_unmap(struct geni_i2c_dev *gi2c, struct i2c_msg *msg,
   * geni_i2c_gpi_multi_desc_unmap() - Unmaps DMA buffers post multi message TX transfers
   * @gi2c: I2C dev handle
   * @msgs: Array of I2C  messages
@@ -513,7 +513,7 @@ index c4c6202ff15a..75387f7e0eaa 100644
  
  	/* Unmap the processed DMA buffers based on the received interrupt count */
  	for (; tx_multi_xfer->unmap_msg_cnt < msg_xfer_cnt; tx_multi_xfer->unmap_msg_cnt++) {
-@@ -652,12 +650,6 @@ static void geni_i2c_gpi_multi_desc_unmap(struct geni_i2c_dev *gi2c, struct i2c_
+@@ -654,12 +652,6 @@ static void geni_i2c_gpi_multi_desc_unmap(struct geni_i2c_dev *gi2c, struct i2c_
  				   tx_multi_xfer->dma_buf[wr_idx],
  				   tx_multi_xfer->dma_addr[wr_idx],
  				   NULL, 0);
@@ -526,7 +526,7 @@ index c4c6202ff15a..75387f7e0eaa 100644
  	}
  }
  
-@@ -665,7 +657,7 @@ static void geni_i2c_gpi_multi_desc_unmap(struct geni_i2c_dev *gi2c, struct i2c_
+@@ -667,7 +659,7 @@ static void geni_i2c_gpi_multi_desc_unmap(struct geni_i2c_dev *gi2c, struct i2c_
   * geni_i2c_gpi_multi_xfer_timeout_handler() - Handles multi message transfer timeout
   * @dev: Pointer to the corresponding dev node
   * @multi_xfer: Pointer to the geni_i2c_gpi_multi_desc_xfer
@@ -535,7 +535,7 @@ index c4c6202ff15a..75387f7e0eaa 100644
   * @transfer_comp: Completion object of the transfer
   *
   * This function waits for the completion of each processed transfer messages
-@@ -675,22 +667,16 @@ static void geni_i2c_gpi_multi_desc_unmap(struct geni_i2c_dev *gi2c, struct i2c_
+@@ -677,22 +669,16 @@ static void geni_i2c_gpi_multi_desc_unmap(struct geni_i2c_dev *gi2c, struct i2c_
   */
  static int geni_i2c_gpi_multi_xfer_timeout_handler(struct device *dev,
  						   struct geni_i2c_gpi_multi_desc_xfer *multi_xfer,
@@ -565,7 +565,7 @@ index c4c6202ff15a..75387f7e0eaa 100644
  		}
  	}
  	return 0;
-@@ -792,9 +778,6 @@ static int geni_i2c_gpi(struct geni_i2c_dev *gi2c, struct i2c_msg msgs[],
+@@ -794,9 +780,6 @@ skip_tx_dma_map:
  	desc->callback_result = i2c_gpi_cb_result;
  	desc->callback_param = gi2c;
  
@@ -575,7 +575,7 @@ index c4c6202ff15a..75387f7e0eaa 100644
  	cookie = dmaengine_submit(desc);
  	if (dma_submit_error(cookie)) {
  		dev_err(gi2c->se.dev,
-@@ -803,6 +786,9 @@ static int geni_i2c_gpi(struct geni_i2c_dev *gi2c, struct i2c_msg msgs[],
+@@ -805,6 +788,9 @@ skip_tx_dma_map:
  		goto err_config;
  	}
  
@@ -585,7 +585,7 @@ index c4c6202ff15a..75387f7e0eaa 100644
  	if (gi2c->is_tx_multi_desc_xfer) {
  		gi2c_gpi_xfer->dma_buf[msg_idx] = dma_buf;
  		gi2c_gpi_xfer->dma_addr[msg_idx] = addr;
-@@ -897,14 +883,20 @@ static int geni_i2c_gpi_xfer(struct geni_i2c_dev *gi2c, struct i2c_msg msgs[], i
+@@ -899,14 +885,20 @@ static int geni_i2c_gpi_xfer(struct geni_i2c_dev *gi2c, struct i2c_msg msgs[], i
  		tx_multi_xfer->dma_addr = kzalloc_objs(dma_addr_t, num);
  		if (!tx_multi_xfer->dma_buf || !tx_multi_xfer->dma_addr) {
  			ret = -ENOMEM;
@@ -609,7 +609,7 @@ index c4c6202ff15a..75387f7e0eaa 100644
  		dev_dbg(gi2c->se.dev, "msg[%d].len:%d\n", i, gi2c->cur->len);
  
  		peripheral.stretch = 0;
-@@ -946,20 +938,25 @@ static int geni_i2c_gpi_xfer(struct geni_i2c_dev *gi2c, struct i2c_msg msgs[], i
+@@ -948,20 +940,25 @@ static int geni_i2c_gpi_xfer(struct geni_i2c_dev *gi2c, struct i2c_msg msgs[], i
  		if (!gi2c->is_tx_multi_desc_xfer)
  			geni_i2c_gpi_unmap(gi2c, &msgs[i], tx_buf, tx_addr, rx_buf, rx_addr);
  		else if (tx_multi_xfer->unmap_msg_cnt != tx_multi_xfer->irq_cnt)

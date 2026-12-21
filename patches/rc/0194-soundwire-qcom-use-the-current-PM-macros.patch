@@ -1,0 +1,61 @@
+From 8b94d0b20570ade1c71c436054810032ca56fb68 Mon Sep 17 00:00:00 2001
+From: Gopi Chandra Sekhar Reddy Kanala <gopi.kanala@oss.qualcomm.com>
+Date: Sun, 13 Dec 2026 13:25:09 +0530
+Subject: [PATCH] soundwire: qcom: use the current PM macros
+
+Switch from SET_RUNTIME_PM_OPS() to RUNTIME_PM_OPS() and pm_ptr(). The
+runtime PM callbacks are then always referenced, so they no longer need
+__maybe_unused, and the compiler still drops them when CONFIG_PM is
+disabled.
+
+No functional change.
+
+Link: https://lore.kernel.org/all/20261213-qcom-swr-system-sleep-v4-2-1f94cd0d842d@oss.qualcomm.com/
+Reviewed-by: Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>
+Signed-off-by: Gopi Chandra Sekhar Reddy Kanala <gopi.kanala@oss.qualcomm.com>
+[Refreshed context.]
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/soundwire/qcom.c | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
+index e75bed0c7b97..505f8da6e70d 100644
+--- a/drivers/soundwire/qcom.c
++++ b/drivers/soundwire/qcom.c
+@@ -2158,7 +2158,7 @@ static void qcom_swrm_remove(struct platform_device *pdev)
+ 	clk_disable_unprepare(ctrl->hclk);
+ }
+ 
+-static int __maybe_unused swrm_runtime_resume(struct device *dev)
++static int swrm_runtime_resume(struct device *dev)
+ {
+ 	struct qcom_swrm_ctrl *ctrl = dev_get_drvdata(dev);
+ 	bool wake_irq_disabled = false;
+@@ -2271,7 +2271,7 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
+ 	return ret;
+ }
+ 
+-static int __maybe_unused swrm_runtime_suspend(struct device *dev)
++static int swrm_runtime_suspend(struct device *dev)
+ {
+ 	struct qcom_swrm_ctrl *ctrl = dev_get_drvdata(dev);
+ 	u32 intr_mask = ctrl->intr_mask;
+@@ -2336,7 +2336,7 @@ static int __maybe_unused swrm_runtime_suspend(struct device *dev)
+ }
+ 
+ static const struct dev_pm_ops swrm_dev_pm_ops = {
+-	SET_RUNTIME_PM_OPS(swrm_runtime_suspend, swrm_runtime_resume, NULL)
++	RUNTIME_PM_OPS(swrm_runtime_suspend, swrm_runtime_resume, NULL)
+ };
+ 
+ static const struct of_device_id qcom_swrm_of_match[] = {
+@@ -2358,7 +2358,7 @@ static struct platform_driver qcom_swrm_driver = {
+ 	.driver = {
+ 		.name	= "qcom-soundwire",
+ 		.of_match_table = qcom_swrm_of_match,
+-		.pm = &swrm_dev_pm_ops,
++		.pm = pm_ptr(&swrm_dev_pm_ops),
+ 	}
+ };
+ module_platform_driver(qcom_swrm_driver);

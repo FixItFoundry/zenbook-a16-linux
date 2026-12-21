@@ -1,0 +1,35 @@
+From 63d279c06a49a4203e3ceec1a4a0662f391f936d Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Sun, 20 Dec 2026 06:43:19 -0500
+Subject: [PATCH] ASoC: codecs: lpass-wsa-macro: add the RX1_RX_PATH_CTL
+ default
+
+wsa_defaults has CDC_WSA_RX0_RX_PATH_CTL but not its RX1 counterpart. If
+RX1_RX_PATH_CTL is first accessed while the macro is runtime suspended,
+the regmap is cache-only and has no value to return, so the access fails
+with -EBUSY and the update is lost:
+
+  wsa_macro 6c90000.codec: ASoC error (-16): at
+  snd_soc_component_update_bits() on 6c90000.codec for register: [0x00000480]
+
+On the Zenbook A16 this shows up on some boots once the speaker SoundWire
+buses are allowed to runtime suspend. Add the missing default, the same
+value as RX0.
+
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ sound/soc/codecs/lpass-wsa-macro.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/sound/soc/codecs/lpass-wsa-macro.c b/sound/soc/codecs/lpass-wsa-macro.c
+index 3a4decb478b8..64b694baa1f1 100644
+--- a/sound/soc/codecs/lpass-wsa-macro.c
++++ b/sound/soc/codecs/lpass-wsa-macro.c
+@@ -717,6 +717,7 @@ static const struct reg_default wsa_defaults[] = {
+ 	{ CDC_WSA_RX0_RX_PATH_MIX_SEC0, 0x08},
+ 	{ CDC_WSA_RX0_RX_PATH_MIX_SEC1, 0x00},
+ 	{ CDC_WSA_RX0_RX_PATH_DSMDEM_CTL, 0x00},
++	{ CDC_WSA_RX1_RX_PATH_CTL, 0x04},
+ 	{ CDC_WSA_RX1_RX_PATH_CFG0, 0x00},
+ 	{ CDC_WSA_RX1_RX_PATH_CFG1, 0x64},
+ 	{ CDC_WSA_RX1_RX_PATH_CFG2, 0x8F},

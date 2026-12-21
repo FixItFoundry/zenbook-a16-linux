@@ -20,7 +20,7 @@ Add a UCSI_NO_MODE_SET quirk and set it for Glymur.
  3 files changed, 18 insertions(+), 5 deletions(-)
 
 diff --git a/drivers/usb/typec/ucsi/ucsi.c b/drivers/usb/typec/ucsi/ucsi.c
-index c145063..65d900e 100644
+index 787a431281bf..fe2dcced4ee5 100644
 --- a/drivers/usb/typec/ucsi/ucsi.c
 +++ b/drivers/usb/typec/ucsi/ucsi.c
 @@ -1308,12 +1308,20 @@ static int ucsi_register_partner(struct ucsi_connector *con)
@@ -45,7 +45,7 @@ index c145063..65d900e 100644
  	if (con->ucsi->ops->remove_partner_altmodes)
  		con->ucsi->ops->remove_partner_altmodes(con);
  
-@@ -1350,14 +1358,14 @@ static void ucsi_partner_change(struct ucsi_connector *con)
+@@ -1350,15 +1358,15 @@ static void ucsi_partner_change(struct ucsi_connector *con)
  	if (UCSI_CONSTAT(con, CONNECTED)) {
  		switch (UCSI_CONSTAT(con, PARTNER_TYPE)) {
  		case UCSI_CONSTAT_PARTNER_TYPE_DEBUG:
@@ -57,14 +57,15 @@ index c145063..65d900e 100644
 +			ucsi_set_mode(con, TYPEC_MODE_AUDIO);
  			break;
  		default:
- 			if (UCSI_CONSTAT(con, PARTNER_FLAG_USB))
+ 			if (UCSI_CONSTAT(con, PARTNER_FLAG_USB) &&
+ 			    !UCSI_CONSTAT(con, PARTNER_FLAG_ALT_MODE))
 -				typec_set_mode(con->port, TYPEC_STATE_USB);
 +				ucsi_set_mode(con, TYPEC_STATE_USB);
  		}
  
  		if (((con->ucsi->version >= UCSI_VERSION_3_0 &&
 diff --git a/drivers/usb/typec/ucsi/ucsi.h b/drivers/usb/typec/ucsi/ucsi.h
-index dc59438..763a868 100644
+index dc594388dcd0..763a8688264c 100644
 --- a/drivers/usb/typec/ucsi/ucsi.h
 +++ b/drivers/usb/typec/ucsi/ucsi.h
 @@ -510,6 +510,9 @@ struct ucsi {
@@ -78,7 +79,7 @@ index dc59438..763a868 100644
  
  #define UCSI_MAX_DATA_LENGTH(u) (((u)->version < UCSI_VERSION_2_0) ? 0x10 : 0xff)
 diff --git a/drivers/usb/typec/ucsi/ucsi_glink.c b/drivers/usb/typec/ucsi/ucsi_glink.c
-index a8207bf..00a1bea 100644
+index a8207bfb719a..00a1beafc621 100644
 --- a/drivers/usb/typec/ucsi/ucsi_glink.c
 +++ b/drivers/usb/typec/ucsi/ucsi_glink.c
 @@ -385,9 +385,11 @@ static unsigned long quirk_sc8180x = UCSI_NO_PARTNER_PDOS;

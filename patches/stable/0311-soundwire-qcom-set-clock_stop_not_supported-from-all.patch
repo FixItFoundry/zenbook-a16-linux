@@ -1,0 +1,68 @@
+From 89d07fa23d590c48b32268c9afe8834321536713 Mon Sep 17 00:00:00 2001
+From: Gopi Chandra Sekhar Reddy Kanala <gopi.kanala@oss.qualcomm.com>
+Date: Sun, 13 Dec 2026 13:25:08 +0530
+Subject: [PATCH] soundwire: qcom: set clock_stop_not_supported from all
+ peripherals
+
+qcom_swrm_enumerate() clears ctrl->clock_stop_not_supported for each
+device it reads, and sets it again if that device only supports clock
+stop mode 1. So only the last device read decides the flag. A bus with
+a mode 1 peripheral followed by another peripheral is then suspended
+with clock stop, which the driver does not support for that peripheral.
+The runtime PM callbacks can also see the flag cleared for a moment
+while a device is being enumerated.
+
+Compute the flag over all devices read, and write it once at the end.
+Keep the last value while no device is present, as before.
+
+Link: https://lore.kernel.org/all/20261213-qcom-swr-system-sleep-v4-1-1f94cd0d842d@oss.qualcomm.com/
+Fixes: 4830bfa2c812 ("soundwire: qcom: set clk stop need reset flag at runtime")
+Reported-by: Sashiko <sashiko-bot@kernel.org>
+Closes: https://lore.kernel.org/r/sashiko-outbox-265716@kernel.org
+Signed-off-by: Gopi Chandra Sekhar Reddy Kanala <gopi.kanala@oss.qualcomm.com>
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/soundwire/qcom.c | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
+index 73aad168563e..eefa06a9c89f 100644
+--- a/drivers/soundwire/qcom.c
++++ b/drivers/soundwire/qcom.c
+@@ -724,6 +724,8 @@ static int qcom_swrm_enumerate(struct sdw_bus *bus)
+ 	struct qcom_swrm_ctrl *ctrl = to_qcom_sdw(bus);
+ 	struct sdw_slave *slave, *_s;
+ 	struct sdw_slave_id id;
++	bool clock_stop_not_supported = false;
++	bool enumerated = false;
+ 	u32 val1, val2;
+ 	bool found;
+ 	u64 addr;
+@@ -749,14 +751,14 @@ static int qcom_swrm_enumerate(struct sdw_bus *bus)
+ 			((u64)buf1[0] << 40);
+ 
+ 		sdw_extract_slave_id(bus, addr, &id);
++		enumerated = true;
+ 		found = false;
+-		ctrl->clock_stop_not_supported = false;
+ 		/* Now compare with entries */
+ 		list_for_each_entry_safe(slave, _s, &bus->slaves, node) {
+ 			if (sdw_compare_devid(slave, id) == 0) {
+ 				qcom_swrm_set_slave_dev_num(bus, slave, i);
+ 				if (slave->prop.clk_stop_mode1)
+-					ctrl->clock_stop_not_supported = true;
++					clock_stop_not_supported = true;
+ 
+ 				found = true;
+ 				break;
+@@ -769,6 +771,10 @@ static int qcom_swrm_enumerate(struct sdw_bus *bus)
+ 		}
+ 	}
+ 
++	/* keep the last value while no device is present */
++	if (enumerated)
++		ctrl->clock_stop_not_supported = clock_stop_not_supported;
++
+ 	complete(&ctrl->enumeration);
+ 	return 0;
+ }

@@ -1,0 +1,151 @@
+From 3847cff2bb7fd5e4a817b3f7b7f5b4d55b683767 Mon Sep 17 00:00:00 2001
+From: Gopi Chandra Sekhar Reddy Kanala <gopi.kanala@oss.qualcomm.com>
+Date: Sun, 13 Dec 2026 13:25:11 +0530
+Subject: [PATCH] soundwire: qcom: force runtime suspend across system sleep
+
+The controller only implements runtime PM callbacks and relies on
+runtime suspend to stop the bus clock, gate hclk and arm the wake IRQ.
+That is not enough across system suspend: from the prepare phase until
+the complete phase the PM core holds a runtime PM usage count on every
+device, so a controller that is runtime active at that point stays
+active until the system resumes. This happens when suspend is entered
+within the 3 second autosuspend delay after bus activity, or when a
+peripheral driver resumes its device from its own system suspend
+callback, as the SDCA class function driver does to quiesce its
+interrupts.
+
+The bus clock then keeps running and hclk stays enabled for the whole
+suspend. On Qualcomm platforms the LPASS clock votes behind it are held
+as well, which keeps CX and DDR from collapsing in s2idle.
+
+Add system sleep callbacks that force the controller into runtime
+suspend and undo it on resume. Only do this when it is safe to run the
+runtime suspend path with the peripherals still attached:
+
+ - The bus supports clock stop. Without it, runtime resume resets the
+   bus and only re-initializes the peripherals it saw detach, which
+   peripherals that were never runtime suspended have not done.
+
+ - No stream is set up on the bus. A set up stream stays prepared and
+   enabled across system sleep, and nothing programs its ports again
+   on resume. Forcing the suspend during playback left the speakers
+   silent after resume on Glymur CRD.
+
+A multi-master dependent has no bus of its own, as probe returns before
+sdw_bus_master_add(), so these checks cannot be made for it. Its primary
+keeps it runtime active through a device link and is suspended before
+it, so only force the dependent into runtime suspend if its primary was
+forced. System resume handles the dependent before its primary as well.
+
+pm_runtime_force_resume() calls the runtime resume callback directly,
+without resuming the suppliers through their device links. If the
+dependent failed to resume, its hclk is still off when the primary
+resumes, so do not program the dependent's MM_SYNC registers then.
+
+Also force a controller that is already runtime suspended, which only
+disables its runtime PM. Otherwise a wake before suspend_late could
+resume it and leave it runtime active across sleep, and the dependent
+of a runtime suspended primary would not be forced. A wake after that
+only masks the wake IRQ, which swrm_resume() unmasks.
+
+If nothing on the bus was active when system suspend started,
+pm_runtime_force_resume() leaves the controller runtime suspended, the
+same as a controller that was runtime suspended before sleep, and
+swrm_resume() unmasks its wake IRQ in the same way.
+
+Link: https://lore.kernel.org/all/20261213-qcom-swr-system-sleep-v4-4-1f94cd0d842d@oss.qualcomm.com/
+Signed-off-by: Gopi Chandra Sekhar Reddy Kanala <gopi.kanala@oss.qualcomm.com>
+[Refreshed context.]
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/soundwire/qcom.c | 53 +++++++++++++++++++++++++++++++++++++---
+ 1 file changed, 49 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
+index 106aa6c9cafc..bb0636ed787a 100644
+--- a/drivers/soundwire/qcom.c
++++ b/drivers/soundwire/qcom.c
+@@ -254,6 +254,7 @@ struct qcom_swrm_ctrl {
+ 	u32 slave_status;
+ 	u32 wr_fifo_depth;
+ 	bool clock_stop_not_supported;
++	bool sleep_forced;
+ 	/* Per-Slave SCP_ADDRPAGE1/2 shadow; -1 = unknown. */
+ 	s16 page1_cache[SDW_MAX_DEVICES + 1];
+ 	s16 page2_cache[SDW_MAX_DEVICES + 1];
+@@ -2227,9 +2228,17 @@ static int swrm_runtime_resume(struct device *dev)
+ 			goto err_clk;
+ 
+ 		qcom_swrm_program_mm_sync(ctrl);
+-		/* dependent was resumed first via the device link */
+-		if (ctrl->mm_role == QCOM_SWRM_MM_PRIMARY && ctrl->peer_ctrl)
+-			qcom_swrm_program_mm_sync(ctrl->peer_ctrl);
++		/*
++		 * The dependent is resumed first, through the device link or
++		 * by system resume. Its hclk is still off if that failed.
++		 */
++		if (ctrl->mm_role == QCOM_SWRM_MM_PRIMARY && ctrl->peer_ctrl) {
++			if (pm_runtime_status_suspended(ctrl->peer_ctrl->dev))
++				dev_err(ctrl->dev,
++					"multi-master peer not resumed, MM_SYNC skipped\n");
++			else
++				qcom_swrm_program_mm_sync(ctrl->peer_ctrl);
++		}
+ 
+ 		if (ctrl->version == SWRM_VERSION_1_7_0) {
+ 			ctrl->reg_write(ctrl, SWRM_LINK_MANAGER_EE, ctrl->ee);
+@@ -2350,9 +2359,45 @@ static int swrm_runtime_suspend(struct device *dev)
+ 	return ret;
+ }
+ 
++static int swrm_suspend(struct device *dev)
++{
++	struct qcom_swrm_ctrl *ctrl = dev_get_drvdata(dev);
++	bool stream_set_up;
++	int ret;
++
++	if (ctrl->mm_role == QCOM_SWRM_MM_DEPENDENT) {
++		/* no bus of its own; the primary is suspended first */
++		if (!ctrl->peer_ctrl || !ctrl->peer_ctrl->sleep_forced)
++			return 0;
++	} else {
++		scoped_guard(mutex, &ctrl->bus.bus_lock)
++			stream_set_up = !list_empty(&ctrl->bus.m_rt_list);
++
++		if (ctrl->clock_stop_not_supported || stream_set_up)
++			return 0;
++	}
++
++	/* even if runtime suspended, to disable runtime PM from here on */
++	ret = pm_runtime_force_suspend(dev);
++	if (ret)
++		return ret;
++
++	ctrl->sleep_forced = true;
++
++	return 0;
++}
++
+ static int swrm_resume(struct device *dev)
+ {
+ 	struct qcom_swrm_ctrl *ctrl = dev_get_drvdata(dev);
++	int ret;
++
++	if (ctrl->sleep_forced) {
++		ctrl->sleep_forced = false;
++		ret = pm_runtime_force_resume(dev);
++		if (ret)
++			return ret;
++	}
+ 
+ 	if (ctrl->wake_irq > 0) {
+ 		synchronize_irq(ctrl->wake_irq);
+@@ -2367,7 +2412,7 @@ static int swrm_resume(struct device *dev)
+ }
+ 
+ static const struct dev_pm_ops swrm_dev_pm_ops = {
+-	SYSTEM_SLEEP_PM_OPS(NULL, swrm_resume)
++	SYSTEM_SLEEP_PM_OPS(swrm_suspend, swrm_resume)
+ 	RUNTIME_PM_OPS(swrm_runtime_suspend, swrm_runtime_resume, NULL)
+ };
+ 

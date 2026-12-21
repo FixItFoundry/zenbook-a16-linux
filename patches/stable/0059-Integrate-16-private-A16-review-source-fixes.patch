@@ -5,11 +5,10 @@ Subject: [PATCH] Integrate 16 private A16 review source fixes
 
 [jc: qcom.c: dropped the recovery-worker hunks of the retired LOCAL EXPERIMENT SoundWire code; the qcom_swrm_init() error check now targets the upstream probe]
 ---
- drivers/firmware/efi/vars.c               |   4 +-
- drivers/gpu/drm/msm/adreno/a6xx_gmu.c     |  65 ++++++--
- drivers/gpu/drm/msm/dp/dp_aux.c           |  26 +++-
+ drivers/gpu/drm/msm/adreno/a6xx_gmu.c     |  65 ++++++---
+ drivers/gpu/drm/msm/dp/dp_aux.c           |  26 ++--
  drivers/net/wireless/ath/ath12k/mhi.c     |   1 +
- drivers/pci/controller/dwc/pcie-qcom.c    |  16 +-
+ drivers/pci/controller/dwc/pcie-qcom.c    |  16 ++-
  drivers/phy/qualcomm/phy-qcom-qmp-combo.c |   4 +-
  drivers/power/supply/qcom_battmgr.c       |   6 +-
  drivers/remoteproc/qcom_q6v5.c            |   4 +-
@@ -17,38 +16,16 @@ Subject: [PATCH] Integrate 16 private A16 review source fixes
  drivers/rtc/rtc-pm8xxx.c                  |   1 +
  drivers/soc/qcom/rpmh-rsc.c               |  19 ++-
  drivers/soundwire/amd_manager.c           |  13 +-
- drivers/soundwire/bus.c                   |  23 ++-
- drivers/soundwire/qcom.c                  | 182 ++++++++++++++++------
+ drivers/soundwire/bus.c                   |  23 +++-
+ drivers/soundwire/qcom.c                  | 182 +++++++++++++++++++-------
  drivers/usb/core/message.c                |   3 +-
- 15 files changed, 265 insertions(+), 104 deletions(-)
+ 14 files changed, 263 insertions(+), 102 deletions(-)
 
-diff --git a/drivers/firmware/efi/vars.c b/drivers/firmware/efi/vars.c
-index 3700e9869767..f9c28fbdb26d 100644
---- a/drivers/firmware/efi/vars.c
-+++ b/drivers/firmware/efi/vars.c
-@@ -143,7 +143,7 @@ int efivar_lock(void)
- {
- 	if (down_interruptible(&efivars_lock))
- 		return -EINTR;
--	if (!__efivars->ops) {
-+	if (!__efivars || !__efivars->ops) {
- 		up(&efivars_lock);
- 		return -ENODEV;
- 	}
-@@ -159,7 +159,7 @@ int efivar_trylock(void)
- {
- 	if (down_trylock(&efivars_lock))
- 		 return -EBUSY;
--	if (!__efivars->ops) {
-+	if (!__efivars || !__efivars->ops) {
- 		up(&efivars_lock);
- 		return -ENODEV;
- 	}
 diff --git a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
-index bd0c07085fff..d0444f82ccb1 100644
+index 91e8d087980b..5e534060f05c 100644
 --- a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
 +++ b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
-@@ -1642,12 +1642,17 @@ static int a6xx_gmu_rpmh_bw_votes_init(struct adreno_gpu *adreno_gpu,
+@@ -1652,12 +1652,17 @@ static int a6xx_gmu_rpmh_bw_votes_init(struct adreno_gpu *adreno_gpu,
  		if (IS_ERR(bcm_data[bcm_index]))
  			return PTR_ERR(bcm_data[bcm_index]);
  
@@ -67,7 +44,7 @@ index bd0c07085fff..d0444f82ccb1 100644
  		bcm_count++;
  	}
  
-@@ -1947,13 +1952,18 @@ static int a6xx_gmu_build_freq_table(struct device *dev, unsigned long *freqs,
+@@ -1957,13 +1962,18 @@ static int a6xx_gmu_build_freq_table(struct device *dev, unsigned long *freqs,
  	int i, index = 0;
  	unsigned long freq = 1;
  
@@ -88,7 +65,7 @@ index bd0c07085fff..d0444f82ccb1 100644
  		count = size - 1;
  
  	/* Set the "off" frequency */
-@@ -1961,14 +1971,17 @@ static int a6xx_gmu_build_freq_table(struct device *dev, unsigned long *freqs,
+@@ -1971,14 +1981,17 @@ static int a6xx_gmu_build_freq_table(struct device *dev, unsigned long *freqs,
  
  	for (i = 0; i < count; i++) {
  		opp = dev_pm_opp_find_freq_ceil(dev, &freq);
@@ -109,7 +86,7 @@ index bd0c07085fff..d0444f82ccb1 100644
  }
  
  static int a6xx_gmu_build_bw_table(struct device *dev, unsigned long *bandwidths,
-@@ -1979,13 +1992,18 @@ static int a6xx_gmu_build_bw_table(struct device *dev, unsigned long *bandwidths
+@@ -1989,13 +2002,18 @@ static int a6xx_gmu_build_bw_table(struct device *dev, unsigned long *bandwidths
  	int i, index = 0;
  	unsigned int bandwidth = 1;
  
@@ -130,7 +107,7 @@ index bd0c07085fff..d0444f82ccb1 100644
  		count = size - 1;
  
  	/* Set the "off" bandwidth */
-@@ -1993,8 +2011,11 @@ static int a6xx_gmu_build_bw_table(struct device *dev, unsigned long *bandwidths
+@@ -2003,8 +2021,11 @@ static int a6xx_gmu_build_bw_table(struct device *dev, unsigned long *bandwidths
  
  	for (i = 0; i < count; i++) {
  		opp = dev_pm_opp_find_bw_ceil(dev, &bandwidth, 0);
@@ -144,7 +121,7 @@ index bd0c07085fff..d0444f82ccb1 100644
  
  		dev_pm_opp_put(opp);
  		bandwidths[index++] = bandwidth++;
-@@ -2022,15 +2043,21 @@ static int a6xx_gmu_pwrlevels_probe(struct a6xx_gmu *gmu)
+@@ -2032,15 +2053,21 @@ static int a6xx_gmu_pwrlevels_probe(struct a6xx_gmu *gmu)
  		return ret;
  	}
  
@@ -170,7 +147,7 @@ index bd0c07085fff..d0444f82ccb1 100644
  
  	gmu->current_perf_index = gmu->nr_gpu_freqs - 1;
  
-@@ -2038,9 +2065,13 @@ static int a6xx_gmu_pwrlevels_probe(struct a6xx_gmu *gmu)
+@@ -2048,9 +2075,13 @@ static int a6xx_gmu_pwrlevels_probe(struct a6xx_gmu *gmu)
  	 * The GMU also handles GPU Interconnect Votes so build a list
  	 * of DDR bandwidths from the GPU OPP table
  	 */
@@ -286,7 +263,7 @@ diff --git a/drivers/pci/controller/dwc/pcie-qcom.c b/drivers/pci/controller/dwc
 index 7d72f119322f..fb3ffea208c9 100644
 --- a/drivers/pci/controller/dwc/pcie-qcom.c
 +++ b/drivers/pci/controller/dwc/pcie-qcom.c
-@@ -2452,7 +2452,7 @@ static int qcom_pcie_probe(struct platform_device *pdev)
+@@ -2452,7 +2452,7 @@ err_pm_runtime_put:
  static int qcom_pcie_suspend_noirq(struct device *dev)
  {
  	struct qcom_pcie *pcie;
@@ -585,7 +562,7 @@ index 12087cbd87b7..17f38c891b80 100644
  EXPORT_SYMBOL(sdw_bus_exit_clk_stop);
  
 diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
-index bdbeea784b68..a3f5945b1e33 100644
+index 8d47c6fa7a47..a1365f91f152 100644
 --- a/drivers/soundwire/qcom.c
 +++ b/drivers/soundwire/qcom.c
 @@ -863,16 +863,19 @@ static irqreturn_t qcom_swrm_irq_handler(int irq, void *dev_id)
@@ -770,7 +747,7 @@ index bdbeea784b68..a3f5945b1e33 100644
  	wait_for_completion_timeout(&ctrl->enumeration,
  				    msecs_to_jiffies(TIMEOUT_MS));
  	ret = qcom_swrm_register_dais(ctrl);
-@@ -1748,6 +1795,7 @@ static void qcom_swrm_remove(struct platform_device *pdev)
+@@ -1742,6 +1789,7 @@ static void qcom_swrm_remove(struct platform_device *pdev)
  static int __maybe_unused swrm_runtime_resume(struct device *dev)
  {
  	struct qcom_swrm_ctrl *ctrl = dev_get_drvdata(dev);
@@ -778,7 +755,7 @@ index bdbeea784b68..a3f5945b1e33 100644
  	int ret;
  
  	ret = clk_prepare_enable(ctrl->hclk);
-@@ -1755,63 +1803,101 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
+@@ -1749,63 +1797,101 @@ static int __maybe_unused swrm_runtime_resume(struct device *dev)
  		return ret;
  
  	if (ctrl->wake_irq > 0) {

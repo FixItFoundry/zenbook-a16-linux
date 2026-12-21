@@ -3,12 +3,12 @@
   "base_tag": "next-20261211",
   "mainline_rc_tag": "v7.4-rc6",
   "mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "source_tree": "4d15420e3f682914851c79c20dc3a0f73a09e97a",
+  "source_tree": "74f725736de2ebadd8f6f2cf6bfd3f463ae5e6a7",
   "release": "7.4.0-rc6-next-20261211-zenbook-a16+",
-  "patch_count": 156,
+  "patch_count": 176,
   "prior_release": "7.4.0-rc1-next-20261103-zenbook-a16+",
   "prior_source_tree": "ae9780ba94c73237250a58ecc44fca2485813f8a",
-  "promotion_date": "2026-12-16",
+  "promotion_date": "2026-12-21",
   "camera_enabled": true,
-  "validation_scope": "Carries the pkg18 stable series forward to next-20261211 (v7.4-rc6, 157 patches, package revision 4): adds PDC extended SPI lid IRQ fix (0182), PCIe PHY thermal recalibration + speed-switch wait + mahua.dtsi fix, USB3 PLL tuning, DPU SSPP handover, APR RX flush, EC standby/resume fan fix, SoCCP GIO RTC + TAD wake alarm, dwc3-qcom Type-C root-hub wake (#19), and qmp_combo pipe_clk suspend-WARN fix (0192). Hardware-verified on the A16 (boots cae7affa and 0bb47f80): boot health, EAS, audio, cameras, lid/lidsleep (Batch 2), rtcwake, post-suspend fans, and live PCIe 16.0 GT/s PHY recalibration with taint=0 and 0 warnings."
+  "validation_scope": "pkg5: carries the pkg19 stable series forward to next-20261211 (v7.4-rc6, 176 patches), plus SDCA/wcd9378 jack fixes (0203-0205) this base needs. Hardware-verified on the A16 (boot d4780ea2): boot health, audio streams before and after s2idle, 99.6-100.3% CXSD/DDR residency, and the mic-mute switch with its LED, with taint=0. The USB-C display fixes and the dock wake were not exercised here."
 }

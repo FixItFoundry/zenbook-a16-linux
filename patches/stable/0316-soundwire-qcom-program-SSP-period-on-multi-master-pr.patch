@@ -1,0 +1,75 @@
+From 3d81ccdf184fc6a4263d342a8f80c9e2f8618ca8 Mon Sep 17 00:00:00 2001
+From: Srinivas Kandagatla <srinivas.kandagatla@oss.qualcomm.com>
+Date: Wed, 9 Sep 2026 21:17:06 +0100
+Subject: [PATCH] soundwire: qcom: program SSP period on multi-master primary
+
+v3.1.0+ frame generators derive the superframe boundary from the
+current row/col geometry via SSP_PERIOD in FRAME_CTRL_BANK. Program
+it at init and each bank switch, and zero CLK_DIV in the same write
+so a stale divider does not survive.
+
+The primary owns the clock; the dependent mirrors its frame.
+
+Link: https://github.com/Srinivas-Kandagatla/linux/commit/729786aca446b63326d6035197b9c5bb8e7b93a5
+Signed-off-by: Srinivas Kandagatla <srinivas.kandagatla@oss.qualcomm.com>
+[Check the added register write in qcom_swrm_init(), like its neighbours.]
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/soundwire/qcom.c | 23 +++++++++++++++++++++++
+ 1 file changed, 23 insertions(+)
+
+diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
+index 00a4fb6e69c3..f8f5f783739d 100644
+--- a/drivers/soundwire/qcom.c
++++ b/drivers/soundwire/qcom.c
+@@ -109,6 +109,12 @@
+ #define SWRM_MCP_FRAME_CTRL_BANK_ADDR(m)		(0x101C + 0x40 * (m))
+ #define SWRM_MCP_FRAME_CTRL_BANK_COL_CTRL_BMSK			GENMASK(2, 0)
+ #define SWRM_MCP_FRAME_CTRL_BANK_ROW_CTRL_BMSK			GENMASK(7, 3)
++#define SWRM_MCP_FRAME_CTRL_BANK_CLK_DIV_BMSK			GENMASK(10, 8)
++#define SWRM_MCP_FRAME_CTRL_BANK_SSP_PERIOD_BMSK		GENMASK(23, 16)
++#define SWRM_INPUT_CLK_HZ					19200000
++#define SWRM_SSP_RATE_HZ					4000
++#define SWRM_SSP_PERIOD(rows, cols) \
++	(SWRM_INPUT_CLK_HZ / ((rows) * (cols) * SWRM_SSP_RATE_HZ) - 1)
+ #define SWRM_MCP_BUS_CTRL					0x1044
+ #define SWRM_MCP_BUS_CLK_START					BIT(1)
+ #define SWRM_MCP_CFG_ADDR					0x1048
+@@ -1055,6 +1061,10 @@ static int qcom_swrm_init(struct qcom_swrm_ctrl *ctrl)
+ 	/* Clear Rows and Cols */
+ 	val = FIELD_PREP(SWRM_MCP_FRAME_CTRL_BANK_ROW_CTRL_BMSK, ctrl->rows_index);
+ 	val |= FIELD_PREP(SWRM_MCP_FRAME_CTRL_BANK_COL_CTRL_BMSK, ctrl->cols_index);
++	if (ctrl->mm_role == QCOM_SWRM_MM_PRIMARY)
++		val |= FIELD_PREP(SWRM_MCP_FRAME_CTRL_BANK_SSP_PERIOD_BMSK,
++				  SWRM_SSP_PERIOD(ctrl->bus.params.row,
++						  ctrl->bus.params.col));
+ 
+ 	ret = reset_control_reset(ctrl->audio_cgcr);
+ 	if (ret)
+@@ -1063,6 +1073,11 @@ static int qcom_swrm_init(struct qcom_swrm_ctrl *ctrl)
+ 	ret = ctrl->reg_write(ctrl, SWRM_MCP_FRAME_CTRL_BANK_ADDR(0), val);
+ 	if (ret)
+ 		return ret;
++	if (ctrl->mm_role == QCOM_SWRM_MM_PRIMARY) {
++		ret = ctrl->reg_write(ctrl, SWRM_MCP_FRAME_CTRL_BANK_ADDR(1), val);
++		if (ret)
++			return ret;
++	}
+ 
+ 	/* Enable Auto enumeration */
+ 	ret = ctrl->reg_write(ctrl, SWRM_ENUMERATOR_CFG_ADDR, 1);
+@@ -1276,6 +1291,14 @@ static int qcom_swrm_pre_bank_switch(struct sdw_bus *bus)
+ 	if (ctrl->peer_ctrl)
+ 		ctrl->peer_ctrl->reg_write(ctrl->peer_ctrl, reg, val);
+ 
++	if (ctrl->mm_role == QCOM_SWRM_MM_PRIMARY) {
++		u32p_replace_bits(&val, 0,
++				  SWRM_MCP_FRAME_CTRL_BANK_CLK_DIV_BMSK);
++		u32p_replace_bits(&val,
++				  SWRM_SSP_PERIOD(bus->params.row, bus->params.col),
++				  SWRM_MCP_FRAME_CTRL_BANK_SSP_PERIOD_BMSK);
++	}
++
+ 	return ctrl->reg_write(ctrl, reg, val);
+ }
+ 

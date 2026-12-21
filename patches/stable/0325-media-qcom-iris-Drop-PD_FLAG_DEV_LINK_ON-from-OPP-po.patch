@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Lorenzo Golluscio <gollusciolorenzo@gmail.com>
+Date: Sun, 13 Dec 2026 23:59:27 +0100
+Subject: [PATCH] media: qcom: iris: Drop PD_FLAG_DEV_LINK_ON from OPP power
+ domains
+
+iris_init_power_domains() attaches the OPP power domains with
+PD_FLAG_DEV_LINK_ON, which passes DL_FLAG_RPM_ACTIVE to device_link_add()
+and immediately powers on the supplier domains (such as MMCX/MX) during
+probe.
+
+iris_probe() never accesses VPU hardware and enables runtime PM with the
+device in RPM_SUSPENDED state. Because the device never transitions from
+active to suspended until a video device is opened and later closed, the
+OPP power domains remain active from boot and across s2idle.
+
+Drop PD_FLAG_DEV_LINK_ON so the DL_FLAG_PM_RUNTIME device links keep the
+OPP power domains suspended until runtime PM resumes the Iris device.
+
+Fixes: 38506cb7e8d2 ("media: iris: add platform driver for iris video device")
+Cc: stable@vger.kernel.org
+Signed-off-by: Lorenzo Golluscio <gollusciolorenzo@gmail.com>
+Reviewed-by: Bryan O'Donoghue <bryan.odonoghue@linaro.org>
+Link: https://lore.kernel.org/all/20261213-iris-pm-irq-fixes-v1-2-f056af12509f@gmail.com/
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/media/platform/qcom/iris/iris_probe.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/media/platform/qcom/iris/iris_probe.c b/drivers/media/platform/qcom/iris/iris_probe.c
+index 81e95c8af02d..2d16ef24d0d5 100644
+--- a/drivers/media/platform/qcom/iris/iris_probe.c
++++ b/drivers/media/platform/qcom/iris/iris_probe.c
+@@ -81,7 +81,7 @@ static int iris_init_power_domains(struct iris_core *core)
+ 	struct dev_pm_domain_attach_data iris_opp_pd_data = {
+ 		.pd_names = core->iris_platform_data->opp_pd_tbl,
+ 		.num_pd_names = core->iris_platform_data->opp_pd_tbl_size,
+-		.pd_flags = PD_FLAG_DEV_LINK_ON | PD_FLAG_REQUIRED_OPP,
++		.pd_flags = PD_FLAG_REQUIRED_OPP,
+ 	};
+ 
+ 	struct dev_pm_opp_config iris_opp_clk_data = {

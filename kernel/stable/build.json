@@ -1,12 +1,12 @@
 {
-  "base": "d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5",
-  "source_tree": "1a2f5d1096717dfa82f0d4a54b1cac0d7ea01f6b",
-  "release": "7.3.9-ZenbookA16-20261216-final1+",
-  "patch_count": 243,
+  "base": "ea5adf2e9e933a41805de530979d773340ee0cc0",
+  "source_tree": "ec4b292ae26e787531d43d20f97d873ef609307b",
+  "release": "7.3.10-ZenbookA16-20261221-final1+",
+  "patch_count": 257,
   "prior_release": "7.3.0-rc5-ZenbookA16-20261022-a16pkg3+",
   "prior_source_tree": "11f818cf609ff60e6f826f47e757f939b5442adc",
-  "promotion_date": "2026-12-16",
+  "promotion_date": "2026-12-21",
   "camera_enabled": true,
-  "validation_scope": "Rebased to Linux 7.3.9 with 244 patches (pkg18): schedutil/EAS default, PCIe PHY thermal recalibration with speed-switch wait and mahua.dtsi fix, USB3 PLL bias tuning, DPU SSPP handover fixes, 17 upstream stability backports, EC standby/resume fan fix, SoCCP GIO RTC + TAD wake alarm, and dwc3-qcom Type-C root-hub wake on connect (#19). Hardware-verified on the A16 (boots c8b8eea6 and 88eee34f): boot health, EAS, NVMe 16.0 GT/s across 6 live PHY recalibrations (0 AER), audio, cameras, RTC/rtcwake, post-suspend fans, closed-lid s2idle, and 4/4 USB3 10 Gbps plugs on untouched auto PM (including cold reverse plug).",
+  "validation_scope": "pkg19: rebased to Linux 7.3.10 (5 patches merged upstream), speaker and headset SoundWire suspend fixes, headphone jack, PR #31 USB-C display recovery, PR #29 mic mute, PR #30 BTF, I2C DMA ordering, two video decoder fixes, and a longer dock connect wake. Hardware-verified on the A16 (boots bc6c9626 and 98548cce): boot health, audio streams before and after s2idle, 95.6-99.6% CXSD/DDR residency, and mic mute with its LED, with taint=0. The USB-C display fixes and the dock wake were not exercised here.",
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd"
 }

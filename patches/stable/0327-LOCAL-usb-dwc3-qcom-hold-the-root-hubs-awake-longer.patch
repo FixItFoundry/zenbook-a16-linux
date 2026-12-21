@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Sun, 20 Dec 2026 11:00:00 -0500
+Subject: [PATCH] LOCAL: usb: dwc3: qcom: hold the root hubs awake longer on
+ connect
+
+dwc3_qcom_mux_set() keeps the xHCI root hubs resumed for 1500 ms after a
+Type-C connect. A dock tested on the Zenbook A16 brings its USB 3 hub up
+about 1.6 s after its USB 2 hub, so the USB 3 root hub can suspend again
+just before the link appears.
+
+Use 3000 ms. An unused port stays awake 1.5 s longer after a connect.
+Not tested with that dock yet.
+
+Link: https://github.com/FixItFoundry/zenbook-a16-linux/issues/24
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/usb/dwc3/dwc3-qcom.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/usb/dwc3/dwc3-qcom.c b/drivers/usb/dwc3/dwc3-qcom.c
+index a80915e238e9..77aebf2be006 100644
+--- a/drivers/usb/dwc3/dwc3-qcom.c
++++ b/drivers/usb/dwc3/dwc3-qcom.c
+@@ -505,7 +505,7 @@ static irqreturn_t qcom_dwc3_resume_irq(int irq, void *data)
+ 	return IRQ_HANDLED;
+ }
+ 
+-#define DWC3_QCOM_RH_WAKE_MS	1500
++#define DWC3_QCOM_RH_WAKE_MS	3000
+ 
+ static void dwc3_qcom_rh_wake_drop(struct dwc3_qcom *qcom)
+ {

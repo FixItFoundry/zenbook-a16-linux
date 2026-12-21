@@ -1,0 +1,85 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Cyprien Singez <71818947+OxYz0n3@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 13:02:49 +0100
+Subject: [PATCH] drm/msm/dp: keep the LTTPR mode on an active link
+
+Every connector probe and every HPD notification runs
+msm_dp_display_lttpr_init(), which switches the LTTPRs to transparent mode
+and back, also while the link carries a picture. An LTTPR resets its state
+when it leaves non-transparent mode, so the link can lose synchronization.
+i915 does not change the mode on an active link for that reason.
+
+Do the same: if the main link is up, or is being trained, and the LTTPR is
+in non-transparent mode already, leave it alone. An LTTPR in another mode
+was replugged and still needs the full sequence.
+
+On the Zenbook A16 with two USB-C monitors, 68 such switches were recorded
+in 16 s while a compositor was probing. With the rule applied to the
+running kernel through livepatch, 60 of them were skipped and both
+monitors kept working. This is a correctness fix: it did not change how
+often the sinks raised IRQ_HPD.
+
+Signed-off-by: Cyprien Singez <71818947+OxYz0n3@users.noreply.github.com>
+---
+
+ drivers/gpu/drm/msm/dp/dp_ctrl.c    |  9 +++++++++
+ drivers/gpu/drm/msm/dp/dp_ctrl.h    |  1 +
+ drivers/gpu/drm/msm/dp/dp_display.c | 13 +++++++++++++
+ 3 files changed, 23 insertions(+)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+index 2e5b5684d..56a8f75bc 100644
+--- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
++++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+@@ -2294,6 +2294,15 @@ void msm_dp_ctrl_off_pixel_clk(struct msm_dp_ctrl *msm_dp_ctrl)
+ 	}
+ }
+ 
++/* The mainlink is up, or is being trained */
++bool msm_dp_ctrl_link_is_active(struct msm_dp_ctrl *msm_dp_ctrl)
++{
++	struct msm_dp_ctrl_private *ctrl =
++		container_of(msm_dp_ctrl, struct msm_dp_ctrl_private, msm_dp_ctrl);
++
++	return READ_ONCE(ctrl->link_clks_on);
++}
++
+ static int msm_dp_ctrl_process_phy_test_request(struct msm_dp_ctrl_private *ctrl,
+ 						struct msm_dp_panel *panel)
+ {
+diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.h b/drivers/gpu/drm/msm/dp/dp_ctrl.h
+index 5902cf7e7..d3262527a 100644
+--- a/drivers/gpu/drm/msm/dp/dp_ctrl.h
++++ b/drivers/gpu/drm/msm/dp/dp_ctrl.h
+@@ -55,4 +55,5 @@ void msm_dp_ctrl_enable_irq(struct msm_dp_ctrl *msm_dp_ctrl);
+ void msm_dp_ctrl_disable_irq(struct msm_dp_ctrl *msm_dp_ctrl);
+ 
+ void msm_dp_ctrl_reinit_phy(struct msm_dp_ctrl *msm_dp_ctrl);
++bool msm_dp_ctrl_link_is_active(struct msm_dp_ctrl *msm_dp_ctrl);
+ #endif /* _DP_CTRL_H_ */
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index f5bba7eed..525b1defb 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -264,6 +264,19 @@ static int msm_dp_display_lttpr_init(struct msm_dp_display_private *dp, u8 *dpcd
+ 	if (lttpr_count <= 0)
+ 		return 0;
+ 
++	/*
++	 * This runs on every connector probe. Don't change the mode on an
++	 * active link: the LTTPR resets its state when it leaves
++	 * non-transparent mode, so the link can lose synchronization. An
++	 * LTTPR that is in another mode by now was replugged, and its link is
++	 * gone anyway.
++	 */
++	if (msm_dp_ctrl_link_is_active(dp->ctrl) &&
++	    dp->link->lttpr_common_caps[DP_PHY_REPEATER_MODE -
++					DP_LT_TUNABLE_PHY_REPEATER_FIELD_DATA_STRUCTURE_REV] ==
++	    DP_PHY_REPEATER_MODE_NON_TRANSPARENT)
++		return lttpr_count;
++
+ 	rc = drm_dp_lttpr_init(dp->aux, lttpr_count);
+ 	if (rc) {
+ 		DRM_ERROR("failed to set LTTPRs transparency mode, rc=%d\n", rc);
+-- 
+2.56.1

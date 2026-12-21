@@ -1251,9 +1251,169 @@
       "note": "SoCCP RTC time and wake alarm; replaces 0067",
       "before_tree": "57f5144b09b7ac3837490ec3b031fef2b0a0dacd",
       "after_tree": "1a210a83952ea06dfee4373a0edbfd7adb0377bc"
+    },
+    {
+      "original": "lkml/20261213-qcom-swr-system-sleep-v4-1-1f94cd0d842d@oss.qualcomm.com",
+      "patch": "0193-soundwire-qcom-set-clock_stop_not_supported-from-all.patch",
+      "disposition": "backported",
+      "note": "deep sleep with the WCD9378 headset enabled",
+      "before_tree": "4d15420e3f682914851c79c20dc3a0f73a09e97a",
+      "after_tree": "92e73ab894a047695fcd9163b2fc92228ae5ca19"
+    },
+    {
+      "original": "lkml/20261213-qcom-swr-system-sleep-v4-2-1f94cd0d842d@oss.qualcomm.com",
+      "patch": "0194-soundwire-qcom-use-the-current-PM-macros.patch",
+      "disposition": "adapted",
+      "note": "deep sleep with the WCD9378 headset enabled",
+      "before_tree": "92e73ab894a047695fcd9163b2fc92228ae5ca19",
+      "after_tree": "76d98f1e921ea38523acb524465bc4360b0832dd"
+    },
+    {
+      "original": "lkml/20261213-qcom-swr-system-sleep-v4-3-1f94cd0d842d@oss.qualcomm.com",
+      "patch": "0195-soundwire-qcom-unmask-a-wake-IRQ-masked-during-syste.patch",
+      "disposition": "adapted",
+      "note": "deep sleep with the WCD9378 headset enabled",
+      "before_tree": "76d98f1e921ea38523acb524465bc4360b0832dd",
+      "after_tree": "4871ba9c3650a0d97ae2684c0da623b45fd02f87"
+    },
+    {
+      "original": "lkml/20261213-qcom-swr-system-sleep-v4-4-1f94cd0d842d@oss.qualcomm.com",
+      "patch": "0196-soundwire-qcom-force-runtime-suspend-across-system-s.patch",
+      "disposition": "adapted",
+      "note": "deep sleep with the WCD9378 headset enabled",
+      "before_tree": "4871ba9c3650a0d97ae2684c0da623b45fd02f87",
+      "after_tree": "73d3667510b8c089e1238e046865e8fc3c6f7bdf"
+    },
+    {
+      "original": "Srinivas-Kandagatla/linux/commit/245667c74cdd6c548b20c38aedccb59096bc88da",
+      "patch": "0197-soundwire-qcom-fan-out-broadcasts-on-multi-master-pr.patch",
+      "disposition": "backported",
+      "note": "headset SoundWire link",
+      "before_tree": "73d3667510b8c089e1238e046865e8fc3c6f7bdf",
+      "after_tree": "a65c4904b9ad1ac101468395d198548211757c98"
+    },
+    {
+      "original": "Srinivas-Kandagatla/linux/commit/729786aca446b63326d6035197b9c5bb8e7b93a5",
+      "patch": "0198-soundwire-qcom-program-SSP-period-on-multi-master-pr.patch",
+      "disposition": "adapted",
+      "note": "headset SoundWire link",
+      "before_tree": "a65c4904b9ad1ac101468395d198548211757c98",
+      "after_tree": "9e977da02c04510317efa21e78687d1e6451bd11"
+    },
+    {
+      "original": "PR #31 0309-drm-display-bridge_connector-don-t-report-an-IRQ_HPD.patch",
+      "patch": "0199-drm-display-bridge_connector-don-t-report-an-IRQ_HPD.patch",
+      "disposition": "adapted",
+      "note": "A16 DisplayPort-only duplicate HPD suppression",
+      "before_tree": "9e977da02c04510317efa21e78687d1e6451bd11",
+      "after_tree": "7d9fb2d56a894d4ab091c2462fcc106aa6d0fec6"
+    },
+    {
+      "original": "PR #31 0310-drm-msm-dp-bring-AUX-back-after-a-failed-link-prepar.patch",
+      "patch": "0200-drm-msm-dp-bring-AUX-back-after-a-failed-link-prepar.patch",
+      "disposition": "adapted",
+      "note": "MST prepare-link err_pm_put adaptation",
+      "before_tree": "7d9fb2d56a894d4ab091c2462fcc106aa6d0fec6",
+      "after_tree": "1eaabe23d68f8231fa905faaaa9d9229d1249628"
+    },
+    {
+      "original": "PR #31 0311-drm-msm-dp-run-the-AUX-and-link-training-recovery-on.patch",
+      "patch": "0201-drm-msm-dp-run-the-AUX-and-link-training-recovery-on.patch",
+      "disposition": "adapted",
+      "note": "Preserve existing RC DPCD fallback; add AUX recovery and mode-fit retry",
+      "before_tree": "1eaabe23d68f8231fa905faaaa9d9229d1249628",
+      "after_tree": "94ad93fcd6f5a92a26cc5d9b51657e71f92c4709"
+    },
+    {
+      "original": "PR #31 0312-drm-msm-dp-keep-the-LTTPR-mode-on-an-active-link.patch",
+      "patch": "0202-drm-msm-dp-keep-the-LTTPR-mode-on-an-active-link.patch",
+      "disposition": "kept",
+      "note": "",
+      "before_tree": "94ad93fcd6f5a92a26cc5d9b51657e71f92c4709",
+      "after_tree": "7d3a1d00a6a3e04080624a379c69ad557ba0c2f5"
+    },
+    {
+      "original": "Srinivas-Kandagatla/linux/commit/56b410c0030ff02da9bf80e03f8859d8981753d8",
+      "patch": "0203-ASoC-SDCA-class_function-mark-PDM-data-port-terminal.patch",
+      "disposition": "backported",
+      "note": "headset streams; includes helper e76bc2a1e858",
+      "before_tree": "7d3a1d00a6a3e04080624a379c69ad557ba0c2f5",
+      "after_tree": "6085dfaa5caeecab0950ba9115f4347761c87bfe"
+    },
+    {
+      "original": "stable/0246",
+      "patch": "0204-ASoC-SDCA-jack-Select-Headphone-mode-on-mechanical-o.patch",
+      "disposition": "backported",
+      "note": "headphone jack detection",
+      "before_tree": "6085dfaa5caeecab0950ba9115f4347761c87bfe",
+      "after_tree": "dbd0c442593aed3cbafc83c89b67efbd5e1df9af"
+    },
+    {
+      "original": "stable/0247+0248",
+      "patch": "0205-ASoC-wcd9378-sdca-add-jack-detection-and-cap-the-hea.patch",
+      "disposition": "adapted",
+      "note": "jack detection, headphone volume cap",
+      "before_tree": "dbd0c442593aed3cbafc83c89b67efbd5e1df9af",
+      "after_tree": "ad0c9135d34b32b0d179783e9b83a0be421670b1"
+    },
+    {
+      "original": "local/lpass-wsa-rx1-path-ctl-default",
+      "patch": "0206-ASoC-codecs-lpass-wsa-macro-add-the-RX1_RX_PATH_CTL-.patch",
+      "disposition": "added",
+      "note": "missing register default; write lost while runtime suspended",
+      "before_tree": "ad0c9135d34b32b0d179783e9b83a0be421670b1",
+      "after_tree": "666137c0d2b4a258ae2baf1c65540d8534416cf8"
+    },
+    {
+      "original": "OxYz0n3 PR #29 0313",
+      "patch": "0207-ASoC-codecs-lpass-va-macro-add-a-capture-mute-switch.patch",
+      "disposition": "backported",
+      "note": "A16 internal mic hardware mute",
+      "before_tree": "666137c0d2b4a258ae2baf1c65540d8534416cf8",
+      "after_tree": "f3c5bc20208c1ffbcb1f8328d3f410fc69b25ab0"
+    },
+    {
+      "original": "OxYz0n3 PR #29 0314",
+      "patch": "0208-arm64-dts-qcom-glymur-asus-zenbook-a16-drive-the-mic.patch",
+      "disposition": "backported",
+      "note": "F10 mic-mute LED",
+      "before_tree": "f3c5bc20208c1ffbcb1f8328d3f410fc69b25ab0",
+      "after_tree": "9894bf8aba5d869a3319a7c0cbddb6ffd515bc09"
+    },
+    {
+      "original": "EmbeddedAndroid/linux/commit/7c8b59e172a5c34db27fc1433ea935d787542150",
+      "patch": "0209-dmaengine-qcom-gpi-order-ring-memory-against-registe.patch",
+      "disposition": "backported",
+      "note": "I2C DMA ring ordering",
+      "before_tree": "9894bf8aba5d869a3319a7c0cbddb6ffd515bc09",
+      "after_tree": "25d7816e7f155a9bba38a6b6573dea24d1fb11aa"
+    },
+    {
+      "original": "20261213-iris-pm-irq-fixes-v1-2-f056af12509f@gmail.com",
+      "patch": "0210-media-qcom-iris-Drop-PD_FLAG_DEV_LINK_ON-from-OPP-po.patch",
+      "disposition": "backported",
+      "note": "video decoder power domains stayed on from boot",
+      "before_tree": "25d7816e7f155a9bba38a6b6573dea24d1fb11aa",
+      "after_tree": "7a0cc58da9aff9c0254f2892a2d29ac8b0581482"
+    },
+    {
+      "original": "20261213-iris-pm-irq-fixes-v1-4-f056af12509f@gmail.com",
+      "patch": "0211-media-qcom-iris-Fix-DCI-P3-color-primaries-mapping.patch",
+      "disposition": "backported",
+      "note": "DCI-P3 video colorspace",
+      "before_tree": "7a0cc58da9aff9c0254f2892a2d29ac8b0581482",
+      "after_tree": "950ec8bac1ab21dcb41f8392b3b821d2280eaff8"
+    },
+    {
+      "original": "local/dwc3-qcom-root-hub-wake-3000ms",
+      "patch": "0212-LOCAL-usb-dwc3-qcom-hold-the-root-hubs-awake-longer.patch",
+      "disposition": "added",
+      "note": "docks whose USB 3 hub comes up late",
+      "before_tree": "950ec8bac1ab21dcb41f8392b3b821d2280eaff8",
+      "after_tree": "74f725736de2ebadd8f6f2cf6bfd3f463ae5e6a7"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "1a210a83952ea06dfee4373a0edbfd7adb0377bc",
-  "patch_count": 155
+  "source_tree": "74f725736de2ebadd8f6f2cf6bfd3f463ae5e6a7",
+  "patch_count": 176
 }

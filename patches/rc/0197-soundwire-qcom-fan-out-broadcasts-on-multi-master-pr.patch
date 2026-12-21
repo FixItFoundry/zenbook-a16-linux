@@ -1,0 +1,59 @@
+From 03bf30817b2b890629e0ffe724f9ae1ee43382f4 Mon Sep 17 00:00:00 2001
+From: Srinivas Kandagatla <srinivas.kandagatla@oss.qualcomm.com>
+Date: Wed, 9 Sep 2026 21:50:45 +0100
+Subject: [PATCH] soundwire: qcom: fan out broadcasts on multi-master primary
+
+The primary's HW does not signal SPECIAL_CMD_ID_FINISHED for
+broadcasts on the shared frame. Any SCP_FrameCtrl update sent that
+way is lost, and following unicast reads to the slave time out.
+
+Fan broadcasts out to per-slave unicasts on the primary. This is
+spec-equivalent to a SoundWire broadcast (which writes every attached
+slave) and avoids the broken path.
+
+Link: https://github.com/Srinivas-Kandagatla/linux/commit/245667c74cdd6c548b20c38aedccb59096bc88da
+Signed-off-by: Srinivas Kandagatla <srinivas.kandagatla@oss.qualcomm.com>
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/soundwire/qcom.c | 28 ++++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)
+
+diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
+index d9c09a199a44..0e5da1e50fb7 100644
+--- a/drivers/soundwire/qcom.c
++++ b/drivers/soundwire/qcom.c
+@@ -1187,6 +1187,34 @@ static enum sdw_command_response qcom_swrm_xfer_msg(struct sdw_bus *bus,
+ 	struct qcom_swrm_ctrl *ctrl = to_qcom_sdw(bus);
+ 	int ret, i, len;
+ 
++	/*
++	 * HW never asserts SPECIAL_CMD_ID_FINISHED for broadcasts here;
++	 * fan out to a unicast per enumerated slave.
++	 */
++	if (ctrl->mm_role == QCOM_SWRM_MM_PRIMARY && msg->dev_num == SDW_BROADCAST_DEV_NUM &&
++	    (msg->addr == SDW_SCP_FRAMECTRL_B0 ||
++	     msg->addr == SDW_SCP_FRAMECTRL_B1)) {
++		struct sdw_slave *slave;
++		enum sdw_command_response resp;
++		u16 orig_dev_num = msg->dev_num;
++
++		list_for_each_entry(slave, &bus->slaves, node) {
++			if (slave->dev_num == SDW_ENUM_DEV_NUM ||
++			    slave->dev_num >= SDW_BROADCAST_DEV_NUM)
++				continue;
++
++			msg->dev_num = slave->dev_num;
++			resp = qcom_swrm_xfer_msg(bus, msg);
++			if (resp != SDW_CMD_OK) {
++				msg->dev_num = orig_dev_num;
++				return resp;
++			}
++		}
++
++		msg->dev_num = orig_dev_num;
++		return SDW_CMD_OK;
++	}
++
+ 	if (msg->page) {
+ 		if (ctrl->page1_cache[msg->dev_num] != msg->addr_page1) {
+ 			ret = qcom_swrm_cmd_fifo_wr_cmd(ctrl, msg->addr_page1,
