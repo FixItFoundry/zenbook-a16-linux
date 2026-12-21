@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import runpy
 from pathlib import Path
 import subprocess
 import tempfile
@@ -13,6 +14,8 @@ from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+fixture = runpy.run_path(str(REPO / "scripts/board2_fixture.py"))
+board2 = fixture["board2"]
 spec = importlib.util.spec_from_file_location('artifacts', HERE / 'boot-artifacts.py')
 artifacts = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(artifacts)
@@ -351,7 +354,7 @@ if installkernel; then exit 86; fi
             self.assertFalse((root / 'etc/systemd/system/dev-tpmrm0.device').exists())
 
     def test_activate_hardware_migrates_firmware_overrides_with_model_gate(self):
-        a16_board = b'bus=pci,vendor=17cb,device=1112,subsystem-vendor=105b,subsystem-device=e14f,qmi-chip-id=33'
+        a16_board = board2()
         stock_board = a16_board.replace(b'e14f', b'e15a')
         good_tplg = b'\0'.join(f'MultiMedia{n} {d}'.encode() for n, d in (
             (1, 'Playback'), (2, 'Capture'), (3, 'Playback'), (4, 'Playback'),
@@ -373,7 +376,7 @@ if installkernel; then exit 86; fi
 
             # 2. A16 board with stock or BIOS-312-only variant board-2.bin.xz + CRD symlink does NOT poison updates/.
             compat.write_bytes(b'asus,zenbook-a16-ux3607oa\0qcom,glymur\0')
-            variant_only = a16_board + b',qmi-board-id=255,variant=UX3407Q\0'
+            variant_only = board2(fixture["NAME"] + b",variant=UX3407Q")
             b2.write_bytes(xz(variant_only))
             crd = root / 'lib/firmware/qcom/glymur/GLYMUR-CRD-tplg.bin.xz'
             crd.parent.mkdir(parents=True)
