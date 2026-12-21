@@ -79,6 +79,11 @@ class Packages(unittest.TestCase):
                 self.assertEqual(actual, release)
                 self.assertEqual(version, '20261013.1')
                 modules = roots['kernel'] / f'usr/lib/modules/{release}'
+                flash_dtb = roots['kernel'] / f'usr/lib/linux-image-{release}/qcom/{package.DTB}'
+                if distro == 'ubuntu':
+                    self.assertEqual(flash_dtb.read_bytes(), (modules / 'dtb/qcom' / package.DTB).read_bytes())
+                else:
+                    self.assertFalse(flash_dtb.exists())
                 data = json.loads((modules / 'zenbook-a16-boot.json').read_text())
                 self.assertEqual(data['package_family'], 'zenbook-a16')
                 self.assertEqual(data['kernel_sha256'], hashlib.sha256((roots['kernel'] / f'boot/vmlinuz-{release}').read_bytes()).hexdigest())
@@ -126,6 +131,11 @@ class Packages(unittest.TestCase):
                         self.assertFalse(any(fnmatch.fnmatch(kept, p) for p in excluded), kept)
                 else:
                     package.debian_controls(roots, name, release, version)
+                    support = roots['support']
+                    self.assertIn('initramfs-tools | dracut (>= 107-2)', (support / 'DEBIAN/control').read_text())
+                    self.assertTrue((support / 'etc/initramfs-tools/hooks/zenbook-a16').is_file())
+                    for hook in ('module-setup.sh', 'zenbook-a16-pre-udev.sh'):
+                        self.assertTrue((support / 'usr/lib/dracut/modules.d/90zenbook-a16' / hook).is_file())
                     control = (roots['kernel'] / 'DEBIAN/control').read_text()
                     self.assertIn('Pre-Depends: zenbook-a16-support (>= 20261013.1)', control)
                     self.assertIn('Provides: zenbook-a16-dsp-abi (= 1)\n', control)
@@ -274,7 +284,8 @@ class Lifecycle(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             script = root / 'package-kernel.sh'
-            script.write_text((HERE / 'package-kernel.sh').read_text())
+            script.write_text((HERE / 'package-kernel.sh').read_text().replace(
+                '/usr/lib/zenbook-a16/', str(root / 'usr/lib/zenbook-a16') + '/'))
             commands = {'python3': 'echo "$*" >> "$TRACE"; exit 0',
                         'depmod': 'echo depmod >> "$TRACE"',
                         'dracut': 'echo dracut >> "$TRACE"; exit 23',

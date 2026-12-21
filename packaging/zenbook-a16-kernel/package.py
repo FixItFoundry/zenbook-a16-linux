@@ -90,6 +90,9 @@ def stage(bundle, output, distro):
     for dest in (f'boot/dtb-{release}', f'boot/glymur/{release}.dtb',
                  f'boot/dtbs/{release}/qcom/{DTB}', f'usr/lib/modules/{release}/dtb/qcom/{DTB}'):
         copy(dtb, payload / dest)
+    if distro == 'ubuntu':
+        # flash-kernel searches here before copying the DTB into /boot/dtbs.
+        copy(dtb, payload / f'usr/lib/linux-image-{release}/qcom/{DTB}')
     copy(config, payload / f'boot/config-{release}')
     copy(REPO / 'LICENSE', payload / f'usr/share/doc/{name}/LICENSE')
     copy(modules / 'zenbook-a16-boot.json', payload / f'usr/share/doc/{name}/build.json')
@@ -219,8 +222,9 @@ def debian_controls(roots, name, release, version):
     for kind, pkg in (('kernel', name), ('support', 'zenbook-a16-support'), ('tracking', 'zenbook-a16-kernel')):
         control_dir = roots[kind] / 'DEBIAN'
         control_dir.mkdir()
+        # Debian dracut added update-initramfs in 107-2.
         relations = {'kernel': f'Pre-Depends: zenbook-a16-support (>= {version})\nProvides: zenbook-a16-dsp-abi (= 1)\n',
-                     'support': 'Depends: bash, coreutils, python3, kmod, util-linux, device-tree-compiler, initramfs-tools, udev, grub-common, grub2-common, xz-utils, zstd\nRecommends: lsp-plugins-lv2, libspa-0.2-modules-extra\n',
+                     'support': 'Depends: bash, coreutils, python3, kmod, util-linux, device-tree-compiler, initramfs-tools | dracut (>= 107-2), udev, grub-common, grub2-common, xz-utils, zstd\nRecommends: lsp-plugins-lv2, libspa-0.2-modules-extra\n',
                      'tracking': f'Depends: {name} (= {version})\n'}[kind]
         (control_dir / 'control').write_text(
             f'Package: {pkg}\nVersion: {version}\nArchitecture: arm64\n'

@@ -435,6 +435,13 @@ def grub_commands(config):
         yield words
 
 
+def ubuntu_initramfs_tool(root):
+    # dracut-core alone can coexist with initramfs-tools.
+    if (root / "usr/bin/lsinitrd").is_file() and not (root / "usr/bin/unmkinitramfs").is_file():
+        return "lsinitrd"
+    return "unmkinitramfs"
+
+
 def verify_grub_ubuntu(root, release=None):
     release = kernel_release(root, release)
     config = root / "boot/grub/grub.cfg"
@@ -510,7 +517,7 @@ def verify_grub_ubuntu(root, release=None):
         if not searches or any("--fs-uuid" not in search or "--set=root" not in search
                                or search[-1] != uuid for search in searches):
             raise ValueError("GRUB menuentry must search --fs-uuid --set=root for the verified boot filesystem UUID")
-        kernel, initrd, dtb = verify_entry(root, release, surface, directives, "unmkinitramfs")
+        kernel, initrd, dtb = verify_entry(root, release, surface, directives, ubuntu_initramfs_tool(root))
     return {"status": "pass", "bootloader": "grub-ubuntu", "kernel_release": release,
             "vmlinuz": str(kernel), "initrd": str(initrd), "dtb": str(dtb)}
 

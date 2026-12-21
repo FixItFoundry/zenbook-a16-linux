@@ -97,10 +97,10 @@ required=(
     "$SCRIPT_DIR/remoteproc-blacklist.conf"
     "$SCRIPT_DIR/ucm.conf"
 )
+required+=("$SCRIPT_DIR/fedora/90zenbook-a16/module-setup.sh"
+    "$SCRIPT_DIR/fedora/90zenbook-a16/zenbook-a16-pre-udev.sh")
 if [[ $DISTRO == fedora ]]; then
-    required+=("$SCRIPT_DIR/fedora/90zenbook-a16/module-setup.sh"
-        "$SCRIPT_DIR/fedora/90zenbook-a16/zenbook-a16-pre-udev.sh"
-        "$SCRIPT_DIR/fedora/95-zenbook-a16.install" "$SCRIPT_DIR/fedora/99-zenbook-a16.conf")
+    required+=("$SCRIPT_DIR/fedora/95-zenbook-a16.install" "$SCRIPT_DIR/fedora/99-zenbook-a16.conf")
 else
     required+=("$SCRIPT_DIR/ubuntu/09_zenbook_a16" "$SCRIPT_DIR/ubuntu/zz-zenbook-a16"
         "$SCRIPT_DIR/ubuntu/init-premount-zenbook-a16" "$SCRIPT_DIR/ubuntu/initramfs-hook-zenbook-a16")
@@ -174,16 +174,15 @@ if [[ -s "$REPO_ROOT/tweaks/usr/local/bin/glymur-cpu-profile.sh" ]]; then
         "$TARGET/usr/lib/zenbook-a16/glymur-cpu-profile"
 fi
 
+# Ubuntu can use either initramfs generator. The dracut module selects managed kernels only.
+for hook in module-setup.sh zenbook-a16-pre-udev.sh; do
+    install -Dm755 "$SCRIPT_DIR/fedora/90zenbook-a16/$hook" \
+        "$TARGET/usr/lib/dracut/modules.d/90zenbook-a16/$hook"
+done
+
 # 3. Distribution-specific hooks
 case "$DISTRO" in
     fedora)
-        # Dracut module
-        mkdir -p "$TARGET/usr/lib/dracut/modules.d/90zenbook-a16"
-        install -Dm755 "$SCRIPT_DIR/fedora/90zenbook-a16/module-setup.sh" \
-            "$TARGET/usr/lib/dracut/modules.d/90zenbook-a16/module-setup.sh"
-        install -Dm755 "$SCRIPT_DIR/fedora/90zenbook-a16/zenbook-a16-pre-udev.sh" \
-            "$TARGET/usr/lib/dracut/modules.d/90zenbook-a16/zenbook-a16-pre-udev.sh"
-
         # Dracut config drop-in
         mkdir -p "$TARGET/etc/dracut.conf.d"
         install -Dm644 "$SCRIPT_DIR/fedora/99-zenbook-a16.conf" \
