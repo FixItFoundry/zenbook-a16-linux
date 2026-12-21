@@ -1,16 +1,16 @@
 # Stable and RC Kernel Tracks
 
-Updated 2026-12-16. With Qualcomm actively developing Snapdragon X2 (`glymur`) laptop support upstream (`qcom-next`, `laptops-kernel/topic/glymur-laptops`, and LKML) and the `stable` track now feature-complete on `v7.3.9`, this repository serves two connected roles on a weekly maintenance cadence:
+Updated 2026-12-21. With Qualcomm actively developing Snapdragon X2 (`glymur`) laptop support upstream (`qcom-next`, `laptops-kernel/topic/glymur-laptops`, and LKML) and the `stable` track now feature-complete on `v7.3.10`, this repository serves two connected roles on a weekly maintenance cadence:
 
 1. **Packaging & Delivery Layer**: Turn validated kernel trees, board DTBs, early-DSP initramfs hooks, audio UCM2/WirePlumber routing, DMI-gated power/sleep rules, and owner-extracted firmware into safe, side-by-side installable packages (`RPM`, `DEB`, and portable bundles) for people running Linux on the **ASUS Zenbook A16 UX3607OA**.
-2. **Two-Track Upstream Contributor & Testing Bridge**: Maintain the **`stable` release track** (aligned with Linux `7.3.9` and the `linux-omarchy` 7.3 series) alongside an **`rc` development track** for testing LKML series, `qcom-next` / `linux-next` snapshots, and authoring upstream fixes (`Author:` / `Tested-by:` / `Reviewed-by:`), dropping local patches as mainline absorbs them.
+2. **Two-Track Upstream Contributor & Testing Bridge**: Maintain the **`stable` release track** (aligned with Linux `7.3.10` and the `linux-omarchy` 7.3 series) alongside an **`rc` development track** for testing LKML series, `qcom-next` / `linux-next` snapshots, and authoring upstream fixes (`Author:` / `Tested-by:` / `Reviewed-by:`), dropping local patches as mainline absorbs them.
 
 ## Track Layout
 
 | Track | Recipe Directory | Patch Queue | Upstream Base | Replayed Source Tree | Role |
 |---|---|---|---|---|---|
-| **`stable`** | [`kernel/stable/`](../kernel/stable/README.md) | [`patches/stable/`](../patches/stable/README.md) (244 patches) | `v7.3.9` (`d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5`) | `a9a6c23fadd5cd0774ab408bf963e9890578adae` | Primary release and packaging target for Fedora, Ubuntu/Debian, and `linux-omarchy` 7.3 parity (`pkg18`). |
-| **`rc`** | [`kernel/rc/`](../kernel/rc/README.md) | [`patches/rc/`](../patches/rc/README.md) (157 patches) | `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`, `v7.4-rc6`) | `4dc829ab5f4785d3d07e3f12cfb06a7a8361485c` | Opt-in development, LKML patch validation, and upstream rebase staging (`7.4.0-rc6-next-20261211-zenbook-a16+`; synced with `stable` `pkg18`, `PACKAGE_REVISION=4`). |
+| **`stable`** | [`kernel/stable/`](../kernel/stable/README.md) | [`patches/stable/`](../patches/stable/README.md) (257 patches) | `v7.3.10` (`ea5adf2e9e933a41805de530979d773340ee0cc0`) | `ec4b292ae26e787531d43d20f97d873ef609307b` | Primary release and packaging target for Fedora, Ubuntu/Debian, and `linux-omarchy` 7.3 parity (`pkg19`). |
+| **`rc`** | [`kernel/rc/`](../kernel/rc/README.md) | [`patches/rc/`](../patches/rc/README.md) (176 patches) | `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`, `v7.4-rc6`) | `74f725736de2ebadd8f6f2cf6bfd3f463ae5e6a7` | Opt-in development, LKML patch validation, and upstream rebase staging (`7.4.0-rc6-next-20261211-zenbook-a16+`; synced with `stable` `pkg19`, `PACKAGE_REVISION=5`). |
 
 Historical bringup recipes (`rc3-*`, `rc5-20261002`, `rc5-20261008`, `rc5-20261013`, `rc5-20261031`) and standalone diagnostic patches are archived under [`archive/`](../archive/README.md).
 
@@ -34,7 +34,7 @@ Historical bringup recipes (`rc3-*`, `rc5-20261002`, `rc5-20261008`, `rc5-202610
    Runs all 9 unit test suites (125 tests across installer safety, Arch/Fedora/Ubuntu package staging, post-install hooks, boot verification, build resume, and diagnostics) inside a disposable Linux KVM guest.
 3. **Full ARM64 Kernel, DTB & Package Build**:
    ```sh
-   JOBS=4 PACKAGE_REVISION=18 ./kernel/stable/build.sh /path/to/linux.git /path/to/output
+   JOBS=4 PACKAGE_REVISION=19 ./kernel/stable/build.sh /path/to/linux.git /path/to/output
    ```
    Verifies `CONFIG_LOCALVERSION`, required Kconfig symbols (`kernel/stable/required.config`), a decompilable `glymur-asus-zenbook-a16-ux3607oa.dtb`, external-module build headers, portable bundle metadata, and `aarch64` RPM/DEB packages.
 4. **Hardware & Rollback Acceptance**:

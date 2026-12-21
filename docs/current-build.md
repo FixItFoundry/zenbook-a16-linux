@@ -1,6 +1,31 @@
-# Current build — 2026-12-16
+# Current build — 2026-12-21
 
-`pkg18` (`stable`, Linux `7.3.9`) and `rc pkg4` (`next-20261211` / `v7.4-rc6`) supersede `pkg17`, which remains the fallback:
+`pkg19` (`stable`, Linux `7.3.10`) and `rc pkg5` (`next-20261211` / `v7.4-rc6`) supersede `pkg18`, which remains the fallback:
+
+| Track | Patches | Replayed source tree | Package release | Test boots |
+|---|---:|---|---|---|
+| stable | 257 | `ec4b292ae26e787531d43d20f97d873ef609307b` | `7.3.10-ZenbookA16-20261221-final1-a16pkg19+` | `bc6c9626`, `98548cce` |
+| rc | 176 | `74f725736de2ebadd8f6f2cf6bfd3f463ae5e6a7` | `7.4.0-rc6-next-20261211-zenbook-a16-a16pkg5+` | `d4780ea2` |
+
+Both tracks passed the full `scripts/ci.py` replay and hardware-free checks, were built on the A16 (BIOS `UX3607OA.314`) and booted from GRUB:
+
+- **Boot health:** `tainted=0`, no failed units, no AER or Btrfs errors; NVMe at `16.0 GT/s`; `schedutil`; GPU, Wi-Fi, Bluetooth and both cameras present. BTF is available on `stable`.
+- **Deep sleep:** 25 s `systemctl suspend` cycles reach `CXSD`/`AOSD`/`DDR` collapse again: 95.6–99.6% over six cycles on `stable`, 99.6–100.3% over two on `rc` (the counter can read slightly past 100%). The same test on `pkg18` reads 0.
+- **Audio:** speaker, headphone, internal mic and headset-mic streams run before and after `s2idle`.
+- **Mic mute:** muting in PipeWire turns off `VA Capture Switch`, records silence and lights the mic-mute LED (`stable`). On `rc` the switch and LED were checked directly.
+- **Headset (7.3.9 test builds with the same patches):** plugging in and out switches outputs on its own both ways, also across a lid-close suspend.
+
+Known issue on `rc`: `tx_macro` logs a few `ASoC error (-5)` lines on register `0x800` (cause not traced yet). Recording still works.
+
+Not covered:
+
+- A headset plugged into the final builds, the F10 key itself, and headset buttons.
+- The USB-C display fixes (`0317`–`0320`) on our own monitors; their author tested them on 7.3.8 and 7.3.9.
+- The longer dock wake (`0327`) with the #24 dock, an MLO Wi-Fi association, and a long soak.
+
+# Earlier build — 2026-12-16 (`pkg18`)
+
+`pkg18` (`stable`, Linux `7.3.9`) and `rc pkg4` (`next-20261211` / `v7.4-rc6`) replaced `pkg17`:
 
 | Track | Patches | Replayed source tree | Package release | Test boots |
 |---|---:|---|---|---|
@@ -34,7 +59,7 @@ Not covered:
 - Manual USB3 re-plug and lid-close retest on `rc` `a16pkg4+` (`0191` is code-identical to `stable` `0308`, and lid-close passed on `cae7affa`).
 - Hardware cursor planes for DPU SSPP handover (`0285`–`0286` / `0184`–`0185`): Hyprland kept software cursors in the pointer test (0 underruns across 60 moves).
 - An MLO Wi-Fi association (single-link test AP) and 3.5 mm headset playback.
-- `CXSD`/`AOSD`/`DDR` are still 0 after `s2idle`, as they have been since `pkg15`.
+- `CXSD`/`AOSD`/`DDR` are still 0 after `s2idle`, a regression that came in with `pkg17`.
 
 # Earlier build — 2026-12-15 (`pkg17`)
 
@@ -71,7 +96,7 @@ Not covered:
 
 - An MLO association: the test access point is single-link, so the `ath12k` MLO fixes were only partly exercised.
 - Headset playback.
-- `CXSD`/`AOSD`/`DDR` are still 0 after `s2idle`, as they have been since `pkg15`.
+- `CXSD`/`AOSD`/`DDR` are 0 after `s2idle`, a regression from `pkg16`.
 
 # Earlier build — 2026-11-30
 

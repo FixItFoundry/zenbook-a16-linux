@@ -2,6 +2,27 @@
 
 Dated changes and corrections; [current status](docs/current-build.md) is recorded separately.
 
+## 2026-12-21 — `pkg19`: Linux `7.3.10` (`stable`) and `next-20261211` `pkg5` (`rc`)
+
+- [`patches/stable/`](patches/stable/README.md): rebased onto **Linux `v7.3.10`** (`ea5adf2e9e933a41805de530979d773340ee0cc0`), 244 → **257 patches** (tree `ec4b292ae26e787531d43d20f97d873ef609307b`, `7.3.10-ZenbookA16-20261221-final1-a16pkg19+`).
+  - Retired `0085`, `0113`, `0289`, `0290` and `0291` (in `v7.3.10`); refreshed `0054`, `0059` and `0186`.
+  - Retired `0058` (`qcom,keep-runtime-active`): the speaker SoundWire buses now runtime-suspend at idle.
+  - Added Gopi Chandra Sekhar Reddy Kanala's LPASS LPI pinctrl system-sleep v2 (`0309`–`0310`) and SoundWire system-sleep v4 (`0311`–`0314`). With them, `s2idle` reaches `CXSD`/`AOSD`/`DDR` collapse again (95% or more), which had read 0 since `pkg17`. A suspend while a stream is open still gets no deep sleep (by design in `0314`).
+  - Added Srinivas Kandagatla's SoundWire multi-master broadcast fan-out and SSP period fixes (`0315`–`0316`). The 3.5 mm headset now plays and records, before and after `s2idle`.
+  - Added Cyprien Singez's USB-C display fixes from #31 (`0317`–`0320`): monitors wake after screen-off (#22), and AUX/link-training recovery and fallback now run on USB-C (#20).
+  - Added Cyprien Singez's mic mute from #29 (`0322`–`0323`): F10 mutes the internal mic in hardware and drives its LED.
+  - Added a local `lpass-wsa-macro` register default (`0321`), clearing the `-16` write error on `0x480` seen without `0058`.
+  - Added Tyler Baker's GPI ring ordering fix (`0324`), Lorenzo Golluscio's two `iris` fixes (`0325`–`0326`), and a longer root-hub wake on Type-C connect for slow docks (`0327`, #24).
+  - Enabled `CONFIG_DEBUG_INFO_BTF` and `CONFIG_DEBUG_INFO_BTF_MODULES` (#30) in `config` and `required.config`. Packaged modules are stripped (`INSTALL_MOD_STRIP=1`); building now needs `pahole`.
+- [`patches/rc/`](patches/rc/README.md): **157 → 176 patches** on `next-20261211` (tree `74f725736de2ebadd8f6f2cf6bfd3f463ae5e6a7`, `7.4.0-rc6-next-20261211-zenbook-a16-a16pkg5+`): retired `0026` (`0058`'s twin) and mirrored `stable` `0311`–`0327` as `0193`–`0212`, including Srinivas Kandagatla's and Bill Burton's SDCA/`wcd9378` jack fixes (`0203`–`0205`), which `next-20261211` needs for the headset. `rc` does not need the pinctrl patches.
+- `tweaks/`: UCM `Headphones` and `Headset` devices with jack detection (from `omacom/omarchy-pkgs#4650`), added only on kernels without `qcom,keep-runtime-active` (older kernels jam the headset link); `VA Capture Switch` as the mic's hardware mute; `snd_ctl_led` loaded for the mic-mute LED; a 1 s WirePlumber suspend timeout on headphones so an idle stream does not block deep sleep.
+- Tested on the A16 (BIOS `UX3607OA.314`):
+  - 7.3.9 test builds of the same SoundWire, headset and UCM changes (`4c25e8f7`, `22003716`, `6cc373b7`): `CXSD`/`DDR` 97.3–98.8% on charger and 97.8–101.0% unplugged (the counter reads past 100%); speaker, headphone, mic and headset-mic streams running before and after `s2idle`; headset plug/unplug switches outputs on its own both ways, also across a lid-close suspend; 50/50 playback starts after a runtime suspend with no bus clash.
+  - `rc` headset fixes (`0203`–`0205`) as modules on `a16pkg5` (`28662d08`): jack reads off when unplugged, all streams running before and after `s2idle`, `CXSD` 97.0/99.6%.
+  - Final `pkg19` (`stable`, `bc6c9626`, `98548cce`) and `pkg5` (`rc`, `d4780ea2`) builds: `tainted=0`, no failed units, no AER or Btrfs errors. Speaker, headphone, mic and headset-mic streams run before and after `s2idle`; six 25 s suspends on `stable` reached `CXSD`/`DDR` for 95.6–99.6%, and two on `rc` for 99.6–100.3%. Muting the mic turns off `VA Capture Switch`, records silence and lights the LED (`stable`; on `rc` only the switch and LED were checked).
+  - Known on `rc`: `tx_macro` logs a few `ASoC error (-5)` lines on register `0x800` (cause not traced yet); recording still works.
+  - Not exercised: the USB-C display fixes on our own two-monitor setup (tested by their author on 7.3.8 and 7.3.9), `0327` with the #24 dock, a headset plugged into the final builds, the F10 key itself, headset buttons, Wi-Fi 7 MLO, and a long soak.
+
 ## 2026-12-16 — `pkg18`: Linux `7.3.9` (`stable`) and `next-20261211` `pkg4` (`rc`)
 
 - [`patches/stable/`](patches/stable/README.md): rebased onto **Linux `v7.3.9`** (`d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5`), 215 → **244 patches** (tree `a9a6c23fadd5cd0774ab408bf963e9890578adae`, `7.3.9-ZenbookA16-20261216-final1-a16pkg18+`).
@@ -15,7 +36,7 @@ Dated changes and corrections; [current status](docs/current-build.md) is record
 - Tested on the A16 (BIOS `UX3607OA.314`):
   - `stable` (`c8b8eea6` Batch 2, `88eee34f` final `pkg18`): `tainted=0`, 0 warnings, 0 failed units/deferred probes/pending `sync_state()`, `sched_energy_aware=1` (`schedutil` on all 3 policies), NVMe `16.0 GT/s` with `0/0` AER across 6 live PCIe PHY recalibrations during a 1-hour dual-kernel compile, 4/4 SoundWire amps + WCD9378 attached, `ov02c10` (30.1 fps) + `hm1092` (29.7 fps), early-boot RTC + `rtcwake` self-wake, post-suspend fans (`5880/5100 RPM`, 0 EC errors), 4m 31s closed-lid `s2idle`, and **4/4 USB3 10 Gbps plugs on untouched `power/control=auto`** starting with a cold `reverse`-orientation plug (`815/806/815 MB/s`, post-unplug `runtime_usage=0`).
   - `rc` (`cae7affa` Batch 2 `a16pkg3+`, `0bb47f80` final `a16pkg4+`): `tainted=0`, 0 warnings, `sched_energy_aware=1`, audio + cameras, 4/4 lid close/open IRQs + 2m 08s closed-lid `s2idle` (`cae7affa`), `rtcwake` self-wake with `0 -> 0` warnings after `0192`, post-suspend fans (`5880/5100 RPM`), and live PCIe PHY recalibration holding `16.0 GT/s` (`0/0` AER).
-  - Not exercised: physical USB3 re-plug on `rc` `a16pkg4+` (`0191` matches `stable` `0308`), hardware cursor planes for DPU SSPP handover (`0285`–`0286`), MLO Wi-Fi association, and 3.5 mm headset playback. `CXSD`/`AOSD`/`DDR` still read 0 since `pkg15`.
+  - Not exercised: physical USB3 re-plug on `rc` `a16pkg4+` (`0191` matches `stable` `0308`), hardware cursor planes for DPU SSPP handover (`0285`–`0286`), MLO Wi-Fi association, and 3.5 mm headset playback. `CXSD`/`AOSD`/`DDR` still read 0, a regression that came in with `pkg17`.
 
 ## 2026-12-15 — `pkg17`: Linux `7.3.8` (`stable`) and `next-20261211` (`rc`)
 
@@ -35,7 +56,7 @@ Dated changes and corrections; [current status](docs/current-build.md) is record
   - 10 Wi-Fi reconnects.
   - an attended `s2idle` cycle (3.1 h on `stable`, 5 min on `rc`) with Wi-Fi back within 1 s.
   - Not exercised: an MLO association (the test AP is single-link).
-  - `CXSD`/`AOSD`/`DDR` still read 0, as they have since `pkg15`.
+  - `CXSD`/`AOSD`/`DDR` read 0 after `s2idle`, a regression from `pkg16`.
 
 ## 2026-12-09 — `pkg16` queue assembly (`stable` + `rc` sync) and docs/tweaks cleanup
 

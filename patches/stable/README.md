@@ -1,8 +1,8 @@
-# Full A16/Qualcomm stack on Linux 7.3.9
+# Full A16/Qualcomm stack on Linux 7.3.10
 
-Apply the 244 files in [series](series), in order, to Linux `v7.3.9`
-(`d88db0afbbce4f1e9d73fcd16ec4ed872b6a5bc5`). They reproduce source tree
-`a9a6c23fadd5cd0774ab408bf963e9890578adae` (package revision 18; earlier: `5bf78faaa54c3785c833558f17edd3a9e832c3ae` on `v7.3.8` for package revision 17; on `v7.3.6`, `a1e121e1823348e59e744b1345b1587b32c497e7` for package revision 16, `0b17d8b9b3707524340fd1c01536a8db15c0e21d` after retiring `0009` and `0064`, `cff377d4de09f5acb809004b7b8fb710e9a0eaa5` for package revision 15, `a25b51b1ceda63f568d36f0dd4847c0787dfcfaa`
+Apply the 257 files in [series](series), in order, to Linux `v7.3.10`
+(`ea5adf2e9e933a41805de530979d773340ee0cc0`). They reproduce source tree
+`ec4b292ae26e787531d43d20f97d873ef609307b` (package revision 19; earlier: `a9a6c23fadd5cd0774ab408bf963e9890578adae` on `v7.3.9` for package revision 18; `5bf78faaa54c3785c833558f17edd3a9e832c3ae` on `v7.3.8` for package revision 17; on `v7.3.6`, `a1e121e1823348e59e744b1345b1587b32c497e7` for package revision 16, `0b17d8b9b3707524340fd1c01536a8db15c0e21d` after retiring `0009` and `0064`, `cff377d4de09f5acb809004b7b8fb710e9a0eaa5` for package revision 15, `a25b51b1ceda63f568d36f0dd4847c0787dfcfaa`
 for package revision 14 before the November 28 QCE swap and dead-code drops,
 `91e3f125093798823e8c2f1945e8a859298cf266` prior to retiring `0012` and adding
 `0207`–`0213`, and `c9073bc3daaf012b47e5c0631316308f4a3f3a7c` on `v7.3`).
@@ -27,6 +27,7 @@ Fast-forwarding the base to `v7.3.6` drops 28 patches already merged in `7.3.1`�
 Revision 16 retires GMU v1 (`0207`–`0212`) in favor of upstream v2 (`0217`–`0224`), upgrades Glymur USB-C DP combo PHY v4 (`0162`–`0169`) to v7 (`0230`–`0240`), updates `0158` to eDP link-training retry v2 and `0090` to `schedutil` boost v3 + DT pressure refresh, and adds Iris UBSAN v2 (`0225`), SoundWire clock-stop wait v3 (`0226`), `qmp-combo` runtime-resume deadlock + `s2idle` fix (`0227`), `hid-asus` `s2idle` backlight (`0228`), MHI `oem_pk_hash` guard (`0229`), and DPCD `link_info` reset on plug (`0241`).
 Revision 17 (`v7.3.8`) adds the WCD9378 headset stack (`0242`–`0253`), `fd-kms-fix-smmu` v5 (`0254`–`0256`), DP AUX / `msm/dp` fixes (`0258`–`0262`), LPASS NPL / SoundWire fixes (`0263`–`0264`), eDP PHY v8 v2 (`0002`–`0003`), `ath12k` MLO fixes (`0265`–`0277`), and the Type-C HS park-mode quirk (`0278`).
 Revision 18 rebases to `v7.3.9` (retiring `0146`, refreshing `0068`) and adds PCIe PHY thermal recalibration + speed-switch wait + `mahua.dtsi` fix (`0279`–`0283`, `0287`), Glymur USB3 QMP PHY PLL bias/PCS (`0284`), DPU SSPP multi-CRTC handover (`0285`–`0286`), 17 upstream stability backports (`0288`–`0304`), ASUS EC exit-standby on probe/resume (`0305`), SoCCP GIO RTC + TAD wake alarm (`0306`–`0307`), and `dwc3-qcom` Type-C root-hub wake on connect (`0308`, #19).
+Revision 19 rebases to `v7.3.10` (retiring `0085`, `0113`, `0289`–`0291`, refreshing `0054`, `0059`, `0186`), retires `0058`, and adds LPASS LPI pinctrl and SoundWire system sleep (`0309`–`0314`), SoundWire multi-master broadcast and SSP period fixes for the headset (`0315`–`0316`), USB-C display wake and link recovery (`0317`–`0320`, #22, #20), the `lpass-wsa-macro` `RX1_RX_PATH_CTL` default (`0321`), hardware mic mute with its LED (`0322`–`0323`), GPI ring ordering (`0324`), two `iris` fixes (`0325`–`0326`), and a longer root-hub wake for slow docks (`0327`, #24).
 The [kernel recipe](../../kernel/stable/README.md) describes all groups.
 
 ## Upstream equivalents

@@ -24,6 +24,17 @@ new fixes (`0112`–`0143`) from in-repo overlays, LKML, `qcom-next`, and
 overlap), plus the November 12 RPMh/RTC fixes (`0144`–`0146`) and nine carried-forward patches (`0147`–`0155`). Its [patch map](patches/stable/port-map.json) preserves original
 provenance and authorship trailers on every patch.
 
+## December 19–21, 2026 — `pkg19` (`stable` `v7.3.10` `0309`–`0327`, `rc` `0193`–`0212`): audio system sleep, headset, USB-C displays, mic mute and BTF
+
+- **LPASS LPI pinctrl and SoundWire system sleep (`stable` `0309`–`0314`, `rc` `0193`–`0196`)**: **Gopi Chandra Sekhar Reddy Kanala**, LKML `lpass-lpi-system-sleep` v2 (`20261118-lpass-lpi-system-sleep-v2-0-a6ec7f2ba424@oss.qualcomm.com`, applied by Bartosz Golaszewski) and `qcom-swr-system-sleep` v4 (`20261213-qcom-swr-system-sleep-v4-1-1f94cd0d842d@oss.qualcomm.com`). `0313` keeps our wake-IRQ tracking under the new lock. **Michi (`@scalpel4k`)** pointed us to the series on #15.
+- **SoundWire multi-master broadcast fan-out and SSP period (`stable` `0315`–`0316`, `rc` `0197`–`0198`)**: **Srinivas Kandagatla** (`245667c74cdd`, `729786aca446` in his Glymur tree). These make the 3.5 mm headset work.
+- **SDCA/`wcd9378` jack fixes on `rc` (`0203`–`0205`)**: **Srinivas Kandagatla** (`0203`) and **Bill Burton** (`0204`–`0205`), ported from `stable`.
+- **USB-C display wake and link recovery (`stable` `0317`–`0320`, `rc` `0199`–`0202`)** and **hardware mic mute with its LED (`stable` `0322`–`0323`, `rc` `0207`–`0208`)**: **Cyprien Singez** (`@OxYz0n3`), from #31 and #29, including the root-cause work on #22 and #20. **BTF in the stable config** is also theirs (#30).
+- **UCM `Headphones`/`Headset` devices**: adapted from **Roman Stingler**'s `omacom/omarchy-pkgs#4650`, with the compander note from `omacom/omarchy-pkgs#4546`.
+- **GPI ring ordering (`stable` `0324`, `rc` `0209`)**: **Tyler Baker**.
+- **`iris` OPP power-domain and DCI-P3 fixes (`stable` `0325`–`0326`, `rc` `0210`–`0211`)**: **Lorenzo Golluscio** (`20261213-iris-pm-irq-fixes-v1`, reviewed by **Bryan O'Donoghue**).
+- **Longer root-hub wake on connect (`stable` `0327`, `rc` `0212`)**: local, sized from **William Mantly**'s dock timing on #24.
+
 ## December 15–16, 2026 — `pkg18` (`stable` `v7.3.9` `0279`–`0308`, `rc` `0177`–`0192`): EAS, ASUS firmware fetch, PCIe recalibration, EC fans, SoCCP RTC, and Type-C root-hub wake
 
 - **PCIe PHY temperature-drift recalibration (`stable` `0279`–`0282`, `rc` `0177`–`0180`)**: **Manivannan Sadhasivam**, upstream LKML `[PATCH 0/4] PCI: qcom: Recalibrate the PHY on temperature drift` (`20261125-glymur-thermal-fix-v1-0-b93a9feae156@oss.qualcomm.com`, flagged by **`@rusnikola`** on [#13](https://github.com/FixItFoundry/zenbook-a16-linux/issues/13)). Carried verbatim on `stable`; `rc` `0179` adapts one context line in `qcom_pcie_suspend()` (`dw_pcie_suspend_noirq(pcie->pci, force)`). Built `CONFIG_NVMEM_QCOM_QFPROM=y` and `CONFIG_QCOM_TSENS=y` into both kernel configs so `pcie5` (root NVMe) does not defer waiting for `thermal_aoss_6` in initramfs.

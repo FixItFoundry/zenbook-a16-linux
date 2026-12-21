@@ -6,10 +6,20 @@ Upstream development and LKML validation track for the **ASUS Zenbook A16 (`UX36
 |---|---|
 | Upstream `linux-next` base | `next-20261211`, commit `b9e6e52465c9671bf006314041a9f8fd5277f9b1` |
 | Underlying mainline RC | `v7.4-rc6`, commit `b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f` |
-| Ordered residual queue | [157 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
-| Patched source tree | `4dc829ab5f4785d3d07e3f12cfb06a7a8361485c` |
-| Recorded release | `7.4.0-rc6-next-20261211-zenbook-a16+` (`PACKAGE_REVISION=4` → `-a16pkg4+`) |
+| Ordered residual queue | [176 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
+| Patched source tree | `74f725736de2ebadd8f6f2cf6bfd3f463ae5e6a7` |
+| Recorded release | `7.4.0-rc6-next-20261211-zenbook-a16+` (`PACKAGE_REVISION=5` → `-a16pkg5+`) |
 | Prior release | `7.4.0-rc1-next-20261103-zenbook-a16+` (`ae9780ba94c7`, package revision 6) |
+
+## Sync with the `pkg19` stable queue (`PACKAGE_REVISION=5`, December 19–21)
+
+Expanded `next-20261211` from 157 to **176 patches** (`74f725736de2ebadd8f6f2cf6bfd3f463ae5e6a7`), retiring `0026` (`qcom,keep-runtime-active`):
+- Added SoundWire system sleep v4 (`0193`–`0196`) and the multi-master broadcast and SSP period fixes (`0197`–`0198`). The LPASS pinctrl half of `stable` `0309`–`0310` is not needed on `next-20261211`.
+- Added the USB-C display wake and link recovery fixes from #31 (`0199`–`0202`), adapted to the MST rework.
+- Added SDCA/`wcd9378` jack fixes (`0203`–`0205`): without them `next-20261211` reports the jack as always plugged, rejects the PDM stream, and lets the headphone gain go up to +128 dB.
+- Added the `lpass-wsa-macro` default (`0206`), mic mute (`0207`–`0208`), GPI ring ordering (`0209`), two `iris` fixes (`0210`–`0211`) and the longer root-hub wake (`0212`).
+- BTF stays off on `rc`.
+- Verified on the A16 (boot `d4780ea2`, `tainted=0`): boot health, all four audio streams before and after `s2idle`, 99.6–100.3% `CXSD`/`DDR`, and the mic-mute switch with its LED. `tx_macro` still logs a few `ASoC error (-5)` lines on register `0x800` (cause not traced yet); recording works.
 
 ## Sync with the `pkg18` stable queue (`PACKAGE_REVISION=4`, December 15–16)
 
@@ -57,11 +67,11 @@ python3 scripts/ci.py --replay-only --track rc --linux-git /path/to/linux-git
 
 ```sh
 # Fedora RPMs and portable bundle:
-JOBS=4 PACKAGE_REVISION=4 \
+JOBS=4 PACKAGE_REVISION=5 \
   ./kernel/rc/build.sh /path/to/linux-git /path/to/rc-output
 
 # Ubuntu/Debian packages instead:
-JOBS=4 PACKAGE_REVISION=4 BUILD_RPM=0 BUILD_DEB=1 \
+JOBS=4 PACKAGE_REVISION=5 BUILD_RPM=0 BUILD_DEB=1 \
   ./kernel/rc/build.sh /path/to/linux-git /path/to/rc-deb-output
 ```
 

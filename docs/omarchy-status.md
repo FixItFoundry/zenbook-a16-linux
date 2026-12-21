@@ -20,7 +20,7 @@ on the current revision.
 | `2330`–`2331`, `2340`–`2346` | v8 eDP PHY power-on and tuning | `stable` carries only the first two (`0002`, `0003`). |
 | `2367`–`2371` | eDP 1.4 rate-set selection | `2367` is this repository's `0001` without the `LINK_BW_SET` write. `2369` covers `0148`–`0149`. `2368`, `2370` and `2371` have no equivalent here. |
 | `2379`, `2385`–`2388` | M.2 Bluetooth through pwrseq, BD address | `stable` carries `2379`'s source patch as `0153` plus the QCC2072 series (`0150`–`0152`), which Omarchy does not carry. |
-| `2438`, `2439` | Speaker resume on v3.1.0 SoundWire controllers, A16 volume ceiling | `stable` instead keeps the controllers runtime-active (`0058`) and carries a larger local SoundWire change (`0009`). |
+| `2438`, `2439` | Speaker resume on v3.1.0 SoundWire controllers, A16 volume ceiling | `stable` carries Gopi Chandra Sekhar Reddy Kanala's SoundWire and LPASS pinctrl system-sleep series instead (`0309`–`0314`); `0058` and `0009` are retired. |
 | `2840` | Glymur USB3 PHY settings | Same patch as `stable` `0143`. |
 
 Not in the shared kernel: this repository's camera stack, GLINK RTC, TPM/QTEE,

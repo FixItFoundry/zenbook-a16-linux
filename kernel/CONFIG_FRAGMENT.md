@@ -16,6 +16,8 @@ Distro-config fixups (remove signing keys we don't have, drop heavy debuginfo):
                  -d DEBUG_INFO_DWARF5 -d DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT
 ```
 
+The stable track keeps DWARF 5 debug info and BTF enabled instead; see its [config](stable/config).
+
 Glymur boot-critical built-ins:
 
 ```
