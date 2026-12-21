@@ -8,6 +8,7 @@ usage() {
     cat <<'EOF'
 Usage:
   glymur-fetch-firmware.sh --check
+  glymur-fetch-firmware.sh --check-usb4
   glymur-fetch-firmware.sh --from-linux PATH
   glymur-fetch-firmware.sh --from-asus [ARCHIVE]
   glymur-fetch-firmware.sh --install-updates PATH
@@ -28,7 +29,10 @@ uncompressed under DEST/updates/ from a firmware directory root PATH.
 --migrate-updates migrates existing valid A16 overrides in DEST into
 DEST/updates/ uncompressed without failing when absent or stock.
 
-Checks the known firmware requests of the current A16 baseline, that board-2.bin
+--check-usb4 checks only the two optional upstream Glymur USB4 router images
+under DEST. It does not change the baseline or enable USB4.
+
+--check checks the known firmware requests of the current A16 baseline, that board-2.bin
 (or a board.bin fallback) carries A16 board data, and that the audio topology has
 the current layout. A successful
 check does not establish Bluetooth pairing or firmware redistribution rights.
@@ -346,6 +350,36 @@ sha256_file() {
     fi
 }
 
+# Reference pair from linux-firmware 41a5089b2bc3, also present in ASUS
+# build 50616. Verify the file that would win lookup, including updates/.
+check_usb4() {
+    local name rel file expected actual failed=0
+    for name in usb4.bin usb4_v2.bin; do
+        case $name in
+            usb4.bin)    expected=0f2eb991490ce26b7d3932f2af44987f61e033f5b689e5bf7642f457a13cbb1d ;;
+            usb4_v2.bin) expected=2fc59d3dba382135defd85dc303052c85aefb22001f675f33ade0b7f6a52963f ;;
+        esac
+        rel=$(find_firmware "$dest" "qcom/glymur/$name")
+        if [[ -z "$rel" ]]; then
+            echo "MISSING  qcom/glymur/$name"
+            failed=1
+            continue
+        fi
+        file="$dest/$rel"
+        if ! actual=$(case $file in
+            *.xz)  xz -dc -- "$file" ;;
+            *.zst) zstd -dc -- "$file" ;;
+            *)     cat -- "$file" ;;
+        esac | sha256_file /dev/stdin) || [[ "$actual" != "$expected" ]]; then
+            echo "WRONG    $rel (expected SHA-256 $expected)"
+            failed=1
+        else
+            echo "OK       $rel"
+        fi
+    done
+    return "$failed"
+}
+
 file_size() {
     wc -c < "$1" | tr -d '[:space:]'
 }
@@ -484,6 +518,10 @@ fetch_from_asus() {
 }
 
 case ${1:---check} in
+    --check-usb4)
+        [[ $# -eq 1 ]] || { usage >&2; exit 2; }
+        check_usb4
+        ;;
     --check)
         [[ $# -le 1 ]] || { usage >&2; exit 2; }
         check_all
