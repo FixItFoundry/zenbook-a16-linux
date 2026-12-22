@@ -1,6 +1,6 @@
 {
   "base": "ea5adf2e9e933a41805de530979d773340ee0cc0",
-  "source_tree": "eb0b002ac8b90228e87514ede0b54e07c01da5db",
+  "source_tree": "3e0ab0a7fa0eacffe03b3e530fe6584786491307",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2212,10 +2212,18 @@
       "note": "idle USB-A high-speed devices drop off the bus",
       "before_tree": "5fe822452aef7f27ef2704555f1758ca2080555f",
       "after_tree": "eb0b002ac8b90228e87514ede0b54e07c01da5db"
+    },
+    {
+      "original": "20261220191437.165424-1-roman.stingler@gmail.com",
+      "patch": "0335-ASoC-codecs-lpass-rx-macro-apply-compander-switch-to.patch",
+      "disposition": "backported",
+      "note": "compander switch works on a live headphone path",
+      "before_tree": "eb0b002ac8b90228e87514ede0b54e07c01da5db",
+      "after_tree": "3e0ab0a7fa0eacffe03b3e530fe6584786491307"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 264,
+  "patch_count": 265,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",

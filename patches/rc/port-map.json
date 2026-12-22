@@ -1435,9 +1435,17 @@
       "note": "idle USB-A high-speed devices drop off the bus",
       "before_tree": "a1fcaf37f3d325d62b7e6f4452b6f14d0393ba73",
       "after_tree": "c367daeb7dde212c85f45ca68c3225ee32479431"
+    },
+    {
+      "original": "stable 0335",
+      "patch": "0216-ASoC-codecs-lpass-rx-macro-apply-compander-switch-to.patch",
+      "disposition": "backported",
+      "note": "compander switch works on a live headphone path",
+      "before_tree": "c367daeb7dde212c85f45ca68c3225ee32479431",
+      "after_tree": "30bf0c5afa4e66409b8edd4e9c6cc6c4c5529318"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "c367daeb7dde212c85f45ca68c3225ee32479431",
-  "patch_count": 179
+  "source_tree": "30bf0c5afa4e66409b8edd4e9c6cc6c4c5529318",
+  "patch_count": 180
 }

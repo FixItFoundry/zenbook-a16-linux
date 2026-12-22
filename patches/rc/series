@@ -177,3 +177,4 @@
 0213-LOCAL-drm-msm-dp-add-HDR-output-Colorspace-HDR_OUTPU.patch
 0214-LOCAL-drm-msm-send-new-HDR-metadata-without-a-modese.patch
 0215-arm64-dts-qcom-glymur-asus-zenbook-a16-ux3607oa-Disa.patch
+0216-ASoC-codecs-lpass-rx-macro-apply-compander-switch-to.patch

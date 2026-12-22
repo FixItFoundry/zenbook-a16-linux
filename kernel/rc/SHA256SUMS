@@ -1,4 +1,4 @@
-e5506d5c0930b18e832e27fcc6cebfa6ba6bf26dd58ea8f3fce2d6a5723fbb14  kernel/rc/build.json
+75ad3e66a01cd61d498eb9ac56230d0e394a3be02462f459926b711be39a26ef  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 d8573be726b4c8ca00d92144f7c9863c2cd540cb2c0a3667204f0fc422c4158f  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -181,5 +181,6 @@ be0a3397e78c2fd23cdb4892f8fde5cdfee79728bf76de95ac1d3580f6fb9d80  patches/rc/020
 c9e5c37cfb20220e74bdebfbc4b0eb2b5aed316215e753737e20109efef28dd9  patches/rc/0213-LOCAL-drm-msm-dp-add-HDR-output-Colorspace-HDR_OUTPU.patch
 fcc40862ec7a739ba433d7ee00d2f2dcaf5f98a46f1b37ddc42d459f519c7272  patches/rc/0214-LOCAL-drm-msm-send-new-HDR-metadata-without-a-modese.patch
 6fc486119a1cbf273e0c89debab802a0d688a951f7271d0be495f21fa3285f9d  patches/rc/0215-arm64-dts-qcom-glymur-asus-zenbook-a16-ux3607oa-Disa.patch
-ee4a5bfcb6ef5c03ab07f1ba4ab509dc4c5007b2f20862e67143cbc9d03de699  patches/rc/port-map.json
-4cf2420fb3b48ec2c17e9daa9cb2b383ee957db31288d641d0da1515801ef189  patches/rc/series
+88178e294e53ace1d160d4a418f45be0d5c02ed7f75c944252512c887f1317df  patches/rc/0216-ASoC-codecs-lpass-rx-macro-apply-compander-switch-to.patch
+8367fe194d82b7566f598664b88508f8b855f818956f34c291565b68ebf39dac  patches/rc/port-map.json
+4f8c01dd97a3425701718cfc451ca1f76caaee150b9684c444408b2a4e30b6eb  patches/rc/series
