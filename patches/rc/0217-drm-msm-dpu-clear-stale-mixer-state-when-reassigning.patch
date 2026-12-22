@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: "Beat M. Liechti" <beat@softbase.tech>
+Date: Sat, 19 Dec 2026 16:14:19 +0100
+Subject: [PATCH] drm/msm/dpu: clear stale mixer state when reassigning CRTC
+ resources
+
+dpu_crtc_assign_resources() fills cstate->mixers[] with the blocks
+reserved for the CRTC, but it never clears entries it does not fill.
+As the CRTC state is duplicated with kmemdup(), a modeset that releases
+the DSPPs of a CRTC (neither CTM nor GAMMA_LUT set any more) leaves
+mixers[i].hw_dspp pointing to the released DSPPs, and a modeset that
+reduces the number of mixers leaves stale entries behind num_mixers.
+
+_dpu_crtc_setup_cp_blocks() then keeps programming and flushing these
+DSPPs on later modesets and color management changes, although they
+may be reserved by another CRTC by then.
+
+The code this was moved from cleared the array first and set hw_dspp
+to NULL for mixers without a DSPP. Restore that by clearing the mixers
+before filling them with the newly reserved blocks.
+
+Fixes: 17666e764f38 ("drm/msm/dpu: fill CRTC resources in dpu_crtc.c")
+Cc: stable@vger.kernel.org
+Assisted-by: LLM
+Signed-off-by: Beat M. Liechti <beat@softbase.tech>
+Link: https://lore.kernel.org/r/20261219-dpu-no-resource-swap-v3-v4-1-bc2ca86ca387@softbase.tech
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
+index 09bb62b66d5a..39ef06950cdd 100644
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
+@@ -1474,6 +1474,7 @@ static int dpu_crtc_assign_resources(struct drm_crtc *crtc,
+ 		return ret;
+ 
+ 	cstate = to_dpu_crtc_state(crtc_state);
++	memset(cstate->mixers, 0, sizeof(cstate->mixers));
+ 
+ 	num_ctl = dpu_rm_get_assigned_resources(&dpu_kms->rm, global_state,
+ 						crtc_state->crtc,

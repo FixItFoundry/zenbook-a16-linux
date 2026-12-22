@@ -1,6 +1,6 @@
 {
   "base": "ea5adf2e9e933a41805de530979d773340ee0cc0",
-  "source_tree": "3e0ab0a7fa0eacffe03b3e530fe6584786491307",
+  "source_tree": "50d05055134bbeafdd479bbf05118eada9a2c0f0",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2220,10 +2220,42 @@
       "note": "compander switch works on a live headphone path",
       "before_tree": "eb0b002ac8b90228e87514ede0b54e07c01da5db",
       "after_tree": "3e0ab0a7fa0eacffe03b3e530fe6584786491307"
+    },
+    {
+      "original": "dpu-no-resource-swap v4 1/3",
+      "patch": "0336-drm-msm-dpu-clear-stale-mixer-state-when-reassigning.patch",
+      "disposition": "backported",
+      "note": "clear stale mixer state",
+      "before_tree": "3e0ab0a7fa0eacffe03b3e530fe6584786491307",
+      "after_tree": "8058d57c6f1e0419b7a72fe196ea2c461d0f7ee9"
+    },
+    {
+      "original": "dpu-no-resource-swap v4 2/3",
+      "patch": "0337-drm-msm-dpu-don-t-reassign-resources-on-color-manage.patch",
+      "disposition": "backported",
+      "note": "colour changes keep a CRTC's CTL/LM",
+      "before_tree": "8058d57c6f1e0419b7a72fe196ea2c461d0f7ee9",
+      "after_tree": "56d939a1b46c6c1f22df8eb432dd05ac7c60534a"
+    },
+    {
+      "original": "dpu-no-resource-swap v4 3/3",
+      "patch": "0338-drm-msm-drop-the-CTM-modeset-hack-from-msm_atomic_ch.patch",
+      "disposition": "adapted",
+      "note": "drop the CTM modeset hack; keeps the loop variable for HDR",
+      "before_tree": "56d939a1b46c6c1f22df8eb432dd05ac7c60534a",
+      "after_tree": "93603a8b5e26d449b3271f083fa2dbe85db29f86"
+    },
+    {
+      "original": "omacom/omarchy-pkgs 3109",
+      "patch": "0339-drm-msm-dpu-preserve-DSPP-ownership-on-other-display.patch",
+      "disposition": "backported",
+      "note": "keep another display's DSPP reservation",
+      "before_tree": "93603a8b5e26d449b3271f083fa2dbe85db29f86",
+      "after_tree": "50d05055134bbeafdd479bbf05118eada9a2c0f0"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 265,
+  "patch_count": 269,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",

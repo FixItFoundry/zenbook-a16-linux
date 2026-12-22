@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Birk Skyum <birk.skyum@pm.me>
+Date: Thu, 17 Dec 2026 19:00:40 +0100
+Subject: [PATCH] drm/msm/dpu: preserve DSPP ownership on other displays
+
+A mixer reservation without DSPPs leaves dspp_idx[] zero-initialized.
+Writing zero to that slot clears the owner of DSPP_0, even when it
+belongs to another CRTC. This can happen when a second display comes
+up without colour management or a panel retries without optional DSPPs.
+
+Only record the DSPPs requested by this topology. dpu_rm_release()
+already drops the outgoing CRTC's mappings before reassignment.
+
+Link: https://github.com/omacom/omarchy-pkgs/commit/9f076f9d
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/gpu/drm/msm/disp/dpu1/dpu_rm.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_rm.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_rm.c
+index 07a788b20738..7af54ae47a0d 100644
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_rm.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_rm.c
+@@ -418,8 +418,8 @@ static int _dpu_rm_reserve_lms(struct dpu_rm *rm,
+ 	for (i = 0; i < lm_count; i++) {
+ 		global_state->mixer_to_crtc_id[lm_idx[i]] = crtc_id;
+ 		global_state->pingpong_to_crtc_id[pp_idx[i]] = crtc_id;
+-		global_state->dspp_to_crtc_id[dspp_idx[i]] =
+-			topology->num_dspp ? crtc_id : 0;
++		if (topology->num_dspp)
++			global_state->dspp_to_crtc_id[dspp_idx[i]] = crtc_id;
+ 
+ 		trace_dpu_rm_reserve_lms(lm_idx[i] + LM_0, crtc_id,
+ 					 pp_idx[i] + PINGPONG_0);

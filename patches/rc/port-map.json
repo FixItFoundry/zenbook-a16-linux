@@ -1443,9 +1443,41 @@
       "note": "compander switch works on a live headphone path",
       "before_tree": "c367daeb7dde212c85f45ca68c3225ee32479431",
       "after_tree": "30bf0c5afa4e66409b8edd4e9c6cc6c4c5529318"
+    },
+    {
+      "original": "stable 0336",
+      "patch": "0217-drm-msm-dpu-clear-stale-mixer-state-when-reassigning.patch",
+      "disposition": "backported",
+      "note": "clear stale mixer state",
+      "before_tree": "30bf0c5afa4e66409b8edd4e9c6cc6c4c5529318",
+      "after_tree": "a8d45931c551e2474e36d8c225811bdc20264252"
+    },
+    {
+      "original": "stable 0337",
+      "patch": "0218-drm-msm-dpu-don-t-reassign-resources-on-color-manage.patch",
+      "disposition": "backported",
+      "note": "colour changes keep a CRTC's CTL/LM",
+      "before_tree": "a8d45931c551e2474e36d8c225811bdc20264252",
+      "after_tree": "e06d0a9f37ef13ff83ebba0d73b26ab12e142d65"
+    },
+    {
+      "original": "stable 0338",
+      "patch": "0219-drm-msm-drop-the-CTM-modeset-hack-from-msm_atomic_ch.patch",
+      "disposition": "adapted",
+      "note": "drop the CTM modeset hack; keeps the loop variable for HDR",
+      "before_tree": "e06d0a9f37ef13ff83ebba0d73b26ab12e142d65",
+      "after_tree": "6ccd43c31ceb15250c3e12b743bf74f2f6c834cf"
+    },
+    {
+      "original": "stable 0339",
+      "patch": "0220-drm-msm-dpu-preserve-DSPP-ownership-on-other-display.patch",
+      "disposition": "backported",
+      "note": "keep another display's DSPP reservation",
+      "before_tree": "6ccd43c31ceb15250c3e12b743bf74f2f6c834cf",
+      "after_tree": "64a70465e7800038c7c725a22eec947d457f90d2"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "30bf0c5afa4e66409b8edd4e9c6cc6c4c5529318",
-  "patch_count": 180
+  "source_tree": "64a70465e7800038c7c725a22eec947d457f90d2",
+  "patch_count": 184
 }

@@ -178,3 +178,7 @@
 0214-LOCAL-drm-msm-send-new-HDR-metadata-without-a-modese.patch
 0215-arm64-dts-qcom-glymur-asus-zenbook-a16-ux3607oa-Disa.patch
 0216-ASoC-codecs-lpass-rx-macro-apply-compander-switch-to.patch
+0217-drm-msm-dpu-clear-stale-mixer-state-when-reassigning.patch
+0218-drm-msm-dpu-don-t-reassign-resources-on-color-manage.patch
+0219-drm-msm-drop-the-CTM-modeset-hack-from-msm_atomic_ch.patch
+0220-drm-msm-dpu-preserve-DSPP-ownership-on-other-display.patch

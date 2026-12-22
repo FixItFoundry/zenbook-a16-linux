@@ -1,4 +1,4 @@
-75ad3e66a01cd61d498eb9ac56230d0e394a3be02462f459926b711be39a26ef  kernel/rc/build.json
+e7fb05e9cbc9f35b0ec03502fd4ab9d1cfa47807bc36f02391a098d8638f9064  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 d8573be726b4c8ca00d92144f7c9863c2cd540cb2c0a3667204f0fc422c4158f  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -182,5 +182,9 @@ c9e5c37cfb20220e74bdebfbc4b0eb2b5aed316215e753737e20109efef28dd9  patches/rc/021
 fcc40862ec7a739ba433d7ee00d2f2dcaf5f98a46f1b37ddc42d459f519c7272  patches/rc/0214-LOCAL-drm-msm-send-new-HDR-metadata-without-a-modese.patch
 6fc486119a1cbf273e0c89debab802a0d688a951f7271d0be495f21fa3285f9d  patches/rc/0215-arm64-dts-qcom-glymur-asus-zenbook-a16-ux3607oa-Disa.patch
 88178e294e53ace1d160d4a418f45be0d5c02ed7f75c944252512c887f1317df  patches/rc/0216-ASoC-codecs-lpass-rx-macro-apply-compander-switch-to.patch
-8367fe194d82b7566f598664b88508f8b855f818956f34c291565b68ebf39dac  patches/rc/port-map.json
-4f8c01dd97a3425701718cfc451ca1f76caaee150b9684c444408b2a4e30b6eb  patches/rc/series
+77c068eccffae1c821152080a7c558d3930c4240f588c42cb2b01ebde8cd20f4  patches/rc/0217-drm-msm-dpu-clear-stale-mixer-state-when-reassigning.patch
+4f14565eb1c1b89e1d35948ecb78a68ce7f23da308d394832830ca546b1a85c8  patches/rc/0218-drm-msm-dpu-don-t-reassign-resources-on-color-manage.patch
+4b37b3508629d28a61cc32912b0efdee0c6cc70e73650a7cca338c9a5a56917c  patches/rc/0219-drm-msm-drop-the-CTM-modeset-hack-from-msm_atomic_ch.patch
+e7fc74bb8ce254c7787e1acd9b14eedeb288f61ceed9df57f8824f9ebd91cb59  patches/rc/0220-drm-msm-dpu-preserve-DSPP-ownership-on-other-display.patch
+7b13ac2ef1799e9dbf90f5d608b51c993aaee2c768450d6acbcd9b3c905e951d  patches/rc/port-map.json
+542dccfa772678d73926b6880e43a6e3d720b22b9ec0fd2557e49cb9070a5e70  patches/rc/series
