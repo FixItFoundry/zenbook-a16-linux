@@ -261,3 +261,4 @@
 0331-nvme-pci-add-NVME_QUIRK_DMAPOOL_ALIGN_512-for-Micron.patch
 0332-LOCAL-drm-msm-dp-add-HDR-output-Colorspace-HDR_OUTPU.patch
 0333-LOCAL-drm-msm-send-new-HDR-metadata-without-a-modese.patch
+0334-arm64-dts-qcom-glymur-asus-zenbook-a16-ux3607oa-Disa.patch

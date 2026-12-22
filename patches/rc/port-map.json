@@ -1427,9 +1427,17 @@
       "note": "new HDR metadata without a modeset (PR #32)",
       "before_tree": "b09e46596535b56cfb48107ee7d51a1e71ec43b9",
       "after_tree": "a1fcaf37f3d325d62b7e6f4452b6f14d0393ba73"
+    },
+    {
+      "original": "stable 0334",
+      "patch": "0215-arm64-dts-qcom-glymur-asus-zenbook-a16-ux3607oa-Disa.patch",
+      "disposition": "backported",
+      "note": "idle USB-A high-speed devices drop off the bus",
+      "before_tree": "a1fcaf37f3d325d62b7e6f4452b6f14d0393ba73",
+      "after_tree": "c367daeb7dde212c85f45ca68c3225ee32479431"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "a1fcaf37f3d325d62b7e6f4452b6f14d0393ba73",
-  "patch_count": 178
+  "source_tree": "c367daeb7dde212c85f45ca68c3225ee32479431",
+  "patch_count": 179
 }

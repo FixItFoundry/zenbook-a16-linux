@@ -1,4 +1,4 @@
-33c94d37012255745dd71e55deb1711e5b0b8e835ed99365dcce2deea2de39a4  kernel/rc/build.json
+e5506d5c0930b18e832e27fcc6cebfa6ba6bf26dd58ea8f3fce2d6a5723fbb14  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 d8573be726b4c8ca00d92144f7c9863c2cd540cb2c0a3667204f0fc422c4158f  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -180,5 +180,6 @@ be0a3397e78c2fd23cdb4892f8fde5cdfee79728bf76de95ac1d3580f6fb9d80  patches/rc/020
 908989956ae3680237c500e9b8824576b263dbdb7a5a890a8d4f560261c91d9e  patches/rc/0212-LOCAL-usb-dwc3-qcom-hold-the-root-hubs-awake-longer.patch
 c9e5c37cfb20220e74bdebfbc4b0eb2b5aed316215e753737e20109efef28dd9  patches/rc/0213-LOCAL-drm-msm-dp-add-HDR-output-Colorspace-HDR_OUTPU.patch
 fcc40862ec7a739ba433d7ee00d2f2dcaf5f98a46f1b37ddc42d459f519c7272  patches/rc/0214-LOCAL-drm-msm-send-new-HDR-metadata-without-a-modese.patch
-44a885a757ff0a7f42d22b93b541a8552af74465381273c10a5ca8873198b616  patches/rc/port-map.json
-9c5381156cdea51b1c59ac2096491b13fc86d00a14856ca5faf6fe24bd7b84dc  patches/rc/series
+6fc486119a1cbf273e0c89debab802a0d688a951f7271d0be495f21fa3285f9d  patches/rc/0215-arm64-dts-qcom-glymur-asus-zenbook-a16-ux3607oa-Disa.patch
+ee4a5bfcb6ef5c03ab07f1ba4ab509dc4c5007b2f20862e67143cbc9d03de699  patches/rc/port-map.json
+4cf2420fb3b48ec2c17e9daa9cb2b383ee957db31288d641d0da1515801ef189  patches/rc/series
