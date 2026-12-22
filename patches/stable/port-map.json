@@ -1,6 +1,6 @@
 {
   "base": "ea5adf2e9e933a41805de530979d773340ee0cc0",
-  "source_tree": "ef6152a6c2ebf310292279f08bbf24340c65d5f6",
+  "source_tree": "5fe822452aef7f27ef2704555f1758ca2080555f",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2188,10 +2188,26 @@
       "note": "0329 follow-up: Micron 2200 returns bad data on 132 KiB reads without it",
       "before_tree": "8f49ba1e9e8749d29c5fb8947feb0f73261bd26e",
       "after_tree": "ef6152a6c2ebf310292279f08bbf24340c65d5f6"
+    },
+    {
+      "original": "rafi67000/zenbook-a16-dkms zenbook-a16-msm 0012",
+      "patch": "0332-LOCAL-drm-msm-dp-add-HDR-output-Colorspace-HDR_OUTPU.patch",
+      "disposition": "adapted",
+      "note": "HDR output on DP/eDP (PR #32)",
+      "before_tree": "ef6152a6c2ebf310292279f08bbf24340c65d5f6",
+      "after_tree": "bb522625ef06d96005806c5087227c5a8ac453d5"
+    },
+    {
+      "original": "rafi67000/zenbook-a16-dkms zenbook-a16-msm 0013",
+      "patch": "0333-LOCAL-drm-msm-send-new-HDR-metadata-without-a-modese.patch",
+      "disposition": "adapted",
+      "note": "new HDR metadata without a modeset (PR #32)",
+      "before_tree": "bb522625ef06d96005806c5087227c5a8ac453d5",
+      "after_tree": "5fe822452aef7f27ef2704555f1758ca2080555f"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 261,
+  "patch_count": 263,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",

@@ -259,3 +259,5 @@
 0329-Revert-nvme-pci-clamp-max_hw_sectors-based-on-DMA-op.patch
 0330-nvme-pci-add-NVME_QUIRK_DMAPOOL_ALIGN_512-for-UMIS-AM.patch
 0331-nvme-pci-add-NVME_QUIRK_DMAPOOL_ALIGN_512-for-Micron.patch
+0332-LOCAL-drm-msm-dp-add-HDR-output-Colorspace-HDR_OUTPU.patch
+0333-LOCAL-drm-msm-send-new-HDR-metadata-without-a-modese.patch

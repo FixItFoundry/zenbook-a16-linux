@@ -1,4 +1,4 @@
-c186861aaced251330e029cee410f8864090794a78c5a2981ba39a3dbe9ae59f  kernel/rc/build.json
+1b548ed80d2b7520e386c54a1bb123333b18484a1fcf3b85e8ae18899ceb5db3  kernel/rc/build.json
 3b9c1592d857d5dd68cfffda242d05a13fc5bf9ae6178f0de61428395ffb18d5  kernel/rc/build.sh
 5905abdfd5563607a4fb9af631f93dc22ba98e277e8e0fb39ed02b0a6ade701c  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -178,5 +178,7 @@ be0a3397e78c2fd23cdb4892f8fde5cdfee79728bf76de95ac1d3580f6fb9d80  patches/rc/020
 42cbebc12f01fd14c0e0cd852f2f7dd486c42e1cb4d753c25613958035ee7a94  patches/rc/0210-media-qcom-iris-Drop-PD_FLAG_DEV_LINK_ON-from-OPP-po.patch
 0ebca8cfd57fe46c0998382e968bfb80f7cbbc751789d460689b990c55d804b7  patches/rc/0211-media-qcom-iris-Fix-DCI-P3-color-primaries-mapping.patch
 908989956ae3680237c500e9b8824576b263dbdb7a5a890a8d4f560261c91d9e  patches/rc/0212-LOCAL-usb-dwc3-qcom-hold-the-root-hubs-awake-longer.patch
-774cd131f7fae6b22bdbd604a4447a3b9f019a619e0ec3a88ec24bb923affa11  patches/rc/port-map.json
-2b9b708b0d0fd891e7bd21c5cf713351f4eb9fe23df8ce8d51f75d3b40cb8b11  patches/rc/series
+c9e5c37cfb20220e74bdebfbc4b0eb2b5aed316215e753737e20109efef28dd9  patches/rc/0213-LOCAL-drm-msm-dp-add-HDR-output-Colorspace-HDR_OUTPU.patch
+fcc40862ec7a739ba433d7ee00d2f2dcaf5f98a46f1b37ddc42d459f519c7272  patches/rc/0214-LOCAL-drm-msm-send-new-HDR-metadata-without-a-modese.patch
+44a885a757ff0a7f42d22b93b541a8552af74465381273c10a5ca8873198b616  patches/rc/port-map.json
+9c5381156cdea51b1c59ac2096491b13fc86d00a14856ca5faf6fe24bd7b84dc  patches/rc/series
