@@ -1,12 +1,12 @@
 {
   "base": "ea5adf2e9e933a41805de530979d773340ee0cc0",
-  "source_tree": "649536f2fd52429bdd3bf0eff676049a0900f6e1",
+  "source_tree": "ef6152a6c2ebf310292279f08bbf24340c65d5f6",
   "release": "7.3.10-ZenbookA16-20261222-final1+",
-  "patch_count": 259,
+  "patch_count": 261,
   "prior_release": "7.3.0-rc5-ZenbookA16-20261022-a16pkg3+",
   "prior_source_tree": "11f818cf609ff60e6f826f47e757f939b5442adc",
   "promotion_date": "2026-12-22",
   "camera_enabled": true,
-  "validation_scope": "pkg20: pkg19 plus the upstream IOMMU flush-queue fix (0328), NVMe requests larger than 128 KiB (0329) and lazy IOMMU invalidation by default. NVMe on a Gen4 x4 SN850X goes from 1.6 to about 6 GB/s, read and write.",
+  "validation_scope": "pkg20: pkg19 plus the upstream IOMMU flush-queue fix (0328), NVMe requests larger than 128 KiB (0329, with drive quirks 0330-0331) and lazy IOMMU invalidation by default. NVMe on a Gen4 x4 SN850X goes from 1.6 to about 6 GB/s, read and write.",
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd"
 }

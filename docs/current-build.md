@@ -2,24 +2,26 @@
 
 `pkg20` (`stable`, Linux `7.3.10`) supersedes `pkg19`, which remains the fallback. `rc` stays at `pkg5`.
 
-| Track | Patches | Replayed source tree | Package release | Test boot |
+| Track | Patches | Replayed source tree | Package release | Test boots |
 |---|---:|---|---|---|
-| stable | 259 | `649536f2fd52429bdd3bf0eff676049a0900f6e1` | `7.3.10-ZenbookA16-20261222-final1-a16pkg20+` | `8182a060` |
+| stable | 261 | `ef6152a6c2ebf310292279f08bbf24340c65d5f6` | `7.3.10-ZenbookA16-20261222-final1-a16pkg20+` | `8182a060` (before `0330`–`0331`), `e0d69f1e` |
 
-It is `pkg19` plus `0328`–`0329` and lazy IOMMU invalidation. Built and tested on the A16 (BIOS `UX3607OA.314`, WD SN850X on Gen4 x4):
+It is `pkg19` plus `0328`–`0331` and lazy IOMMU invalidation. Built and tested on the A16 (BIOS `UX3607OA.314`, WD SN850X on Gen4 x4):
 
 | Peak sequential NVMe, idle machine | `pkg19` | `pkg20` |
 |---|---:|---:|
 | Read | 1.59 GB/s | 6.26 GB/s |
 | Write | 1.58 GB/s | 5.91 GB/s |
 
+The table and the results below are from `8182a060`. `e0d69f1e`, an incremental rebuild with the drive quirks `0330`–`0331`, passes the same tests at 6.25 GB/s read and 5.87 GB/s write.
+
 - **Under load:** 5.96 GB/s reads for 45 s with every core busy, no AER errors, 199 of 200 Wi-Fi pings.
 - **Boot health:** `tainted=0`, no failed units or Btrfs errors; NVMe at `16.0 GT/s`.
 - **Deep sleep and audio:** two 25 s suspends reach 97.9% and 99.2% `CXSD`/`AOSD`/`DDR` collapse; speaker, headphone, mic and headset-mic streams run before and after.
-- **Longer run:** a test build of the same patches (`0125294c`) compiled the final kernel and RPMs in 39 minutes with no new AER errors.
+- **Longer run:** a test build of the same patches (`0125294c`) compiled the `8182a060` kernel and its RPMs in 39 minutes with no new AER errors.
 - **Lazy invalidation** lets a device reach a just-unmapped buffer slightly longer. Boot with `iommu.strict=1` to go back to strict.
 
-Not covered: Gen5 drives, and the items listed under `pkg19` below.
+Not covered: Gen5 drives, the UMIS AM6B0 and Micron 2200 themselves, and the items listed under `pkg19` below.
 
 # Earlier build — 2026-12-21 (`pkg19`)
 

@@ -24,10 +24,11 @@ new fixes (`0112`–`0143`) from in-repo overlays, LKML, `qcom-next`, and
 overlap), plus the November 12 RPMh/RTC fixes (`0144`–`0146`) and nine carried-forward patches (`0147`–`0155`). Its [patch map](patches/stable/port-map.json) preserves original
 provenance and authorship trailers on every patch.
 
-## December 22, 2026 — `pkg20` (`stable` `v7.3.10` `0328`–`0329`): NVMe speed
+## December 22, 2026 — `pkg20` (`stable` `v7.3.10` `0328`–`0331`): NVMe speed
 
 - **IOMMU flush-queue fix (`stable` `0328`)**: **Marek Szyprowski**, mainline `a0aa8306adbb`.
 - **NVMe request size limit (`stable` `0329`)**: **Christoph Hellwig**, mainline `2e8e30b3cf9f`.
+- **NVMe drive quirks (`stable` `0330`–`0331`)**: **Luke Macken** (UMIS AM6B0, mainline `ddd654815416`) and **Omar Alzand** (Micron 2200, mainline `13af0fe8022a`).
 - The Omarchy team's `omacom/omarchy#23193` and `omacom/omarchy-pkgs#6001` pointed us to the cause.
 
 ## December 19–21, 2026 — `pkg19` (`stable` `v7.3.10` `0309`–`0327`, `rc` `0193`–`0212`): audio system sleep, headset, USB-C displays, mic mute and BTF

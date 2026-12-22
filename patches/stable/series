@@ -257,3 +257,5 @@
 0327-LOCAL-usb-dwc3-qcom-hold-the-root-hubs-awake-longer.patch
 0328-iommu-dma-restore-flush-queue-use-in-dma_iova_destro.patch
 0329-Revert-nvme-pci-clamp-max_hw_sectors-based-on-DMA-op.patch
+0330-nvme-pci-add-NVME_QUIRK_DMAPOOL_ALIGN_512-for-UMIS-AM.patch
+0331-nvme-pci-add-NVME_QUIRK_DMAPOOL_ALIGN_512-for-Micron.patch

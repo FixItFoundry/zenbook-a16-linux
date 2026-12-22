@@ -4,16 +4,18 @@ Dated changes and corrections; [current status](docs/current-build.md) is record
 
 ## 2026-12-22 — `pkg20`: full NVMe speed (`stable`)
 
-- [`patches/stable/`](patches/stable/README.md): 257 → **259 patches** on Linux `v7.3.10` (tree `649536f2fd52429bdd3bf0eff676049a0900f6e1`, `7.3.10-ZenbookA16-20261222-final1-a16pkg20+`).
+- [`patches/stable/`](patches/stable/README.md): 257 → **261 patches** on Linux `v7.3.10` (tree `ef6152a6c2ebf310292279f08bbf24340c65d5f6`, `7.3.10-ZenbookA16-20261222-final1-a16pkg20+`).
   - Added Marek Szyprowski's `a0aa8306adbb` (`0328`). Since 7.3, `dma_iova_destroy()` flushed the IOMMU TLB on every NVMe request, even in lazy mode.
   - Added Christoph Hellwig's `2e8e30b3cf9f` (`0329`), which lifts the 128 KiB NVMe request limit (512 KiB on our SN850X).
-  - Both are in mainline; `v7.3.10` has neither.
+  - Added the mainline drive quirks that `0329` needs: Luke Macken's for the UMIS AM6B0 (`0330`, can hang) and Omar Alzand's for the Micron 2200 (`0331`, can return bad data on 132 KiB reads).
+  - All four are in mainline; `v7.3.10` has none of them.
 - `kernel/stable/config`: `CONFIG_IOMMU_DEFAULT_DMA_LAZY=y`, also in `required.config`. It replaces strict invalidation for every device behind the IOMMU, so a device can reach a just-unmapped buffer slightly longer. Boot with `iommu.strict=1` to go back.
 - Tested on the A16 (BIOS `UX3607OA.314`, WD SN850X on Gen4 x4):
   - Peak sequential NVMe speed, idle machine, two runs each: read 1.59 → 6.26 GB/s, write 1.58 → 5.91 GB/s (`pkg19` → `pkg20`).
-  - Final build (`8182a060`): 5.96 GB/s reads for 45 s with every core busy, `tainted=0`, no failed units, no AER or Btrfs errors. Audio streams run before and after `s2idle`; two 25 s suspends reach 97.9% and 99.2% `CXSD`. Wi-Fi lost 1 of 200 pings under that load.
-  - A test build of the same patches (`0125294c`) compiled the final kernel and RPMs in 39 minutes (`JOBS=12`) with no new AER errors.
-  - Not exercised: Gen5 drives. `rc` already has both patches in its base but still defaults to strict.
+  - Clean build before `0330`–`0331` (`8182a060`): 5.96 GB/s reads for 45 s with every core busy, `tainted=0`, no failed units, no AER or Btrfs errors. Audio streams run before and after `s2idle`; two 25 s suspends reach 97.9% and 99.2% `CXSD`. Wi-Fi lost 1 of 200 pings under that load.
+  - A test build of the same patches (`0125294c`) compiled that clean build and its RPMs in 39 minutes (`JOBS=12`) with no new AER errors.
+  - Incremental rebuild with `0330`–`0331` (`e0d69f1e`): the same tests pass, at 6.25 GB/s read and 5.87 GB/s write; `CXSD` 99.7% and 99.0%.
+  - Not exercised: Gen5 drives, and the two drives `0330`–`0331` are for. `rc` already has all four patches in its base but still defaults to strict.
 
 ## 2026-12-21 — `pkg19`: Linux `7.3.10` (`stable`) and `next-20261211` `pkg5` (`rc`)
 

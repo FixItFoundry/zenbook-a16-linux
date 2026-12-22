@@ -1,7 +1,7 @@
 # Linux 7.3.10 A16/Qualcomm stable track
 
 Local source port of the full A16 stack to **Linux v7.3.10**. The current
-259-patch queue (`649536f2fd52`, package revision 20) is described in the
+261-patch queue (`ef6152a6c2eb`, package revision 20) is described in the
 [`pkg20` changelog entry](../../CHANGELOG.md). Package revision 19 (`ec4b292ae26e`, on `v7.3.10`), package revision 18 (`a9a6c23fadd5`, on `v7.3.9`), earlier package revision 17
 (`5bf78faaa54c`, on `v7.3.8`) and package revision 16
 (`a1e121e18233`, on `v7.3.6`) carried forward
@@ -20,8 +20,8 @@ installs or selects a kernel.
 | Identity | Value |
 |---|---|
 | Upstream base | `v7.3.10`, commit `ea5adf2e9e933a41805de530979d773340ee0cc0` |
-| Ordered residual queue | [259 patches](../../patches/stable/README.md) |
-| Patched source tree | `649536f2fd52429bdd3bf0eff676049a0900f6e1` |
+| Ordered residual queue | [261 patches](../../patches/stable/README.md) |
+| Patched source tree | `ef6152a6c2ebf310292279f08bbf24340c65d5f6` |
 | Recorded release | `7.3.10-ZenbookA16-20261222-final1+` (date = `promotion_date`; set both when promoting) |
 | Package revision 6 | `7.3.0-ZenbookA16-20261022-final1-a16pkg6+` (`bd1327aac6e1`, prior to `0156`–`0158`) |
 | Package revision 7 | `7.3.0-ZenbookA16-20261022-final1-a16pkg7+` (`f5b887e39ef7`) |
@@ -34,7 +34,7 @@ installs or selects a kernel.
 | Package revision 17 | `7.3.8-ZenbookA16-20261211-final1-a16pkg17+` (`5bf78faaa54c`, promoted default 2026-12-15, boot `e2f3fe4b`; fallback for `pkg18`) |
 | Package revision 18 | `7.3.9-ZenbookA16-20261216-final1-a16pkg18+` (`a9a6c23fadd5`, verified 2026-12-16, boots `c8b8eea6` / `88eee34f`; fallback for `pkg19`) |
 | Package revision 19 | `7.3.10-ZenbookA16-20261221-final1-a16pkg19+` (`ec4b292ae26e`, verified 2026-12-21, boots `bc6c9626` / `98548cce`; fallback for `pkg20`) |
-| Package revision 20 | `7.3.10-ZenbookA16-20261222-final1-a16pkg20+` (`649536f2fd52`, verified 2026-12-22, boot `8182a060`) |
+| Package revision 20 | `7.3.10-ZenbookA16-20261222-final1-a16pkg20+` (`ef6152a6c2eb`, verified 2026-12-22, boots `8182a060` (before `0330`–`0331`) / `e0d69f1e`) |
 
 The queue retains the 64-patch A16 baseline, 40-patch Qualcomm bridge and
 10-patch camera/microphone overlay (minus three complete patches already in
@@ -50,7 +50,7 @@ see [upstream credits](../../UPSTREAM-CREDITS.md).
 python3 kernel/stable/replay.py /path/to/linux-git
 ```
 
-The verifier checks the manifest and applies all 259 patches in a temporary Git
+The verifier checks the manifest and applies all 261 patches in a temporary Git
 index, requiring the exact source tree above. It leaves HEAD, the normal index
 and working files alone. It creates Git tree/blob objects, not commits.
 
