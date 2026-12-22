@@ -1,6 +1,6 @@
 {
   "base": "ea5adf2e9e933a41805de530979d773340ee0cc0",
-  "source_tree": "ec4b292ae26e787531d43d20f97d873ef609307b",
+  "source_tree": "649536f2fd52429bdd3bf0eff676049a0900f6e1",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2156,10 +2156,26 @@
       "note": "docks whose USB 3 hub comes up late",
       "before_tree": "e31358cd9a762258d699f52eab22862e0e9d4b2a",
       "after_tree": "ec4b292ae26e787531d43d20f97d873ef609307b"
+    },
+    {
+      "original": "a0aa8306adbb522f3f2a26393cc1e12a1836f084",
+      "patch": "0328-iommu-dma-restore-flush-queue-use-in-dma_iova_destro.patch",
+      "disposition": "backported",
+      "note": "lazy IOMMU invalidation never applied to NVMe, capping SSD speed",
+      "before_tree": "ec4b292ae26e787531d43d20f97d873ef609307b",
+      "after_tree": "df591fa683fe61ed65b9b55a88a2670d289b7991"
+    },
+    {
+      "original": "2e8e30b3cf9f165e1a1d079331543cb7f2ad0e0c",
+      "patch": "0329-Revert-nvme-pci-clamp-max_hw_sectors-based-on-DMA-op.patch",
+      "disposition": "backported",
+      "note": "NVMe requests larger than 128 KiB",
+      "before_tree": "df591fa683fe61ed65b9b55a88a2670d289b7991",
+      "after_tree": "649536f2fd52429bdd3bf0eff676049a0900f6e1"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 257,
+  "patch_count": 259,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",

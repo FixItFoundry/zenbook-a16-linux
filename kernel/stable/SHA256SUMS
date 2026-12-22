@@ -1,6 +1,6 @@
-f002ba7f77992a034fee42d78786501974508e9214715f9a88cb9d484e3b0717  kernel/stable/build.json
+d8e46ddb5ca919b957ddfa9b2b08c81d38d88a328c4035e9365dbd3e594cd44b  kernel/stable/build.json
 7b5425b79a39f00052c287641cd170f10d884ea36d673d7eb916d2457b5fbe79  kernel/stable/build.sh
-b0d30aa0e966f8725a2bc539b9b43e5be61c4b18b2268e2ccd62534daee356da  kernel/stable/config
+a291de306df8bc0561d8ebee8e94ead85b2e2c5d4ece3b1494d4ea47d0c4d143  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
 73d754992616b6c879f2d27381b51ab9171babce4b4fcd63828dd6551738ef8f  patches/stable/0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch
 14b0cf4fb242c280d92cdfee91a536ee2e4ce357092b598c3fc64ac255454164  patches/stable/0002-phy-qcom-edp-split-power-on-sequencing-by-PHY-versio.patch
@@ -259,5 +259,7 @@ c0a3645cea354f6330220f590cd048340ee3e1a1c52675a3286d0ce47be070e4  patches/stable
 42cbebc12f01fd14c0e0cd852f2f7dd486c42e1cb4d753c25613958035ee7a94  patches/stable/0325-media-qcom-iris-Drop-PD_FLAG_DEV_LINK_ON-from-OPP-po.patch
 0ebca8cfd57fe46c0998382e968bfb80f7cbbc751789d460689b990c55d804b7  patches/stable/0326-media-qcom-iris-Fix-DCI-P3-color-primaries-mapping.patch
 c3c3ed5d761db24d0259370432473199a840cf44dd7f25296810dc7881632493  patches/stable/0327-LOCAL-usb-dwc3-qcom-hold-the-root-hubs-awake-longer.patch
-1e5446882f087527106a70f86c9f8c3fdff726602f209542818578bcc2882e45  patches/stable/port-map.json
-5542bc767b860a7eccb29e575758cfd4a9317561f925fb5e2c80a9b07f39d5d1  patches/stable/series
+c8f2a5a9e2f1533715588b4947a25eae95a02d2888d08bf143536438fd9b52d5  patches/stable/0328-iommu-dma-restore-flush-queue-use-in-dma_iova_destro.patch
+121c1697f3bb5f4bbed0c71c83c60e009f46e1640882d0423638179092014716  patches/stable/0329-Revert-nvme-pci-clamp-max_hw_sectors-based-on-DMA-op.patch
+d35746dc1729e4299c661e9ae8b9a5d87dcf4a6efa8286de6bc17090ff679e2c  patches/stable/port-map.json
+c4838fff57845b638d17d1c4771c47f7be391703794ae43c2d6a5174fd898ec4  patches/stable/series
