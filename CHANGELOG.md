@@ -2,6 +2,19 @@
 
 Dated changes and corrections; [current status](docs/current-build.md) is recorded separately.
 
+## 2026-12-22 — `pkg20`: full NVMe speed (`stable`)
+
+- [`patches/stable/`](patches/stable/README.md): 257 → **259 patches** on Linux `v7.3.10` (tree `649536f2fd52429bdd3bf0eff676049a0900f6e1`, `7.3.10-ZenbookA16-20261222-final1-a16pkg20+`).
+  - Added Marek Szyprowski's `a0aa8306adbb` (`0328`). Since 7.3, `dma_iova_destroy()` flushed the IOMMU TLB on every NVMe request, even in lazy mode.
+  - Added Christoph Hellwig's `2e8e30b3cf9f` (`0329`), which lifts the 128 KiB NVMe request limit (512 KiB on our SN850X).
+  - Both are in mainline; `v7.3.10` has neither.
+- `kernel/stable/config`: `CONFIG_IOMMU_DEFAULT_DMA_LAZY=y`, also in `required.config`. It replaces strict invalidation for every device behind the IOMMU, so a device can reach a just-unmapped buffer slightly longer. Boot with `iommu.strict=1` to go back.
+- Tested on the A16 (BIOS `UX3607OA.314`, WD SN850X on Gen4 x4):
+  - Peak sequential NVMe speed, idle machine, two runs each: read 1.59 → 6.26 GB/s, write 1.58 → 5.91 GB/s (`pkg19` → `pkg20`).
+  - Final build (`8182a060`): 5.96 GB/s reads for 45 s with every core busy, `tainted=0`, no failed units, no AER or Btrfs errors. Audio streams run before and after `s2idle`; two 25 s suspends reach 97.9% and 99.2% `CXSD`. Wi-Fi lost 1 of 200 pings under that load.
+  - A test build of the same patches (`0125294c`) compiled the final kernel and RPMs in 39 minutes (`JOBS=12`) with no new AER errors.
+  - Not exercised: Gen5 drives. `rc` already has both patches in its base but still defaults to strict.
+
 ## 2026-12-21 — `pkg19`: Linux `7.3.10` (`stable`) and `next-20261211` `pkg5` (`rc`)
 
 - [`patches/stable/`](patches/stable/README.md): rebased onto **Linux `v7.3.10`** (`ea5adf2e9e933a41805de530979d773340ee0cc0`), 244 → **257 patches** (tree `ec4b292ae26e787531d43d20f97d873ef609307b`, `7.3.10-ZenbookA16-20261221-final1-a16pkg19+`).

@@ -6,7 +6,7 @@ limits. Component notes retain historical measurements.
 | Document | Contents |
 |---|---|
 | [Stable and rc tracks](kernel-tracks.md) | 7.3.10 / linux-next tracks, upstream intake, weekly maintenance cadence, and release checks. |
-| [Current build](current-build.md) | `pkg19` (7.3.10 / `next-20261211` `pkg5`) hardware test results and historical records. |
+| [Current build](current-build.md) | `pkg20` (7.3.10) and `rc` `pkg5` (`next-20261211`) hardware test results and historical records. |
 | [Omarchy status](omarchy-status.md) | Validated hardware, open PRs, package prerequisites and channel promotion. |
 | [Hardware](hardware.md) | Components, interfaces and historical observations. |
 | [Modifications](modifications.md) | Earlier device-tree and kernel changes. |

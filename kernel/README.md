@@ -4,7 +4,7 @@ Active kernel build recipes are organized into two maintained tracks (`stable` a
 
 | Directory | Track | Upstream Base | Patches | Replayed Source Tree | Status |
 |---|---|---|---:|---|---|
-| [`stable/`](stable/README.md) | **Stable Release Track** (`main`) | Linux `v7.3.10` (`ea5adf2e9e933a41805de530979d773340ee0cc0`) | [257](../patches/stable/README.md) | `ec4b292ae26e787531d43d20f97d873ef609307b` | `pkg19` (SoundWire + LPASS pinctrl system sleep and `s2idle` deep sleep, 3.5 mm headset, USB-C display wake/recovery `#22`/`#20`, hardware mic mute, BTF); `pkg18` is the fallback. |
+| [`stable/`](stable/README.md) | **Stable Release Track** (`main`) | Linux `v7.3.10` (`ea5adf2e9e933a41805de530979d773340ee0cc0`) | [259](../patches/stable/README.md) | `649536f2fd52429bdd3bf0eff676049a0900f6e1` | `pkg20` (full NVMe speed) on top of `pkg19` (SoundWire + LPASS pinctrl system sleep and `s2idle` deep sleep, 3.5 mm headset, USB-C display wake/recovery `#22`/`#20`, hardware mic mute, BTF); `pkg19` is the fallback. |
 | [`rc/`](rc/README.md) | **RC / Upstream Development Track** (`rc`) | Linux `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`, `v7.4-rc6`) | [176](../patches/rc/README.md) | `74f725736de2ebadd8f6f2cf6bfd3f463ae5e6a7` | Mirrors `stable`'s `pkg19` queue onto `next-20261211` (`PACKAGE_REVISION=5`), plus PDC extended SPI lid fix (`0182`), `qmp_combo` `pipe_clk` suspend-WARN fix (`0192`) and SDCA/`wcd9378` jack fixes (`0203`–`0205`). |
 | [`arch-7.2.10/`](arch-7.2.10/BUILD-AND-UPGRADE.txt) | **Arch Linux 7.2.10 Recipe** | Linux `v7.2.10` | 127 | `4d6a5f56ffa9571ec5b5f053ecbe4861c158b2b2` | Standalone `PKGBUILD` generator with side-by-side UKI and header support. |
 | [`../archive/kernel/`](../archive/kernel/) | **Retired Snapshots** | `v7.3-rc3` / `v7.3-rc5` | — | Historical | Retained `rc3-20260919`, `rc5-20261002`, `rc5-20261008`, `rc5-20261013`, and `rc5-20261031` recipes. |
@@ -12,7 +12,7 @@ Active kernel build recipes are organized into two maintained tracks (`stable` a
 ## Replay and Build Commands
 
 ```sh
-# Stable track (Linux 7.3.10, 257 patches):
+# Stable track (Linux 7.3.10, 259 patches):
 python3 kernel/stable/replay.py /path/to/linux
 JOBS=4 PACKAGE_REVISION=19 ./kernel/stable/build.sh /path/to/linux /path/to/stable-output
 

@@ -1,6 +1,29 @@
-# Current build — 2026-12-21
+# Current build — 2026-12-22
 
-`pkg19` (`stable`, Linux `7.3.10`) and `rc pkg5` (`next-20261211` / `v7.4-rc6`) supersede `pkg18`, which remains the fallback:
+`pkg20` (`stable`, Linux `7.3.10`) supersedes `pkg19`, which remains the fallback. `rc` stays at `pkg5`.
+
+| Track | Patches | Replayed source tree | Package release | Test boot |
+|---|---:|---|---|---|
+| stable | 259 | `649536f2fd52429bdd3bf0eff676049a0900f6e1` | `7.3.10-ZenbookA16-20261222-final1-a16pkg20+` | `8182a060` |
+
+It is `pkg19` plus `0328`–`0329` and lazy IOMMU invalidation. Built and tested on the A16 (BIOS `UX3607OA.314`, WD SN850X on Gen4 x4):
+
+| Peak sequential NVMe, idle machine | `pkg19` | `pkg20` |
+|---|---:|---:|
+| Read | 1.59 GB/s | 6.26 GB/s |
+| Write | 1.58 GB/s | 5.91 GB/s |
+
+- **Under load:** 5.96 GB/s reads for 45 s with every core busy, no AER errors, 199 of 200 Wi-Fi pings.
+- **Boot health:** `tainted=0`, no failed units or Btrfs errors; NVMe at `16.0 GT/s`.
+- **Deep sleep and audio:** two 25 s suspends reach 97.9% and 99.2% `CXSD`/`AOSD`/`DDR` collapse; speaker, headphone, mic and headset-mic streams run before and after.
+- **Longer run:** a test build of the same patches (`0125294c`) compiled the final kernel and RPMs in 39 minutes with no new AER errors.
+- **Lazy invalidation** lets a device reach a just-unmapped buffer slightly longer. Boot with `iommu.strict=1` to go back to strict.
+
+Not covered: Gen5 drives, and the items listed under `pkg19` below.
+
+# Earlier build — 2026-12-21 (`pkg19`)
+
+`pkg19` (`stable`, Linux `7.3.10`) and `rc pkg5` (`next-20261211` / `v7.4-rc6`) replaced `pkg18`:
 
 | Track | Patches | Replayed source tree | Package release | Test boots |
 |---|---:|---|---|---|

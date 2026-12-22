@@ -6,7 +6,7 @@
 
 ![Zenbook A16 running Linux](img/screenshot_20260816_080455.png)
 
-## Project Status (`pkg19` — Linux `7.3.10` `stable`, `next-20261211` `rc pkg5`)
+## Project Status (`pkg20` — Linux `7.3.10` `stable`, `next-20261211` `rc pkg5`)
 
 Day-to-day work is in **weekly maintenance** (tracking `7.3.y`, `linux-next`, `qcom-next`, and LKML, retiring local carries as mainline absorbs them, and shipping updated Fedora/Ubuntu builds).
 
@@ -14,11 +14,11 @@ Day-to-day work is in **weekly maintenance** (tracking `7.3.y`, `linux-next`, `q
 - **Display & GPU:** 3K 120 Hz OLED eDP (PHY v8 v2), 3 simultaneous displays (eDP + HDMI + USB-C DP), Adreno X2 GPU, hardware video decode/encode (`iris` / VA-API via `qcom-va-driver`).
 - **Audio & Cameras:** 4× WSA884x speakers, internal DMICs with hardware mic mute + F10 LED, 3.5 mm headset (playback, mic, jack detection), HDMI/USB-C DP audio, OV02C10 RGB + HM1092 IR cameras with IR emitter.
 - **Connectivity & I/O:** Wi-Fi 7 (single-link) & QCC2072 Bluetooth (both survive `s2idle`), USB3 10 Gbps on both USB-C ports under runtime PM `auto` (normal & reverse plugs), keyboard/backlight/touchpad.
-- **System, Power & Storage:** Gen4 x4 NVMe with live PCIe PHY thermal recalibration, Energy-Aware Scheduling (`schedutil` default), EC fans (including post-suspend recovery), SoCCP GIO RTC read + `rtcwake`, SPEL powercap, `s2idle` suspend/resume with `CXSD`/`DDR` collapse (95% or more), BTF for eBPF tools, and direct `--from-asus` firmware download (no Windows partition needed).
+- **System, Power & Storage:** Gen4 x4 NVMe at about 6 GB/s read and write, with live PCIe PHY thermal recalibration, Energy-Aware Scheduling (`schedutil` default), EC fans (including post-suspend recovery), SoCCP GIO RTC read + `rtcwake`, SPEL powercap, `s2idle` suspend/resume with `CXSD`/`DDR` collapse (95% or more), BTF for eBPF tools, and direct `--from-asus` firmware download (no Windows partition needed).
 
 **Known limits / not yet durable:**
 - **Deep-sleep residency (`s2idle`):** A suspend while an audio stream is open (or within a few seconds of one closing) gets no `CXSD`/`DDR` collapse; `pkg17`/`pkg18` got none at all.
-- **PCIe Gen5 NVMe:** Gen4 x4 is rock-solid; Gen5 drives hit a known Linux throughput ceiling and stability reports under load.
+- **PCIe Gen5 NVMe:** `pkg20` removes the IOMMU bottleneck that also capped Gen4 drives; Gen5 drives are not retested yet, and there are stability reports under load. `rc` still needs `iommu.strict=0` for full speed.
 - **USB-C docks & external DP edge cases:** Heavy-load VIA PD-hub resets, dock HID stalls under USB3 Ethernet traffic (#24, partially mitigated by `0278`), and 4K above 60 Hz on external monitors (#33) remain open.
 - **Workarounds & delivery:** Combo PHYs stay runtime-active while awake (`0227`, suspend in `s2idle`); RTC writes are intentionally disabled (protects dual-boot Windows clocks); Fedora Anaconda is rough (#28); kernels are unsigned for Secure Boot, ship with `selinux=0`, and have no binary repo yet.
 
@@ -33,7 +33,7 @@ Qualcomm is actively developing Snapdragon X2 (`glymur`) laptop support upstream
 
 1. **A Distro Packaging & Update Layer**: Delivers side-by-side installable **Fedora RPMs**, **Ubuntu/Debian DEBs**, and portable bundles alongside early-DSP initramfs barriers (`dracut`, `initramfs-tools`), verified DTBs, ALSA UCM2 / WirePlumber audio routing, DMI-gated power/sleep rules (`90-asus-zenbook-a16-power.rules`, `zenbook-a16-sleep`), and firmware verification tools.
 2. **A Two-Track Kernel Bridge (`stable` & `rc`)**:
-   - **`stable` ([`kernel/stable/`](kernel/stable/README.md) + [`patches/stable/`](patches/stable/README.md))**: Pinned to **Linux `v7.3.10`** (`ea5adf2e9e933a41805de530979d773340ee0cc0`) with 257 residual backported and local patches (`ec4b292ae26e787531d43d20f97d873ef609307b`, `pkg19`; `pkg18` kept as fallback). Aligned with **`linux-omarchy 7.3`**.
+   - **`stable` ([`kernel/stable/`](kernel/stable/README.md) + [`patches/stable/`](patches/stable/README.md))**: Pinned to **Linux `v7.3.10`** (`ea5adf2e9e933a41805de530979d773340ee0cc0`) with 259 residual backported and local patches (`649536f2fd52429bdd3bf0eff676049a0900f6e1`, `pkg20`; `pkg19` kept as fallback). Aligned with **`linux-omarchy 7.3`**.
    - **`rc` ([`kernel/rc/`](kernel/rc/README.md) + [`patches/rc/`](patches/rc/README.md))**: Pinned to **Linux `v7.4-rc6` `linux-next` (`next-20261211`, `b9e6e52465c9671bf006314041a9f8fd5277f9b1`)** with 176 residual patches (`74f725736de2ebadd8f6f2cf6bfd3f463ae5e6a7`, `PACKAGE_REVISION=5`), mirroring `stable` (`pkg19`). Used for validating LKML series and tracking `linux-next`.
 
 ---
@@ -106,7 +106,7 @@ For openSUSE, Michi ([@scalpel4k](https://github.com/scalpel4k)) maintains an [A
 | Path | Purpose |
 |---|---|
 | [`kernel/stable/`](kernel/stable/README.md) | **Stable Release Track (`v7.3.10`)**: `build.sh`, `replay.py`, `build.json`, Kconfig (`config`, `required.config`), and `SHA256SUMS`. |
-| [`patches/stable/`](patches/stable/README.md) | **Stable Patch Queue (257 patches)**: Ordered `git format-patch` series for `v7.3.10` plus [`port-map.json`](patches/stable/port-map.json) tracking upstream equivalents. |
+| [`patches/stable/`](patches/stable/README.md) | **Stable Patch Queue (259 patches)**: Ordered `git format-patch` series for `v7.3.10` plus [`port-map.json`](patches/stable/port-map.json) tracking upstream equivalents. |
 | [`kernel/rc/`](kernel/rc/README.md) | **RC / Upstream Development Track (`v7.4-rc6` / `next-20261211`)**: `build.sh`, `replay.py`, `build.json`, Kconfig (`config`, `required.config`), and `SHA256SUMS`. |
 | [`patches/rc/`](patches/rc/README.md) | **RC Patch Queue (176 patches)**: Ordered `git format-patch` series for `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`) plus [`port-map.json`](patches/rc/port-map.json). |
 | [`kernel/arch-7.2.10/`](kernel/arch-7.2.10/BUILD-AND-UPGRADE.txt) | **Legacy Arch Linux 7.2.10 Recipe**: Retained `PKGBUILD` generator with side-by-side UKI and header support. |
@@ -154,7 +154,7 @@ See [`docs/current-build.md`](docs/current-build.md) and [`docs/omarchy-status.m
 
 | Subsystem | Status on `stable` (`v7.3.10`) |
 |---|---|
-| **Boot, NVMe & Btrfs** | **Working (Gen4 x4)**: early-DSP (`qcadsp8480.mbn`, `qccdsp8480.mbn`) pre-root initramfs barrier (`pre-root-v1`), built-in `QCOM_TSENS`/`QFPROM` + PCIe PHY thermal recalibration (`0279`–`0283`, `0287`; live recalibrations hold `16.0 GT/s` with `0/0` AER), clean cmdline without `clk_ignore_unused`/`pd_ignore_unused`/`glymur_pci_skip=5`. **Open:** PCIe Gen5 NVMe throughput ceiling & load stability; Fedora Anaconda friction (#28). |
+| **Boot, NVMe & Btrfs** | **Working (Gen4 x4)**: early-DSP (`qcadsp8480.mbn`, `qccdsp8480.mbn`) pre-root initramfs barrier (`pre-root-v1`), built-in `QCOM_TSENS`/`QFPROM` + PCIe PHY thermal recalibration (`0279`–`0283`, `0287`; live recalibrations hold `16.0 GT/s` with `0/0` AER), lazy IOMMU invalidation with `0328`–`0329` (about 6 GB/s read and write), clean cmdline without `clk_ignore_unused`/`pd_ignore_unused`/`glymur_pci_skip=5`. **Open:** PCIe Gen5 NVMe speed & load stability; Fedora Anaconda friction (#28). |
 | **Built-in 3K OLED eDP Display** | **Working**: native 2880x1800 @ 120 Hz (`phy-qcom-edp` v8 v2 `0002`–`0003` + `drm/msm/dp` `LINK_RATE_SET` and eDP retry `0158`). |
 | **External Displays (HDMI / USB-C DP)** | **Working**: 3 simultaneous displays (`eDP-1` 2880x1800@120 + `HDMI-A-1` 1920x1080@60 + `DP-1` 1920x1080@120) from power-on and across DPMS cycles (`0170`, `0176`–`0177`, `0183`–`0189`, `0198`, `0230`–`0240`, `0285`–`0286`); USB-C monitors wake after screen-off and recover failed links (`0317`–`0320`, #22). **Open:** 4K above 60 Hz (#33; no DSC on external DP yet). |
 | **Hardware Video Codec (`iris`)** | **Working**: bit-exact H264/HEVC/VP9 decode (60/60 GStreamer), H264 encode (20/20 FFmpeg), and 5/5 forced firmware-hang recovery with clean runtime suspend (`0178`–`0179`, `0199`, `0201`–`0202`). Already includes the five Iris HFI Gen2 patches required by [`radxa-pkg/qcom-va-driver`](#optional-userspace-va-api--community-flakes). |
