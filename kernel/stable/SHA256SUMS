@@ -1,5 +1,5 @@
 a5b8ba95a55bd6fc8097e191047744342421e645918f20bd42567d7910e7fd7a  kernel/stable/build.json
-7b5425b79a39f00052c287641cd170f10d884ea36d673d7eb916d2457b5fbe79  kernel/stable/build.sh
+12f506e18965204433e4f3a085190d5639a5471fee53f6e44497bb9d94c0d1cc  kernel/stable/build.sh
 a291de306df8bc0561d8ebee8e94ead85b2e2c5d4ece3b1494d4ea47d0c4d143  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
 73d754992616b6c879f2d27381b51ab9171babce4b4fcd63828dd6551738ef8f  patches/stable/0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch

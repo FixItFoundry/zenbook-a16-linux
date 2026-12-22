@@ -67,10 +67,15 @@ class BuildResumeChecks(unittest.TestCase):
             (folder / "SHA256SUMS").write_text("")
         commands = self.root / "commands"
         commands.mkdir()
-        for name in ("dtc", "fdtget"):
-            command = commands / name
-            command.write_text("#!/bin/sh\necho '// fixture'\n")
-            command.chmod(0o755)
+        dtc = commands / "dtc"
+        dtc.write_text("#!/bin/sh\necho '// fixture'\n")
+        dtc.chmod(0o755)
+        fdtget = commands / "fdtget"
+        fdtget.write_text("""#!/bin/sh
+test "$4" = /soc@0/interrupt-controller@b220000 && test "$5" = qcom,pdc-ranges || exit 1
+echo "147 796 16 171 $PDC_BASE 36"
+""")
+        fdtget.chmod(0o755)
         self.env["PATH"] = f"{commands}:{os.environ['PATH']}"
         self.other = self.root / "other.git"
         self.git(self.root, "clone", "--bare", "-q", str(self.linux), str(self.other))
@@ -79,11 +84,21 @@ class BuildResumeChecks(unittest.TestCase):
         return subprocess.check_output(["git", "-C", str(directory), *args],
                                        env=self.env, text=True, stderr=subprocess.PIPE).strip()
 
-    def run_build(self, build, resume=False, linux=None):
+    def run_build(self, build, resume=False, linux=None, pdc_base=None):
         return subprocess.run(
             ["bash", str(self.project / "kernel" / build / "build.sh"),
              *(["--resume"] if resume else []), str(linux or self.linux), str(self.root / build)],
-            env=self.env, text=True, capture_output=True)
+            env={**self.env, "PDC_BASE": pdc_base or ("4136" if build == "rc" else "4104")},
+            text=True, capture_output=True)
+
+    def test_reject_other_tracks_pdc_mapping(self):
+        for build, wrong in (("stable", "4136"), ("rc", "4104")):
+            with self.subTest(build=build):
+                linux = self.other if build == "rc" else self.linux
+                self.assertIn("missing dependency", self.run_build(build, linux=linux).stderr)
+                result = self.run_build(build, resume=True, linux=linux, pdc_base=wrong)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("expected PDC range", result.stderr)
 
     def test_failed_build_reuses_patches_config_and_objects(self):
         for build in BUILDS:

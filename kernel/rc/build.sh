@@ -175,6 +175,21 @@ fi
     exit 1
 }
 
+# PDC pins 182 (lid) and 192 (EC) must reach GIC INTIDs 4147 and 4157.
+# Before d793f5346645 GIC adds 32 to SPI numbers. The newer PDC driver
+# expects absolute interrupt IDs for this bank. Check the compiled tree.
+ranges=$(fdtget -t u "$dtb_file" /soc@0/interrupt-controller@b220000 qcom,pdc-ranges)
+read -ra cells <<< "$ranges"
+for ((i=0; i+2<${#cells[@]}; i+=3)); do
+    if [[ ${cells[i]} == 171 && ${cells[i+1]} == 4136 && ${cells[i+2]} == 36 ]]; then
+        break
+    fi
+done
+if (( i+2 >= ${#cells[@]} || ${#cells[@]} % 3 )); then
+    echo "error: expected PDC range <171 4136 36> for this rc kernel (lid and EC interrupts)" >&2
+    exit 1
+fi
+
 if [[ "$stage_bundle" == 1 || "$build_rpm" == 1 || "$build_deb" == 1 ]]; then
     echo "Staging versioned build at $payload..."
     mkdir -p "$payload"
