@@ -2,20 +2,22 @@
 
 Dated changes and corrections; [current status](docs/current-build.md) is recorded separately.
 
-## 2026-12-22 — `pkg20`: full NVMe speed (`stable`)
+## 2026-12-22 — `pkg20` (`stable`) and `pkg6` (`rc`): full NVMe speed and experimental HDR output
 
-- [`patches/stable/`](patches/stable/README.md): 257 → **261 patches** on Linux `v7.3.10` (tree `ef6152a6c2ebf310292279f08bbf24340c65d5f6`, `7.3.10-ZenbookA16-20261222-final1-a16pkg20+`).
+- [`patches/stable/`](patches/stable/README.md): 257 → **263 patches** on Linux `v7.3.10` (tree `5fe822452aef7f27ef2704555f1758ca2080555f`, `7.3.10-ZenbookA16-20261222-final1-a16pkg20+`).
   - Added Marek Szyprowski's `a0aa8306adbb` (`0328`). Since 7.3, `dma_iova_destroy()` flushed the IOMMU TLB on every NVMe request, even in lazy mode.
   - Added Christoph Hellwig's `2e8e30b3cf9f` (`0329`), which lifts the 128 KiB NVMe request limit (512 KiB on our SN850X).
   - Added the mainline drive quirks that `0329` needs: Luke Macken's for the UMIS AM6B0 (`0330`, can hang) and Omar Alzand's for the Micron 2200 (`0331`, can return bad data on 132 KiB reads).
-  - All four are in mainline; `v7.3.10` has none of them.
-- `kernel/stable/config`: `CONFIG_IOMMU_DEFAULT_DMA_LAZY=y`, also in `required.config`. It replaces strict invalidation for every device behind the IOMMU, so a device can reach a just-unmapped buffer slightly longer. Boot with `iommu.strict=1` to go back.
+  - `0328`–`0331` are in mainline; `v7.3.10` has none of them.
+  - Added Cyprien Singez's HDR output from #32 as experimental (`0332`–`0333`), carried from `rafi67000/zenbook-a16-dkms`: `Colorspace` and `HDR_OUTPUT_METADATA` on the DP/eDP connectors, and new metadata without a modeset. HDR is off until the desktop turns it on, runs at 8 bpc, and needs workarounds on KDE and Hyprland; see [HDR](docs/hdr.md).
+- [`patches/rc/`](patches/rc/README.md): 176 → **178 patches** on `next-20261211` (tree `a1fcaf37f3d325d62b7e6f4452b6f14d0393ba73`, `7.4.0-rc6-next-20261211-zenbook-a16-a16pkg6+`): `0213`–`0214` mirror `stable` `0332`–`0333`. The base already has the NVMe fixes.
+- `kernel/{stable,rc}/config`: `CONFIG_IOMMU_DEFAULT_DMA_LAZY=y`, also in `required.config`. It replaces strict invalidation for every device behind the IOMMU, so a device can reach a just-unmapped buffer slightly longer. Boot with `iommu.strict=1` to go back.
 - Tested on the A16 (BIOS `UX3607OA.314`, WD SN850X on Gen4 x4):
   - Peak sequential NVMe speed, idle machine, two runs each: read 1.59 → 6.26 GB/s, write 1.58 → 5.91 GB/s (`pkg19` → `pkg20`).
   - Clean build before `0330`–`0331` (`8182a060`): 5.96 GB/s reads for 45 s with every core busy, `tainted=0`, no failed units, no AER or Btrfs errors. Audio streams run before and after `s2idle`; two 25 s suspends reach 97.9% and 99.2% `CXSD`. Wi-Fi lost 1 of 200 pings under that load.
   - A test build of the same patches (`0125294c`) compiled that clean build and its RPMs in 39 minutes (`JOBS=12`) with no new AER errors.
   - Incremental rebuild with `0330`–`0331` (`e0d69f1e`): the same tests pass, at 6.25 GB/s read and 5.87 GB/s write; `CXSD` 99.7% and 99.0%.
-  - Not exercised: Gen5 drives, and the two drives `0330`–`0331` are for. `rc` already has all four patches in its base but still defaults to strict.
+  - Not exercised: Gen5 drives, and the two drives `0330`–`0331` are for. HDR was only checked for signalling, not picture quality, and no headset was plugged in.
 
 ## 2026-12-21 — `pkg19`: Linux `7.3.10` (`stable`) and `next-20261211` `pkg5` (`rc`)
 

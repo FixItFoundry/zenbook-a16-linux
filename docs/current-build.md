@@ -1,27 +1,24 @@
 # Current build — 2026-12-22
 
-`pkg20` (`stable`, Linux `7.3.10`) supersedes `pkg19`, which remains the fallback. `rc` stays at `pkg5`.
+`pkg20` (`stable`, Linux `7.3.10`) and `rc pkg6` (`next-20261211` / `v7.4-rc6`) supersede `pkg19`, which remains the fallback:
 
-| Track | Patches | Replayed source tree | Package release | Test boots |
+| Track | Patches | Replayed source tree | Package release | Test boot |
 |---|---:|---|---|---|
-| stable | 261 | `ef6152a6c2ebf310292279f08bbf24340c65d5f6` | `7.3.10-ZenbookA16-20261222-final1-a16pkg20+` | `8182a060` (before `0330`–`0331`), `e0d69f1e` |
+| stable | 263 | `5fe822452aef7f27ef2704555f1758ca2080555f` | `7.3.10-ZenbookA16-20261222-final1-a16pkg20+` | `d63cb167` |
+| rc | 178 | `a1fcaf37f3d325d62b7e6f4452b6f14d0393ba73` | `7.4.0-rc6-next-20261211-zenbook-a16-a16pkg6+` | `0365ece2` |
 
-It is `pkg19` plus `0328`–`0331` and lazy IOMMU invalidation. Built and tested on the A16 (BIOS `UX3607OA.314`, WD SN850X on Gen4 x4):
+Both tracks passed the full `scripts/ci.py` replay and hardware-free checks, were built on the A16 (BIOS `UX3607OA.314`) and booted from GRUB:
 
-| Peak sequential NVMe, idle machine | `pkg19` | `pkg20` |
-|---|---:|---:|
-| Read | 1.59 GB/s | 6.26 GB/s |
-| Write | 1.58 GB/s | 5.91 GB/s |
+- **NVMe (Gen4 x4 SN850X):** `stable` peaks at 6.26 GB/s read and 5.90 GB/s write, up from 1.59 and 1.58 on `pkg19`; `rc` peaks at 6.83 and 6.17. Under full CPU load reads hold 5.91 (`stable`) and 6.40 GB/s (`rc`). No new AER errors.
+- **Boot health:** `tainted=0`, no failed units, no Btrfs errors; `schedutil`; GPU, Wi-Fi, Bluetooth and both cameras present.
+- **Deep sleep:** two 25 s `systemctl suspend` cycles each reach `CXSD`/`AOSD`/`DDR` collapse: 96.8–100.5% on `stable`, 100.3–100.8% on `rc`.
+- **Audio:** speaker, headphone, internal mic and headset-mic streams run before and after `s2idle`, and 12 of 12 repeated headphone streams start.
+- **Display:** two screen off/on rounds, then HDR on and off from Hyprland with the right signalling. [HDR](hdr.md) is experimental and off by default.
+- **Wi-Fi:** 200 of 200 pings under SSD and CPU load.
 
-The table and the results below are from `8182a060`. `e0d69f1e`, an incremental rebuild with the drive quirks `0330`–`0331`, passes the same tests at 6.25 GB/s read and 5.87 GB/s write.
+Known issue on `rc`: `tx_macro` still logs a few `ASoC error (-5)` lines on register `0x800`. Recording works.
 
-- **Under load:** 5.96 GB/s reads for 45 s with every core busy, no AER errors, 199 of 200 Wi-Fi pings.
-- **Boot health:** `tainted=0`, no failed units or Btrfs errors; NVMe at `16.0 GT/s`.
-- **Deep sleep and audio:** two 25 s suspends reach 97.9% and 99.2% `CXSD`/`AOSD`/`DDR` collapse; speaker, headphone, mic and headset-mic streams run before and after.
-- **Longer run:** a test build of the same patches (`0125294c`) compiled the `8182a060` kernel and its RPMs in 39 minutes with no new AER errors.
-- **Lazy invalidation** lets a device reach a just-unmapped buffer slightly longer. Boot with `iommu.strict=1` to go back to strict.
-
-Not covered: Gen5 drives, the UMIS AM6B0 and Micron 2200 themselves, and the items listed under `pkg19` below.
+Not covered: Gen5 drives, the two drives `0330`–`0331` are for, HDR picture quality, external HDR monitors, a plugged-in headset, and a long soak.
 
 # Earlier build — 2026-12-21 (`pkg19`)
 
