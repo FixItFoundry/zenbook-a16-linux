@@ -8,7 +8,7 @@
   "patch_count": 178,
   "prior_release": "7.4.0-rc1-next-20261103-zenbook-a16+",
   "prior_source_tree": "ae9780ba94c73237250a58ecc44fca2485813f8a",
-  "promotion_date": "2026-12-21",
+  "promotion_date": "2026-12-22",
   "camera_enabled": true,
-  "validation_scope": "pkg5: carries the pkg19 stable series forward to next-20261211 (v7.4-rc6, 176 patches), plus SDCA/wcd9378 jack fixes (0203-0205) this base needs. Hardware-verified on the A16 (boot d4780ea2): boot health, audio streams before and after s2idle, 99.6-100.3% CXSD/DDR residency, and the mic-mute switch with its LED, with taint=0. The USB-C display fixes and the dock wake were not exercised here."
+  "validation_scope": "pkg6: pkg5 plus lazy IOMMU invalidation by default (the NVMe fixes are already in this base) and HDR output (0213-0214, PR #32). Hardware-verified on the A16 (boot 0365ece2): boot health, NVMe at 6.8 GB/s read, audio streams before and after s2idle, 100.3-100.8% CXSD/DDR residency and HDR signalling, with taint=0."
 }
