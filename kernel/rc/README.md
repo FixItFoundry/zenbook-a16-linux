@@ -6,17 +6,18 @@ Upstream development and LKML validation track for the **ASUS Zenbook A16 (`UX36
 |---|---|
 | Upstream `linux-next` base | `next-20261211`, commit `b9e6e52465c9671bf006314041a9f8fd5277f9b1` |
 | Underlying mainline RC | `v7.4-rc6`, commit `b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f` |
-| Ordered residual queue | [178 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
-| Patched source tree | `a1fcaf37f3d325d62b7e6f4452b6f14d0393ba73` |
+| Ordered residual queue | [184 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
+| Patched source tree | `64a70465e7800038c7c725a22eec947d457f90d2` |
 | Recorded release | `7.4.0-rc6-next-20261211-zenbook-a16+` (`PACKAGE_REVISION=6` → `-a16pkg6+`) |
 | Prior release | `7.4.0-rc1-next-20261103-zenbook-a16+` (`ae9780ba94c7`, package revision 6) |
 
 ## Sync with the `pkg20` stable queue (`PACKAGE_REVISION=6`, December 22)
 
-Expanded `next-20261211` from 176 to **178 patches** (`a1fcaf37f3d325d62b7e6f4452b6f14d0393ba73`):
+Expanded `next-20261211` from 176 to **184 patches** (`64a70465e7800038c7c725a22eec947d457f90d2`):
 - Added experimental HDR output (`0213`–`0214`, #32), adapted to the MST stream rework in `msm/dp`: the SDPs are turned off per stream, the colour state is taken in the SST `pre_enable` path (MST streams keep the default colorimetry), and the metadata update checks `active_stream_mask`. See [HDR](../../docs/hdr.md).
+- Added the USB-A LPM disable (`0215`), the live headphone compander switch (`0216`) and the display colour-change fixes (`0217`–`0220`), mirroring `stable` `0334`–`0339`. Not booted yet.
 - `CONFIG_IOMMU_DEFAULT_DMA_LAZY=y`. The base already has the NVMe fixes `stable` carries as `0328`–`0331`.
-- Verified on the A16 (boot `0365ece2`, `tainted=0`): boot health, NVMe at 6.8 GB/s read and 6.2 GB/s write, all four audio streams before and after `s2idle`, 100.3–100.8% `CXSD`/`DDR`, and HDR signalling. `tx_macro` still logs the `ASoC error (-5)` lines described below.
+- Verified on the A16 before `0215`–`0220` (boot `0365ece2`, `tainted=0`): boot health, NVMe at 6.8 GB/s read and 6.2 GB/s write, all four audio streams before and after `s2idle`, 100.3–100.8% `CXSD`/`DDR`, and HDR signalling. `tx_macro` still logs the `ASoC error (-5)` lines described below.
 
 ## Sync with the `pkg19` stable queue (`PACKAGE_REVISION=5`, December 19–21)
 

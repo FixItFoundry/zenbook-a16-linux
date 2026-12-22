@@ -24,12 +24,16 @@ new fixes (`0112`–`0143`) from in-repo overlays, LKML, `qcom-next`, and
 overlap), plus the November 12 RPMh/RTC fixes (`0144`–`0146`) and nine carried-forward patches (`0147`–`0155`). Its [patch map](patches/stable/port-map.json) preserves original
 provenance and authorship trailers on every patch.
 
-## December 22, 2026 — `pkg20` (`stable` `v7.3.10` `0328`–`0333`, `rc` `0213`–`0214`): NVMe speed and HDR
+## December 22, 2026 — `pkg20` (`stable` `v7.3.10` `0328`–`0339`, `rc` `0213`–`0220`): NVMe speed, HDR, USB-A and display fixes
 
 - **IOMMU flush-queue fix (`stable` `0328`)**: **Marek Szyprowski**, mainline `a0aa8306adbb`.
 - **NVMe request size limit (`stable` `0329`)**: **Christoph Hellwig**, mainline `2e8e30b3cf9f`.
 - **NVMe drive quirks (`stable` `0330`–`0331`)**: **Luke Macken** (UMIS AM6B0, mainline `ddd654815416`) and **Omar Alzand** (Micron 2200, mainline `13af0fe8022a`).
 - **HDR output (`stable` `0332`–`0333`, `rc` `0213`–`0214`)**: **Cyprien Singez** (`@OxYz0n3`) ported, tested and documented it in #32. The patches come from **`@rafi67000`**'s [`zenbook-a16-dkms`](https://github.com/rafi67000/zenbook-a16-dkms) (GPL-2.0, `packages/zenbook-a16-msm/patches/0012` and `0013` at `633749e`), committed there as `zenbook-a16-dkms` without a `Signed-off-by:`. Upstream, **Xilin Wu**'s [static HDR series](https://patchwork.kernel.org/series/1182019/) covers the same ground.
+- **USB-A drive dropouts (`stable` `0334`, `rc` `0215`)**: **SpaceshipCreative**, `omacom/omarchy-pkgs#6341`, found and tested on the A16. Carried as posted, with a `Link:` added.
+- **Headphone compander switch (`stable` `0335`, `rc` `0216`)**: **Roman Stingler**, LKML `20261220191437.165424-1-roman.stingler@gmail.com`; tested on two A16s (also by **Volodymyr Patuta**). Carried as posted.
+- **Colour changes on the display (`stable` `0336`–`0338`, `rc` `0217`–`0219`)**: **Beat M. Liechti**, LKML `20261219-dpu-no-resource-swap-v3-v4-0-bc2ca86ca387@softbase.tech`. `0338`/`0219` keeps a loop variable that our HDR patch uses; the rest is as posted.
+- **DSPP ownership (`stable` `0339`, `rc` `0220`)**: **Birk Skyum**, `omacom/omarchy-pkgs` commit `9f076f9d` (`3109`). Carried as posted.
 - The Omarchy team's `omacom/omarchy#23193` and `omacom/omarchy-pkgs#6001` pointed us to the cause.
 
 ## December 19–21, 2026 — `pkg19` (`stable` `v7.3.10` `0309`–`0327`, `rc` `0193`–`0212`): audio system sleep, headset, USB-C displays, mic mute and BTF

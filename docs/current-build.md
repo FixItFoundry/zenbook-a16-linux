@@ -4,8 +4,10 @@
 
 | Track | Patches | Replayed source tree | Package release | Test boot |
 |---|---:|---|---|---|
-| stable | 263 | `5fe822452aef7f27ef2704555f1758ca2080555f` | `7.3.10-ZenbookA16-20261222-final1-a16pkg20+` | `d63cb167` |
-| rc | 178 | `a1fcaf37f3d325d62b7e6f4452b6f14d0393ba73` | `7.4.0-rc6-next-20261211-zenbook-a16-a16pkg6+` | `0365ece2` |
+| stable | 269 | `50d05055134bbeafdd479bbf05118eada9a2c0f0` | `7.3.10-ZenbookA16-20261222-final1-a16pkg20+` | `d63cb167` (before `0334`–`0339`) |
+| rc | 184 | `64a70465e7800038c7c725a22eec947d457f90d2` | `7.4.0-rc6-next-20261211-zenbook-a16-a16pkg6+` | `0365ece2` (before `0215`–`0220`) |
+
+The results below are from builds without `stable` `0334`–`0339` / `rc` `0215`–`0220` (USB-A LPM, headphone compander switch, colour changes on the display). Those have only been compiled so far.
 
 Both tracks passed the full `scripts/ci.py` replay and hardware-free checks, were built on the A16 (BIOS `UX3607OA.314`) and booted from GRUB:
 

@@ -2,15 +2,18 @@
 
 Dated changes and corrections; [current status](docs/current-build.md) is recorded separately.
 
-## 2026-12-22 — `pkg20` (`stable`) and `pkg6` (`rc`): full NVMe speed and experimental HDR output
+## 2026-12-22 — `pkg20` (`stable`) and `pkg6` (`rc`): full NVMe speed, experimental HDR output, USB-A and display fixes
 
-- [`patches/stable/`](patches/stable/README.md): 257 → **263 patches** on Linux `v7.3.10` (tree `5fe822452aef7f27ef2704555f1758ca2080555f`, `7.3.10-ZenbookA16-20261222-final1-a16pkg20+`).
+- [`patches/stable/`](patches/stable/README.md): 257 → **269 patches** on Linux `v7.3.10` (tree `50d05055134bbeafdd479bbf05118eada9a2c0f0`, `7.3.10-ZenbookA16-20261222-final1-a16pkg20+`).
   - Added Marek Szyprowski's `a0aa8306adbb` (`0328`). Since 7.3, `dma_iova_destroy()` flushed the IOMMU TLB on every NVMe request, even in lazy mode.
   - Added Christoph Hellwig's `2e8e30b3cf9f` (`0329`), which lifts the 128 KiB NVMe request limit (512 KiB on our SN850X).
   - Added the mainline drive quirks that `0329` needs: Luke Macken's for the UMIS AM6B0 (`0330`, can hang) and Omar Alzand's for the Micron 2200 (`0331`, can return bad data on 132 KiB reads).
   - `0328`–`0331` are in mainline; `v7.3.10` has none of them.
   - Added Cyprien Singez's HDR output from #32 as experimental (`0332`–`0333`), carried from `rafi67000/zenbook-a16-dkms`: `Colorspace` and `HDR_OUTPUT_METADATA` on the DP/eDP connectors, and new metadata without a modeset. HDR is off until the desktop turns it on, runs at 8 bpc, and needs workarounds on KDE and Hyprland; see [HDR](docs/hdr.md).
-- [`patches/rc/`](patches/rc/README.md): 176 → **178 patches** on `next-20261211` (tree `a1fcaf37f3d325d62b7e6f4452b6f14d0393ba73`, `7.4.0-rc6-next-20261211-zenbook-a16-a16pkg6+`): `0213`–`0214` mirror `stable` `0332`–`0333`. The base already has the NVMe fixes.
+  - Added SpaceshipCreative's USB 2 LPM disable for the USB-A port's controller (`0334`, `omarchy-pkgs#6341`): an idle flash drive running at USB 2 speed disconnected every 16 seconds.
+  - Added Roman Stingler's `lpass-rx-macro` fix (`0335`, LKML): the headphone compander switches now also work while the path is powered. Our UCM already turns them off, because they can leave one ear quiet.
+  - Added Beat M. Liechti's `dpu-no-resource-swap` v4 (`0336`–`0338`, LKML): a night-light or gamma change no longer moves an active screen to other display blocks, which could corrupt an external screen. The first such change can now need a modeset that the desktop has to allow. Added Birk Skyum's DSPP ownership fix (`0339`, Omarchy) with it.
+- [`patches/rc/`](patches/rc/README.md): 176 → **184 patches** on `next-20261211` (tree `64a70465e7800038c7c725a22eec947d457f90d2`, `7.4.0-rc6-next-20261211-zenbook-a16-a16pkg6+`): `0213`–`0220` mirror `stable` `0332`–`0339`. The base already has the NVMe fixes.
 - `kernel/{stable,rc}/config`: `CONFIG_IOMMU_DEFAULT_DMA_LAZY=y`, also in `required.config`. It replaces strict invalidation for every device behind the IOMMU, so a device can reach a just-unmapped buffer slightly longer. Boot with `iommu.strict=1` to go back.
 - `60-zenbook-a16-speakers.conf`: the speaker tuning takes four channels instead of two. Sound sent to one rear channel, as in the GNOME speaker test, had no port to link to and hung the app (`wrong ports`, #13). Rear channels now play through their side's tuning; stereo sounds the same.
 - `kernel/{stable,rc}/build.sh`: SpaceshipCreative's check that the DTB has the PDC interrupt mapping its kernel expects (#37).
@@ -22,6 +25,7 @@ Dated changes and corrections; [current status](docs/current-build.md) is record
   - A test build of the same patches (`0125294c`) compiled that clean build and its RPMs in 39 minutes (`JOBS=12`) with no new AER errors.
   - Incremental rebuild with `0330`–`0331` (`e0d69f1e`): the same tests pass, at 6.25 GB/s read and 5.87 GB/s write; `CXSD` 99.7% and 99.0%.
   - Final clean builds with HDR (`stable` `d63cb167`, `rc` `0365ece2`): the same tests pass, at 6.26 and 6.83 GB/s peak reads, with 200 of 200 pings; see [Current build](docs/current-build.md).
+  - `0334`–`0339` (`rc` `0215`–`0220`) came after those builds: the changed files compile on both tracks, but they have not been booted yet.
   - Not exercised: Gen5 drives, and the two drives `0330`–`0331` are for. HDR was only checked for signalling, not picture quality, and no headset was plugged in.
 
 ## 2026-12-21 — `pkg19`: Linux `7.3.10` (`stable`) and `next-20261211` `pkg5` (`rc`)

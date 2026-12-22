@@ -7,6 +7,6 @@
   "prior_source_tree": "11f818cf609ff60e6f826f47e757f939b5442adc",
   "promotion_date": "2026-12-22",
   "camera_enabled": true,
-  "validation_scope": "pkg20: pkg19 plus the upstream IOMMU flush-queue fix (0328), NVMe requests larger than 128 KiB (0329, with drive quirks 0330-0331), lazy IOMMU invalidation by default and HDR output (0332-0333, PR #32). NVMe on a Gen4 x4 SN850X goes from 1.6 to about 6 GB/s, read and write. Hardware-verified on the A16 (boot d63cb167).",
+  "validation_scope": "pkg20: pkg19 plus the upstream IOMMU flush-queue fix (0328), NVMe requests larger than 128 KiB (0329, with drive quirks 0330-0331), lazy IOMMU invalidation by default and HDR output (0332-0333, PR #32). NVMe on a Gen4 x4 SN850X goes from 1.6 to about 6 GB/s, read and write. Also the USB-A LPM disable (0334), the live headphone compander switch (0335) and display colour-change fixes (0336-0339), not booted yet. The rest is hardware-verified on the A16 (boot d63cb167).",
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd"
 }

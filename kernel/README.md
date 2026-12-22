@@ -4,19 +4,19 @@ Active kernel build recipes are organized into two maintained tracks (`stable` a
 
 | Directory | Track | Upstream Base | Patches | Replayed Source Tree | Status |
 |---|---|---|---:|---|---|
-| [`stable/`](stable/README.md) | **Stable Release Track** (`main`) | Linux `v7.3.10` (`ea5adf2e9e933a41805de530979d773340ee0cc0`) | [263](../patches/stable/README.md) | `5fe822452aef7f27ef2704555f1758ca2080555f` | `pkg20` (full NVMe speed, experimental HDR output) on top of `pkg19` (SoundWire + LPASS pinctrl system sleep and `s2idle` deep sleep, 3.5 mm headset, USB-C display wake/recovery `#22`/`#20`, hardware mic mute, BTF); `pkg19` is the fallback. |
-| [`rc/`](rc/README.md) | **RC / Upstream Development Track** (`rc`) | Linux `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`, `v7.4-rc6`) | [178](../patches/rc/README.md) | `a1fcaf37f3d325d62b7e6f4452b6f14d0393ba73` | Mirrors `stable`'s `pkg20` queue onto `next-20261211` (`PACKAGE_REVISION=6`), plus PDC extended SPI lid fix (`0182`), `qmp_combo` `pipe_clk` suspend-WARN fix (`0192`) and SDCA/`wcd9378` jack fixes (`0203`–`0205`). |
+| [`stable/`](stable/README.md) | **Stable Release Track** (`main`) | Linux `v7.3.10` (`ea5adf2e9e933a41805de530979d773340ee0cc0`) | [269](../patches/stable/README.md) | `50d05055134bbeafdd479bbf05118eada9a2c0f0` | `pkg20` (full NVMe speed, experimental HDR output) on top of `pkg19` (SoundWire + LPASS pinctrl system sleep and `s2idle` deep sleep, 3.5 mm headset, USB-C display wake/recovery `#22`/`#20`, hardware mic mute, BTF); `pkg19` is the fallback. |
+| [`rc/`](rc/README.md) | **RC / Upstream Development Track** (`rc`) | Linux `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`, `v7.4-rc6`) | [184](../patches/rc/README.md) | `64a70465e7800038c7c725a22eec947d457f90d2` | Mirrors `stable`'s `pkg20` queue onto `next-20261211` (`PACKAGE_REVISION=6`), plus PDC extended SPI lid fix (`0182`), `qmp_combo` `pipe_clk` suspend-WARN fix (`0192`) and SDCA/`wcd9378` jack fixes (`0203`–`0205`). |
 | [`arch-7.2.10/`](arch-7.2.10/BUILD-AND-UPGRADE.txt) | **Arch Linux 7.2.10 Recipe** | Linux `v7.2.10` | 127 | `4d6a5f56ffa9571ec5b5f053ecbe4861c158b2b2` | Standalone `PKGBUILD` generator with side-by-side UKI and header support. |
 | [`../archive/kernel/`](../archive/kernel/) | **Retired Snapshots** | `v7.3-rc3` / `v7.3-rc5` | — | Historical | Retained `rc3-20260919`, `rc5-20261002`, `rc5-20261008`, `rc5-20261013`, and `rc5-20261031` recipes. |
 
 ## Replay and Build Commands
 
 ```sh
-# Stable track (Linux 7.3.10, 263 patches):
+# Stable track (Linux 7.3.10, 269 patches):
 python3 kernel/stable/replay.py /path/to/linux
 JOBS=4 PACKAGE_REVISION=19 ./kernel/stable/build.sh /path/to/linux /path/to/stable-output
 
-# RC track (Linux 7.4-rc6 linux-next next-20261211, 178 patches):
+# RC track (Linux 7.4-rc6 linux-next next-20261211, 184 patches):
 python3 kernel/rc/replay.py /path/to/linux
 JOBS=4 PACKAGE_REVISION=5 ./kernel/rc/build.sh /path/to/linux /path/to/rc-output
 

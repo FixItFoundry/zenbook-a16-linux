@@ -1,8 +1,8 @@
 # RC / Upstream Development Patch Stack (`patches/rc`)
 
-Apply the 178 patches in [series](series), in order, to Linux `next-20261211`
+Apply the 184 patches in [series](series), in order, to Linux `next-20261211`
 (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`, built on mainline `v7.4-rc6`). They reproduce source tree
-`a1fcaf37f3d325d62b7e6f4452b6f14d0393ba73` and reverse cleanly back to base tree
+`64a70465e7800038c7c725a22eec947d457f90d2` and reverse cleanly back to base tree
 `d71d6950a4e02ebfdb5edc1216d3c701b10932ef`. Use the matching
 [config, verifier, and build helper](../../kernel/rc/README.md).
 
