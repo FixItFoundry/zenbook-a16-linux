@@ -12,11 +12,16 @@ Dated changes and corrections; [current status](docs/current-build.md) is record
   - Added Cyprien Singez's HDR output from #32 as experimental (`0332`–`0333`), carried from `rafi67000/zenbook-a16-dkms`: `Colorspace` and `HDR_OUTPUT_METADATA` on the DP/eDP connectors, and new metadata without a modeset. HDR is off until the desktop turns it on, runs at 8 bpc, and needs workarounds on KDE and Hyprland; see [HDR](docs/hdr.md).
 - [`patches/rc/`](patches/rc/README.md): 176 → **178 patches** on `next-20261211` (tree `a1fcaf37f3d325d62b7e6f4452b6f14d0393ba73`, `7.4.0-rc6-next-20261211-zenbook-a16-a16pkg6+`): `0213`–`0214` mirror `stable` `0332`–`0333`. The base already has the NVMe fixes.
 - `kernel/{stable,rc}/config`: `CONFIG_IOMMU_DEFAULT_DMA_LAZY=y`, also in `required.config`. It replaces strict invalidation for every device behind the IOMMU, so a device can reach a just-unmapped buffer slightly longer. Boot with `iommu.strict=1` to go back.
+- `60-zenbook-a16-speakers.conf`: the speaker tuning takes four channels instead of two. Sound sent to one rear channel, as in the GNOME speaker test, had no port to link to and hung the app (`wrong ports`, #13). Rear channels now play through their side's tuning; stereo sounds the same.
+- `kernel/{stable,rc}/build.sh`: SpaceshipCreative's check that the DTB has the PDC interrupt mapping its kernel expects (#37).
+- `iso/glymur-fetch-firmware.sh`: SpaceshipCreative's exact QCC2072 board check (#35), and Daniel J Blueman's update to ASUS package `V1.314.4500.0` (#40).
+- `packaging/`: Daniel J Blueman's support for dracut and `flash-kernel` on Ubuntu 26.10 (#41).
 - Tested on the A16 (BIOS `UX3607OA.314`, WD SN850X on Gen4 x4):
   - Peak sequential NVMe speed, idle machine, two runs each: read 1.59 → 6.26 GB/s, write 1.58 → 5.91 GB/s (`pkg19` → `pkg20`).
   - Clean build before `0330`–`0331` (`8182a060`): 5.96 GB/s reads for 45 s with every core busy, `tainted=0`, no failed units, no AER or Btrfs errors. Audio streams run before and after `s2idle`; two 25 s suspends reach 97.9% and 99.2% `CXSD`. Wi-Fi lost 1 of 200 pings under that load.
   - A test build of the same patches (`0125294c`) compiled that clean build and its RPMs in 39 minutes (`JOBS=12`) with no new AER errors.
   - Incremental rebuild with `0330`–`0331` (`e0d69f1e`): the same tests pass, at 6.25 GB/s read and 5.87 GB/s write; `CXSD` 99.7% and 99.0%.
+  - Final clean builds with HDR (`stable` `d63cb167`, `rc` `0365ece2`): the same tests pass, at 6.26 and 6.83 GB/s peak reads, with 200 of 200 pings; see [Current build](docs/current-build.md).
   - Not exercised: Gen5 drives, and the two drives `0330`–`0331` are for. HDR was only checked for signalling, not picture quality, and no headset was plugged in.
 
 ## 2026-12-21 — `pkg19`: Linux `7.3.10` (`stable`) and `next-20261211` `pkg5` (`rc`)

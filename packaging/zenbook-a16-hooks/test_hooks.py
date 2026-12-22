@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import runpy
 from pathlib import Path
 import subprocess
@@ -216,6 +217,10 @@ class BootHooks(unittest.TestCase):
             for _, source in verifier.initramfs_policy_files(
                     self.root, {'fedora': 'lsinitrd', 'ubuntu': 'unmkinitramfs'}[distro]):
                 self.assertTrue(source.is_file(), source)
+
+    def test_speaker_tuning_takes_every_sink_channel(self):
+        conf = (HERE.parents[1] / 'tweaks/etc/pipewire/pipewire.conf.d/60-zenbook-a16-speakers.conf').read_text()
+        self.assertEqual(re.findall(r'audio\.position\s*= \[ (.+) \]', conf), ['FL FR RL RR'] * 2)
 
     def test_ubuntu_initramfs_tool(self):
         self.put('usr/bin/lsinitrd', b'dracut')
