@@ -751,11 +751,67 @@ class DefaultPreservation(unittest.TestCase):
                     artifacts.preserve_default(self.root, 'ubuntu')
                 self.assertFalse((self.root / 'var/lib/zenbook-a16/rollback.json').exists())
 
-    def test_missing_rollback_kernel_refused(self):
-        artifacts.preserve_default(self.root, 'ubuntu')
+    def test_missing_rollback_image_cannot_be_restored_or_replaced_by_saved_entry(self):
+        self.put('etc/default/grub', 'GRUB_DEFAULT=saved\n')
+        with patch.object(artifacts.subprocess, 'check_output', return_value='saved_entry=old-id\n'), \
+                patch.object(artifacts.subprocess, 'run'):
+            artifacts.preserve_default(self.root, 'ubuntu')
         (self.root / 'boot/vmlinuz-old').unlink()
         with self.assertRaisesRegex(ValueError, 'rollback kernel'):
+            artifacts.restore_default(self.root)
+        with self.assertRaisesRegex(ValueError, 'unchanged A16 GRUB pin'):
             artifacts.preserve_default(self.root, 'ubuntu')
+
+    def running_entry(self):
+        self.put('boot/vmlinuz-running', 'running kernel')
+        self.put('boot/grub/grub.cfg', self.old + self.old.replace('old-id', 'zenbook-a16-running')
+                 .replace('vmlinuz-old', 'vmlinuz-running'))
+
+    def test_missing_ubuntu_image_recovers_only_to_verified_running_entry(self):
+        artifacts.preserve_default(self.root, 'ubuntu')
+        (self.root / 'boot/vmlinuz-old').unlink()
+        self.running_entry()
+        pin = self.root / 'etc/default/grub.d/99-zenbook-a16-default.cfg'
+        state = self.root / 'var/lib/zenbook-a16/rollback.json'
+        original = pin.read_text(), state.read_text()
+        with patch.object(artifacts.os, 'uname') as uname, patch.object(artifacts, 'managed') as managed, \
+                patch.object(artifacts, 'verifier') as loader:
+            uname.return_value.release = 'running'
+            managed.return_value = False
+            with self.assertRaisesRegex(ValueError, 'unmanaged running kernel'):
+                artifacts.preserve_default(self.root, 'ubuntu')
+            managed.return_value = True
+            verify = loader.return_value.verify_grub_ubuntu
+            verify.side_effect = ValueError('broken initrd')
+            with self.assertRaisesRegex(ValueError, 'broken initrd'):
+                artifacts.preserve_default(self.root, 'ubuntu')
+            self.assertEqual((pin.read_text(), state.read_text()), original)
+            verify.side_effect = None
+            pin.write_text(original[0] + '# local change\n')
+            with self.assertRaisesRegex(ValueError, 'unchanged A16 GRUB pin'):
+                artifacts.preserve_default(self.root, 'ubuntu')
+            self.assertEqual(state.read_text(), original[1])
+            pin.write_text(original[0])
+            updated = artifacts.preserve_default(self.root, 'ubuntu')
+            verify.assert_called_with(self.root, 'running')
+        self.assertEqual(updated['kernel'], '/boot/vmlinuz-running')
+        self.assertEqual(artifacts.grub_default(self.root), 'zenbook-a16-running')
+        self.assertEqual(json.loads(state.read_text()), updated)
+        artifacts.restore_default(self.root)
+        self.assertEqual(artifacts.preserve_default(self.root, 'ubuntu'), updated)
+
+    def test_valid_ubuntu_pin_requires_explicit_handoff(self):
+        original = artifacts.preserve_default(self.root, 'ubuntu')
+        self.running_entry()
+        with patch.object(artifacts.os, 'uname') as uname, patch.object(artifacts, 'managed', return_value=True), \
+                patch.object(artifacts, 'verifier') as loader:
+            uname.return_value.release = 'running'
+            self.assertEqual(artifacts.preserve_default(self.root, 'ubuntu'), original)
+            loader.assert_not_called()
+            updated = artifacts.preserve_default(self.root, 'ubuntu', adopt_running=True)
+            loader.return_value.verify_grub_ubuntu.assert_called_once_with(self.root, 'running')
+        self.assertEqual(updated['kernel'], '/boot/vmlinuz-running')
+        artifacts.restore_default(self.root)
 
     def test_fedora_default_identity_preserved(self):
         self.put('etc/kernel/cmdline', 'root=UUID=old ro\n')

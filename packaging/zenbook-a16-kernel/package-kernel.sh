@@ -15,23 +15,23 @@ restore_boot_default() {
     exit "$result"
 }
 
+prepare_boot() {
+    /usr/lib/zenbook-a16/migrate-hooks
+    /usr/lib/zenbook-a16/check-firmware --check
+    python3 "$helper" preserve-default "$distro"
+    [[ -s /etc/kernel/cmdline ]] || { echo 'Installed root command line is required in /etc/kernel/cmdline.' >&2; exit 1; }
+}
+
 case "$action" in
     pre)
-        # Even a reinstall must not replace a running or rollback kernel in place.
-        for path in "/usr/lib/modules/$release" "/boot/vmlinuz-$release" "/boot/dtb-$release" \
-            "/boot/dtbs/$release" "/boot/glymur/$release.dtb" "/boot/config-$release" \
-            "/boot/initramfs-$release.img" "/boot/initrd.img-$release"; do
-            [[ ! -e "$path" && ! -L "$path" ]] || {
-                echo "Refusing to replace $path; build with a new PACKAGE_REVISION." >&2
-                exit 1
-            }
-        done
-        /usr/lib/zenbook-a16/migrate-hooks
-        /usr/lib/zenbook-a16/check-firmware --check
-        python3 "$helper" preserve-default "$distro"
-        [[ -s /etc/kernel/cmdline ]] || { echo 'Installed root command line is required in /etc/kernel/cmdline.' >&2; exit 1; }
+        /usr/lib/zenbook-a16/check-release "$release"
+        prepare_boot
         ;;
     post)
+        # dpkg guarantees the support dependency only at configure time.
+        if [[ "$distro" == ubuntu ]]; then
+            prepare_boot
+        fi
         # A later failure must not leave a newly selected kernel as the default.
         trap restore_boot_default EXIT
         python3 "$helper" managed "$release"
@@ -55,15 +55,22 @@ case "$action" in
         python3 /usr/lib/zenbook-a16/verify-boot.py --bootloader "grub-$([[ $distro == fedora ]] && echo bls || echo ubuntu)" --kernel-release "$release"
         ;;
     remove-check)
-        [[ "$(uname -r)" != "$release" ]] || { echo 'Refusing to remove the running A16 kernel.' >&2; exit 1; }
+        if [[ "$(uname -r)" == "$release" ]]; then
+            echo "Refusing to remove the running A16 kernel ($release). Boot another kernel first." >&2
+            exit 1
+        fi
         python3 - "$release" <<'PY'
 import json
 from pathlib import Path
 import sys
 state = Path('/var/lib/zenbook-a16/rollback.json')
 if state.exists() and json.loads(state.read_text()).get('kernel') == '/boot/vmlinuz-' + sys.argv[1]:
-    sys.exit('Refusing to remove the preserved rollback kernel.')
+    sys.exit('Refusing to remove the preserved rollback kernel. Select a different rollback target first.')
 PY
+        # Check before dpkg removes the image, while recovery is still possible.
+        if [[ "$distro" == ubuntu && -f /var/lib/zenbook-a16/rollback.json ]]; then
+            python3 "$helper" preserve-default ubuntu
+        fi
         ;;
     remove)
         trap restore_boot_default EXIT

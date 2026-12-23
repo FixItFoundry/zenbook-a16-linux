@@ -19,6 +19,7 @@ Dated changes and corrections; [current status](docs/current-build.md) is record
 - `kernel/{stable,rc}/build.sh`: SpaceshipCreative's check that the DTB has the PDC interrupt mapping its kernel expects (#37).
 - `iso/glymur-fetch-firmware.sh`: SpaceshipCreative's exact QCC2072 board check (#35), and Daniel J Blueman's update to ASUS package `V1.314.4500.0` (#40).
 - `packaging/`: Daniel J Blueman's support for dracut and `flash-kernel` on Ubuntu 26.10 (#41).
+- `packaging/`: Daniel J Blueman's fixes for DEB install order, upgrades and kernel removal on Ubuntu (#42). Tested with #41 in an Ubuntu 26.10 VM, not on an A16.
 - Tested on the A16 (BIOS `UX3607OA.314`, WD SN850X on Gen4 x4):
   - Peak sequential NVMe speed, idle machine, two runs each: read 1.59 → 6.26 GB/s, write 1.58 → 5.91 GB/s (`pkg19` → `pkg20`).
   - Clean build before `0330`–`0331` (`8182a060`): 5.96 GB/s reads for 45 s with every core busy, `tainted=0`, no failed units, no AER or Btrfs errors. Audio streams run before and after `s2idle`; two 25 s suspends reach 97.9% and 99.2% `CXSD`. Wi-Fi lost 1 of 200 pings under that load.
