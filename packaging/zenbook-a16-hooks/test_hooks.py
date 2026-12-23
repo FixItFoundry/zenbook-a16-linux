@@ -223,9 +223,11 @@ class BootHooks(unittest.TestCase):
         self.assertEqual(re.findall(r'audio\.position\s*= \[ (.+) \]', conf), ['FL FR RL RR'] * 2)
 
     def test_ubuntu_initramfs_tool(self):
-        self.put('usr/bin/lsinitrd', b'dracut')
+        self.put('usr/bin/lsinitrd', b'')
+        self.put('usr/bin/unmkinitramfs', b'')
+        self.put('usr/sbin/update-initramfs', b'# Taken from initramfs-tools and adapted for dracut\n')
         self.assertEqual(verifier.ubuntu_initramfs_tool(self.root), 'lsinitrd')
-        self.put('usr/bin/unmkinitramfs', b'initramfs-tools')
+        self.put('usr/sbin/update-initramfs', b'mkinitramfs\n')
         self.assertEqual(verifier.ubuntu_initramfs_tool(self.root), 'unmkinitramfs')
 
     def test_arch_rejected_without_writes(self):

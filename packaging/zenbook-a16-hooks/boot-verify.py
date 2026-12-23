@@ -436,10 +436,9 @@ def grub_commands(config):
 
 
 def ubuntu_initramfs_tool(root):
-    # dracut-core alone can coexist with initramfs-tools.
-    if (root / "usr/bin/lsinitrd").is_file() and not (root / "usr/bin/unmkinitramfs").is_file():
-        return "lsinitrd"
-    return "unmkinitramfs"
+    # Both unpackers can be installed; update-initramfs belongs to the generator in use.
+    generator = root / "usr/sbin/update-initramfs"
+    return "lsinitrd" if generator.is_file() and b"dracut" in generator.read_bytes() else "unmkinitramfs"
 
 
 def verify_grub_ubuntu(root, release=None):
