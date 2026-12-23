@@ -96,6 +96,7 @@ def stage(bundle, output, distro):
     support = roots['support']
     subprocess.run(['bash', str(REPO / 'packaging/zenbook-a16-hooks/install-hooks.sh'),
                     '--root', str(support), '--distro', distro], check=True)
+    copy(HERE / 'check-release.sh', support / 'usr/lib/zenbook-a16/check-release', 0o755)
     copy(HERE / 'package-kernel.sh', support / 'usr/lib/zenbook-a16/package-kernel', 0o755)
     copy(REPO / 'iso/glymur-fetch-firmware.sh', support / 'usr/lib/zenbook-a16/check-firmware', 0o755)
     copy(REPO / 'LICENSE', support / 'usr/share/doc/zenbook-a16-support/LICENSE')
@@ -219,7 +220,7 @@ def debian_controls(roots, name, release, version):
     for kind, pkg in (('kernel', name), ('support', 'zenbook-a16-support'), ('tracking', 'zenbook-a16-kernel')):
         control_dir = roots[kind] / 'DEBIAN'
         control_dir.mkdir()
-        relations = {'kernel': f'Pre-Depends: zenbook-a16-support (>= {version})\nProvides: zenbook-a16-dsp-abi (= 1)\n',
+        relations = {'kernel': f'Depends: zenbook-a16-support (>= {version})\nProvides: zenbook-a16-dsp-abi (= 1)\n',
                      'support': 'Depends: bash, coreutils, python3, kmod, util-linux, device-tree-compiler, initramfs-tools, udev, grub-common, grub2-common, xz-utils, zstd\nRecommends: lsp-plugins-lv2, libspa-0.2-modules-extra\n',
                      'tracking': f'Depends: {name} (= {version})\n'}[kind]
         (control_dir / 'control').write_text(
@@ -229,10 +230,27 @@ def debian_controls(roots, name, release, version):
             'Homepage: https://github.com/FixItFoundry/zenbook-a16-linux\n'
             'Description: Managed Zenbook A16 kernel support\n'
             ' Versioned artifacts and scoped boot hooks; firmware is supplied separately.\n')
-    for filename, cases, action in [('preinst', 'install|upgrade', 'pre'), ('postinst', 'configure', 'post'),
-                                     ('prerm', 'remove', 'remove-check'), ('postrm', 'remove', 'remove')]:
+    # The image can be unpacked before support, even on a fresh install.
+    check = (HERE / 'check-release.sh').read_text()
+    preinst = f"sh -s -- {release} <<'A16_CHECK'\n{check}A16_CHECK"
+    # An image unpacked without its Depends may never have been configured.
+    # It has no generated boot artifacts to clean up in that case.
+    unconfigured = f'''if [ ! -x /usr/lib/zenbook-a16/package-kernel ]; then
+    if [ "$(uname -r)" != "{release}" ] && [ ! -e /boot/initrd.img-{release} ] &&
+       [ ! -e /var/lib/zenbook-a16/rollback.json ]; then
+        exit 0
+    fi
+    echo "Reinstall zenbook-a16-support before removing {release}." >&2
+    exit 1
+fi
+'''
+    for filename, cases, body in [
+            ('preinst', 'install|upgrade', preinst),
+            ('postinst', 'configure', script('post', 'ubuntu', release)),
+            ('prerm', 'remove', unconfigured + script('remove-check', 'ubuntu', release)),
+            ('postrm', 'remove', unconfigured + script('remove', 'ubuntu', release))]:
         path = roots['kernel'] / 'DEBIAN' / filename
-        path.write_text(f'#!/bin/sh\nset -eu\ncase "$1" in\n  {cases}) {script(action, "ubuntu", release)} ;;\nesac\n')
+        path.write_text(f'#!/bin/sh\nset -eu\ncase "$1" in\n{cases})\n{body}\n;;\nesac\n')
         path.chmod(0o755)
     for filename, body in [('preinst', 'case "$1" in\ninstall|upgrade)\n' + migration_check() + ';;\nesac\n'),
                            ('postinst', 'case "$1" in\nconfigure) /usr/lib/zenbook-a16/migrate-hooks && /usr/lib/zenbook-a16/activate-hardware ;;\nesac\n')]:

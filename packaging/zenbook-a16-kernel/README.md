@@ -84,8 +84,16 @@ live installer checks package identities and dependency resolution first. Firmwa
 is supplied separately and must pass `glymur-fetch-firmware.sh --check`; these
 packages do not replace the installer's audio/platform setup.
 
-Before unpacking a new kernel, the package checks for release collisions and saves
-the existing default in `/var/lib/zenbook-a16/rollback.json`. Fedora requires an
+Both formats check for release collisions before unpacking a new kernel. The DEB
+image's preinst is self-contained so `sudo dpkg -i ./*.deb` works in a directory
+containing one complete set, even when the image sorts before support. The
+versioned dependency orders configuration. Firmware checks and boot selection
+preservation run during image configuration, before initramfs generation or GRUB
+updates. After correcting a configuration failure, retry with
+`sudo dpkg --configure -a` to avoid unpacking the same release again.
+
+The packages save the existing default in `/var/lib/zenbook-a16/rollback.json`.
+Fedora requires an
 installed literal root command line in `/etc/kernel/cmdline`. Ubuntu derives it
 from the selected installed entry when absent. Both require an existing kernel
 and a resolvable boot entry; the package does not create a bootloader from scratch.
@@ -100,7 +108,27 @@ failure. If restoration fails, the transaction reports an error. Choose a new
 entry manually for testing; do not reboot after an unsuccessful verification.
 Changing the saved default later requires reviewing the stored rollback policy;
 subsequent A16 upgrades refuse a conflicting default instead of replacing it.
-To adopt a new default on Ubuntu, remove `/var/lib/zenbook-a16/rollback.json`
+If the pinned Ubuntu image disappears, the next DEB configuration can recover
+an unchanged package-generated GRUB ID pin. It verifies the running managed
+A16 kernel's GRUB entry, image, DTB and initramfs before recording it as the
+rollback target. A saved entry, an edited pin or a failed verification requires
+manual review.
+
+To retire a pinned A16 kernel, first boot and test another managed A16 release.
+For an unchanged ID pin, explicitly make the running release the new default
+and rollback target before purging the old image.
+
+```sh
+sudo python3 /usr/lib/zenbook-a16/boot-artifacts.py adopt-running ubuntu &&
+    sudo update-grub
+```
+
+Confirm the selected release in `/var/lib/zenbook-a16/rollback.json` and purge
+only the old image. Keep support installed while any managed image remains.
+If support was forcibly removed, reinstall it from the complete DEB set before
+attempting removal.
+
+To adopt a different default manually on Ubuntu, remove `/var/lib/zenbook-a16/rollback.json`
 and `/etc/default/grub.d/99-zenbook-a16-default.cfg` before upgrading.
 
 Only metadata-identified A16 kernels receive DSP setup and board-specific entries.

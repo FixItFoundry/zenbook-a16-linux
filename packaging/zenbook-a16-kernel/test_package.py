@@ -127,7 +127,8 @@ class Packages(unittest.TestCase):
                 else:
                     package.debian_controls(roots, name, release, version)
                     control = (roots['kernel'] / 'DEBIAN/control').read_text()
-                    self.assertIn('Pre-Depends: zenbook-a16-support (>= 20261013.1)', control)
+                    self.assertNotIn('Pre-Depends:', control)
+                    self.assertIn('\nDepends: zenbook-a16-support (>= 20261013.1)', control)
                     self.assertIn('Provides: zenbook-a16-dsp-abi (= 1)\n', control)
                     self.assertNotIn('omarchy-a16-dsp-abi', control)
                     self.assertNotIn('Replaces:', control)
@@ -145,6 +146,41 @@ class Packages(unittest.TestCase):
                     self.assertIn('bash -s -- --check', (roots['support'] / 'DEBIAN/preinst').read_text())
                     self.assertIn('Recommends: lsp-plugins-lv2, libspa-0.2-modules-extra', (roots['support'] / 'DEBIAN/control').read_text())
                     self.assertIn('/usr/lib/zenbook-a16/migrate-hooks && /usr/lib/zenbook-a16/activate-hardware', (roots['support'] / 'DEBIAN/postinst').read_text())
+
+    def test_deb_preinst_checks_collisions_without_support(self):
+        release = self.fixture(1)
+        roots, name, _, version = self.stage('ubuntu', 'deb')
+        package.debian_controls(roots, name, release, version)
+        script = (roots['kernel'] / 'DEBIAN/preinst').read_text()
+        self.assertNotIn('/usr/lib/zenbook-a16/', script)
+        script = script.replace('/usr/lib/', f'{self.root}/usr/lib/').replace('/boot/', f'{self.root}/boot/')
+        for action in ('install', 'upgrade'):
+            subprocess.run(['sh', '-c', script, 'preinst', action], check=True)
+        artifact = self.root / f'boot/vmlinuz-{release}'
+        artifact.parent.mkdir()
+        artifact.symlink_to('missing')
+        for action in ('install', 'upgrade'):
+            result = subprocess.run(['sh', '-c', script, 'preinst', action], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn('Refusing to replace', result.stderr)
+
+    def test_unconfigured_image_removal_without_support(self):
+        release = self.fixture(1)
+        roots, name, _, version = self.stage('ubuntu', 'deb')
+        package.debian_controls(roots, name, release, version)
+        initrd = self.root / f'boot/initrd.img-{release}'
+        initrd.parent.mkdir()
+        for filename in ('prerm', 'postrm'):
+            script = (roots['kernel'] / 'DEBIAN' / filename).read_text()
+            for prefix in ('/usr/lib/', '/boot/', '/var/lib/'):
+                script = script.replace(prefix, str(self.root) + prefix)
+            command = ['sh', '-c', script, filename, 'remove']
+            subprocess.run(command, check=True)
+            initrd.touch()
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn('Reinstall zenbook-a16-support', result.stderr)
+            initrd.unlink()
 
     def test_release_date_must_match_promotion_date(self):
         release = self.fixture(1)
@@ -242,6 +278,10 @@ class Lifecycle(unittest.TestCase):
             root = Path(directory)
             script = root / 'lifecycle.sh'
             script.write_text((HERE / 'package-kernel.sh').read_text().replace('/usr/lib/', str(root / 'usr/lib') + '/').replace('/boot/', str(root / 'boot') + '/'))
+            check = root / 'usr/lib/zenbook-a16/check-release'
+            check.parent.mkdir(parents=True)
+            check.write_text((HERE / 'check-release.sh').read_text().replace('/boot/', f'{root}/boot/'))
+            check.chmod(0o755)
             artifact = root / f'boot/vmlinuz-{release}'
             artifact.parent.mkdir()
             artifact.write_bytes(b'working kernel')
@@ -274,7 +314,14 @@ class Lifecycle(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             script = root / 'package-kernel.sh'
-            script.write_text((HERE / 'package-kernel.sh').read_text())
+            script.write_text((HERE / 'package-kernel.sh').read_text().replace(
+                '/usr/lib/zenbook-a16/', str(root / 'usr/lib/zenbook-a16') + '/').replace('/etc/kernel/cmdline', str(root / 'cmdline')))
+            (root / 'cmdline').write_text('root=UUID=test')
+            for tool in ('check-firmware', 'migrate-hooks'):
+                path = root / 'usr/lib/zenbook-a16' / tool
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('#!/bin/sh\necho ' + tool + ' >> "$TRACE"\n')
+                path.chmod(0o755)
             commands = {'python3': 'echo "$*" >> "$TRACE"; exit 0',
                         'depmod': 'echo depmod >> "$TRACE"',
                         'dracut': 'echo dracut >> "$TRACE"; exit 23',
@@ -296,6 +343,10 @@ class Lifecycle(unittest.TestCase):
                     self.assertIn('restore-default', lines[-1])
                     if action == 'post':
                         self.assertNotIn('kernel-install', lines)
+                        if distro == 'ubuntu':
+                            self.assertEqual(lines[:2], ['migrate-hooks', 'check-firmware'])
+                            self.assertIn('preserve-default ubuntu', lines[2])
+                            self.assertIn(' managed ', lines[3])
 
     def test_fedora_initramfs_keeps_kernel_mtime_when_clock_is_behind(self):
         release = '7.3-ZenbookA16-a16pkg1+'

@@ -9,6 +9,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 
 DTB = 'glymur-asus-zenbook-a16-ux3607oa.dtb'
 
@@ -346,12 +347,52 @@ def _ubuntu_policy_mismatch(state, expected, actual, source, prefix):
     )
 
 
-def preserve_default(root, distro=None):
+def ubuntu_pin(value):
+    return '# Preserve the pre-install boot selection while adding A16 kernels.\nGRUB_DEFAULT=' + shlex.quote(value) + '\n'
+
+
+def replace_text(path, content):
+    with tempfile.TemporaryDirectory(dir=path.parent) as directory:
+        temp = Path(directory) / path.name
+        temp.write_text(content)
+        temp.chmod(0o644)
+        temp.replace(path)
+
+
+def pin_running_ubuntu(root, state_path, state, source):
+    # A removed distro kernel can leave our generated pin pointing nowhere.
+    # Only replace an unchanged pin, never a user's selection or saved_entry.
+    pin = root / 'etc/default/grub.d/99-zenbook-a16-default.cfg'
+    old = ubuntu_pin(state['entry_id'])
+    if (state['mode'] != 'id' or pin.is_symlink() or not pin.is_file() or pin.read_text() != old
+            or source != '/' + str(pin.relative_to(root))):
+        raise ValueError('cannot replace rollback kernel without an unchanged A16 GRUB pin')
+    release = os.uname().release
+    if not managed(root, release):
+        raise ValueError(f'cannot replace rollback kernel with unmanaged running kernel {release}')
+    entry_id = f'zenbook-a16-{release}'
+    kernel = f'/boot/vmlinuz-{release}'
+    if selected_entry(root, entry_id) != (entry_id, kernel):
+        raise ValueError(f'running kernel does not match GRUB entry {entry_id}')
+    verifier(root).verify_grub_ubuntu(root, release)
+    updated = dict(state, entry_id=entry_id, kernel=kernel)
+    validate_rollback(root, updated)
+    replace_text(pin, ubuntu_pin(entry_id))
+    try:
+        replace_text(state_path, json.dumps(updated, indent=2) + '\n')
+    except OSError:
+        replace_text(pin, old)
+        raise
+    print(f'zenbook-a16: replaced rollback kernel {state["kernel"]} with verified {kernel}', file=sys.stderr)
+    return updated
+
+
+def preserve_default(root, distro=None, adopt_running=False):
     reject_shared_btrfs_boot()
     state_path = root / 'var/lib/zenbook-a16/rollback.json'
     if state_path.exists():
         state = json.loads(state_path.read_text())
-        validate_rollback(root, state)
+        validate_rollback(root, state, require_image=distro != 'ubuntu')
         if distro is not None and state['distro'] != distro:
             raise ValueError('preserved rollback state belongs to another distribution')
         if state['distro'] == 'ubuntu':
@@ -361,6 +402,15 @@ def preserve_default(root, distro=None):
                 raise ValueError(_ubuntu_policy_mismatch(
                     state, expected, actual, source,
                     'preserved Ubuntu boot default policy changed'))
+            cmdline = root / 'etc/kernel/cmdline'
+            if not cmdline.is_file() or not cmdline.read_text().strip():
+                raise ValueError('installed kernel command line is missing')
+            image = root / state['kernel'].lstrip('/')
+            if adopt_running or (not image.exists() and not image.is_symlink()
+                                 and re.fullmatch(r'/boot/vmlinuz-[A-Za-z0-9_.+\-]+', state['kernel'])):
+                return pin_running_ubuntu(root, state_path, state, source)
+            if not image.is_file():
+                raise ValueError('invalid preserved rollback kernel')
             actual_entry = selected_entry(root, state['entry_id'])
             if actual_entry != (state['entry_id'], state['kernel']):
                 raise ValueError(
@@ -375,11 +425,11 @@ def preserve_default(root, distro=None):
                         f'the saved boot default changed: /var/lib/zenbook-a16/rollback.json expects '
                         f'saved_entry={state["entry_id"]!r}, but /boot/grub/grubenv has {actual_saved!r}; '
                         'restore saved_entry or remove /var/lib/zenbook-a16/rollback.json to adopt the current default')
-            if not (root / 'etc/kernel/cmdline').is_file():
-                raise ValueError('installed kernel command line is missing')
         elif not (root / 'etc/kernel/cmdline').is_file() or fedora_default(root) != (state['entry_id'], state['kernel']):
             raise ValueError('preserved Fedora boot entry changed')
         return state
+    if adopt_running:
+        raise ValueError('no existing Ubuntu rollback selection to replace')
     distro = distro or distro_name(root)
     if distro == 'fedora':
         if not (root / 'etc/kernel/cmdline').is_file():
@@ -406,7 +456,7 @@ def preserve_default(root, distro=None):
     if distro == 'ubuntu':
         pin = root / 'etc/default/grub.d/99-zenbook-a16-default.cfg'
         value = 'saved' if mode == 'saved' else entry_id
-        content = '# Preserve the pre-install boot selection while adding A16 kernels.\nGRUB_DEFAULT=' + shlex.quote(value) + '\n'
+        content = ubuntu_pin(value)
         if pin.exists() and pin.read_text() != content:
             raise ValueError(f'refusing to overwrite existing boot default policy: {pin}')
         actual, source = grub_default_source(root, override=(pin, value))
@@ -430,13 +480,14 @@ def preserve_default(root, distro=None):
     return state
 
 
-def validate_rollback(root, state):
+def validate_rollback(root, state, require_image=True):
     if (not isinstance(state, dict) or type(state.get('schema')) is not int or state['schema'] != 1
             or state.get('distro') not in ('fedora', 'ubuntu') or state.get('mode') not in ('saved', 'id')
             or not isinstance(state.get('entry_id'), str)
             or not re.fullmatch(r'[A-Za-z0-9_.+:>\-]+', state['entry_id'])
             or not isinstance(state.get('kernel'), str) or not state['kernel'].startswith('/boot/')
-            or '..' in Path(state['kernel']).parts or not (root / state['kernel'].lstrip('/')).is_file()):
+            or '..' in Path(state['kernel']).parts
+            or (require_image and not (root / state['kernel'].lstrip('/')).is_file())):
         raise ValueError('invalid or missing preserved rollback kernel; refusing to change the boot default')
     if state['distro'] == 'ubuntu' and state['entry_id'].split('>')[-1].startswith('gnulinux-simple-'):
         raise ValueError(
@@ -477,6 +528,9 @@ def restore_default(root, only_managed=False):
 
 def main():
     root = Path('/')
+    if sys.argv[1:] == ['adopt-running', 'ubuntu']:
+        preserve_default(root, 'ubuntu', adopt_running=True)
+        return 0
     if sys.argv[1] == 'preserve-default':
         preserve_default(root, sys.argv[2] if len(sys.argv) > 2 else None)
         return 0
