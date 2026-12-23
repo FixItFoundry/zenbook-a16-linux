@@ -10,5 +10,5 @@
   "prior_source_tree": "ae9780ba94c73237250a58ecc44fca2485813f8a",
   "promotion_date": "2026-12-22",
   "camera_enabled": true,
-  "validation_scope": "pkg6: pkg5 plus lazy IOMMU invalidation by default (the NVMe fixes are already in this base) and HDR output (0213-0214, PR #32). Also the USB-A LPM disable (0215), the live headphone compander switch (0216) and display colour-change fixes (0217-0220), not booted yet. The rest is hardware-verified on the A16 (boot 0365ece2): boot health, NVMe at 6.8 GB/s read, audio streams before and after s2idle, 100.3-100.8% CXSD/DDR residency and HDR signalling, with taint=0."
+  "validation_scope": "pkg6: pkg5 plus lazy IOMMU invalidation by default (the NVMe fixes are already in this base) and HDR output (0213-0214, PR #32). Also the USB-A LPM disable (0215), the live headphone compander switch (0216) and display colour-change fixes (0217-0220). Hardware-verified on the A16 (boot fd241cf1), except the USB-A fix: boot health, NVMe at 6.8 GB/s read, audio streams before and after s2idle, 98.4-101.7% CXSD/DDR residency and HDR signalling, with taint=0."
 }

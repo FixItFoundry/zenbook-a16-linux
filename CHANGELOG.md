@@ -24,9 +24,9 @@ Dated changes and corrections; [current status](docs/current-build.md) is record
   - Clean build before `0330`–`0331` (`8182a060`): 5.96 GB/s reads for 45 s with every core busy, `tainted=0`, no failed units, no AER or Btrfs errors. Audio streams run before and after `s2idle`; two 25 s suspends reach 97.9% and 99.2% `CXSD`. Wi-Fi lost 1 of 200 pings under that load.
   - A test build of the same patches (`0125294c`) compiled that clean build and its RPMs in 39 minutes (`JOBS=12`) with no new AER errors.
   - Incremental rebuild with `0330`–`0331` (`e0d69f1e`): the same tests pass, at 6.25 GB/s read and 5.87 GB/s write; `CXSD` 99.7% and 99.0%.
-  - Final clean builds with HDR (`stable` `d63cb167`, `rc` `0365ece2`): the same tests pass, at 6.26 and 6.83 GB/s peak reads, with 200 of 200 pings; see [Current build](docs/current-build.md).
-  - `0334`–`0339` (`rc` `0215`–`0220`) came after those builds: the changed files compile on both tracks, but they have not been booted yet.
-  - Not exercised: Gen5 drives, and the two drives `0330`–`0331` are for. HDR was only checked for signalling, not picture quality, and no headset was plugged in.
+  - Clean builds with HDR (`stable` `d63cb167`, `rc` `0365ece2`): the same tests pass, at 6.26 and 6.83 GB/s peak reads, with 200 of 200 pings.
+  - Final clean builds with all patches (`stable` `197c1c83`, `rc` `fd241cf1`): the same tests pass, at 6.26 and 6.81 GB/s peak reads; see [Current build](docs/current-build.md). The compander switch now reaches the hardware during playback, and night-light changes work without display errors. On `rc` they were also checked with a USB-C display attached, including with the built-in screen turned off and on again: no screen moved to other display blocks.
+  - Not exercised: Gen5 drives, the two drives `0330`–`0331` are for and a flash drive that uses USB 2 LPM on the USB-A port (`0334`); a USB 2.00 drive, which has no LPM, stayed connected while idle. HDR was only checked for signalling, not picture quality, and no headset was plugged in.
 
 ## 2026-12-21 — `pkg19`: Linux `7.3.10` (`stable`) and `next-20261211` `pkg5` (`rc`)
 

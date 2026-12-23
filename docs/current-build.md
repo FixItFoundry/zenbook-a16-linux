@@ -4,23 +4,21 @@
 
 | Track | Patches | Replayed source tree | Package release | Test boot |
 |---|---:|---|---|---|
-| stable | 269 | `50d05055134bbeafdd479bbf05118eada9a2c0f0` | `7.3.10-ZenbookA16-20261222-final1-a16pkg20+` | `d63cb167` (before `0334`–`0339`) |
-| rc | 184 | `64a70465e7800038c7c725a22eec947d457f90d2` | `7.4.0-rc6-next-20261211-zenbook-a16-a16pkg6+` | `0365ece2` (before `0215`–`0220`) |
-
-The results below are from builds without `stable` `0334`–`0339` / `rc` `0215`–`0220` (USB-A LPM, headphone compander switch, colour changes on the display). Those have only been compiled so far.
+| stable | 269 | `50d05055134bbeafdd479bbf05118eada9a2c0f0` | `7.3.10-ZenbookA16-20261222-final1-a16pkg20+` | `197c1c83` |
+| rc | 184 | `64a70465e7800038c7c725a22eec947d457f90d2` | `7.4.0-rc6-next-20261211-zenbook-a16-a16pkg6+` | `fd241cf1` |
 
 Both tracks passed the full `scripts/ci.py` replay and hardware-free checks, were built on the A16 (BIOS `UX3607OA.314`) and booted from GRUB:
 
-- **NVMe (Gen4 x4 SN850X):** `stable` peaks at 6.26 GB/s read and 5.90 GB/s write, up from 1.59 and 1.58 on `pkg19`; `rc` peaks at 6.83 and 6.17. Under full CPU load reads hold 5.91 (`stable`) and 6.40 GB/s (`rc`). No new AER errors.
+- **NVMe (Gen4 x4 SN850X):** `stable` peaks at 6.26 GB/s read and 5.88 GB/s write, up from 1.59 and 1.58 on `pkg19`; `rc` peaks at 6.81 and 6.15. Under full CPU load reads hold 5.88 (`stable`) and 6.39 GB/s (`rc`). No new AER errors.
 - **Boot health:** `tainted=0`, no failed units, no Btrfs errors; `schedutil`; GPU, Wi-Fi, Bluetooth and both cameras present.
-- **Deep sleep:** two 25 s `systemctl suspend` cycles each reach `CXSD`/`AOSD`/`DDR` collapse: 96.8–100.5% on `stable`, 100.3–100.8% on `rc`.
-- **Audio:** speaker, headphone, internal mic and headset-mic streams run before and after `s2idle`, and 12 of 12 repeated headphone streams start.
-- **Display:** two screen off/on rounds, then HDR on and off from Hyprland with the right signalling. [HDR](hdr.md) is experimental and off by default.
-- **Wi-Fi:** 200 of 200 pings under SSD and CPU load.
+- **Deep sleep:** two 25 s `systemctl suspend` cycles each reach `CXSD`/`AOSD`/`DDR` collapse: 97.7–99.8% on `stable`, 98.4–101.7% on `rc` (the counter can read slightly past 100%).
+- **Audio:** speaker, headphone, internal mic and headset-mic streams run before and after `s2idle`, and 12 of 12 repeated headphone streams start. Switching the headphone compander during playback now changes the codec registers; before `0335`/`0216` it changed none.
+- **Display:** two screen off/on rounds, then HDR on and off from Hyprland with the right signalling. [HDR](hdr.md) is experimental and off by default. Night light on, off and at several temperatures keeps the built-in screen on the same display blocks, with no display errors. On `rc` the same holds with a 1080p120 USB-C display attached, also while the built-in screen is turned off and on again, and the external picture stays up through a lid close.
+- **Wi-Fi:** 199 of 200 pings on `stable` and 200 of 200 on `rc` under SSD and CPU load.
 
 Known issue on `rc`: `tx_macro` still logs a few `ASoC error (-5)` lines on register `0x800`. Recording works.
 
-Not covered: Gen5 drives, the two drives `0330`–`0331` are for, HDR picture quality, external HDR monitors, a plugged-in headset, and a long soak.
+Not covered: Gen5 drives, the two drives `0330`–`0331` are for, a flash drive that uses USB 2 LPM on the USB-A port (`0334`/`0215`), night light with an external screen on `stable`, HDR picture quality, external HDR monitors, a plugged-in headset, and a long soak.
 
 # Earlier build — 2026-12-21 (`pkg19`)
 

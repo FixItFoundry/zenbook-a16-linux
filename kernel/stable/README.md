@@ -34,7 +34,7 @@ installs or selects a kernel.
 | Package revision 17 | `7.3.8-ZenbookA16-20261211-final1-a16pkg17+` (`5bf78faaa54c`, promoted default 2026-12-15, boot `e2f3fe4b`; fallback for `pkg18`) |
 | Package revision 18 | `7.3.9-ZenbookA16-20261216-final1-a16pkg18+` (`a9a6c23fadd5`, verified 2026-12-16, boots `c8b8eea6` / `88eee34f`; fallback for `pkg19`) |
 | Package revision 19 | `7.3.10-ZenbookA16-20261221-final1-a16pkg19+` (`ec4b292ae26e`, verified 2026-12-21, boots `bc6c9626` / `98548cce`; fallback for `pkg20`) |
-| Package revision 20 | `7.3.10-ZenbookA16-20261222-final1-a16pkg20+` (`50d05055134b`; verified 2026-12-22 before `0334`–`0339`, boot `d63cb167`) |
+| Package revision 20 | `7.3.10-ZenbookA16-20261222-final1-a16pkg20+` (`50d05055134b`; verified 2026-12-22, boot `197c1c83`) |
 
 The queue retains the 64-patch A16 baseline, 40-patch Qualcomm bridge and
 10-patch camera/microphone overlay (minus three complete patches already in

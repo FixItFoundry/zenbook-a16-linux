@@ -15,9 +15,9 @@ Upstream development and LKML validation track for the **ASUS Zenbook A16 (`UX36
 
 Expanded `next-20261211` from 176 to **184 patches** (`64a70465e7800038c7c725a22eec947d457f90d2`):
 - Added experimental HDR output (`0213`–`0214`, #32), adapted to the MST stream rework in `msm/dp`: the SDPs are turned off per stream, the colour state is taken in the SST `pre_enable` path (MST streams keep the default colorimetry), and the metadata update checks `active_stream_mask`. See [HDR](../../docs/hdr.md).
-- Added the USB-A LPM disable (`0215`), the live headphone compander switch (`0216`) and the display colour-change fixes (`0217`–`0220`), mirroring `stable` `0334`–`0339`. Not booted yet.
+- Added the USB-A LPM disable (`0215`), the live headphone compander switch (`0216`) and the display colour-change fixes (`0217`–`0220`), mirroring `stable` `0334`–`0339`.
 - `CONFIG_IOMMU_DEFAULT_DMA_LAZY=y`. The base already has the NVMe fixes `stable` carries as `0328`–`0331`.
-- Verified on the A16 before `0215`–`0220` (boot `0365ece2`, `tainted=0`): boot health, NVMe at 6.8 GB/s read and 6.2 GB/s write, all four audio streams before and after `s2idle`, 100.3–100.8% `CXSD`/`DDR`, and HDR signalling. `tx_macro` still logs the `ASoC error (-5)` lines described below.
+- Verified on the A16 (boot `fd241cf1`, `tainted=0`): boot health, NVMe at 6.8 GB/s read and 6.2 GB/s write, all four audio streams before and after `s2idle`, 98.4–101.7% `CXSD`/`DDR`, HDR signalling, the compander switch during playback, and night light with and without a USB-C display. The USB-A fix is untested with a drive that uses USB 2 LPM. `tx_macro` still logs the `ASoC error (-5)` lines described below.
 
 ## Sync with the `pkg19` stable queue (`PACKAGE_REVISION=5`, December 19–21)
 
