@@ -80,6 +80,11 @@ fi
 for command in git make python3 sha256sum dtc fdtget; do
     command -v "$command" >/dev/null || { echo "error: missing command: $command" >&2; exit 1; }
 done
+# Without pahole, olddefconfig silently drops the BTF settings.
+command -v pahole >/dev/null || {
+    echo "error: pahole is required (Fedora: sudo dnf install dwarves; Ubuntu: sudo apt install pahole)" >&2
+    exit 1
+}
 if [[ "$build_rpm" == 1 ]]; then
     for command in rpmbuild rpm; do
         command -v "$command" >/dev/null || {

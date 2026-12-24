@@ -76,6 +76,9 @@ test "$4" = /soc@0/interrupt-controller@b220000 && test "$5" = qcom,pdc-ranges |
 echo "147 796 16 171 $PDC_BASE 36"
 """)
         fdtget.chmod(0o755)
+        self.pahole = commands / "pahole"
+        self.pahole.write_text("#!/bin/sh\necho v1.32\n")
+        self.pahole.chmod(0o755)
         self.env["PATH"] = f"{commands}:{os.environ['PATH']}"
         self.other = self.root / "other.git"
         self.git(self.root, "clone", "--bare", "-q", str(self.linux), str(self.other))
@@ -99,6 +102,15 @@ echo "147 796 16 171 $PDC_BASE 36"
                 result = self.run_build(build, resume=True, linux=linux, pdc_base=wrong)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("expected PDC range", result.stderr)
+
+    def test_stable_stops_before_creating_output_without_pahole(self):
+        self.pahole.unlink()
+        if shutil.which("pahole", path=self.env["PATH"]):
+            self.skipTest("the host has pahole")
+        result = self.run_build("stable")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("pahole is required", result.stderr)
+        self.assertFalse((self.root / "stable").exists())
 
     def test_failed_build_reuses_patches_config_and_objects(self):
         for build in BUILDS:

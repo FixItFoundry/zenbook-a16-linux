@@ -32,7 +32,7 @@ JOBS=4 PACKAGE_REVISION=20 BUILD_RPM=0 BUILD_DEB=1 \
 ```
 
 Both builds require Python, `dtc`, `fdtget`, GNU coreutils and the kernel's compiler,
-libelf/OpenSSL development files, bison, flex, bc, pahole, Perl and rsync.
+libelf/OpenSSL development files, bison, flex, bc, pahole (`dwarves` on Fedora), Perl and rsync.
 Builds do not install packages, generate host boot entries or change the default.
 `BUILD_RPM=0 BUILD_DEB=0` stages only the portable bundle. Packages go in
 `bundle/rpms/` or `bundle/debs/`.
