@@ -14,11 +14,13 @@ Both tracks passed the full `scripts/ci.py` replay and hardware-free checks, wer
 - **Deep sleep:** two 25 s `systemctl suspend` cycles each reach `CXSD`/`AOSD`/`DDR` collapse: 97.7–99.8% on `stable`, 98.4–101.7% on `rc` (the counter can read slightly past 100%).
 - **Audio:** speaker, headphone, internal mic and headset-mic streams run before and after `s2idle`, and 12 of 12 repeated headphone streams start. Switching the headphone compander during playback now changes the codec registers; before `0335`/`0216` it changed none.
 - **Display:** two screen off/on rounds, then HDR on and off from Hyprland with the right signalling. [HDR](hdr.md) is experimental and off by default. Night light on, off and at several temperatures keeps the built-in screen on the same display blocks, with no display errors. The same holds with a 1080p120 USB-C display attached (`stable` boot `0e71f9ae`), also while the built-in screen is turned off and on again. On `rc` the external picture also stays up through a lid close.
+- **Headset and lid (`stable` boot `0e71f9ae`, 2026-12-23):** a headset and its mic work, and an external screen stays on with the lid closed, without a suspend.
+- **Packages:** the `stable` RPMs install with `dnf` on Fedora 45, keep Fedora's kernel as the default, boot, refuse removal while running and uninstall cleanly.
 - **Wi-Fi:** 199 of 200 pings on `stable` and 200 of 200 on `rc` under SSD and CPU load.
 
 Known issue on `rc`: `tx_macro` still logs a few `ASoC error (-5)` lines on register `0x800`. Recording works.
 
-Not covered: Gen5 drives, the two drives `0330`–`0331` are for, a flash drive that uses USB 2 LPM on the USB-A port (`0334`/`0215`), a lid close with an external screen on `stable`, HDR picture quality, external HDR monitors, a plugged-in headset, and a long soak.
+Not covered: Gen5 drives, the two drives `0330`–`0331` are for, a flash drive that uses USB 2 LPM on the USB-A port (`0334`/`0215`), HDR picture quality, external HDR monitors, and a long soak.
 
 # Earlier build — 2026-12-21 (`pkg19`)
 

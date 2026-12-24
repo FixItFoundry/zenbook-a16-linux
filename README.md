@@ -49,14 +49,14 @@ Supply any Linux Git repository containing the pinned base commit (`v7.3.10` for
 python3 scripts/ci.py --replay-only --track both --linux-git /path/to/linux.git
 
 # Build the Linux 7.3.10 Stable Track (Fedora RPMs + portable bundle):
-JOBS=4 PACKAGE_REVISION=19 ./kernel/stable/build.sh /path/to/linux.git /path/to/stable-out
+JOBS=4 PACKAGE_REVISION=20 ./kernel/stable/build.sh /path/to/linux.git /path/to/stable-out
 
 # Build Ubuntu/Debian DEBs instead:
-JOBS=4 PACKAGE_REVISION=19 BUILD_RPM=0 BUILD_DEB=1 \
+JOBS=4 PACKAGE_REVISION=20 BUILD_RPM=0 BUILD_DEB=1 \
   ./kernel/stable/build.sh /path/to/linux.git /path/to/stable-deb-out
 
 # Build the RC Development Track:
-JOBS=4 PACKAGE_REVISION=5 ./kernel/rc/build.sh /path/to/linux.git /path/to/rc-out
+JOBS=4 PACKAGE_REVISION=6 ./kernel/rc/build.sh /path/to/linux.git /path/to/rc-out
 ```
 
 If a build is interrupted, pass `--resume` before `/path/to/linux.git` to reuse the verified worktree and compiled objects. Every package revision appends `-a16pkgN+` to the kernel release so upgrades install side-by-side and never overwrite your running or rollback kernel.

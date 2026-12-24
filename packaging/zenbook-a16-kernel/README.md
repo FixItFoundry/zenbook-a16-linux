@@ -2,9 +2,9 @@
 
 Fedora is the first native package target; Ubuntu uses the same verified payload
 and boot policy. Arch uses the split kernel and support package workflow with
-post-install hooks. These recipes are development drafts: package fixtures pass,
-but native transactions and physical boot/rollback still need acceptance. They
-do not make the RC kernel production-ready.
+post-install hooks. RPM install, boot and removal pass on Fedora 45, and DEB
+install, upgrade, recovery and purge pass on Ubuntu 26.10. This
+does not make the RC kernel production-ready.
 
 ## Build without installing
 
@@ -23,11 +23,11 @@ it refuses source changes, unrelated worktrees and incomplete patch application.
 
 ```sh
 # Fedora:
-JOBS=4 PACKAGE_REVISION=19 BUILD_RPM=1 BUILD_DEB=0 \
+JOBS=4 PACKAGE_REVISION=20 BUILD_RPM=1 BUILD_DEB=0 \
   ./kernel/stable/build.sh /path/to/linux /path/to/fedora-build
 
 # Ubuntu:
-JOBS=4 PACKAGE_REVISION=19 BUILD_RPM=0 BUILD_DEB=1 \
+JOBS=4 PACKAGE_REVISION=20 BUILD_RPM=0 BUILD_DEB=1 \
   ./kernel/stable/build.sh /path/to/linux /path/to/ubuntu-build
 ```
 
@@ -85,8 +85,8 @@ Fedora or Ubuntu kernel. Stock kernels bypass the A16 hooks.
 
 ## Boot and rollback contract
 
-Install all three packages together only after native transaction testing. The
-live installer checks package identities and dependency resolution first. Firmware
+Install all three packages together. The live installer checks package
+identities and dependency resolution first. Firmware
 is supplied separately and must pass `glymur-fetch-firmware.sh --check`; these
 packages do not replace the installer's audio/platform setup.
 
@@ -161,8 +161,8 @@ versioned payloads, headers, metadata and UKI presets. It does not claim the sha
 DSP ABI. Automatic standalone Limine updates remain blocked by external global
 DTB selection; explicit UKI generation/signing and verification are required.
 
-Before publishing a stable channel, test native RPM/DEB transactions, two-version
-coexistence, stock-kernel updates, failure recovery and physical boot/rollback.
+Before publishing a stable channel, test RPM upgrades between two A16 versions,
+stock-kernel updates and physical rollback.
 Current GPU acceptance, sleep, hibernate, camera and IR limits remain in the
 [hardware record](../../docs/current-build.md). The retained `selinux=0` and other
 development boot settings also need a release decision.

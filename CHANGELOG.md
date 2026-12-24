@@ -19,15 +19,15 @@ Dated changes and corrections; [current status](docs/current-build.md) is record
 - `kernel/{stable,rc}/build.sh`: SpaceshipCreative's check that the DTB has the PDC interrupt mapping its kernel expects (#37).
 - `iso/glymur-fetch-firmware.sh`: SpaceshipCreative's exact QCC2072 board check (#35), and Daniel J Blueman's update to ASUS package `V1.314.4500.0` (#40).
 - `packaging/`: Daniel J Blueman's support for dracut and `flash-kernel` on Ubuntu 26.10 (#41).
-- `packaging/`: Daniel J Blueman's fixes for DEB install order, upgrades and kernel removal on Ubuntu (#42). Tested with #41 in an Ubuntu 26.10 VM, not on an A16.
+- `packaging/`: Daniel J Blueman's fixes for DEB install order, upgrades and kernel removal on Ubuntu (#42), and a fix to detect dracut when `initramfs-tools-core` is also installed. Install, upgrade, recovery and purge pass on Ubuntu 26.10; the RPMs install, boot and uninstall on Fedora 45.
 - Tested on the A16 (BIOS `UX3607OA.314`, WD SN850X on Gen4 x4):
   - Peak sequential NVMe speed, idle machine, two runs each: read 1.59 → 6.26 GB/s, write 1.58 → 5.91 GB/s (`pkg19` → `pkg20`).
   - Clean build before `0330`–`0331` (`8182a060`): 5.96 GB/s reads for 45 s with every core busy, `tainted=0`, no failed units, no AER or Btrfs errors. Audio streams run before and after `s2idle`; two 25 s suspends reach 97.9% and 99.2% `CXSD`. Wi-Fi lost 1 of 200 pings under that load.
   - A test build of the same patches (`0125294c`) compiled that clean build and its RPMs in 39 minutes (`JOBS=12`) with no new AER errors.
   - Incremental rebuild with `0330`–`0331` (`e0d69f1e`): the same tests pass, at 6.25 GB/s read and 5.87 GB/s write; `CXSD` 99.7% and 99.0%.
   - Clean builds with HDR (`stable` `d63cb167`, `rc` `0365ece2`): the same tests pass, at 6.26 and 6.83 GB/s peak reads, with 200 of 200 pings.
-  - Final clean builds with all patches (`stable` `197c1c83`, `rc` `fd241cf1`): the same tests pass, at 6.26 and 6.81 GB/s peak reads; see [Current build](docs/current-build.md). The compander switch now reaches the hardware during playback, and night-light changes work without display errors. They were also checked with a USB-C display attached (`stable` boot `0e71f9ae`), including with the built-in screen turned off and on again: no screen moved to other display blocks.
-  - Not exercised: Gen5 drives, the two drives `0330`–`0331` are for and a flash drive that uses USB 2 LPM on the USB-A port (`0334`); a USB 2.00 drive, which has no LPM, stayed connected while idle. HDR was only checked for signalling, not picture quality, and no headset was plugged in.
+  - Final clean builds with all patches (`stable` `197c1c83`, `rc` `fd241cf1`): the same tests pass, at 6.26 and 6.81 GB/s peak reads; see [Current build](docs/current-build.md). The compander switch now reaches the hardware during playback, and night-light changes work without display errors. They were also checked with a USB-C display attached (`stable` boot `0e71f9ae`), including with the built-in screen turned off and on again: no screen moved to other display blocks. On the same boot a headset and its mic work, and an external screen stays on with the lid closed.
+  - Not exercised: Gen5 drives, the two drives `0330`–`0331` are for and a flash drive that uses USB 2 LPM on the USB-A port (`0334`); a USB 2.00 drive, which has no LPM, stayed connected while idle. HDR was only checked for signalling, not picture quality.
 
 ## 2026-12-21 — `pkg19`: Linux `7.3.10` (`stable`) and `next-20261211` `pkg5` (`rc`)
 

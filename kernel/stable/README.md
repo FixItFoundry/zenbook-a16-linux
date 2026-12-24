@@ -104,8 +104,9 @@ The 4 mA/pull-down/slew-1 pin setting remains experimental while its cold-boot
 and simultaneous camera/microphone recording tests are pending.
 
 Package revision 6 was compiled, staged by hand and booted on the A16; see the
-November 12 carry-forward section below. Native RPM/DEB transactions, external-module headers, physical update/rollback
-and hardware acceptance remain open. See the [transition checklist](../../docs/kernel-tracks.md).
+November 12 carry-forward section below. RPM and DEB installs pass (see the
+[package contract](../../packaging/zenbook-a16-kernel/README.md)); external-module headers and physical update/rollback
+remain open. See the [transition checklist](../../docs/kernel-tracks.md).
 
 ## RPMh and RTC additions, November 12
 
