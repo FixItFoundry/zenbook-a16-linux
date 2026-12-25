@@ -284,10 +284,17 @@ ls /sys/class/typec/          # port0 port1
 
 ## USB4 / Thunderbolt ❌
 
-Three USB4 controllers exist in silicon (`gcc_usb4_{0,1,2}_gdsc`) but **no host-router/NHI node
-exists in any in-tree Qualcomm device tree** — upstream has nothing to copy. The binding is an
-unmerged **RFC** (Konrad Dybcio, 2025-09-16). The Type-C half of the pipeline works; only the
-host router is missing. Nothing to do locally.
+The current A16 builds support USB3 and DP Alt Mode. Stable [0183](../patches/stable/0183-BACKPORT-soc-qcom-pmic_glink_altmode-Disable-TBT-USB.patch) requests the installer environment, deliberately disabling USB4/TBT negotiation for reliable fallback. Enabling host routers also needs the Qualcomm NHI, PHY and clock support, DP and USB3 tunnels, and installed-OS notifications gated on a usable driver and board. Keep existing fallback behavior on builds without these pieces.
+
+[linux-firmware 41a5089](https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/41a5089b2bc3fd921b52c0b5bf52ec7e98b52b34) supplies `qcom/glymur/usb4.bin` and `usb4_v2.bin`. Both match the images embedded in the pinned ASUS UX3607OA package (build 50616) and used by the [Vivobook S16 port](https://github.com/omacom/omarchy-pkgs/pull/5756). Check the reference pair in an extracted initramfs or firmware tree.
+
+```sh
+DEST=/path/to/lib/firmware bash iso/glymur-fetch-firmware.sh --check-usb4
+```
+
+This optional check reads raw, Zstandard or XZ files in firmware search order. A different digest needs review against that firmware release. Normal `--check` does not require these images.
+
+The [S16 dock test](https://arewearmyet.com/note?id=NOTE-QE6GY57XXX) and [active redriver fix](https://github.com/omacom/omarchy-pkgs/pull/5757) are comparison data. The archived [A16](https://github.com/birkskyum/arewearmyet/tree/a9b166cb76117a3684f852d81df22f9b3bf6d224/acpi/aarch64-laptops/asus-zenbook-a16-ux3607oa) and [S16](https://github.com/birkskyum/arewearmyet/tree/a9b166cb76117a3684f852d81df22f9b3bf6d224/acpi/firmware/asus-vivobook-s16-s3607na) ACPI UBF0 and URS0/1 blocks match, including NHI windows at `0x1563f000` and `0x1583f000`. Physical routing and A16 operation still need validation. Test each connector in both orientations, USB3 fallback after a USB4 detach, DP and charging. Check PCIe tunnelling separately with translated DMA protection and an actual PCIe endpoint.
 
 ⚠️ `usb usb4:` in dmesg is **USB bus 4**, a plain xHCI root hub. Not USB4.
 
