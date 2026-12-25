@@ -1475,9 +1475,41 @@
       "note": "keep another display's DSPP reservation",
       "before_tree": "6ccd43c31ceb15250c3e12b743bf74f2f6c834cf",
       "after_tree": "64a70465e7800038c7c725a22eec947d457f90d2"
+    },
+    {
+      "original": "stable 0340",
+      "patch": "0221-drm-msm-dpu-clear-the-DSC-blocks-left-by-a-previous-.patch",
+      "disposition": "backported",
+      "note": "clear stale hw_dsc[] pointers when switching from DSC to uncompressed",
+      "before_tree": "64a70465e7800038c7c725a22eec947d457f90d2",
+      "after_tree": "4ff1e0ec161c67620f9f932e6305221df39f82cf"
+    },
+    {
+      "original": "stable 0341",
+      "patch": "0222-drm-msm-dpu-use-the-DSC-1.2-initial-line-calculation.patch",
+      "disposition": "backported",
+      "note": "use DSC 1.2 initial line latency calculation for DP on DPU 7+ (Glymur DPU 12.2)",
+      "before_tree": "4ff1e0ec161c67620f9f932e6305221df39f82cf",
+      "after_tree": "8de512ce42ce31b268a06b4e258511d1cc5c63a3"
+    },
+    {
+      "original": "stable 0342",
+      "patch": "0223-drm-msm-Compress-external-DisplayPort-streams-with-D.patch",
+      "disposition": "adapted",
+      "note": "external SST DP DSC + FEC on Glymur (next-20261211 MST + trained link_params adaptation)",
+      "before_tree": "8de512ce42ce31b268a06b4e258511d1cc5c63a3",
+      "after_tree": "697000fcddcad2228dd80bbba3022ede67c4ee49"
+    },
+    {
+      "original": "stable 0343",
+      "patch": "0224-drm-msm-dp-show-DSC-and-FEC-state-in-debugfs.patch",
+      "disposition": "backported",
+      "note": "expose DP DSC and FEC state and sink DPCD in dp_debug",
+      "before_tree": "697000fcddcad2228dd80bbba3022ede67c4ee49",
+      "after_tree": "9ebedf59f1318b9448f6303ed3d6eed494522e4b"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "64a70465e7800038c7c725a22eec947d457f90d2",
-  "patch_count": 184
+  "source_tree": "9ebedf59f1318b9448f6303ed3d6eed494522e4b",
+  "patch_count": 188
 }

@@ -1,6 +1,6 @@
 {
   "base": "ea5adf2e9e933a41805de530979d773340ee0cc0",
-  "source_tree": "50d05055134bbeafdd479bbf05118eada9a2c0f0",
+  "source_tree": "354fd7342b1401fa411c19bb0e17c86a78fe62a1",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2255,7 +2255,7 @@
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 269,
+  "patch_count": 273,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",
@@ -4197,6 +4197,38 @@
       "note": "SoCCP RTC time and wake alarm; replaces 0146",
       "before_tree": "b981c3a0eb8af80c8a52545bc924a295793fa830",
       "after_tree": "b389538835d91f51db11de53eb6fe759d73aedc2"
+    },
+    {
+      "original": "omarchy-pkgs 2414 (Dmitry Baryshkov fd-kms-fix-smmu-v4 8/N)",
+      "patch": "0340-drm-msm-dpu-clear-the-DSC-blocks-left-by-a-previous-.patch",
+      "disposition": "backported",
+      "note": "clear stale hw_dsc[] pointers when switching from DSC to uncompressed",
+      "before_tree": "50d05055134bbeafdd479bbf05118eada9a2c0f0",
+      "after_tree": "da3458e5c180da4bfd79b3f3d9f0ff8fc8693ce2"
+    },
+    {
+      "original": "omarchy-pkgs 2416 (Jim Martin)",
+      "patch": "0341-drm-msm-dpu-use-the-DSC-1.2-initial-line-calculation.patch",
+      "disposition": "backported",
+      "note": "use DSC 1.2 initial line latency calculation for DP on DPU 7+ (Glymur DPU 12.2)",
+      "before_tree": "da3458e5c180da4bfd79b3f3d9f0ff8fc8693ce2",
+      "after_tree": "ad04c189198134ef0fd6d27bfd540f26e791beaa"
+    },
+    {
+      "original": "omarchy-pkgs 2420 (Jim Martin)",
+      "patch": "0342-drm-msm-Compress-external-DisplayPort-streams-with-D.patch",
+      "disposition": "adapted",
+      "note": "external DP DSC + FEC on Glymur (2-DSC topology, prefer DSC over 6 bpc fallback, HDR SDP + link-fit compatibility)",
+      "before_tree": "ad04c189198134ef0fd6d27bfd540f26e791beaa",
+      "after_tree": "b14ab671ca687df636cb939c7e0e156456acc735"
+    },
+    {
+      "original": "omarchy-pkgs 2423 (Jim Martin)",
+      "patch": "0343-drm-msm-dp-show-DSC-and-FEC-state-in-debugfs.patch",
+      "disposition": "backported",
+      "note": "expose DP DSC and FEC state and sink DPCD in dp_debug",
+      "before_tree": "b14ab671ca687df636cb939c7e0e156456acc735",
+      "after_tree": "354fd7342b1401fa411c19bb0e17c86a78fe62a1"
     }
   ]
 }

@@ -267,3 +267,7 @@
 0337-drm-msm-dpu-don-t-reassign-resources-on-color-manage.patch
 0338-drm-msm-drop-the-CTM-modeset-hack-from-msm_atomic_ch.patch
 0339-drm-msm-dpu-preserve-DSPP-ownership-on-other-display.patch
+0340-drm-msm-dpu-clear-the-DSC-blocks-left-by-a-previous-.patch
+0341-drm-msm-dpu-use-the-DSC-1.2-initial-line-calculation.patch
+0342-drm-msm-Compress-external-DisplayPort-streams-with-D.patch
+0343-drm-msm-dp-show-DSC-and-FEC-state-in-debugfs.patch

@@ -1,4 +1,4 @@
-def07c0ca35b4dacbee4d9d73b8df8013ea15c8438da899783ef014ff70c6256  kernel/stable/build.json
+f383c9d1638dbcd7d5d0bde594581b4c4cf484d1a906430fa2c2eacb9edb9ae6  kernel/stable/build.json
 b13790d0cbdcdc4bf29e9d41dcc125e6bd647c45441e5b6175867a1bf4ad093d  kernel/stable/build.sh
 a291de306df8bc0561d8ebee8e94ead85b2e2c5d4ece3b1494d4ea47d0c4d143  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -271,5 +271,9 @@ ea758eef468654c4a149984ea0e6d846e1bb41ad01dd29bec4f80456652a6c4f  patches/stable
 ec0151986a879caa17e2e2f780467fb0836c79fa24e342b9c1739c232b0b06ef  patches/stable/0337-drm-msm-dpu-don-t-reassign-resources-on-color-manage.patch
 8e5d709c0093f102a7fc0fbb490dd237a1a9b7761bccec8cc14c28fccfbe7696  patches/stable/0338-drm-msm-drop-the-CTM-modeset-hack-from-msm_atomic_ch.patch
 e7fc74bb8ce254c7787e1acd9b14eedeb288f61ceed9df57f8824f9ebd91cb59  patches/stable/0339-drm-msm-dpu-preserve-DSPP-ownership-on-other-display.patch
-aa5e345ebee6bfd74e735b560b407e8bf3be51e701ae512fae3c96e53b8d7eb1  patches/stable/port-map.json
-99db744483091a45769b84ae95179858d9ccd7c16ee424207df70de8bf7b4702  patches/stable/series
+72ed5407a588acae98c9dff6777bbdd8d8498304dcbff93f2184daf716c11717  patches/stable/0340-drm-msm-dpu-clear-the-DSC-blocks-left-by-a-previous-.patch
+14fbfee33bb334857bdfb9db9efa1e043816867199231a0051957708c270482b  patches/stable/0341-drm-msm-dpu-use-the-DSC-1.2-initial-line-calculation.patch
+e3bbfd00943412fc850d83c14d69aaf726763f5db4c89b1a7073980cb99d79c9  patches/stable/0342-drm-msm-Compress-external-DisplayPort-streams-with-D.patch
+1708a8112db1a8f338dd88e949f725c3219e210767d9358d89907f7670fecf5f  patches/stable/0343-drm-msm-dp-show-DSC-and-FEC-state-in-debugfs.patch
+dbca6a837b5df27d1dc1811fd784f7efafcf4c2e9340426e8bbc177883d4719c  patches/stable/port-map.json
+88828af2d65b0f704c94ff6e47e010895c0fde6060430ba6d4bb1091b92e94d2  patches/stable/series
