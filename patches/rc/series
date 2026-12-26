@@ -186,3 +186,6 @@
 0222-drm-msm-dpu-use-the-DSC-1.2-initial-line-calculation.patch
 0223-drm-msm-Compress-external-DisplayPort-streams-with-D.patch
 0224-drm-msm-dp-show-DSC-and-FEC-state-in-debugfs.patch
+0225-ASoC-qcom-q6apm-dai-Stop-the-stream-on-suspend.patch
+0226-ASoC-qcom-q6apm-Add-a-helper-to-stop-all-graphs.patch
+0227-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch

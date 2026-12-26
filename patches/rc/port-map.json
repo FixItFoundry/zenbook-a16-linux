@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 142,
+  "target_patch_count": 191,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -1507,9 +1507,33 @@
       "note": "expose DP DSC and FEC state and sink DPCD in dp_debug",
       "before_tree": "697000fcddcad2228dd80bbba3022ede67c4ee49",
       "after_tree": "9ebedf59f1318b9448f6303ed3d6eed494522e4b"
+    },
+    {
+      "original": "0225-ASoC-qcom-q6apm-dai-Stop-the-stream-on-suspend.patch",
+      "patch": "0225-ASoC-qcom-q6apm-dai-Stop-the-stream-on-suspend.patch",
+      "disposition": "adapted",
+      "note": "ASoC: qcom: q6apm-dai: Stop the stream on suspend",
+      "before_tree": "81c6c13f5b064981b5eb6ac0c34f37c5ac5ff003",
+      "after_tree": "c1d9eae784318d4464be88acde6ac821844e2794"
+    },
+    {
+      "original": "0226-ASoC-qcom-q6apm-Add-a-helper-to-stop-all-graphs.patch",
+      "patch": "0226-ASoC-qcom-q6apm-Add-a-helper-to-stop-all-graphs.patch",
+      "disposition": "kept",
+      "note": "ASoC: qcom: q6apm: Add a helper to stop all graphs",
+      "before_tree": "c1d9eae784318d4464be88acde6ac821844e2794",
+      "after_tree": "b63018e5745470447c69e536af7a9ddcd1073f77"
+    },
+    {
+      "original": "0227-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch",
+      "patch": "0227-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch",
+      "disposition": "adapted",
+      "note": "ASoC: qcom: x1e80100: Suspend the streams over system sleep",
+      "before_tree": "b63018e5745470447c69e536af7a9ddcd1073f77",
+      "after_tree": "291ac35ca2e878edff8a43ac73943926878fbd36"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "81c6c13f5b064981b5eb6ac0c34f37c5ac5ff003",
-  "patch_count": 188
+  "source_tree": "291ac35ca2e878edff8a43ac73943926878fbd36",
+  "patch_count": 191
 }

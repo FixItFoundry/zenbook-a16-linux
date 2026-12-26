@@ -1,4 +1,4 @@
-f2a0aa06640983a7830368c472d3629d01f610fdec35064b4ef832eb2eb9a05a  kernel/stable/build.json
+6d7b03a12ecf0a236fb07ca85ade07a9c420be43ab90c7bc385b10295d014535  kernel/stable/build.json
 b13790d0cbdcdc4bf29e9d41dcc125e6bd647c45441e5b6175867a1bf4ad093d  kernel/stable/build.sh
 a291de306df8bc0561d8ebee8e94ead85b2e2c5d4ece3b1494d4ea47d0c4d143  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -275,5 +275,8 @@ e7fc74bb8ce254c7787e1acd9b14eedeb288f61ceed9df57f8824f9ebd91cb59  patches/stable
 14fbfee33bb334857bdfb9db9efa1e043816867199231a0051957708c270482b  patches/stable/0341-drm-msm-dpu-use-the-DSC-1.2-initial-line-calculation.patch
 e3bbfd00943412fc850d83c14d69aaf726763f5db4c89b1a7073980cb99d79c9  patches/stable/0342-drm-msm-Compress-external-DisplayPort-streams-with-D.patch
 1708a8112db1a8f338dd88e949f725c3219e210767d9358d89907f7670fecf5f  patches/stable/0343-drm-msm-dp-show-DSC-and-FEC-state-in-debugfs.patch
-57d0e5c6ba25f4c7ddaa96404dcec254137775e5a9ba6ef61a254f3d24261a0e  patches/stable/port-map.json
-f92d3fc1569b75a7c929183fbe6a3cd59adb3e2b6ff3db633b0829528b2abfa3  patches/stable/series
+18b158a08f272916b15e79f6b375fccd389b511ad37c4561c6b2525ed187dbdf  patches/stable/0344-ASoC-qcom-q6apm-dai-Stop-the-stream-on-suspend.patch
+7607b6041c197af718931af7f9dbd84e09e2329327f5698d7dd2e46ee8b9e6ea  patches/stable/0345-ASoC-qcom-q6apm-Add-a-helper-to-stop-all-graphs.patch
+3e5dcbc5a96f317239314e6ed7be7b023d23188ec5a425e3207b822676c9b2cb  patches/stable/0346-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch
+0b9bfd6655d75279258b33fdf9342f163b8a165a51b9f4588818ee80ab20d7f1  patches/stable/port-map.json
+812d8dd392cc425642adac536695370a5907148b9678a959ee6a32ab879381f2  patches/stable/series

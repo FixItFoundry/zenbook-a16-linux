@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "015df0562e924f0e0d299fb5d9b6f1ed3c388e2e",
+  "source_tree": "0a04e5bbb6d1816fe93d9d3044e1f1703980d27d",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2252,10 +2252,34 @@
       "note": "keep another display's DSPP reservation",
       "before_tree": "93603a8b5e26d449b3271f083fa2dbe85db29f86",
       "after_tree": "50d05055134bbeafdd479bbf05118eada9a2c0f0"
+    },
+    {
+      "original": "omarchy-pkgs/2798dab6:3135",
+      "patch": "0344-ASoC-qcom-q6apm-dai-Stop-the-stream-on-suspend.patch",
+      "disposition": "kept",
+      "note": "ASoC: qcom: q6apm-dai: Stop the stream on suspend",
+      "before_tree": "015df0562e924f0e0d299fb5d9b6f1ed3c388e2e",
+      "after_tree": "8402d6b8813066fd958e571c97e5307ac2762862"
+    },
+    {
+      "original": "omarchy-pkgs/2798dab6:3136",
+      "patch": "0345-ASoC-qcom-q6apm-Add-a-helper-to-stop-all-graphs.patch",
+      "disposition": "kept",
+      "note": "ASoC: qcom: q6apm: Add a helper to stop all graphs",
+      "before_tree": "8402d6b8813066fd958e571c97e5307ac2762862",
+      "after_tree": "538645a55e470a58a076cae946daff5067717cdf"
+    },
+    {
+      "original": "omarchy-pkgs/2798dab6:3137",
+      "patch": "0346-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch",
+      "disposition": "adapted",
+      "note": "ASoC: qcom: x1e80100: Suspend the streams over system sleep",
+      "before_tree": "538645a55e470a58a076cae946daff5067717cdf",
+      "after_tree": "0a04e5bbb6d1816fe93d9d3044e1f1703980d27d"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 273,
+  "patch_count": 276,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",
