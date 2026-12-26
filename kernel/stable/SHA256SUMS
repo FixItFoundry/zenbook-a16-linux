@@ -1,4 +1,4 @@
-f383c9d1638dbcd7d5d0bde594581b4c4cf484d1a906430fa2c2eacb9edb9ae6  kernel/stable/build.json
+9df54dbe2cf4cfb840e4bb12240ca29c6c57f1b85bcfdc550249b887e0e42a51  kernel/stable/build.json
 b13790d0cbdcdc4bf29e9d41dcc125e6bd647c45441e5b6175867a1bf4ad093d  kernel/stable/build.sh
 a291de306df8bc0561d8ebee8e94ead85b2e2c5d4ece3b1494d4ea47d0c4d143  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -275,5 +275,5 @@ e7fc74bb8ce254c7787e1acd9b14eedeb288f61ceed9df57f8824f9ebd91cb59  patches/stable
 14fbfee33bb334857bdfb9db9efa1e043816867199231a0051957708c270482b  patches/stable/0341-drm-msm-dpu-use-the-DSC-1.2-initial-line-calculation.patch
 e3bbfd00943412fc850d83c14d69aaf726763f5db4c89b1a7073980cb99d79c9  patches/stable/0342-drm-msm-Compress-external-DisplayPort-streams-with-D.patch
 1708a8112db1a8f338dd88e949f725c3219e210767d9358d89907f7670fecf5f  patches/stable/0343-drm-msm-dp-show-DSC-and-FEC-state-in-debugfs.patch
-dbca6a837b5df27d1dc1811fd784f7efafcf4c2e9340426e8bbc177883d4719c  patches/stable/port-map.json
+47d4a0d5e6897f1168e9db9b811e109f92ac31b34052bdaec9bce955de93c2e6  patches/stable/port-map.json
 88828af2d65b0f704c94ff6e47e010895c0fde6060430ba6d4bb1091b92e94d2  patches/stable/series
