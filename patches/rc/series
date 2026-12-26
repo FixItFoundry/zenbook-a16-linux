@@ -105,7 +105,7 @@
 0141-FROMLIST-phy-qualcomm-qmp-combo-Update-link-rate-specific-DP-PH.patch
 0142-FROMLIST-phy-qualcomm-qmp-combo-Ignore-Type-C-orientation-for-G.patch
 0143-FROMLIST-phy-qualcomm-qmp-combo-Add-hardware-specific-dp_aux_cf.patch
-0144-FROMLIST-phy-qualcomm-qmp-combo-Add-v8-PCS-level-drive-level-ta.patch
+0144-FROMLIST-phy-qualcomm-qmp-combo-Add-v8-pre-emphasis-table-for-Gl.patch
 0145-FROMLIST-phy-qualcomm-qmp-combo-Extract-common-DP-PHY-init-sequ.patch
 0146-FROMLIST-phy-qualcomm-qmp-combo-Remove-VCO_DIV-programming-from.patch
 0147-FROMLIST-phy-qualcomm-qmp-combo-Add-per-link-rate-auxless-LFPS-.patch

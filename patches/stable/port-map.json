@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "5c4945cb810a478dcb837850ac444671d647b9bf",
+  "source_tree": "015df0562e924f0e0d299fb5d9b6f1ed3c388e2e",
   "original_patch_count": 177,
   "patches": [
     {
@@ -1910,84 +1910,84 @@
       "after_tree": "4f9388029f945e353fece6c0759bf2cdd4fdc898"
     },
     {
-      "original": "lkml/20261209-glymur-phy-v3-v7-1-f4fbde8755a0@oss.qualcomm.com",
+      "original": "lkml/20261217-glymur-phy-v3-v9-1-d3562462dfc1@oss.qualcomm.com",
       "patch": "0230-FROMLIST-phy-qualcomm-qmp-combo-Add-DP-COM-v8-header-and-fix-re.patch",
       "disposition": "kept",
-      "note": "glymur-phy-v3 v7: phy: qualcomm: qmp-combo: Add DP COM v8 header and fix register layout",
-      "before_tree": "4f9388029f945e353fece6c0759bf2cdd4fdc898",
-      "after_tree": "b9e9b1647373a2f8edb70d77734193362167b018"
+      "note": "glymur-phy-v3 v9: phy: qualcomm: qmp-combo: Add DP COM v8 header and fix register layout",
+      "before_tree": "967ba18886ff7d38687895eddef4107176cc5f82",
+      "after_tree": "a20843fd9ee6c58d6e9f4a343edf4f479944730a"
     },
     {
-      "original": "lkml/20261209-glymur-phy-v3-v7-2-f4fbde8755a0@oss.qualcomm.com",
+      "original": "lkml/20261217-glymur-phy-v3-v9-2-d3562462dfc1@oss.qualcomm.com",
       "patch": "0231-FROMLIST-phy-qualcomm-qmp-combo-Update-DP-PHY-common-init-table.patch",
       "disposition": "kept",
-      "note": "glymur-phy-v3 v7: phy: qualcomm: qmp-combo: Update DP PHY common init tables",
-      "before_tree": "b9e9b1647373a2f8edb70d77734193362167b018",
-      "after_tree": "0da3493bd12bf969181df00fb03675bf11b3fd50"
+      "note": "glymur-phy-v3 v9: phy: qualcomm: qmp-combo: Update DP PHY common init tables",
+      "before_tree": "a20843fd9ee6c58d6e9f4a343edf4f479944730a",
+      "after_tree": "f9003c9ab373e914fdc43cc36fc86b662e2a27d3"
     },
     {
-      "original": "lkml/20261209-glymur-phy-v3-v7-3-f4fbde8755a0@oss.qualcomm.com",
+      "original": "lkml/20261217-glymur-phy-v3-v9-3-d3562462dfc1@oss.qualcomm.com",
       "patch": "0232-FROMLIST-phy-qualcomm-qmp-combo-Update-link-rate-specific-DP-PH.patch",
       "disposition": "kept",
-      "note": "glymur-phy-v3 v7: phy: qualcomm: qmp-combo: Update link rate specific DP PHY tables",
-      "before_tree": "0da3493bd12bf969181df00fb03675bf11b3fd50",
-      "after_tree": "1c2b50d7eeba1bd9d214af106ed36019070acbff"
+      "note": "glymur-phy-v3 v9: phy: qualcomm: qmp-combo: Update link rate specific DP PHY tables",
+      "before_tree": "f9003c9ab373e914fdc43cc36fc86b662e2a27d3",
+      "after_tree": "7c189572d35e51eefcdfc3215d80f5b0d04c3dc4"
     },
     {
-      "original": "lkml/20261209-glymur-phy-v3-v7-4-f4fbde8755a0@oss.qualcomm.com",
+      "original": "lkml/20261217-glymur-phy-v3-v9-4-d3562462dfc1@oss.qualcomm.com",
       "patch": "0233-FROMLIST-phy-qualcomm-qmp-combo-Ignore-Type-C-orientation-for-G.patch",
       "disposition": "adapted",
-      "note": "glymur-phy-v3 v7: phy: qualcomm: qmp-combo: Ignore Type-C orientation for Glymur DP mode",
-      "before_tree": "1c2b50d7eeba1bd9d214af106ed36019070acbff",
-      "after_tree": "0629f4ce162c9cbdd10637128de42dc4bf58b328"
+      "note": "glymur-phy-v3 v9: phy: qualcomm: qmp-combo: Ignore Type-C orientation for Glymur DP mode",
+      "before_tree": "7c189572d35e51eefcdfc3215d80f5b0d04c3dc4",
+      "after_tree": "3cf6d3aabd2f0d99c23c3ec53e10136e84ace8a7"
     },
     {
-      "original": "lkml/20261209-glymur-phy-v3-v7-5-f4fbde8755a0@oss.qualcomm.com",
+      "original": "lkml/20261217-glymur-phy-v3-v9-5-d3562462dfc1@oss.qualcomm.com",
       "patch": "0234-FROMLIST-phy-qualcomm-qmp-combo-Add-hardware-specific-dp_aux_cf.patch",
       "disposition": "adapted",
-      "note": "glymur-phy-v3 v7: phy: qualcomm: qmp-combo: Add hardware-specific dp_aux_cfg2 and dp_phy_cfg1 fields",
-      "before_tree": "0629f4ce162c9cbdd10637128de42dc4bf58b328",
-      "after_tree": "81f6dd1a003ec717cb0082d7fecf8c39886d2841"
+      "note": "glymur-phy-v3 v9: phy: qualcomm: qmp-combo: Add hardware-specific dp_aux_cfg2 and dp_phy_cfg1 fields",
+      "before_tree": "3cf6d3aabd2f0d99c23c3ec53e10136e84ace8a7",
+      "after_tree": "3a6bf8a4b86993a2ebb9e2276e2a4a695d8db49e"
     },
     {
-      "original": "lkml/20261209-glymur-phy-v3-v7-6-f4fbde8755a0@oss.qualcomm.com",
-      "patch": "0235-FROMLIST-phy-qualcomm-qmp-combo-Add-v8-PCS-level-drive-level-ta.patch",
+      "original": "lkml/20261217-glymur-phy-v3-v9-6-d3562462dfc1@oss.qualcomm.com",
+      "patch": "0235-FROMLIST-phy-qualcomm-qmp-combo-Add-v8-pre-emphasis-table-for-Gl.patch",
       "disposition": "kept",
-      "note": "glymur-phy-v3 v7: phy: qualcomm: qmp-combo: Add v8 PCS-level drive level tables for Glymur",
-      "before_tree": "81f6dd1a003ec717cb0082d7fecf8c39886d2841",
-      "after_tree": "486170289e9585c2ea46198a3e5e63ba583783af"
+      "note": "glymur-phy-v3 v9: phy: qualcomm: qmp-combo: Add v8 pre-emphasis table for Glymur",
+      "before_tree": "3a6bf8a4b86993a2ebb9e2276e2a4a695d8db49e",
+      "after_tree": "c0af0decb98b14874fe7e79f44b7ca5877f25bd8"
     },
     {
-      "original": "lkml/20261209-glymur-phy-v3-v7-7-f4fbde8755a0@oss.qualcomm.com",
+      "original": "lkml/20261217-glymur-phy-v3-v9-7-d3562462dfc1@oss.qualcomm.com",
       "patch": "0236-FROMLIST-phy-qualcomm-qmp-combo-Extract-common-DP-PHY-init-sequ.patch",
       "disposition": "kept",
-      "note": "glymur-phy-v3 v7: phy: qualcomm: qmp-combo: Extract common DP PHY init sequence",
-      "before_tree": "486170289e9585c2ea46198a3e5e63ba583783af",
-      "after_tree": "34d4f443843716874b626643ecaf7b661c090f2f"
+      "note": "glymur-phy-v3 v9: phy: qualcomm: qmp-combo: Extract common DP PHY init sequence",
+      "before_tree": "c0af0decb98b14874fe7e79f44b7ca5877f25bd8",
+      "after_tree": "14917be00ad2dcec874e1cd0ffe26987ac08b509"
     },
     {
-      "original": "lkml/20261209-glymur-phy-v3-v7-8-f4fbde8755a0@oss.qualcomm.com",
+      "original": "lkml/20261217-glymur-phy-v3-v9-8-d3562462dfc1@oss.qualcomm.com",
       "patch": "0237-FROMLIST-phy-qualcomm-qmp-combo-Remove-VCO_DIV-programming-from.patch",
       "disposition": "kept",
-      "note": "glymur-phy-v3 v7: phy: qualcomm: qmp-combo: Remove VCO_DIV programming from qmp_v8_configure_dp_clocks()",
-      "before_tree": "34d4f443843716874b626643ecaf7b661c090f2f",
-      "after_tree": "2e9588c8273c16b171aa87df8db5e79588b65509"
+      "note": "glymur-phy-v3 v9: phy: qualcomm: qmp-combo: Remove VCO_DIV programming from qmp_v8_configure_dp_clocks()",
+      "before_tree": "14917be00ad2dcec874e1cd0ffe26987ac08b509",
+      "after_tree": "5ad930b6de43cdfc2084c0c49321718127183b0d"
     },
     {
-      "original": "lkml/20261209-glymur-phy-v3-v7-9-f4fbde8755a0@oss.qualcomm.com",
+      "original": "lkml/20261217-glymur-phy-v3-v9-9-d3562462dfc1@oss.qualcomm.com",
       "patch": "0238-FROMLIST-phy-qualcomm-qmp-combo-Add-per-link-rate-auxless-LFPS-.patch",
-      "disposition": "kept",
-      "note": "glymur-phy-v3 v7: phy: qualcomm: qmp-combo: Add per-link-rate auxless/LFPS and drive level for Glymur",
-      "before_tree": "2e9588c8273c16b171aa87df8db5e79588b65509",
-      "after_tree": "a640326283c9b9dff5d3fd5fc065560413513373"
+      "disposition": "adapted",
+      "note": "glymur-phy-v3 v9: phy: qualcomm: qmp-combo: Add per-link-rate auxless/LFPS and drive level for Glymur",
+      "before_tree": "5ad930b6de43cdfc2084c0c49321718127183b0d",
+      "after_tree": "0152a7c1c168edaf853ebe97d49e82afed930c99"
     },
     {
-      "original": "lkml/20261209-glymur-phy-v3-v7-10-f4fbde8755a0@oss.qualcomm.com",
+      "original": "lkml/20261217-glymur-phy-v3-v9-10-d3562462dfc1@oss.qualcomm.com",
       "patch": "0239-FROMLIST-phy-qualcomm-qmp-combo-Fix-Glymur-v8-DP-PHY-init-and-c.patch",
       "disposition": "kept",
-      "note": "glymur-phy-v3 v7: phy: qualcomm: qmp-combo: Fix Glymur v8 DP PHY init and configure sequences",
-      "before_tree": "a640326283c9b9dff5d3fd5fc065560413513373",
-      "after_tree": "313259131613230c2b6f1bc2d79ca91df1a8a9d1"
+      "note": "glymur-phy-v3 v9: phy: qualcomm: qmp-combo: Fix Glymur v8 DP PHY init and configure sequences",
+      "before_tree": "0152a7c1c168edaf853ebe97d49e82afed930c99",
+      "after_tree": "876235d86af500db37a76d76cb6cc7db19f4a92e"
     },
     {
       "original": "lkml/20261209-glymur-phy-v3-v7-11-f4fbde8755a0@oss.qualcomm.com",

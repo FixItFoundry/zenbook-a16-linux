@@ -1,6 +1,6 @@
-From 31ae5387caaa7bc03d7d0272559f54387a5a1286 Mon Sep 17 00:00:00 2001
+From 55db47c4d6c401a179de1a297a9f7575972cd485 Mon Sep 17 00:00:00 2001
 From: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
-Date: Wed, 9 Dec 2026 14:29:28 +0530
+Date: Thu, 17 Dec 2026 18:27:08 +0530
 Subject: [PATCH] FROMLIST: phy: qualcomm: qmp-combo: Add hardware-specific
  dp_aux_cfg2 and dp_phy_cfg1 fields
 
@@ -13,7 +13,7 @@ QSERDES_DP_PHY_CFG1_V456/V8 for better readability and maintainability.
 
 Populate the new fields in all existing DP PHY cfg structures:
 - V456-based platforms (sar2130p, sc8180x, sc8280xp, x1e80100, sm8250,
-  sm8350, sm8475, sm8550, sm8650, sm8750) use V456 constants
+  sm8350, sm8475, sm8550, sm8650, sm8750, nord) use V456 constants
 - Glymur (V8) uses V8 constants
 
 Signed-off-by: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
@@ -21,14 +21,13 @@ Signed-off-by: Mahadevan P <mahadevan.p@oss.qualcomm.com>
 Tested-by: Jeff Roach <jeff.roach0@gmail.com> # HP OmniBook X 16 (Mahua)
 Tested-by: Luke Macken <luke@phorex.org>
 Signed-off-by: Nabige Aala <nabige.aala@oss.qualcomm.com>
-Link: https://lore.kernel.org/r/20261209-glymur-phy-v3-v7-5-f4fbde8755a0@oss.qualcomm.com
-Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+Link: https://lore.kernel.org/r/20261217-glymur-phy-v3-v9-5-d3562462dfc1@oss.qualcomm.com
 ---
  drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 39 ++++++++++++++++++++++-
  1 file changed, 38 insertions(+), 1 deletion(-)
 
 diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-index 27913c6eac99..9a66b0608e80 100644
+index 44c552580..6e81a7f9c 100644
 --- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 +++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 @@ -2504,6 +2504,14 @@ static const struct qmp_combo_lane_mapping dp_data_lanes[] = {
@@ -168,3 +167,6 @@ index 27913c6eac99..9a66b0608e80 100644
  
  	.regs			= qmp_v6_usb3phy_regs_layout,
  	.reset_list		= msm8996_usb3phy_reset_l,
+-- 
+2.56.0
+

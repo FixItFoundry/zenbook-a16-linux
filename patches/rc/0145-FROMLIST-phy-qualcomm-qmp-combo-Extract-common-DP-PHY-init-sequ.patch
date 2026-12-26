@@ -1,6 +1,6 @@
-From 07488396bc70d6753ed9906875e5e2360156c2d2 Mon Sep 17 00:00:00 2001
+From 4e8a3d30a9cec5444b38ba82edf223dc163458d8 Mon Sep 17 00:00:00 2001
 From: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
-Date: Wed, 9 Dec 2026 14:29:30 +0530
+Date: Thu, 17 Dec 2026 18:27:10 +0530
 Subject: [PATCH] FROMLIST: phy: qualcomm: qmp-combo: Extract common DP PHY
  init sequence
 
@@ -28,17 +28,16 @@ Reviewed-by: Manivannan Sadhasivam <manivannan.sadhasivam@oss.qualcomm.com>
 Tested-by: Jeff Roach <jeff.roach0@gmail.com> # HP OmniBook X 16 (Mahua)
 Tested-by: Luke Macken <luke@phorex.org>
 Signed-off-by: Nabige Aala <nabige.aala@oss.qualcomm.com>
-Link: https://lore.kernel.org/r/20261209-glymur-phy-v3-v7-7-f4fbde8755a0@oss.qualcomm.com
-Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+Link: https://lore.kernel.org/r/20261217-glymur-phy-v3-v9-7-d3562462dfc1@oss.qualcomm.com
 ---
  drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 98 ++++++++++++++---------
  1 file changed, 58 insertions(+), 40 deletions(-)
 
 diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-index 8bde0b4e1354..7e13a95f06c4 100644
+index 8122e8ee6..ec52a665e 100644
 --- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 +++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-@@ -3850,6 +3850,62 @@ static void qmp_v4_dp_aux_init(struct qmp_combo *qmp)
+@@ -3829,6 +3829,62 @@ static void qmp_v4_dp_aux_init(struct qmp_combo *qmp)
  	       qmp->dp_dp_phy + QSERDES_V4_DP_PHY_AUX_INTERRUPT_MASK);
  }
  
@@ -101,7 +100,7 @@ index 8bde0b4e1354..7e13a95f06c4 100644
  static void qmp_v8_dp_aux_init(struct qmp_combo *qmp)
  {
  	const struct qmp_phy_cfg *cfg = qmp->cfg;
-@@ -3950,48 +4006,10 @@ static int qmp_v456_configure_dp_phy(struct qmp_combo *qmp)
+@@ -3929,48 +3985,10 @@ static int qmp_v456_configure_dp_phy(struct qmp_combo *qmp)
  	u32 status;
  	int ret;
  
@@ -151,7 +150,7 @@ index 8bde0b4e1354..7e13a95f06c4 100644
  	writel(0x19, qmp->dp_dp_phy + QSERDES_DP_PHY_CFG);
  
  	if (readl_poll_timeout(qmp->dp_dp_phy + cfg->regs[QPHY_DP_PHY_STATUS],
-@@ -4020,7 +4038,7 @@ static int qmp_v4_configure_dp_phy(struct qmp_combo *qmp)
+@@ -3999,7 +4017,7 @@ static int qmp_v4_configure_dp_phy(struct qmp_combo *qmp)
  	u32 status;
  	int ret;
  
@@ -160,3 +159,6 @@ index 8bde0b4e1354..7e13a95f06c4 100644
  	if (ret < 0)
  		return ret;
  
+-- 
+2.56.0
+

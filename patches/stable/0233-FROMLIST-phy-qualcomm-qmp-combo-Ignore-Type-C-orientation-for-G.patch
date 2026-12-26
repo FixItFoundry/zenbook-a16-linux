@@ -1,6 +1,6 @@
-From e7250079713f51cdf2d71c1fd4cca714f5d89c00 Mon Sep 17 00:00:00 2001
+From 9b76c92749060dc33db10492c2e126d6b15a4fdc Mon Sep 17 00:00:00 2001
 From: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
-Date: Wed, 9 Dec 2026 14:29:27 +0530
+Date: Thu, 17 Dec 2026 18:27:07 +0530
 Subject: [PATCH] FROMLIST: phy: qualcomm: qmp-combo: Ignore Type-C orientation
  for Glymur DP mode
 
@@ -10,22 +10,21 @@ ignore reverse orientation during DP mode setup and enable it for Glymur,
 ensuring that QSERDES_DP_PHY_MODE is always programmed with the
 fix mode value (0x5c).
 
-Fixes: 815891eee6687 ("phy: qcom-qmp-combo: Introduce orientation variable")
+Fixes: d10736db98d2 ("phy: qualcomm: qmp-combo: Add DP offsets and settings for Glymur platforms")
 Signed-off-by: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
 Signed-off-by: Mahadevan P <mahadevan.p@oss.qualcomm.com>
 Reviewed-by: Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>
 Tested-by: Jeff Roach <jeff.roach0@gmail.com> # HP OmniBook X 16 (Mahua)
 Tested-by: Luke Macken <luke@phorex.org>
 Signed-off-by: Nabige Aala <nabige.aala@oss.qualcomm.com>
-Link: https://lore.kernel.org/r/20261209-glymur-phy-v3-v7-4-f4fbde8755a0@oss.qualcomm.com
-[jc: context adapted for 7.3.6 struct qmp_phy_cfg without USB4 fields]
-Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+Link: https://lore.kernel.org/r/20261217-glymur-phy-v3-v9-4-d3562462dfc1@oss.qualcomm.com
+[jc: context adjusted for v7.3.11]
 ---
  drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 8 +++++++-
  1 file changed, 7 insertions(+), 1 deletion(-)
 
 diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-index ef72da472496..30c7a37162f6 100644
+index 51061e24e..b069b7b46 100644
 --- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 +++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 @@ -2542,6 +2542,9 @@ struct qmp_phy_cfg {
@@ -64,3 +63,6 @@ index ef72da472496..30c7a37162f6 100644
  		writel(0x4c, qmp->dp_dp_phy + QSERDES_DP_PHY_MODE);
  	else
  		writel(0x5c, qmp->dp_dp_phy + QSERDES_DP_PHY_MODE);
+-- 
+2.56.0
+

@@ -1,6 +1,6 @@
-From 904a202e1b79efa2a1b68c056490bd063f1a953d Mon Sep 17 00:00:00 2001
+From c6d1ee294b2076251074a798c73947a7cbadc91c Mon Sep 17 00:00:00 2001
 From: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
-Date: Wed, 9 Dec 2026 14:29:25 +0530
+Date: Thu, 17 Dec 2026 18:27:05 +0530
 Subject: [PATCH] FROMLIST: phy: qualcomm: qmp-combo: Update DP PHY common init
  tables
 
@@ -18,14 +18,13 @@ Reviewed-by: Abel Vesa <abel.vesa@oss.qualcomm.com>
 Tested-by: Jeff Roach <jeff.roach0@gmail.com> # HP OmniBook X 16 (Mahua)
 Tested-by: Luke Macken <luke@phorex.org>
 Signed-off-by: Nabige Aala <nabige.aala@oss.qualcomm.com>
-Link: https://lore.kernel.org/r/20261209-glymur-phy-v3-v7-2-f4fbde8755a0@oss.qualcomm.com
-Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+Link: https://lore.kernel.org/r/20261217-glymur-phy-v3-v9-2-d3562462dfc1@oss.qualcomm.com
 ---
  drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 23 ++++++++++++-----------
  1 file changed, 12 insertions(+), 11 deletions(-)
 
 diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-index 60ca10918a7d..b2e1e8996894 100644
+index f74a8e3eb..8af084982 100644
 --- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 +++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 @@ -1505,10 +1505,10 @@ static const struct qmp_phy_init_tbl qmp_v6_n4_dp_serdes_tbl[] = {
@@ -91,3 +90,6 @@ index 60ca10918a7d..b2e1e8996894 100644
  	QMP_PHY_INIT_CFG(QSERDES_V8_LALB_TX0_RESTRIM_CAL_CTRL, 0x20),
  	QMP_PHY_INIT_CFG(QSERDES_V8_LALB_TX1_RESTRIM_CAL_CTRL, 0x02),
  	QMP_PHY_INIT_CFG(QSERDES_V8_LALB_TX0_RESTRIM_POST_CAL_OFFSET, 0x10),
+-- 
+2.56.0
+

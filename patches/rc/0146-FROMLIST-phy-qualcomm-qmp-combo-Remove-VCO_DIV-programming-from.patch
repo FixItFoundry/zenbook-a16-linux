@@ -1,6 +1,6 @@
-From 5d086052f236921b5edfd1c4d1d773f3235c1f84 Mon Sep 17 00:00:00 2001
+From 8a0d71c42846cffb46b14440431df0e630b5a0bf Mon Sep 17 00:00:00 2001
 From: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
-Date: Wed, 9 Dec 2026 14:29:31 +0530
+Date: Thu, 17 Dec 2026 18:27:11 +0530
 Subject: [PATCH] FROMLIST: phy: qualcomm: qmp-combo: Remove VCO_DIV
  programming from qmp_v8_configure_dp_clocks()
 
@@ -13,23 +13,22 @@ Signed-off-by: Mahadevan P <mahadevan.p@oss.qualcomm.com>
 Tested-by: Jeff Roach <jeff.roach0@gmail.com> # HP OmniBook X 16 (Mahua)
 Tested-by: Luke Macken <luke@phorex.org>
 Signed-off-by: Nabige Aala <nabige.aala@oss.qualcomm.com>
-Link: https://lore.kernel.org/r/20261209-glymur-phy-v3-v7-8-f4fbde8755a0@oss.qualcomm.com
-Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+Link: https://lore.kernel.org/r/20261217-glymur-phy-v3-v9-8-d3562462dfc1@oss.qualcomm.com
 ---
- drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 6 ------
- 1 file changed, 6 deletions(-)
+ drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 7 -------
+ 1 file changed, 7 deletions(-)
 
 diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-index 7e13a95f06c4..9c5ae6dd9114 100644
+index ec52a665e..2e2cb57ff 100644
 --- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 +++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-@@ -3951,32 +3951,26 @@ static void qmp_v4_configure_dp_tx(struct qmp_combo *qmp)
+@@ -3930,32 +3930,25 @@ static void qmp_v4_configure_dp_tx(struct qmp_combo *qmp)
  static int qmp_v8_configure_dp_clocks(struct qmp_combo *qmp)
  {
  	const struct phy_configure_opts_dp *dp_opts = &qmp->dp_opts;
 -	u32 phy_vco_div;
  	unsigned long pixel_freq;
- 	const struct qmp_phy_cfg *cfg = qmp->cfg;
+-	const struct qmp_phy_cfg *cfg = qmp->cfg;
  
  	switch (dp_opts->link_rate) {
  	case 1620:
@@ -56,3 +55,6 @@ index 7e13a95f06c4..9c5ae6dd9114 100644
  
  	/* disable core reset tsync */
  	writel(0x09, qmp->dp_dp_phy + QSERDES_DP_PHY_CFG);
+-- 
+2.56.0
+

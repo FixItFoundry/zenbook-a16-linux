@@ -1,6 +1,6 @@
-From 1477b81e6896abcfd4d7f77ab40f28067aed6d4b Mon Sep 17 00:00:00 2001
+From 163182d3dbaa5b0807c172b9bd097d878c9819e7 Mon Sep 17 00:00:00 2001
 From: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
-Date: Wed, 9 Dec 2026 14:29:28 +0530
+Date: Thu, 17 Dec 2026 18:27:08 +0530
 Subject: [PATCH] FROMLIST: phy: qualcomm: qmp-combo: Add hardware-specific
  dp_aux_cfg2 and dp_phy_cfg1 fields
 
@@ -13,7 +13,7 @@ QSERDES_DP_PHY_CFG1_V456/V8 for better readability and maintainability.
 
 Populate the new fields in all existing DP PHY cfg structures:
 - V456-based platforms (sar2130p, sc8180x, sc8280xp, x1e80100, sm8250,
-  sm8350, sm8475, sm8550, sm8650, sm8750) use V456 constants
+  sm8350, sm8475, sm8550, sm8650, sm8750, nord) use V456 constants
 - Glymur (V8) uses V8 constants
 
 Signed-off-by: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
@@ -21,15 +21,14 @@ Signed-off-by: Mahadevan P <mahadevan.p@oss.qualcomm.com>
 Tested-by: Jeff Roach <jeff.roach0@gmail.com> # HP OmniBook X 16 (Mahua)
 Tested-by: Luke Macken <luke@phorex.org>
 Signed-off-by: Nabige Aala <nabige.aala@oss.qualcomm.com>
-Link: https://lore.kernel.org/r/20261209-glymur-phy-v3-v7-5-f4fbde8755a0@oss.qualcomm.com
-[jc: dropped nord_usb3dpphy_cfg hunk, not present in 7.3.6]
-Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+Link: https://lore.kernel.org/r/20261217-glymur-phy-v3-v9-5-d3562462dfc1@oss.qualcomm.com
+[jc: adapted for v7.3.11 without nord_usb3dpphy_cfg]
 ---
  drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 37 ++++++++++++++++++++++-
  1 file changed, 36 insertions(+), 1 deletion(-)
 
 diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-index 30c7a37162f6..45cf36c5b9e7 100644
+index b069b7b46..cbd3ddeca 100644
 --- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 +++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 @@ -2479,6 +2479,14 @@ static const struct qmp_combo_lane_mapping dp_data_lanes[] = {
@@ -160,3 +159,6 @@ index 30c7a37162f6..45cf36c5b9e7 100644
  	.dp_mode_ignore_reverse	= true,
  
  	.regs			= qmp_v8_n3_usb43dpphy_regs_layout,
+-- 
+2.56.0
+

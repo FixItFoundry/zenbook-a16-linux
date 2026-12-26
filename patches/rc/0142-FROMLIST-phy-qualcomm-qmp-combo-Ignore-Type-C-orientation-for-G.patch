@@ -1,6 +1,6 @@
-From 18f99746880fbd4f283f6ac357c45b51c50a4abf Mon Sep 17 00:00:00 2001
+From 5a6d7800fe7939f4cad9c32a0b9017f0a2967139 Mon Sep 17 00:00:00 2001
 From: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
-Date: Wed, 9 Dec 2026 14:29:27 +0530
+Date: Thu, 17 Dec 2026 18:27:07 +0530
 Subject: [PATCH] FROMLIST: phy: qualcomm: qmp-combo: Ignore Type-C orientation
  for Glymur DP mode
 
@@ -10,21 +10,20 @@ ignore reverse orientation during DP mode setup and enable it for Glymur,
 ensuring that QSERDES_DP_PHY_MODE is always programmed with the
 fix mode value (0x5c).
 
-Fixes: 815891eee6687 ("phy: qcom-qmp-combo: Introduce orientation variable")
+Fixes: d10736db98d2 ("phy: qualcomm: qmp-combo: Add DP offsets and settings for Glymur platforms")
 Signed-off-by: Ritesh Kumar <ritesh.kumar@oss.qualcomm.com>
 Signed-off-by: Mahadevan P <mahadevan.p@oss.qualcomm.com>
 Reviewed-by: Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>
 Tested-by: Jeff Roach <jeff.roach0@gmail.com> # HP OmniBook X 16 (Mahua)
 Tested-by: Luke Macken <luke@phorex.org>
 Signed-off-by: Nabige Aala <nabige.aala@oss.qualcomm.com>
-Link: https://lore.kernel.org/r/20261209-glymur-phy-v3-v7-4-f4fbde8755a0@oss.qualcomm.com
-Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+Link: https://lore.kernel.org/r/20261217-glymur-phy-v3-v9-4-d3562462dfc1@oss.qualcomm.com
 ---
  drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 8 +++++++-
  1 file changed, 7 insertions(+), 1 deletion(-)
 
 diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
-index 69f259053c25..27913c6eac99 100644
+index e7854c48c..44c552580 100644
 --- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 +++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
 @@ -2569,6 +2569,9 @@ struct qmp_phy_cfg {
@@ -63,3 +62,6 @@ index 69f259053c25..27913c6eac99 100644
  		writel(0x4c, qmp->dp_dp_phy + QSERDES_DP_PHY_MODE);
  	else
  		writel(0x5c, qmp->dp_dp_phy + QSERDES_DP_PHY_MODE);
+-- 
+2.56.0
+
