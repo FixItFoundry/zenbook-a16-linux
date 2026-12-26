@@ -274,3 +274,4 @@
 0344-ASoC-qcom-q6apm-dai-Stop-the-stream-on-suspend.patch
 0345-ASoC-qcom-q6apm-Add-a-helper-to-stop-all-graphs.patch
 0346-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch
+0347-wifi-mac80211-parse-EHT-MCS15-disable-in-STA-mode.patch

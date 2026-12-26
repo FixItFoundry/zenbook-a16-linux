@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 191,
+  "target_patch_count": 192,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -1531,9 +1531,17 @@
       "note": "ASoC: qcom: x1e80100: Suspend the streams over system sleep",
       "before_tree": "b63018e5745470447c69e536af7a9ddcd1073f77",
       "after_tree": "291ac35ca2e878edff8a43ac73943926878fbd36"
+    },
+    {
+      "original": "0228-wifi-mac80211-parse-EHT-MCS15-disable-in-STA-mode.patch",
+      "patch": "0228-wifi-mac80211-parse-EHT-MCS15-disable-in-STA-mode.patch",
+      "disposition": "adapted",
+      "note": "wifi: mac80211: parse EHT-MCS 15 disable bit in STA mode",
+      "before_tree": "291ac35ca2e878edff8a43ac73943926878fbd36",
+      "after_tree": "e477b2dbe70fd092a9f3ff79a442c39b0df349dc"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "291ac35ca2e878edff8a43ac73943926878fbd36",
-  "patch_count": 191
+  "source_tree": "e477b2dbe70fd092a9f3ff79a442c39b0df349dc",
+  "patch_count": 192
 }

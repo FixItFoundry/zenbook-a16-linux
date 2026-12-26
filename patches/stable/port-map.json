@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "0a04e5bbb6d1816fe93d9d3044e1f1703980d27d",
+  "source_tree": "84e2b704cedaa353a9cb75f87a455ae58d42b6fb",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2276,10 +2276,18 @@
       "note": "ASoC: qcom: x1e80100: Suspend the streams over system sleep",
       "before_tree": "538645a55e470a58a076cae946daff5067717cdf",
       "after_tree": "0a04e5bbb6d1816fe93d9d3044e1f1703980d27d"
+    },
+    {
+      "original": "omarchy-pkgs/d0ed8017:0685",
+      "patch": "0347-wifi-mac80211-parse-EHT-MCS15-disable-in-STA-mode.patch",
+      "disposition": "kept",
+      "note": "wifi: mac80211: parse EHT-MCS 15 disable bit in STA mode",
+      "before_tree": "0a04e5bbb6d1816fe93d9d3044e1f1703980d27d",
+      "after_tree": "84e2b704cedaa353a9cb75f87a455ae58d42b6fb"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 276,
+  "patch_count": 277,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",

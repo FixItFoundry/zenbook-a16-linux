@@ -1,4 +1,4 @@
-6d7b03a12ecf0a236fb07ca85ade07a9c420be43ab90c7bc385b10295d014535  kernel/stable/build.json
+0e9d417ac478aa710cee3ecd441c7c55abc136d32f7562d182ebd405545d3d4e  kernel/stable/build.json
 b13790d0cbdcdc4bf29e9d41dcc125e6bd647c45441e5b6175867a1bf4ad093d  kernel/stable/build.sh
 a291de306df8bc0561d8ebee8e94ead85b2e2c5d4ece3b1494d4ea47d0c4d143  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -278,5 +278,6 @@ e3bbfd00943412fc850d83c14d69aaf726763f5db4c89b1a7073980cb99d79c9  patches/stable
 18b158a08f272916b15e79f6b375fccd389b511ad37c4561c6b2525ed187dbdf  patches/stable/0344-ASoC-qcom-q6apm-dai-Stop-the-stream-on-suspend.patch
 7607b6041c197af718931af7f9dbd84e09e2329327f5698d7dd2e46ee8b9e6ea  patches/stable/0345-ASoC-qcom-q6apm-Add-a-helper-to-stop-all-graphs.patch
 3e5dcbc5a96f317239314e6ed7be7b023d23188ec5a425e3207b822676c9b2cb  patches/stable/0346-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch
-0b9bfd6655d75279258b33fdf9342f163b8a165a51b9f4588818ee80ab20d7f1  patches/stable/port-map.json
-812d8dd392cc425642adac536695370a5907148b9678a959ee6a32ab879381f2  patches/stable/series
+0c5151c0f4f0caf048a77b1b939318027faace7a98520e7bdddc57b4963d3ec4  patches/stable/0347-wifi-mac80211-parse-EHT-MCS15-disable-in-STA-mode.patch
+04139b2e949dc794a247f669d5afdbb7b0fd38301a4d497b772896ea5edd557d  patches/stable/port-map.json
+3ab9e2e69ddfa57ad845428671f55e6d4e6671200c3c9434c1af10d96d253378  patches/stable/series
