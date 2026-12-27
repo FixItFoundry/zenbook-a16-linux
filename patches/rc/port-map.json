@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 192,
+  "target_patch_count": 193,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -1539,9 +1539,17 @@
       "note": "wifi: mac80211: parse EHT-MCS 15 disable bit in STA mode",
       "before_tree": "ba47bc4619ccedac15e0eb0c630153e3ad5fba9b",
       "after_tree": "5e3cd60d123eb76c22b46db88e40e5e26a416cd3"
+    },
+    {
+      "original": "0229-soundwire-qcom-allow-system-sleep-with-a-deprepared-.patch",
+      "patch": "0229-soundwire-qcom-allow-system-sleep-with-a-deprepared-.patch",
+      "disposition": "added",
+      "note": "soundwire: qcom: allow system sleep with a deprepared stream",
+      "before_tree": "5e3cd60d123eb76c22b46db88e40e5e26a416cd3",
+      "after_tree": "599c077b15c7beeca019e251c4d2de8d4d38b3cf"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "5e3cd60d123eb76c22b46db88e40e5e26a416cd3",
-  "patch_count": 192
+  "source_tree": "599c077b15c7beeca019e251c4d2de8d4d38b3cf",
+  "patch_count": 193
 }

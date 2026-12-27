@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Sun, 27 Dec 2026 16:59:59 -0500
+Subject: [PATCH] soundwire: qcom: allow system sleep with a deprepared stream
+
+swrm_suspend() leaves the controller running when any stream is set up
+on the bus. The x1e80100 card now disables and deprepares its streams
+before system sleep, but they stay on the bus until hw_free, so the
+controller keeps the SoC out of its deepest idle state when suspending
+during playback.
+
+Only skip streams that are still prepared. A deprepared stream has its
+ports programmed again by the next prepare.
+
+On a Zenbook A16, CX and DDR residency in s2idle during playback goes
+from 0% to 86-94%.
+
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/soundwire/qcom.c | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
+index f8f5f7837..8fe523004 100644
+--- a/drivers/soundwire/qcom.c
++++ b/drivers/soundwire/qcom.c
+@@ -2413,7 +2413,8 @@ restore_intr_mask:
+ static int swrm_suspend(struct device *dev)
+ {
+ 	struct qcom_swrm_ctrl *ctrl = dev_get_drvdata(dev);
+-	bool stream_set_up;
++	struct sdw_master_runtime *m_rt;
++	bool stream_prepared = false;
+ 	int ret;
+ 
+ 	if (ctrl->mm_role == QCOM_SWRM_MM_DEPENDENT) {
+@@ -2421,10 +2422,14 @@ static int swrm_suspend(struct device *dev)
+ 		if (!ctrl->peer_ctrl || !ctrl->peer_ctrl->sleep_forced)
+ 			return 0;
+ 	} else {
++		/* a deprepared stream gets its ports programmed again by prepare */
+ 		scoped_guard(mutex, &ctrl->bus.bus_lock)
+-			stream_set_up = !list_empty(&ctrl->bus.m_rt_list);
++			list_for_each_entry(m_rt, &ctrl->bus.m_rt_list, bus_node)
++				if (m_rt->stream->state >= SDW_STREAM_PREPARED &&
++				    m_rt->stream->state <= SDW_STREAM_DISABLED)
++					stream_prepared = true;
+ 
+-		if (ctrl->clock_stop_not_supported || stream_set_up)
++		if (ctrl->clock_stop_not_supported || stream_prepared)
+ 			return 0;
+ 	}
+ 

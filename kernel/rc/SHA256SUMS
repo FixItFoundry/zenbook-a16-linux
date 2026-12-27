@@ -1,4 +1,4 @@
-98bd04f51207a368f546d9a3e3dfb363cbc6f4d0ff0004f51feebb2b25139522  kernel/rc/build.json
+6e9a7cc418644dcbe7c5b4ecd04a6c2099f9b1e0ec6227d0e6c6ac08976cbeb0  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 d8573be726b4c8ca00d92144f7c9863c2cd540cb2c0a3667204f0fc422c4158f  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -194,5 +194,6 @@ e7fc74bb8ce254c7787e1acd9b14eedeb288f61ceed9df57f8824f9ebd91cb59  patches/rc/022
 3af8bf4d32a1dd4a975a12d7abebcae57b539a282993144686232530371962dd  patches/rc/0226-ASoC-qcom-q6apm-Add-a-helper-to-stop-all-graphs.patch
 5064b6ecbabe004c4c86e42d350913448583aea8ea6bcea5c05346d4e12c27d4  patches/rc/0227-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch
 4d99806c457695b1134dbf005f6349478dfb8472b119bb74b1ecfad98445509b  patches/rc/0228-wifi-mac80211-parse-EHT-MCS15-disable-in-STA-mode.patch
-093da9486a2b756018d929e0d9cb56b437bdb77d59fd27f7e0920cf691fb97b9  patches/rc/port-map.json
-4596c428656c717b8dd2e5bbb861d2c0f02ce506e6a486f7640bf9658aaf0b62  patches/rc/series
+584cbcd17d260473294d1d51214f9a1850759ef0685e81f1fc888cbaacb863c1  patches/rc/0229-soundwire-qcom-allow-system-sleep-with-a-deprepared-.patch
+02af008e387cf8b1cf26542b0184361387d686fa2d99e7ca15562da72cc842c8  patches/rc/port-map.json
+b68b0f87d01dd58a564d90e787ea5fd96d95a4e395df7fc782e56b351f7a02a3  patches/rc/series
