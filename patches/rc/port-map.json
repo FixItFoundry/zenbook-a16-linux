@@ -1498,15 +1498,15 @@
       "disposition": "adapted",
       "note": "external SST DP DSC + FEC on Glymur (next-20261211 MST + trained link_params adaptation)",
       "before_tree": "8de512ce42ce31b268a06b4e258511d1cc5c63a3",
-      "after_tree": "697000fcddcad2228dd80bbba3022ede67c4ee49"
+      "after_tree": "df9ee52d2ae6817d8391a9bdad6b4f68916a7376"
     },
     {
       "original": "stable 0343",
       "patch": "0224-drm-msm-dp-show-DSC-and-FEC-state-in-debugfs.patch",
       "disposition": "backported",
       "note": "expose DP DSC and FEC state and sink DPCD in dp_debug",
-      "before_tree": "697000fcddcad2228dd80bbba3022ede67c4ee49",
-      "after_tree": "9ebedf59f1318b9448f6303ed3d6eed494522e4b"
+      "before_tree": "df9ee52d2ae6817d8391a9bdad6b4f68916a7376",
+      "after_tree": "e8559a8d8bc125c98004636bc274df20cdb9b435"
     },
     {
       "original": "0225-ASoC-qcom-q6apm-dai-Stop-the-stream-on-suspend.patch",
@@ -1514,34 +1514,34 @@
       "disposition": "adapted",
       "note": "ASoC: qcom: q6apm-dai: Stop the stream on suspend",
       "before_tree": "81c6c13f5b064981b5eb6ac0c34f37c5ac5ff003",
-      "after_tree": "c1d9eae784318d4464be88acde6ac821844e2794"
+      "after_tree": "3abb05a909622018ec16d78a307fb43dd644236e"
     },
     {
       "original": "0226-ASoC-qcom-q6apm-Add-a-helper-to-stop-all-graphs.patch",
       "patch": "0226-ASoC-qcom-q6apm-Add-a-helper-to-stop-all-graphs.patch",
       "disposition": "kept",
       "note": "ASoC: qcom: q6apm: Add a helper to stop all graphs",
-      "before_tree": "c1d9eae784318d4464be88acde6ac821844e2794",
-      "after_tree": "b63018e5745470447c69e536af7a9ddcd1073f77"
+      "before_tree": "3abb05a909622018ec16d78a307fb43dd644236e",
+      "after_tree": "15b1d9e3d95d6dd7b3884f2b3f8f773acbf0d550"
     },
     {
       "original": "0227-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch",
       "patch": "0227-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch",
       "disposition": "adapted",
       "note": "ASoC: qcom: x1e80100: Suspend the streams over system sleep",
-      "before_tree": "b63018e5745470447c69e536af7a9ddcd1073f77",
-      "after_tree": "291ac35ca2e878edff8a43ac73943926878fbd36"
+      "before_tree": "15b1d9e3d95d6dd7b3884f2b3f8f773acbf0d550",
+      "after_tree": "ba47bc4619ccedac15e0eb0c630153e3ad5fba9b"
     },
     {
       "original": "0228-wifi-mac80211-parse-EHT-MCS15-disable-in-STA-mode.patch",
       "patch": "0228-wifi-mac80211-parse-EHT-MCS15-disable-in-STA-mode.patch",
       "disposition": "adapted",
       "note": "wifi: mac80211: parse EHT-MCS 15 disable bit in STA mode",
-      "before_tree": "291ac35ca2e878edff8a43ac73943926878fbd36",
-      "after_tree": "e477b2dbe70fd092a9f3ff79a442c39b0df349dc"
+      "before_tree": "ba47bc4619ccedac15e0eb0c630153e3ad5fba9b",
+      "after_tree": "5e3cd60d123eb76c22b46db88e40e5e26a416cd3"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "e477b2dbe70fd092a9f3ff79a442c39b0df349dc",
+  "source_tree": "5e3cd60d123eb76c22b46db88e40e5e26a416cd3",
   "patch_count": 192
 }

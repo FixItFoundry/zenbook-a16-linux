@@ -603,7 +603,7 @@ index 2de136b..4fe6950 100644
  	msm_dp_ctrl_mst_config(ctrl, false);
  
 diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
-index 0baf057..80dc5e1 100644
+index 0baf057..ca1bb15 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.c
 +++ b/drivers/gpu/drm/msm/dp/dp_display.c
 @@ -82,6 +82,7 @@ struct msm_dp_display_private {
@@ -897,7 +897,7 @@ index 0baf057..80dc5e1 100644
 +{
 +	struct msm_dp_display_private *msm_dp_display;
 +
-+	if (!dp || !dp->power_on)
++	if (!dp || !(dp->active_stream_mask & BIT(DP_STREAM_0)))
 +		return;
 +
 +	msm_dp_display = container_of(dp, struct msm_dp_display_private, msm_dp_display);

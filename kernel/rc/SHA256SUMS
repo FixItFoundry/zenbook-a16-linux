@@ -1,4 +1,4 @@
-23813aa26515daf99d38297cc456f7d9d638a58023db49b1be7758d9765aa363  kernel/rc/build.json
+98bd04f51207a368f546d9a3e3dfb363cbc6f4d0ff0004f51feebb2b25139522  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 d8573be726b4c8ca00d92144f7c9863c2cd540cb2c0a3667204f0fc422c4158f  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -188,11 +188,11 @@ fcc40862ec7a739ba433d7ee00d2f2dcaf5f98a46f1b37ddc42d459f519c7272  patches/rc/021
 e7fc74bb8ce254c7787e1acd9b14eedeb288f61ceed9df57f8824f9ebd91cb59  patches/rc/0220-drm-msm-dpu-preserve-DSPP-ownership-on-other-display.patch
 37bbc7744519b7e22b243d4c14cf7b2377746250600954438f069d9c47747aa5  patches/rc/0221-drm-msm-dpu-clear-the-DSC-blocks-left-by-a-previous-.patch
 78ef61068a7a37aec22f7ed74ae6c01552dcaf1f6ba4115d9ed2b3ee0b355d15  patches/rc/0222-drm-msm-dpu-use-the-DSC-1.2-initial-line-calculation.patch
-5ee06ac0a1f55e62e84940faf80451afe1875ba6bcfb73f8fa2851d0742b2291  patches/rc/0223-drm-msm-Compress-external-DisplayPort-streams-with-D.patch
+0ece237ca4a584f90a5801eb6da73aeb2538cc69d0ea9c0a9c04b7e22433143d  patches/rc/0223-drm-msm-Compress-external-DisplayPort-streams-with-D.patch
 356dfdc2101ad918695b50c05e3b975512c5fd8657d328c43804e8ac335535ea  patches/rc/0224-drm-msm-dp-show-DSC-and-FEC-state-in-debugfs.patch
 5a54d80939605dfb96a4c6be437542f21e3c6ed8dc9c5d279c4e1b7ddfdaf23b  patches/rc/0225-ASoC-qcom-q6apm-dai-Stop-the-stream-on-suspend.patch
 3af8bf4d32a1dd4a975a12d7abebcae57b539a282993144686232530371962dd  patches/rc/0226-ASoC-qcom-q6apm-Add-a-helper-to-stop-all-graphs.patch
 5064b6ecbabe004c4c86e42d350913448583aea8ea6bcea5c05346d4e12c27d4  patches/rc/0227-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch
 4d99806c457695b1134dbf005f6349478dfb8472b119bb74b1ecfad98445509b  patches/rc/0228-wifi-mac80211-parse-EHT-MCS15-disable-in-STA-mode.patch
-085ff3e977436b2fc7cf6d8a600908b7242328b85740c18f05d14fbda5335912  patches/rc/port-map.json
+093da9486a2b756018d929e0d9cb56b437bdb77d59fd27f7e0920cf691fb97b9  patches/rc/port-map.json
 4596c428656c717b8dd2e5bbb861d2c0f02ce506e6a486f7640bf9658aaf0b62  patches/rc/series
