@@ -1,0 +1,25 @@
+Subject: [PATCH] arm64: dts: qcom: zenbook-a16: protect TPM clocks
+
+Protect the out-of-band QUP clocks used by secure firmware.
+Unused-clock gating can otherwise result in TPM self-test failure
+(TPM_RC_FAILURE) when accessing the Qualcomm QSEECOM TPM.
+
+Limit the change to the Zenbook A16 rather than using the global
+clk_ignore_unused kernel parameter.
+
+Link: https://github.com/burk3/glymur-flake/blob/main/dts/gcc-protected-oob-qup.dts
+
+---
+diff --git a/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts b/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
+index 331f5bb980048dfa6fbc7dc9a129fcb1b5708242..5f674229386cd38b82776e33327735aa60ed24f5 100644
+--- a/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
++++ b/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
+@@ -2518,3 +2518,8 @@ map0 {
+ &cam_mclk4_default {
+ 	drive-strength = <6>;
+ };
++
++&gcc {
++	protected-clocks = <GCC_QUPV3_OOB_M_AHB_CLK>,
++			   <GCC_QUPV3_OOB_S0_CLK>;
++};

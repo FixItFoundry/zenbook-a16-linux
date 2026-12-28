@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "8239bed8126dacfc8c76b5bfaa1e3c3a5aea9bd1",
+  "source_tree": "c08fe88fe6aee709315a09480ebf9cb2bc98a11b",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2316,6 +2316,14 @@
       "note": "Xilin Wu: Qualcomm QSEECOM TPM driver",
       "before_tree": "d42ed7e3e3be41c952f832ca411be39ae053fcc2",
       "after_tree": "8239bed8126dacfc8c76b5bfaa1e3c3a5aea9bd1"
+    },
+    {
+      "original": "https://github.com/burk3/glymur-flake/blob/main/dts/gcc-protected-oob-qup.dts",
+      "patch": "0352-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch",
+      "disposition": "adapted",
+      "note": "Protect secure-world OOB QUP clocks on the Zenbook A16",
+      "before_tree": "8239bed8126dacfc8c76b5bfaa1e3c3a5aea9bd1",
+      "after_tree": "c08fe88fe6aee709315a09480ebf9cb2bc98a11b"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",

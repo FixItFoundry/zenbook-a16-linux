@@ -279,3 +279,4 @@
 0349-firmware-qcom-scm-add-TPM-backend-type-query.patch
 0350-firmware-qcom-qseecom-register-qcom.tz.tpm-applicati.patch
 0351-tpm-add-Qualcomm-QSEE-TPM-transport-driver.patch
+0352-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch
