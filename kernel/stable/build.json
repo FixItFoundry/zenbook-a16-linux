@@ -7,6 +7,6 @@
   "prior_source_tree": "11f818cf609ff60e6f826f47e757f939b5442adc",
   "promotion_date": "2026-12-26",
   "camera_enabled": true,
-  "validation_scope": "pkg21: pkg20 on v7.3.11 plus external DisplayPort DSC and FEC (0340-0343), deep sleep while audio plays (0344-0346, 0348), the EHT-MCS 15 station fix (0347) and the Glymur DP PHY v9 series (0230-0239). Hardware-verified on the A16 (boot 16f67d27), except DSC, which no monitor here needs, and the EHT-MCS 15 fix. Experimental Qualcomm QSEECOM TPM support; rebased candidate not yet hardware-validated. Targeted TPM clock protection; hardware validation pending.",
+  "validation_scope": "pkg21: pkg20 on v7.3.11 plus external DisplayPort DSC and FEC (0340-0343), deep sleep while audio plays (0344-0346, 0348), the EHT-MCS 15 station fix (0347) and the Glymur DP PHY v9 series (0230-0239). Hardware-verified on the A16 (boot 16f67d27), except DSC, which no monitor here needs, and the EHT-MCS 15 fix. Qualcomm QSEECOM TPM support (0349-0351) and targeted OOB QUP clock protection (0352) verified on the A16 using the pkg21 kernel with a patched DTB."
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd"
 }
