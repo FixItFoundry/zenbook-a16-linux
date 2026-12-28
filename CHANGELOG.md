@@ -2,6 +2,18 @@
 
 Dated changes and corrections; [current status](docs/current-build.md) is recorded separately.
 
+## 2026-12-28 — `pkg21` (`stable`) and `pkg7` (`rc`): Linux `7.3.11`, deep sleep while audio plays, and DSC for external displays
+
+- [`patches/stable/`](patches/stable/README.md): rebased onto **Linux `v7.3.11`** (`5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f`), 269 → **278 patches** (tree `8b488a460d0ec90ac4cfb56928dcd6c51af85e21`, `7.3.11-ZenbookA16-20261226-final1-a16pkg21+`). The rebase retired and refreshed nothing.
+  - Added Stuart Foy's series from `omarchy-pkgs` that stops audio streams over system sleep (`0344`–`0346`), and a local SoundWire fix (`0348`) that lets the bus sleep once they are stopped. Suspending while audio plays now reaches deep sleep; it read 0 before.
+  - Added DSC and FEC for external DisplayPort (`0340`–`0343`, #33) from Jim Martin and Dmitry Baryshkov, through `omarchy-pkgs`. Modes that fit the link stay uncompressed. We have no monitor that needs it, so it is untested here.
+  - Added David Heinemeier Hansson's `mac80211` fix (`0347`): Wi-Fi could stall on Wi-Fi 7 access points that disable EHT-MCS 15.
+  - Updated Ritesh Kumar's Glymur USB-C DP PHY series (`0230`–`0239`) from v7 to v9.
+- [`patches/rc/`](patches/rc/README.md): 184 → **193 patches** on `next-20261211` (tree `599c077b15c7beeca019e251c4d2de8d4d38b3cf`, `7.4.0-rc6-next-20261211-zenbook-a16-a16pkg7+`): `0221`–`0229` mirror `stable` `0340`–`0348`, and `0139`–`0148` move to v9.
+- `kernel/stable/`: refreshed `config` for `v7.3.11`, and `build.sh` now checks for `pahole` first.
+- `iso/glymur-fetch-firmware.sh`: SpaceshipCreative's opt-in check for the USB4 router firmware (#38). USB4 itself still does not work.
+- Test results, known issues and what is not covered: [Current build](docs/current-build.md).
+
 ## 2026-12-22 — `pkg20` (`stable`) and `pkg6` (`rc`): full NVMe speed, experimental HDR output, USB-A and display fixes
 
 - [`patches/stable/`](patches/stable/README.md): 257 → **269 patches** on Linux `v7.3.10` (tree `50d05055134bbeafdd479bbf05118eada9a2c0f0`, `7.3.10-ZenbookA16-20261222-final1-a16pkg20+`).

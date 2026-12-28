@@ -6,10 +6,18 @@ Upstream development and LKML validation track for the **ASUS Zenbook A16 (`UX36
 |---|---|
 | Upstream `linux-next` base | `next-20261211`, commit `b9e6e52465c9671bf006314041a9f8fd5277f9b1` |
 | Underlying mainline RC | `v7.4-rc6`, commit `b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f` |
-| Ordered residual queue | [184 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
-| Patched source tree | `64a70465e7800038c7c725a22eec947d457f90d2` |
-| Recorded release | `7.4.0-rc6-next-20261211-zenbook-a16+` (`PACKAGE_REVISION=6` → `-a16pkg6+`) |
+| Ordered residual queue | [193 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
+| Patched source tree | `599c077b15c7beeca019e251c4d2de8d4d38b3cf` |
+| Recorded release | `7.4.0-rc6-next-20261211-zenbook-a16+` (`PACKAGE_REVISION=7` → `-a16pkg7+`) |
 | Prior release | `7.4.0-rc1-next-20261103-zenbook-a16+` (`ae9780ba94c7`, package revision 6) |
+
+## Sync with the `pkg21` stable queue (`PACKAGE_REVISION=7`, December 26–28)
+
+Expanded `next-20261211` from 184 to **193 patches** (`599c077b15c7beeca019e251c4d2de8d4d38b3cf`):
+- Updated the Glymur USB-C DP combo PHY series (`0139`–`0148`) from v7 to v9.
+- Added DSC and FEC for external DisplayPort (`0221`–`0224`), adapted to the MST stream rework in `msm/dp`. No DSC monitor has been tested yet.
+- Added deep sleep while audio plays (`0225`–`0227`, `0229`) and the Wi-Fi 7 EHT-MCS 15 fix (`0228`), mirroring `stable` `0344`–`0348`.
+- Verified on the A16 (boot `d2773e8b`, `tainted=0`): 86.9–92.6% `CXSD`/`DDR` in four suspends during playback and 97.8% idle, with audio working after each. The other checks ran on a test build of the same source; see [Current build](../../docs/current-build.md).
 
 ## Sync with the `pkg20` stable queue (`PACKAGE_REVISION=6`, December 22)
 

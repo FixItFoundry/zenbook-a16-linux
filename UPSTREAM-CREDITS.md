@@ -24,6 +24,16 @@ new fixes (`0112`–`0143`) from in-repo overlays, LKML, `qcom-next`, and
 overlap), plus the November 12 RPMh/RTC fixes (`0144`–`0146`) and nine carried-forward patches (`0147`–`0155`). Its [patch map](patches/stable/port-map.json) preserves original
 provenance and authorship trailers on every patch.
 
+## December 26–28, 2026 — `pkg21` (`stable` `v7.3.11` `0340`–`0348`, `rc` `0221`–`0229`): deep sleep while audio plays, DSC and Wi-Fi 7
+
+- **DSC and FEC for external DisplayPort (`stable` `0341`–`0343`, `rc` `0222`–`0224`)**: **Jim Martin**, `omacom/omarchy-pkgs` (`2416`, `2420`, `2423`). Adapted to both tracks.
+- **Clearing leftover DSC blocks (`stable` `0340`, `rc` `0221`)**: **Dmitry Baryshkov**, LKML `20261003-fd-kms-fix-smmu-v4-8-2a44d4d8ac77@oss.qualcomm.com`, through `omacom/omarchy-pkgs` (`2414`).
+- **Audio streams over system sleep (`stable` `0344`–`0346`, `rc` `0225`–`0227`)**: **Stuart Foy** (`@blackalice`), `omacom/omarchy-pkgs` commit `2798dab6`. Adapted to both tracks.
+- **EHT-MCS 15 in station mode (`stable` `0347`, `rc` `0228`)**: **David Heinemeier Hansson**, `omacom/omarchy-pkgs` commit `d0ed8017` (#6628).
+- **Glymur USB-C DP PHY v9 (`stable` `0230`–`0239`, `rc` `0139`–`0148`)**: **Ritesh Kumar**, LKML `20261217-glymur-phy-v3-v9-0-d3562462dfc1@oss.qualcomm.com`.
+- **USB4 router firmware check (`iso/`)**: **SpaceshipCreative**, #38.
+- `stable` `0348` / `rc` `0229` (SoundWire sleep with a stopped stream) is our own.
+
 ## December 22, 2026 — `pkg20` (`stable` `v7.3.10` `0328`–`0339`, `rc` `0213`–`0220`): NVMe speed, HDR, USB-A and display fixes
 
 - **IOMMU flush-queue fix (`stable` `0328`)**: **Marek Szyprowski**, mainline `a0aa8306adbb`.

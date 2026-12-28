@@ -1,16 +1,16 @@
 # Stable and RC Kernel Tracks
 
-Updated 2026-12-21. With Qualcomm actively developing Snapdragon X2 (`glymur`) laptop support upstream (`qcom-next`, `laptops-kernel/topic/glymur-laptops`, and LKML) and the `stable` track now feature-complete on `v7.3.10`, this repository serves two connected roles on a weekly maintenance cadence:
+Updated 2026-12-28. With Qualcomm actively developing Snapdragon X2 (`glymur`) laptop support upstream (`qcom-next`, `laptops-kernel/topic/glymur-laptops`, and LKML) and the `stable` track now feature-complete on `v7.3.10`, this repository serves two connected roles on a weekly maintenance cadence:
 
 1. **Packaging & Delivery Layer**: Turn validated kernel trees, board DTBs, early-DSP initramfs hooks, audio UCM2/WirePlumber routing, DMI-gated power/sleep rules, and owner-extracted firmware into safe, side-by-side installable packages (`RPM`, `DEB`, and portable bundles) for people running Linux on the **ASUS Zenbook A16 UX3607OA**.
-2. **Two-Track Upstream Contributor & Testing Bridge**: Maintain the **`stable` release track** (aligned with Linux `7.3.10` and the `linux-omarchy` 7.3 series) alongside an **`rc` development track** for testing LKML series, `qcom-next` / `linux-next` snapshots, and authoring upstream fixes (`Author:` / `Tested-by:` / `Reviewed-by:`), dropping local patches as mainline absorbs them.
+2. **Two-Track Upstream Contributor & Testing Bridge**: Maintain the **`stable` release track** (aligned with Linux `7.3.11` and the `linux-omarchy` 7.3 series) alongside an **`rc` development track** for testing LKML series, `qcom-next` / `linux-next` snapshots, and authoring upstream fixes (`Author:` / `Tested-by:` / `Reviewed-by:`), dropping local patches as mainline absorbs them.
 
 ## Track Layout
 
 | Track | Recipe Directory | Patch Queue | Upstream Base | Replayed Source Tree | Role |
 |---|---|---|---|---|---|
-| **`stable`** | [`kernel/stable/`](../kernel/stable/README.md) | [`patches/stable/`](../patches/stable/README.md) (269 patches) | `v7.3.10` (`ea5adf2e9e933a41805de530979d773340ee0cc0`) | `50d05055134bbeafdd479bbf05118eada9a2c0f0` | Primary release and packaging target for Fedora, Ubuntu/Debian, and `linux-omarchy` 7.3 parity (`pkg20`). |
-| **`rc`** | [`kernel/rc/`](../kernel/rc/README.md) | [`patches/rc/`](../patches/rc/README.md) (184 patches) | `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`, `v7.4-rc6`) | `64a70465e7800038c7c725a22eec947d457f90d2` | Opt-in development, LKML patch validation, and upstream rebase staging (`7.4.0-rc6-next-20261211-zenbook-a16+`; synced with `stable` `pkg20`, `PACKAGE_REVISION=6`). |
+| **`stable`** | [`kernel/stable/`](../kernel/stable/README.md) | [`patches/stable/`](../patches/stable/README.md) (278 patches) | `v7.3.11` (`5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f`) | `8b488a460d0ec90ac4cfb56928dcd6c51af85e21` | Primary release and packaging target for Fedora, Ubuntu/Debian, and `linux-omarchy` 7.3 parity (`pkg21`). |
+| **`rc`** | [`kernel/rc/`](../kernel/rc/README.md) | [`patches/rc/`](../patches/rc/README.md) (193 patches) | `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`, `v7.4-rc6`) | `599c077b15c7beeca019e251c4d2de8d4d38b3cf` | Opt-in development, LKML patch validation, and upstream rebase staging (`7.4.0-rc6-next-20261211-zenbook-a16+`; synced with `stable` `pkg21`, `PACKAGE_REVISION=7`). |
 
 Historical bringup recipes (`rc3-*`, `rc5-20261002`, `rc5-20261008`, `rc5-20261013`, `rc5-20261031`) and standalone diagnostic patches are archived under [`archive/`](../archive/README.md).
 

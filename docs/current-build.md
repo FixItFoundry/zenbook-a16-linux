@@ -1,6 +1,35 @@
-# Current build — 2026-12-22
+# Current build — 2026-12-28
 
-`pkg20` (`stable`, Linux `7.3.10`) and `rc pkg6` (`next-20261211` / `v7.4-rc6`) supersede `pkg19`, which remains the fallback:
+`pkg21` (`stable`, Linux `7.3.11`) and `rc pkg7` (`next-20261211` / `v7.4-rc6`) supersede `pkg20`, which remains the fallback:
+
+| Track | Patches | Replayed source tree | Package release | Test boot |
+|---|---:|---|---|---|
+| stable | 278 | `8b488a460d0ec90ac4cfb56928dcd6c51af85e21` | `7.3.11-ZenbookA16-20261226-final1-a16pkg21+` | `16f67d27` |
+| rc | 193 | `599c077b15c7beeca019e251c4d2de8d4d38b3cf` | `7.4.0-rc6-next-20261211-zenbook-a16-a16pkg7+` | `d2773e8b` |
+
+Both tracks were built from a clean checkout on the A16 (BIOS `UX3607OA.314`) and booted from GRUB. Results marked † are from a test build of the same `rc` source (boot `52d65c16`):
+
+- **Boot health:** `tainted=0`, no failed units; GPU, Wi-Fi, Bluetooth and both cameras present.
+- **Deep sleep while audio plays:** `CXSD`/`DDR` reach 86.8–92.8% in three suspends on `stable` and 86.9–92.6% in four on `rc`; `pkg20` reads 0. The stream carries on after resume, new sounds start in about 0.2 s, and the mic hears both speakers at an unchanged level. A fourth `stable` suspend woke after 0.8 s (see below).
+- **Deep sleep when idle:** 97.6% on `stable` and 97.8% on `rc`, one 30 s suspend each.
+- **Built-in display:** no symbol errors before or after suspend; two screen off/on rounds, and HDR on and off from Hyprland (`rc` †).
+- **HDMI:** 3440x1440 at 85 Hz and 30 bpp, also after two screen off/on rounds (`rc` †). HDMI audio plays on `stable`; not tested on `rc`.
+- **USB-C DisplayPort:** 1920x1080 at 120 Hz (`rc` †), with audio on `stable`.
+- **Audio:** 12 of 12 repeated headphone streams start (`rc` †).
+- **NVMe (Gen4 x4 SN850X):** peak reads 6.25 GB/s on `stable` and 6.76 on `rc` †; under full CPU load 5.58 and 5.92 GB/s †. No new AER errors. Six 1 s write bursts with rests reach a median of 5.44 GB/s on `stable` and 5.41 on `pkg20`. Back-to-back writes drop to about 1.5–2.8 GB/s on both once the drive's write cache fills (drive 83% full, 62 °C at most, no thermal throttling).
+- **Wi-Fi:** 200 of 200 pings on `stable` and 199 of 200 on `rc` † under SSD and CPU load.
+
+Known issues:
+
+- **Early wake:** the embedded controller sometimes wakes the laptop within about a second of suspending, mostly seen on AC power with a nearly full battery. `pkg20` does it too.
+- **USB-C display link:** link training failed on one of four plugs on `stable`, and the display was reconnected. The same failure was seen on earlier builds. HDMI logged one failed attempt on plug, but the picture came up.
+- **`rc`:** `tx_macro` still logs a few `ASoC error (-5)` lines on register `0x800`.
+
+Not covered: DSC (`0340`–`0343` / `0221`–`0224`) on a monitor that needs it, an access point that disables EHT-MCS 15 (`0347`/`0228`), suspending while recording or with a headset playing, installing these RPMs with `dnf`, DEB packages, HDR picture quality, Gen5 drives, and a long soak.
+
+# Earlier build — 2026-12-22 (`pkg20`)
+
+`pkg20` (`stable`, Linux `7.3.10`) and `rc pkg6` (`next-20261211` / `v7.4-rc6`) replaced `pkg19`:
 
 | Track | Patches | Replayed source tree | Package release | Test boot |
 |---|---:|---|---|---|

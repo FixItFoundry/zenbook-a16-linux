@@ -9,7 +9,7 @@ does not make the RC kernel production-ready.
 ## Build without installing
 
 Two recipes are maintained: [`kernel/stable`](../../kernel/stable/README.md)
-(Linux 7.3.10) and [`kernel/rc`](../../kernel/rc/README.md) (`next-20261211`).
+(Linux 7.3.11) and [`kernel/rc`](../../kernel/rc/README.md) (`next-20261211`).
 Each builder applies its patch queue to a staged index without making commits,
 preserving HEAD at the pinned upstream base.
 
