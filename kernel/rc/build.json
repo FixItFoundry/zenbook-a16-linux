@@ -3,12 +3,12 @@
   "base_tag": "next-20261211",
   "mainline_rc_tag": "v7.4-rc6",
   "mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "source_tree": "9e2c270411de59429e618ce2883b827f75db9bd7",
+  "source_tree": "4f72b116be14272763f5b9adb2e8d1f320d83a14",
   "release": "7.4.0-rc6-next-20261211-zenbook-a16+",
-  "patch_count": 204,
+  "patch_count": 205,
   "prior_release": "7.4.0-rc1-next-20261103-zenbook-a16+",
   "prior_source_tree": "ae9780ba94c73237250a58ecc44fca2485813f8a",
   "promotion_date": "2026-12-29",
   "camera_enabled": true,
-  "validation_scope": "pkg8 (in testing): pkg7 plus the Qualcomm QSEE TPM 2.0 driver and the clock protection it needs (0230-0233), two ath12k fixes for crashes during firmware recovery (0234, 0242), a fix for displays connected at power-on (0236), DisplayPort link training and hotplug fixes (0237-0240) and v5 of the display colour-change fixes (0218, 0220). TPM, EFI variable writes, HDMI, sleep, Wi-Fi and audio verified on the A16 with earlier test builds. The DisplayPort, colour and second ath12k fixes are not tested yet."
+  "validation_scope": "pkg8 (in testing): pkg7 plus the Qualcomm QSEE TPM 2.0 driver and the clock protection it needs (0230-0233), two ath12k fixes for crashes during firmware recovery (0234, 0242), a fix for displays connected at power-on (0236), a colour depth limit for DP to HDMI converters (0235), DisplayPort link training and hotplug fixes (0237-0240) and v5 of the display colour-change fixes (0218, 0220). TPM, EFI variable writes, HDMI, sleep, Wi-Fi and audio verified on the A16 with earlier test builds. The DisplayPort, colour and second ath12k fixes are not tested yet."
 }

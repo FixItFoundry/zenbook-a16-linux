@@ -1,4 +1,4 @@
-c801d41379007d0ef4e2baf45159d1484969bb849f2b1c67b1d43a1457b91ff2  kernel/stable/build.json
+bf3fb178f33449c9c79eb28f38cba42b243baf7991335c108254e161707e473b  kernel/stable/build.json
 b13790d0cbdcdc4bf29e9d41dcc125e6bd647c45441e5b6175867a1bf4ad093d  kernel/stable/build.sh
 3ab50593f6d6587b67e564cf72361d0e7aaaca92fa453b27e40d749acb7cb9a3  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -285,10 +285,11 @@ ffc3e4693e3dc09e0df97d59cb9cbacb57c6c76b17c5c576f1f9b0e670195305  patches/stable
 0e823ef8065d3a3f4d8b0e3d0da941ab9ab677d4637715cef950550a22ec2102  patches/stable/0351-tpm-add-Qualcomm-QSEE-TPM-transport-driver.patch
 d343d9f5ffb7cd97fc15e83fb86ec5715189933bd5c308178bea7d30e9b3bea6  patches/stable/0352-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch
 988f691ae378a398d837da67b2de53a8c9764eae98705d0ab923a16fb6d0245e  patches/stable/0353-wifi-ath12k-fix-a-NULL-peer-table-lookup-during-firmware.patch
+0e52bfbd8d0a280cc851ab95dabe696fc97a7d1fef6769f5000d608ac78bc0c3  patches/stable/0354-drm-msm-dp-Limit-the-bpc-to-what-a-DP-to-HDMI-conver.patch
 64f694cb0c3ac45f56fc06064c27ea4591d4ce22f61ef9f8038bd809991d658a  patches/stable/0355-drm-msm-dp-configure-voltage-swing-and-pre-emphasis.patch
 e5ba5b1492749892a943ad767bce4240ac54c9a30c056280552d20c2c9132ff5  patches/stable/0356-drm-msm-dp-keep-training-pattern-active-until-stream.patch
 dd9dea0a32b87ce73ec224b2f82392cd0091a9f40e281f74adb214ac99d4651f  patches/stable/0357-drm-msm-dp-reinit-video-comp-and-guard-stream-state.patch
 91d605efb8c47edc79148e924cfedc8a092b85b5ce194a490d3934b047917fa3  patches/stable/0358-drm-msm-dp-synchronize-HPD-IRQ-before-runtime-PM-put.patch
 c4624a53cc18ba040b02dc85b67e0a015e8919acb6081a59b706486625bea2ca  patches/stable/0360-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch
-52161d8e4b523a59f98d1c3d640d8975a43033cd2e435bb27cbdb36791b0b76c  patches/stable/port-map.json
-d3a206f4920c667e6057c740994334ed7b5c0958d895c835fc1bd8269e5cde4a  patches/stable/series
+361a21a1ab3dedbf2850a13bd2e1f8dd761a24a6e7ecab48955dc7ea7cddff07  patches/stable/port-map.json
+d199bf812c157b7098402c4d91d9b6519e2448da13afe813f801a3215f82136a  patches/stable/series

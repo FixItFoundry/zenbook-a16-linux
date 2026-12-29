@@ -196,6 +196,7 @@
 0232-tpm-add-Qualcomm-QSEE-TPM-transport-driver.patch
 0233-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch
 0234-wifi-ath12k-fix-a-NULL-peer-table-lookup-during-firmware.patch
+0235-drm-msm-dp-Limit-the-bpc-to-what-a-DP-to-HDMI-conver.patch
 0236-LOCAL-drm-msm-dp-read-the-sink-on-plug-after-detect-ran.patch
 0237-drm-msm-dp-configure-voltage-swing-and-pre-emphasis.patch
 0238-drm-msm-dp-keep-training-pattern-active-until-stream.patch

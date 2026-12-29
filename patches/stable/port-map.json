@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "cafae3f3a9e42e7cb8be275f84543f060df2ecc0",
+  "source_tree": "af4979e8c3c334825eecfc123eb7b7950ec6835c",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2334,48 +2334,56 @@
       "after_tree": "88d1765ce985f25b706c62a41ac5f70c10a7b9b3"
     },
     {
+      "original": "https://github.com/SimplyLuma/luma/pull/1015",
+      "patch": "0354-drm-msm-dp-Limit-the-bpc-to-what-a-DP-to-HDMI-conver.patch",
+      "disposition": "added",
+      "note": "8 bpc when a DP to HDMI converter cannot carry deep colour at the mode's TMDS clock",
+      "before_tree": "88d1765ce985f25b706c62a41ac5f70c10a7b9b3",
+      "after_tree": "bcb49d36a883e03b87d2b00de2fe98d037cd52da"
+    },
+    {
       "original": "https://lore.kernel.org/r/20261225232445.23102-2-gianfranco.mariotti94@gmail.com",
       "patch": "0355-drm-msm-dp-configure-voltage-swing-and-pre-emphasis.patch",
       "disposition": "added",
       "note": "drm/msm/dp: configure voltage swing and pre-emphasis for all active lanes",
-      "before_tree": "88d1765ce985f25b706c62a41ac5f70c10a7b9b3",
-      "after_tree": "e3f1dc463bfa63b6196ff5d2500d8cc7a98ac55e"
+      "before_tree": "bcb49d36a883e03b87d2b00de2fe98d037cd52da",
+      "after_tree": "1f782607ad1c93f3297bfa20f88c108e0c49036f"
     },
     {
       "original": "https://lore.kernel.org/r/20261225232445.23102-4-gianfranco.mariotti94@gmail.com",
       "patch": "0356-drm-msm-dp-keep-training-pattern-active-until-stream.patch",
       "disposition": "adapted",
       "note": "drm/msm/dp: keep training pattern active until stream video is ready",
-      "before_tree": "e3f1dc463bfa63b6196ff5d2500d8cc7a98ac55e",
-      "after_tree": "5690d90a7a1f0d61e7fe4a59cf1923610ef2ff79"
+      "before_tree": "1f782607ad1c93f3297bfa20f88c108e0c49036f",
+      "after_tree": "a6d71ee4da7bc2c6a18d3c77e1126ac209882096"
     },
     {
       "original": "https://lore.kernel.org/r/20261225232445.23102-5-gianfranco.mariotti94@gmail.com",
       "patch": "0357-drm-msm-dp-reinit-video-comp-and-guard-stream-state.patch",
       "disposition": "adapted",
       "note": "drm/msm/dp: reinit video_comp and guard stream state on link maintenance",
-      "before_tree": "5690d90a7a1f0d61e7fe4a59cf1923610ef2ff79",
-      "after_tree": "08435fc93106b1f3bd939698bb062668e698fbb3"
+      "before_tree": "a6d71ee4da7bc2c6a18d3c77e1126ac209882096",
+      "after_tree": "39d50af2a645cfaf7975250b68ec6f7f8f75d8fb"
     },
     {
       "original": "https://lore.kernel.org/r/20261225232445.23102-6-gianfranco.mariotti94@gmail.com",
       "patch": "0358-drm-msm-dp-synchronize-HPD-IRQ-before-runtime-PM-put.patch",
       "disposition": "added",
       "note": "drm/msm/dp: synchronize HPD IRQ before runtime PM put in hpd_disable",
-      "before_tree": "08435fc93106b1f3bd939698bb062668e698fbb3",
-      "after_tree": "3a493e68a4bd9c43d22a2ca0ed446397a30a671b"
+      "before_tree": "39d50af2a645cfaf7975250b68ec6f7f8f75d8fb",
+      "after_tree": "9abd6ea0a2d11d38554be131c260c0911a9b4e00"
     },
     {
       "original": "https://lore.kernel.org/r/20261226-b4-ath12k-set-key-null-ar-v1-1-70b1d97c5a06@gmail.com",
       "patch": "0360-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch",
       "disposition": "added",
       "note": "wifi: ath12k: fix a NULL ar in set_key when a restart fails",
-      "before_tree": "3a493e68a4bd9c43d22a2ca0ed446397a30a671b",
-      "after_tree": "cafae3f3a9e42e7cb8be275f84543f060df2ecc0"
+      "before_tree": "9abd6ea0a2d11d38554be131c260c0911a9b4e00",
+      "after_tree": "af4979e8c3c334825eecfc123eb7b7950ec6835c"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 288,
+  "patch_count": 289,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",
