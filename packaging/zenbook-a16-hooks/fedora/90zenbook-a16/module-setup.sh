@@ -79,5 +79,5 @@ installkernel() {
              snd_soc_lpass_tx_macro snd_soc_lpass_macro_common \
              snd_soc_wcd9378_sdw snd_soc_wcd937x_sdw snd_soc_sdca \
              rtc_qcom_glink pwrseq_pcie_m2 pwrseq_qcom_wcn \
-             qcom_tee qcom_tee_uefisecapp tpm_qcom
+             qcom_tee qcom_tee_uefisecapp tpm_qcom tpm_qcom_qsee
 }

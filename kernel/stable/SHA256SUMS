@@ -284,5 +284,5 @@ ffc3e4693e3dc09e0df97d59cb9cbacb57c6c76b17c5c576f1f9b0e670195305  patches/stable
 6c7cfa16f41c90d0a5fcba460fae46baf8cb9f7a77ab3e9d67c2eb2050c0c7f5  patches/stable/0350-firmware-qcom-qseecom-register-qcom.tz.tpm-applicati.patch
 0e823ef8065d3a3f4d8b0e3d0da941ab9ab677d4637715cef950550a22ec2102  patches/stable/0351-tpm-add-Qualcomm-QSEE-TPM-transport-driver.patch
 d343d9f5ffb7cd97fc15e83fb86ec5715189933bd5c308178bea7d30e9b3bea6  patches/stable/0352-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch
-f59bae5789ce87889475920df00c641c9dcd320b9b47e8b05ec0141b836267a9  patches/stable/port-map.json
+c200c786fbec97e4dc817f7fdb17f3e8b656869737a84c17f12b1ffc0d4890a2  patches/stable/port-map.json
 c120a33cda07089751739f9dae7157c4140a62938aa1085c3b98e9e95eece3ae  patches/stable/series

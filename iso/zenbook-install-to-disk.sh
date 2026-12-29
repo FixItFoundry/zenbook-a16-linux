@@ -585,8 +585,8 @@ fi
 
 if [[ -x "$target/usr/lib/zenbook-a16/activate-hardware" ]]; then
     bash "$target/usr/lib/zenbook-a16/activate-hardware" --root "$target" --kernel-release "$KREL" --force
-elif ! grep -Eq '^CONFIG_TCG_QCOM=[ym]$' "$BUNDLE/config-$KREL" "$target/boot/config-$KREL" 2>/dev/null; then
-    # Mask TPM devices when Qualcomm's TEE-backed fTPM driver (CONFIG_TCG_QCOM) is not enabled
+elif ! grep -Eq '^CONFIG_TCG_QCOM(_TPM_QSEE)?=[ym]$' "$BUNDLE/config-$KREL" "$target/boot/config-$KREL" 2>/dev/null; then
+    # Mask TPM devices when no Qualcomm fTPM driver is enabled
     mkdir -p "$target/etc/systemd/system"
     ln -sf /dev/null "$target/etc/systemd/system/dev-tpm0.device"
     ln -sf /dev/null "$target/etc/systemd/system/dev-tpmrm0.device"
