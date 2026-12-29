@@ -1,12 +1,12 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
   "source_tree": "cafae3f3a9e42e7cb8be275f84543f060df2ecc0",
-  "release": "7.3.11-ZenbookA16-20261226-final1+",
+  "release": "7.3.11-ZenbookA16-20261229-final1+",
   "patch_count": 288,
   "prior_release": "7.3.0-rc5-ZenbookA16-20261022-a16pkg3+",
   "prior_source_tree": "11f818cf609ff60e6f826f47e757f939b5442adc",
-  "promotion_date": "2026-12-26",
+  "promotion_date": "2026-12-29",
   "camera_enabled": true,
-  "validation_scope": "pkg21: pkg20 on v7.3.11 plus external DisplayPort DSC and FEC (0340-0343), deep sleep while audio plays (0344-0346, 0348), the EHT-MCS 15 station fix (0347) and the Glymur DP PHY v9 series (0230-0239). Hardware-verified on the A16 (boot 16f67d27), except DSC, which no monitor here needs, and the EHT-MCS 15 fix. Qualcomm QSEECOM TPM support (0349-0351) and targeted OOB QUP clock protection (0352) verified on the A16 using the pkg21 kernel with a patched DTB.",
+  "validation_scope": "pkg22 (in testing): pkg21 plus the Qualcomm QSEE TPM 2.0 driver and the clock protection it needs (0349-0352), two ath12k fixes for crashes during firmware recovery (0353, 0360), DisplayPort link training and hotplug fixes (0355-0358) and v5 of the display colour-change fixes (0337, 0339). TPM, EFI variable writes, sleep, Wi-Fi and audio verified on the A16 with earlier test builds. The DisplayPort, colour and second ath12k fixes are not tested yet.",
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd"
 }
