@@ -1,15 +1,15 @@
 # RC / Upstream Development Patch Stack (`patches/rc`)
 
-Apply the 193 patches in [series](series), in order, to Linux `next-20261211`
+Apply the 206 patches in [series](series), in order, to Linux `next-20261211`
 (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`, built on mainline `v7.4-rc6`). They reproduce source tree
-`599c077b15c7beeca019e251c4d2de8d4d38b3cf` and reverse cleanly back to base tree
+`550e44c2ee20e923be22da48fa706aea7207a8f8` and reverse cleanly back to base tree
 `d71d6950a4e02ebfdb5edc1216d3c701b10932ef`. Use the matching
 [config, verifier, and build helper](../../kernel/rc/README.md).
 
 ## Disposition vs. the Stable Queue (`patches/stable`)
 
 [port-map.json](port-map.json) records how each rc patch relates to
-[`patches/stable`](../stable/README.md). The table below is from the November 28 port onto `next-20261127`; the `pkg17` (`0150`–`0176`), `pkg18` (`0177`–`0192`, retiring `0067`), `pkg19` (`0193`–`0212`, retiring `0026`) additions mirror the matching stable patches plus `rc`-only `0182` (PDC extended SPI lid fix), `0192` (`qmp_combo` `pipe_clk` suspend-WARN fix) and `0203`–`0205` (SDCA/`wcd9378` jack fixes `next-20261211` needs for the headset), `pkg20` (`0213`–`0220`) and `pkg21` (`0221`–`0229`), and are listed in [`CHANGELOG.md`](../../CHANGELOG.md):
+[`patches/stable`](../stable/README.md). The table below is from the November 28 port onto `next-20261127`; the `pkg17` (`0150`–`0176`), `pkg18` (`0177`–`0192`, retiring `0067`), `pkg19` (`0193`–`0212`, retiring `0026`) additions mirror the matching stable patches plus `rc`-only `0182` (PDC extended SPI lid fix), `0192` (`qmp_combo` `pipe_clk` suspend-WARN fix) and `0203`–`0205` (SDCA/`wcd9378` jack fixes `next-20261211` needs for the headset), `pkg20` (`0213`–`0220`) `pkg21` (`0221`–`0229`) and `pkg22` (`0230`–`0235`, `0237`–`0242`, plus `rc`-only `0236` for a display connected at power-on), and are listed in [`CHANGELOG.md`](../../CHANGELOG.md):
 
 | Category | Count | Summary |
 |---|---:|---|

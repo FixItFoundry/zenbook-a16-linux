@@ -24,6 +24,16 @@ new fixes (`0112`–`0143`) from in-repo overlays, LKML, `qcom-next`, and
 overlap), plus the November 12 RPMh/RTC fixes (`0144`–`0146`) and nine carried-forward patches (`0147`–`0155`). Its [patch map](patches/stable/port-map.json) preserves original
 provenance and authorship trailers on every patch.
 
+## December 29, 2026 — `pkg22` (`stable` `0349`–`0361`, `rc` `0230`–`0242`): TPM 2.0, Wi-Fi recovery and display fixes
+
+- **Firmware TPM (`stable` `0349`–`0351`, `rc` `0230`–`0232`)**: **Xilin Wu**, `strongtz/linux-radxa-qcom`. Ported to the A16 by **rafi67000** (#45).
+- **TPM clock protection (`stable` `0352`, `rc` `0233`)**: **Burke Cates**, [`burk3/glymur-flake`](https://github.com/burk3/glymur-flake/blob/main/dts/gcc-protected-oob-qup.dts). Submitted by **rafi67000** (#45).
+- **`ath12k` firmware recovery fixes (`stable` `0353`, `0360`, `rc` `0234`, `0242`)**: **Christopher Griffin**, LKML `20261226-b4-ath12k-peer-table-recovery-v1-1-a4594ae44415@gmail.com` and `20261226-b4-ath12k-set-key-null-ar-v1-1-70b1d97c5a06@gmail.com`.
+- **DP to HDMI colour depth limit (`stable` `0354`, `rc` `0235`)**: **Luma**, [`SimplyLuma/luma#1015`](https://github.com/SimplyLuma/luma/pull/1015).
+- **DisplayPort link and hotplug fixes (`stable` `0355`–`0359`, `rc` `0237`–`0241`)**: **Gianfranco Mariotti**, LKML `20261225232445.23102-1-gianfranco.mariotti94@gmail.com` (1, 3, 4 and 5 of 5) and `20261225232936.23323-1-gianfranco.mariotti94@gmail.com` (4 of 6). `0356`, `0357` and `0359` are adapted to both tracks; `0357` tracks one stream on `stable`, which has no MST.
+- **Built-in screen colour depth after boot (`stable` `0361`; in the `rc` base)**: **Loïc Minier**, mainline `d67a92da1ccf`.
+- **Colour changes on the display, v5 (`stable` `0337`, `0339`, `rc` `0218`, `0220`)**: **Beat M. Liechti** and **Tyler Baker**, LKML `20261224-dpu-no-resource-swap-v3-v5-0-986dfb46f037@softbase.tech`. `0339`/`0220` replaces **Birk Skyum**'s DSPP ownership fix from `pkg20`.
+
 ## December 26–28, 2026 — `pkg21` (`stable` `v7.3.11` `0340`–`0348`, `rc` `0221`–`0229`): deep sleep while audio plays, DSC and Wi-Fi 7
 
 - **DSC and FEC for external DisplayPort (`stable` `0341`–`0343`, `rc` `0222`–`0224`)**: **Jim Martin**, `omacom/omarchy-pkgs` (`2416`, `2420`, `2423`). Adapted to both tracks.

@@ -10,5 +10,5 @@
   "prior_source_tree": "ae9780ba94c73237250a58ecc44fca2485813f8a",
   "promotion_date": "2026-12-29",
   "camera_enabled": true,
-  "validation_scope": "pkg8 (in testing): pkg7 plus the Qualcomm QSEE TPM 2.0 driver and the clock protection it needs (0230-0233), two ath12k fixes for crashes during firmware recovery (0234, 0242), a fix for displays connected at power-on (0236), a colour depth limit for DP to HDMI converters (0235), DisplayPort link training and hotplug fixes (0237-0241) and v5 of the display colour-change fixes (0218, 0220). TPM, EFI variable writes, HDMI, sleep, Wi-Fi and audio verified on the A16 with earlier test builds. The DisplayPort, colour and second ath12k fixes are not tested yet."
+  "validation_scope": "pkg8: pkg7 plus the Qualcomm QSEE TPM 2.0 driver and the clock protection it needs (0230-0233), two ath12k fixes for crashes during firmware recovery (0234, 0242), a colour depth limit for DP to HDMI converters (0235), a fix for displays connected at power-on (0236), DisplayPort link training and hotplug fixes (0237-0241) and v5 of the display colour-change fixes (0218, 0220). TPM, EFI variable writes, HDMI, sleep, Wi-Fi and audio verified on the A16. The ath12k recovery paths are untested. USB-C DisplayPort is not tested on this track."
 }

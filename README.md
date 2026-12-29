@@ -6,7 +6,7 @@
 
 ![Zenbook A16 running Linux](img/screenshot_20260816_080455.png)
 
-## Project Status (`pkg21` — Linux `7.3.11` `stable`, `next-20261211` `rc pkg7`)
+## Project Status (`pkg22` — Linux `7.3.11` `stable`, `next-20261211` `rc pkg8`)
 
 Day-to-day work is in **weekly maintenance** (tracking `7.3.y`, `linux-next`, `qcom-next`, and LKML, retiring local carries as mainline absorbs them, and shipping updated Fedora/Ubuntu builds).
 
@@ -14,13 +14,13 @@ Day-to-day work is in **weekly maintenance** (tracking `7.3.y`, `linux-next`, `q
 - **Display & GPU:** 3K 120 Hz OLED eDP (PHY v8 v2), 3 simultaneous displays (eDP + HDMI + USB-C DP), Adreno X2 GPU, hardware video decode/encode (`iris` / VA-API via `qcom-va-driver`), experimental HDR output on the OLED (8 bpc, off by default; KDE and Hyprland need workarounds, see [HDR](docs/hdr.md)).
 - **Audio & Cameras:** 4× WSA884x speakers, internal DMICs with hardware mic mute + F10 LED, 3.5 mm headset (playback, mic, jack detection), HDMI/USB-C DP audio, OV02C10 RGB + HM1092 IR cameras with IR emitter.
 - **Connectivity & I/O:** Wi-Fi 7 (single-link) & QCC2072 Bluetooth (both survive `s2idle`), USB3 10 Gbps on both USB-C ports under runtime PM `auto` (normal & reverse plugs), keyboard/backlight/touchpad.
-- **System, Power & Storage:** Gen4 x4 NVMe at about 6 GB/s read and write, with live PCIe PHY thermal recalibration, Energy-Aware Scheduling (`schedutil` default), EC fans (including post-suspend recovery), SoCCP GIO RTC read + `rtcwake`, SPEL powercap, `s2idle` suspend/resume with `CXSD`/`DDR` collapse (about 98% idle, 87–93% while audio plays), BTF for eBPF tools, and direct `--from-asus` firmware download (no Windows partition needed).
+- **System, Power & Storage:** Gen4 x4 NVMe at about 6 GB/s read and write, with live PCIe PHY thermal recalibration, Energy-Aware Scheduling (`schedutil` default), EC fans (including post-suspend recovery), SoCCP GIO RTC read + `rtcwake`, firmware TPM 2.0, EFI variable writes, SPEL powercap, `s2idle` suspend/resume with `CXSD`/`DDR` collapse (about 98% idle, 87–93% while audio plays), BTF for eBPF tools, and direct `--from-asus` firmware download (no Windows partition needed).
 
 **Known limits / not yet durable:**
-- **Early wake from `s2idle`:** The embedded controller sometimes wakes the laptop within about a second of suspending, mostly seen on AC power with a nearly full battery.
+- **Reset during sleep:** `pkg22` reset itself once in more than 40 test suspends, cause unknown.
 - **USB-C display link:** Link training occasionally fails when a display is plugged in; unplugging and reconnecting it brings the picture up.
 - **PCIe Gen5 NVMe:** `pkg20` removes the IOMMU bottleneck that also capped Gen4 drives; Gen5 drives are not retested yet, and there are stability reports under load.
-- **USB-C docks & external DP edge cases:** Heavy-load VIA PD-hub resets, dock HID stalls under USB3 Ethernet traffic (#24, partially mitigated by `0278`) remain open. 4K above 60 Hz needs DSC (#33), which `pkg21` adds but no DSC monitor has been tested.
+- **USB-C docks & external DP edge cases:** Heavy-load VIA PD-hub resets, dock HID stalls under USB3 Ethernet traffic (#24, partially mitigated by `0278`) remain open. 4K above 60 Hz needs DSC (#33), which `pkg21` adds but we have no DSC monitor to test here.
 - **Workarounds & delivery:** Combo PHYs stay runtime-active while awake (`0227`, suspend in `s2idle`); RTC writes are intentionally disabled (protects dual-boot Windows clocks); Fedora Anaconda is rough (#28); kernels are unsigned for Secure Boot, ship with `selinux=0`, and have no binary repo yet.
 
 **Not working / untested:**
@@ -34,8 +34,8 @@ Qualcomm is actively developing Snapdragon X2 (`glymur`) laptop support upstream
 
 1. **A Distro Packaging & Update Layer**: Delivers side-by-side installable **Fedora RPMs**, **Ubuntu/Debian DEBs**, and portable bundles alongside early-DSP initramfs barriers (`dracut`, `initramfs-tools`), verified DTBs, ALSA UCM2 / WirePlumber audio routing, DMI-gated power/sleep rules (`90-asus-zenbook-a16-power.rules`, `zenbook-a16-sleep`), and firmware verification tools.
 2. **A Two-Track Kernel Bridge (`stable` & `rc`)**:
-   - **`stable` ([`kernel/stable/`](kernel/stable/README.md) + [`patches/stable/`](patches/stable/README.md))**: Pinned to **Linux `v7.3.11`** (`5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f`) with 278 residual backported and local patches (`50d05055134bbeafdd479bbf05118eada9a2c0f0`, `pkg20`; `pkg19` kept as fallback). Aligned with **`linux-omarchy 7.3`**.
-   - **`rc` ([`kernel/rc/`](kernel/rc/README.md) + [`patches/rc/`](patches/rc/README.md))**: Pinned to **Linux `v7.4-rc6` `linux-next` (`next-20261211`, `b9e6e52465c9671bf006314041a9f8fd5277f9b1`)** with 193 residual patches (`64a70465e7800038c7c725a22eec947d457f90d2`, `PACKAGE_REVISION=6`), mirroring `stable` (`pkg20`). Used for validating LKML series and tracking `linux-next`.
+   - **`stable` ([`kernel/stable/`](kernel/stable/README.md) + [`patches/stable/`](patches/stable/README.md))**: Pinned to **Linux `v7.3.11`** (`5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f`) with 291 residual backported and local patches (`99b633ae546414492cc98d0d9dc8118fbdf82924`, `pkg22`; `pkg21` kept as fallback). Aligned with **`linux-omarchy 7.3`**.
+   - **`rc` ([`kernel/rc/`](kernel/rc/README.md) + [`patches/rc/`](patches/rc/README.md))**: Pinned to **Linux `v7.4-rc6` `linux-next` (`next-20261211`, `b9e6e52465c9671bf006314041a9f8fd5277f9b1`)** with 206 residual patches (`550e44c2ee20e923be22da48fa706aea7207a8f8`, `PACKAGE_REVISION=8`), mirroring `stable` (`pkg22`). Used for validating LKML series and tracking `linux-next`.
 
 ---
 
@@ -83,6 +83,7 @@ What the install does and does not do:
 
 - The new kernel is added beside the existing ones under its own `-a16pkgN+` release. **The boot default is not changed**; pick the new entry by hand for the first boot and keep the old one as rollback.
 - Packaged A16 boot entries use the clean `7.3.11` command line (`selinux=0`, `asus_glymur_ec.fan_profile=2`; `cma=128M` was dropped in `pkg17` so the device tree's 256 MiB CMA pool is used; legacy `clk_ignore_unused`, `pd_ignore_unused`, and `glymur_pci_skip=5` are retired). `zenbook-a16-support` stages DMI-gated `90-asus-zenbook-a16-power.rules` and `zenbook-a16-sleep` for `s2idle` deep sleep.
+- `pkg22` and later use the firmware TPM, and the hooks remove the old `/dev/tpm*` masks. If `pkg21` or an older kernel then waits for the TPM at boot, add `systemd.mask=dev-tpm0.device systemd.mask=dev-tpmrm0.device systemd.tpm2_wait=0` to its command line. The TPM does not need Secure Boot.
 - Nothing is signed for Secure Boot, `selinux=0` remains set, and no binary package repository is published yet, so updates mean building and installing a new revision.
 
 For a fresh installation from live media, or to add the kernel-update hooks to an existing root:
