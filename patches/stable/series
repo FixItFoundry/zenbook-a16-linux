@@ -280,3 +280,5 @@
 0350-firmware-qcom-qseecom-register-qcom.tz.tpm-applicati.patch
 0351-tpm-add-Qualcomm-QSEE-TPM-transport-driver.patch
 0352-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch
+0353-wifi-ath12k-fix-a-NULL-peer-table-lookup-during-firmware.patch
+0360-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch

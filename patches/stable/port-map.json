@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "57df1c33fefbcc71891580e35f4e1f34e560d276",
+  "source_tree": "eb38decff354de493d7248f6f7e0f582c87e6f79",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2324,10 +2324,26 @@
       "note": "Protect secure-world OOB QUP clocks on the Zenbook A16",
       "before_tree": "770c2dc580e9e94233fd4e46a7ad0ddc84cf95f2",
       "after_tree": "57df1c33fefbcc71891580e35f4e1f34e560d276"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261226-b4-ath12k-peer-table-recovery-v1-1-a4594ae44415@gmail.com",
+      "patch": "0353-wifi-ath12k-fix-a-NULL-peer-table-lookup-during-firmware.patch",
+      "disposition": "backported",
+      "note": "ath-next v1: no peer lookups in a freed table during firmware recovery (#46)",
+      "before_tree": "57df1c33fefbcc71891580e35f4e1f34e560d276",
+      "after_tree": "88d1765ce985f25b706c62a41ac5f70c10a7b9b3"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261226-b4-ath12k-set-key-null-ar-v1-1-70b1d97c5a06@gmail.com",
+      "patch": "0360-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch",
+      "disposition": "added",
+      "note": "wifi: ath12k: fix a NULL ar in set_key when a restart fails",
+      "before_tree": "88d1765ce985f25b706c62a41ac5f70c10a7b9b3",
+      "after_tree": "eb38decff354de493d7248f6f7e0f582c87e6f79"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 282,
+  "patch_count": 284,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",

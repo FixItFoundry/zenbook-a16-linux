@@ -1,4 +1,4 @@
-5c3bbb1c879e2aa90c7d83803b06289fe20ff51daad8c132ec403d3fe34d1e1c  kernel/stable/build.json
+f6a40193d74ffc78412868164e08b03ab9cbc8396c8f2c1a65b2e10e852ab82e  kernel/stable/build.json
 b13790d0cbdcdc4bf29e9d41dcc125e6bd647c45441e5b6175867a1bf4ad093d  kernel/stable/build.sh
 28bd83cbd0e8ec336ce425e2f8a3eb03f51c97b3e9aad52582dbb99fa4ce1526  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -284,5 +284,7 @@ ffc3e4693e3dc09e0df97d59cb9cbacb57c6c76b17c5c576f1f9b0e670195305  patches/stable
 6c7cfa16f41c90d0a5fcba460fae46baf8cb9f7a77ab3e9d67c2eb2050c0c7f5  patches/stable/0350-firmware-qcom-qseecom-register-qcom.tz.tpm-applicati.patch
 0e823ef8065d3a3f4d8b0e3d0da941ab9ab677d4637715cef950550a22ec2102  patches/stable/0351-tpm-add-Qualcomm-QSEE-TPM-transport-driver.patch
 d343d9f5ffb7cd97fc15e83fb86ec5715189933bd5c308178bea7d30e9b3bea6  patches/stable/0352-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch
-4185bba0700bff9b3682231b48c8bf34e5a4f9d315111b65489c83cca292bd1c  patches/stable/port-map.json
-0f8407d2b4e962b8235b263a6224496a5ea57d1c41ca3bc88df7df971ad0d2d9  patches/stable/series
+988f691ae378a398d837da67b2de53a8c9764eae98705d0ab923a16fb6d0245e  patches/stable/0353-wifi-ath12k-fix-a-NULL-peer-table-lookup-during-firmware.patch
+c4624a53cc18ba040b02dc85b67e0a015e8919acb6081a59b706486625bea2ca  patches/stable/0360-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch
+78a41a45e117046ed4e5594e87e953e88fb67f1fd7b0c205c972ae88a288b47b  patches/stable/port-map.json
+412d4b69d1d04e0f6f9bc41c5e201e69efe8749e103240c5b1b6f74e40f039de  patches/stable/series
