@@ -1,4 +1,4 @@
-0a2586c91713526889eb798d709778cb370557c8156a576824e9aa1ad994ff95  kernel/stable/build.json
+ac13df8c558fd019a24b8f4e1f4a9dfa8568b8cfc260b2646a7dd26873cc3112  kernel/stable/build.json
 b13790d0cbdcdc4bf29e9d41dcc125e6bd647c45441e5b6175867a1bf4ad093d  kernel/stable/build.sh
 3ab50593f6d6587b67e564cf72361d0e7aaaca92fa453b27e40d749acb7cb9a3  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -292,5 +292,6 @@ dd9dea0a32b87ce73ec224b2f82392cd0091a9f40e281f74adb214ac99d4651f  patches/stable
 91d605efb8c47edc79148e924cfedc8a092b85b5ce194a490d3934b047917fa3  patches/stable/0358-drm-msm-dp-synchronize-HPD-IRQ-before-runtime-PM-put.patch
 e44b668b5c2a6a5e864ec30e6218c886c2d4e0c16ed14eec35f09da52d6a6a6f  patches/stable/0359-drm-msm-dp-re-read-EDID-on-demand-in-get-modes-when.patch
 c4624a53cc18ba040b02dc85b67e0a015e8919acb6081a59b706486625bea2ca  patches/stable/0360-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch
-37b54f5253f3f4c2e635a8ca3d816490cd6581fbbeb08f67b27b8e1bfe20fe10  patches/stable/port-map.json
-9a1b76a9340d21aed1bf8771c062ba4f39b2516b9e7efab46e74b3bd338c461f  patches/stable/series
+a7e25d8d1c008fef23a83d16540a442a741953360986336b9b582fae1075c493  patches/stable/0361-drm-msm-dp-read-eDP-sink-caps-from-.atomic_pre_enabl.patch
+de154e46ea303ae37ac7489c7934045bb35dfce0a51d610ecf2c154b9123013e  patches/stable/port-map.json
+800a34165ddc3bcdb7f8ca02d580353e498ab6b687a7f2534633c2cb0112d4ce  patches/stable/series

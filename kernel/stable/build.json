@@ -1,12 +1,12 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "4af6dca4ecda3332280ddfeefcd886efdcf853bc",
+  "source_tree": "99b633ae546414492cc98d0d9dc8118fbdf82924",
   "release": "7.3.11-ZenbookA16-20261229-final1+",
-  "patch_count": 290,
+  "patch_count": 291,
   "prior_release": "7.3.0-rc5-ZenbookA16-20261022-a16pkg3+",
   "prior_source_tree": "11f818cf609ff60e6f826f47e757f939b5442adc",
   "promotion_date": "2026-12-29",
   "camera_enabled": true,
-  "validation_scope": "pkg22 (in testing): pkg21 plus the Qualcomm QSEE TPM 2.0 driver and the clock protection it needs (0349-0352), two ath12k fixes for crashes during firmware recovery (0353, 0360), a colour depth limit for DP to HDMI converters (0354), DisplayPort link training and hotplug fixes (0355-0359) and v5 of the display colour-change fixes (0337, 0339). TPM, EFI variable writes, sleep, Wi-Fi and audio verified on the A16 with earlier test builds. The DisplayPort, colour and second ath12k fixes are not tested yet.",
+  "validation_scope": "pkg22 (in testing): pkg21 plus the Qualcomm QSEE TPM 2.0 driver and the clock protection it needs (0349-0352), two ath12k fixes for crashes during firmware recovery (0353, 0360), a colour depth limit for DP to HDMI converters (0354), DisplayPort link training and hotplug fixes (0355-0359), a panel colour depth fix for the first mode set (0361) and v5 of the display colour-change fixes (0337, 0339). TPM, EFI variable writes, sleep, Wi-Fi and audio verified on the A16 with earlier test builds. The DisplayPort, colour and second ath12k fixes are not tested yet.",
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd"
 }

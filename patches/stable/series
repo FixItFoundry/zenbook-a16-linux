@@ -288,3 +288,4 @@
 0358-drm-msm-dp-synchronize-HPD-IRQ-before-runtime-PM-put.patch
 0359-drm-msm-dp-re-read-EDID-on-demand-in-get-modes-when.patch
 0360-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch
+0361-drm-msm-dp-read-eDP-sink-caps-from-.atomic_pre_enabl.patch

@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "4af6dca4ecda3332280ddfeefcd886efdcf853bc",
+  "source_tree": "99b633ae546414492cc98d0d9dc8118fbdf82924",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2388,10 +2388,18 @@
       "note": "wifi: ath12k: fix a NULL ar in set_key when a restart fails",
       "before_tree": "b7dd31514c24d3faec3ad47d29152d0da2c8bb52",
       "after_tree": "4af6dca4ecda3332280ddfeefcd886efdcf853bc"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/d67a92da1ccf6b4bd79b0ceeea9d082ad486c2e9",
+      "patch": "0361-drm-msm-dp-read-eDP-sink-caps-from-.atomic_pre_enabl.patch",
+      "disposition": "backported",
+      "note": "read the eDP sink caps before the mode is programmed: 24 bpp instead of 18 on the first enable",
+      "before_tree": "4af6dca4ecda3332280ddfeefcd886efdcf853bc",
+      "after_tree": "99b633ae546414492cc98d0d9dc8118fbdf82924"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 290,
+  "patch_count": 291,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",

@@ -1,0 +1,129 @@
+From d67a92da1ccf6b4bd79b0ceeea9d082ad486c2e9 Mon Sep 17 00:00:00 2001
+From: Loïc Minier <loic.minier@oss.qualcomm.com>
+Date: Sat, 5 Dec 2026 00:11:03 +0100
+Subject: [PATCH] drm/msm/dp: read eDP sink caps from .atomic_pre_enable()
+
+eDP has no HPD-driven plug event, so msm_dp_hpd_plug_handle() -- which
+reads the sink's DPCD and fills in panel->link_info -- is called from
+the bridge enable path instead. Since commit cd07d6358840 ("drm/msm/dp:
+drop deprecated .mode_set() and use .atomic_pre_enable") the mode is
+programmed from .atomic_pre_enable(), but the eDP plug handling was left
+in .atomic_enable(), which runs afterwards.
+
+On the first enable of an eDP panel, link_info is therefore still zeroed
+when msm_dp_panel_get_supported_bpp() derives the maximum bpp the link
+can carry from it. No bpp fits in a zero link rate, so it falls back to
+the minimum of 18bpp, and the panel is driven at 6bpc, with visible
+banding and washed-out colours. It stays that way until a later
+disable/enable cycle, such as a suspend/resume, reprograms the mode with
+link_info populated.
+
+Move the eDP plug handling to .atomic_pre_enable(), ahead of programming
+the mode. The downstream panel bridge's .atomic_pre_enable() has already
+powered up the panel at that point, so the DPCD can be read. The
+matching unplug handling already lives in .atomic_post_disable().
+
+When exiting PSR, the eDP .atomic_enable() skips the full enable
+sequence, as .atomic_post_disable() skipped the full disable sequence
+(including the unplug handling) when entering it. Add an eDP
+.atomic_pre_enable() that skips it as well, to keep the plug and unplug
+calls balanced; this also avoids reprogramming the mode, which can't
+have changed.
+
+External DP is unaffected: msm_dp_hpd_plug_handle() runs from the HPD
+path there, well before the first modeset.
+
+Tested on hamoa (Lenovo ThinkPad T14s Gen 6) and glymur (Qualcomm Glymur
+CRD), which on first boot see their eDP bpp go from 18 to 24 and 30
+respectively.
+
+Fixes: cd07d6358840 ("drm/msm/dp: drop deprecated .mode_set() and use .atomic_pre_enable")
+Suggested-by: Dmitry Baryshkov <lumag@kernel.org>
+Signed-off-by: Loïc Minier <loic.minier@oss.qualcomm.com>
+Patchwork: https://patchwork.freedesktop.org/patch/776597/
+Link: https://lore.kernel.org/r/20261205-msm-dp-edp-hpd-pre-enable-v1-1-deb11e490e62@oss.qualcomm.com
+Signed-off-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+(cherry picked from commit d67a92da1ccf6b4bd79b0ceeea9d082ad486c2e9)
+[Backported: no msm_dp_display_set_mode_helper() here, so the plug handling goes
+ into msm_dp_display_atomic_pre_enable()]
+---
+ drivers/gpu/drm/msm/dp/dp_display.c | 13 ++++++++++---
+ drivers/gpu/drm/msm/dp/dp_drm.c     | 24 +++++++++++++++++++++++-
+ 2 files changed, 33 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index bbc6d1c96..168b3013e 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -741,9 +741,6 @@ static int msm_dp_display_prepare_link(struct msm_dp_display_private *dp)
+ 
+ 	drm_dbg_dp(dp->drm_dev, "sink_count=%d\n", dp->link->sink_count);
+ 
+-	if (msm_dp_display->is_edp)
+-		msm_dp_hpd_plug_handle(dp);
+-
+ 	rc = pm_runtime_resume_and_get(&msm_dp_display->pdev->dev);
+ 	if (rc) {
+ 		DRM_ERROR("failed to pm_runtime_resume\n");
+@@ -1858,6 +1855,16 @@ void msm_dp_display_atomic_pre_enable(struct msm_dp *msm_dp_display,
+ 
+ 	dp = container_of(msm_dp_display, struct msm_dp_display_private, msm_dp_display);
+ 
++	/*
++	 * eDP has no HPD-driven plug event; the sink is brought up here
++	 * instead. The downstream panel bridge has powered the panel by now,
++	 * and this must happen before the mode is programmed below, as that
++	 * depends on the sink's link capabilities (e.g. to pick a bpp that the
++	 * link can carry).
++	 */
++	if (msm_dp_display->is_edp)
++		msm_dp_hpd_plug_handle(dp);
++
+ 	crtc = drm_atomic_get_new_crtc_for_encoder(state, msm_dp_display->bridge->encoder);
+ 	if (!crtc)
+ 		return;
+diff --git a/drivers/gpu/drm/msm/dp/dp_drm.c b/drivers/gpu/drm/msm/dp/dp_drm.c
+index 0ea4f0406..fc8467fc4 100644
+--- a/drivers/gpu/drm/msm/dp/dp_drm.c
++++ b/drivers/gpu/drm/msm/dp/dp_drm.c
+@@ -136,6 +136,28 @@ static int msm_edp_bridge_atomic_check(struct drm_bridge *drm_bridge,
+ 	return 0;
+ }
+ 
++static void msm_edp_bridge_atomic_pre_enable(struct drm_bridge *drm_bridge,
++					     struct drm_atomic_commit *state)
++{
++	struct drm_crtc *crtc;
++	struct drm_crtc_state *old_crtc_state;
++
++	/*
++	 * When exiting PSR, msm_edp_bridge_atomic_enable() skips the full
++	 * enable sequence, just like msm_edp_bridge_atomic_post_disable()
++	 * skipped the full disable sequence when entering it. The link is
++	 * still up and the mode is unchanged, so skip the pre-enable step too.
++	 */
++	crtc = drm_atomic_get_new_crtc_for_encoder(state, drm_bridge->encoder);
++	if (crtc) {
++		old_crtc_state = drm_atomic_get_old_crtc_state(state, crtc);
++		if (old_crtc_state && old_crtc_state->self_refresh_active)
++			return;
++	}
++
++	msm_dp_bridge_atomic_pre_enable(drm_bridge, state);
++}
++
+ static void msm_edp_bridge_atomic_enable(struct drm_bridge *drm_bridge,
+ 					 struct drm_atomic_commit *state)
+ {
+@@ -276,7 +298,7 @@ static void msm_edp_bridge_debugfs_init(struct drm_bridge *bridge, struct dentry
+ }
+ 
+ static const struct drm_bridge_funcs msm_edp_bridge_ops = {
+-	.atomic_pre_enable = msm_dp_bridge_atomic_pre_enable,
++	.atomic_pre_enable = msm_edp_bridge_atomic_pre_enable,
+ 	.atomic_enable = msm_edp_bridge_atomic_enable,
+ 	.atomic_disable = msm_edp_bridge_atomic_disable,
+ 	.atomic_post_disable = msm_edp_bridge_atomic_post_disable,
+-- 
+2.55.0
+
