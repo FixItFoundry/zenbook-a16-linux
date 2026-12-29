@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 199,
+  "target_patch_count": 200,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -1589,15 +1589,23 @@
       "after_tree": "4ad4802e0a743a9da571746e8718fb7be03e4858"
     },
     {
+      "original": "local",
+      "patch": "0236-LOCAL-drm-msm-dp-read-the-sink-on-plug-after-detect-ran.patch",
+      "disposition": "added",
+      "note": "rc only: display connected at power-on had no EDID or modes",
+      "before_tree": "4ad4802e0a743a9da571746e8718fb7be03e4858",
+      "after_tree": "8388180538fa97007509db86776ff9810f6a741e"
+    },
+    {
       "original": "https://lore.kernel.org/r/20261226-b4-ath12k-set-key-null-ar-v1-1-70b1d97c5a06@gmail.com",
       "patch": "0242-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch",
       "disposition": "added",
       "note": "wifi: ath12k: fix a NULL ar in set_key when a restart fails",
-      "before_tree": "4ad4802e0a743a9da571746e8718fb7be03e4858",
-      "after_tree": "77297f4c16fd2aecbd4ff60c67210c7b775d8cce"
+      "before_tree": "8388180538fa97007509db86776ff9810f6a741e",
+      "after_tree": "edacb58d4cf52ea6c7be30be306ecd493623a0c5"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "77297f4c16fd2aecbd4ff60c67210c7b775d8cce",
-  "patch_count": 199
+  "source_tree": "edacb58d4cf52ea6c7be30be306ecd493623a0c5",
+  "patch_count": 200
 }
