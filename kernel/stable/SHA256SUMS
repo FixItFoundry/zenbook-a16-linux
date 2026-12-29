@@ -283,6 +283,6 @@ e3bbfd00943412fc850d83c14d69aaf726763f5db4c89b1a7073980cb99d79c9  patches/stable
 ffc3e4693e3dc09e0df97d59cb9cbacb57c6c76b17c5c576f1f9b0e670195305  patches/stable/0349-firmware-qcom-scm-add-TPM-backend-type-query.patch
 6c7cfa16f41c90d0a5fcba460fae46baf8cb9f7a77ab3e9d67c2eb2050c0c7f5  patches/stable/0350-firmware-qcom-qseecom-register-qcom.tz.tpm-applicati.patch
 0e823ef8065d3a3f4d8b0e3d0da941ab9ab677d4637715cef950550a22ec2102  patches/stable/0351-tpm-add-Qualcomm-QSEE-TPM-transport-driver.patch
-0eff683e59afe68ea8758d9867f33ab6d498e81f0e8bd65800d18e22145e292f  patches/stable/0352-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch
+d343d9f5ffb7cd97fc15e83fb86ec5715189933bd5c308178bea7d30e9b3bea6  patches/stable/0352-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch
 f59bae5789ce87889475920df00c641c9dcd320b9b47e8b05ec0141b836267a9  patches/stable/port-map.json
 c120a33cda07089751739f9dae7157c4140a62938aa1085c3b98e9e95eece3ae  patches/stable/series
