@@ -1,6 +1,6 @@
-fc2d1ef4728e05c28ed2b40969e4c0436006702e541cc25f1ce66f904e4d355c  kernel/stable/build.json
+6a0f528b457231c66a9052234c6591d4469c254dde3b886595ac908c2fa382bc  kernel/stable/build.json
 b13790d0cbdcdc4bf29e9d41dcc125e6bd647c45441e5b6175867a1bf4ad093d  kernel/stable/build.sh
-4c575287aa631f6b11b049fdf9c8eddfe20d046032fc4df9ff4ee0cc0398ed91  kernel/stable/config
+28bd83cbd0e8ec336ce425e2f8a3eb03f51c97b3e9aad52582dbb99fa4ce1526  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
 73d754992616b6c879f2d27381b51ab9171babce4b4fcd63828dd6551738ef8f  patches/stable/0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch
 14b0cf4fb242c280d92cdfee91a536ee2e4ce357092b598c3fc64ac255454164  patches/stable/0002-phy-qcom-edp-split-power-on-sequencing-by-PHY-versio.patch
@@ -280,5 +280,9 @@ e3bbfd00943412fc850d83c14d69aaf726763f5db4c89b1a7073980cb99d79c9  patches/stable
 3e5dcbc5a96f317239314e6ed7be7b023d23188ec5a425e3207b822676c9b2cb  patches/stable/0346-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch
 0c5151c0f4f0caf048a77b1b939318027faace7a98520e7bdddc57b4963d3ec4  patches/stable/0347-wifi-mac80211-parse-EHT-MCS15-disable-in-STA-mode.patch
 1bc294fca8b0eea850a43ca12bf0e0eff5cfe455257d2e5b10d7c7461b241c0d  patches/stable/0348-soundwire-qcom-allow-system-sleep-with-a-deprepared-.patch
-dec6d3dd03cc4b055d00975166a06eb6b8f72e5375671a9e2f5d32e10c5d1861  patches/stable/port-map.json
-65e77a4b13e591f1463d4ed842306c0faa12c85e008b92892c02c95a8f900623  patches/stable/series
+ffc3e4693e3dc09e0df97d59cb9cbacb57c6c76b17c5c576f1f9b0e670195305  patches/stable/0349-firmware-qcom-scm-add-TPM-backend-type-query.patch
+6c7cfa16f41c90d0a5fcba460fae46baf8cb9f7a77ab3e9d67c2eb2050c0c7f5  patches/stable/0350-firmware-qcom-qseecom-register-qcom.tz.tpm-applicati.patch
+0e823ef8065d3a3f4d8b0e3d0da941ab9ab677d4637715cef950550a22ec2102  patches/stable/0351-tpm-add-Qualcomm-QSEE-TPM-transport-driver.patch
+d343d9f5ffb7cd97fc15e83fb86ec5715189933bd5c308178bea7d30e9b3bea6  patches/stable/0352-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch
+f59bae5789ce87889475920df00c641c9dcd320b9b47e8b05ec0141b836267a9  patches/stable/port-map.json
+c120a33cda07089751739f9dae7157c4140a62938aa1085c3b98e9e95eece3ae  patches/stable/series

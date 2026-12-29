@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "8b488a460d0ec90ac4cfb56928dcd6c51af85e21",
+  "source_tree": "c08fe88fe6aee709315a09480ebf9cb2bc98a11b",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2292,6 +2292,38 @@
       "note": "soundwire: qcom: allow system sleep with a deprepared stream",
       "before_tree": "84e2b704cedaa353a9cb75f87a455ae58d42b6fb",
       "after_tree": "8b488a460d0ec90ac4cfb56928dcd6c51af85e21"
+    },
+    {
+      "original": "https://github.com/strongtz/linux-radxa-qcom/commit/dc625a454146087d545eeca32577ae50f7202812",
+      "patch": "0349-firmware-qcom-scm-add-TPM-backend-type-query.patch",
+      "disposition": "adapted",
+      "note": "Xilin Wu: SCM TPM backend query, context adapted to 7.3.11",
+      "before_tree": "8b488a460d0ec90ac4cfb56928dcd6c51af85e21",
+      "after_tree": "5a5c85e96f71088a1c83b21b1d34819ec7a8111c"
+    },
+    {
+      "original": "https://github.com/strongtz/linux-radxa-qcom/commit/7fcb13b2c7fc30ecc06ecb142c96f95d05cf233a",
+      "patch": "0350-firmware-qcom-qseecom-register-qcom.tz.tpm-applicati.patch",
+      "disposition": "backported",
+      "note": "Xilin Wu: register QSEECOM TPM auxiliary device",
+      "before_tree": "5a5c85e96f71088a1c83b21b1d34819ec7a8111c",
+      "after_tree": "d42ed7e3e3be41c952f832ca411be39ae053fcc2"
+    },
+    {
+      "original": "https://github.com/strongtz/linux-radxa-qcom/commit/5f394194944d1123012a468ac33175056304e53d",
+      "patch": "0351-tpm-add-Qualcomm-QSEE-TPM-transport-driver.patch",
+      "disposition": "backported",
+      "note": "Xilin Wu: Qualcomm QSEECOM TPM driver",
+      "before_tree": "d42ed7e3e3be41c952f832ca411be39ae053fcc2",
+      "after_tree": "8239bed8126dacfc8c76b5bfaa1e3c3a5aea9bd1"
+    },
+    {
+      "original": "https://github.com/burk3/glymur-flake/blob/main/dts/gcc-protected-oob-qup.dts",
+      "patch": "0352-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch",
+      "disposition": "adapted",
+      "note": "Protect secure-world OOB QUP clocks on the Zenbook A16",
+      "before_tree": "8239bed8126dacfc8c76b5bfaa1e3c3a5aea9bd1",
+      "after_tree": "c08fe88fe6aee709315a09480ebf9cb2bc98a11b"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",

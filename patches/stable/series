@@ -276,3 +276,7 @@
 0346-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch
 0347-wifi-mac80211-parse-EHT-MCS15-disable-in-STA-mode.patch
 0348-soundwire-qcom-allow-system-sleep-with-a-deprepared-.patch
+0349-firmware-qcom-scm-add-TPM-backend-type-query.patch
+0350-firmware-qcom-qseecom-register-qcom.tz.tpm-applicati.patch
+0351-tpm-add-Qualcomm-QSEE-TPM-transport-driver.patch
+0352-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch
