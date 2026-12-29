@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "af4979e8c3c334825eecfc123eb7b7950ec6835c",
+  "source_tree": "4af6dca4ecda3332280ddfeefcd886efdcf853bc",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2374,16 +2374,24 @@
       "after_tree": "9abd6ea0a2d11d38554be131c260c0911a9b4e00"
     },
     {
+      "original": "https://lore.kernel.org/r/20261225232936.23323-5-gianfranco.mariotti94@gmail.com",
+      "patch": "0359-drm-msm-dp-re-read-EDID-on-demand-in-get-modes-when.patch",
+      "disposition": "adapted",
+      "note": "drm/msm/dp: re-read EDID on demand in get_modes when blob is missing",
+      "before_tree": "9abd6ea0a2d11d38554be131c260c0911a9b4e00",
+      "after_tree": "b7dd31514c24d3faec3ad47d29152d0da2c8bb52"
+    },
+    {
       "original": "https://lore.kernel.org/r/20261226-b4-ath12k-set-key-null-ar-v1-1-70b1d97c5a06@gmail.com",
       "patch": "0360-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch",
       "disposition": "added",
       "note": "wifi: ath12k: fix a NULL ar in set_key when a restart fails",
-      "before_tree": "9abd6ea0a2d11d38554be131c260c0911a9b4e00",
-      "after_tree": "af4979e8c3c334825eecfc123eb7b7950ec6835c"
+      "before_tree": "b7dd31514c24d3faec3ad47d29152d0da2c8bb52",
+      "after_tree": "4af6dca4ecda3332280ddfeefcd886efdcf853bc"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 289,
+  "patch_count": 290,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",

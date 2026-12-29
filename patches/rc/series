@@ -202,4 +202,5 @@
 0238-drm-msm-dp-keep-training-pattern-active-until-stream.patch
 0239-drm-msm-dp-reinit-video-comp-and-guard-stream-state.patch
 0240-drm-msm-dp-synchronize-HPD-IRQ-before-runtime-PM-put.patch
+0241-drm-msm-dp-re-read-EDID-on-demand-in-get-modes-when.patch
 0242-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch

@@ -1,4 +1,4 @@
-8d91dc00b83d71a9e9bb80e9cea00bf8511e47c47ba347929250b3ce707f79b6  kernel/rc/build.json
+2e1e39eecf039a21978495f0c01710fe9face33c611581199eb605bc42976ad5  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 4ea84cc731182d11d5dc96ef5af50dd7d6416148d82ea608af5de362a5a7bc4d  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -206,6 +206,7 @@ a57a158c9c17189ed12bcf479418060378aa0e63a406383d59d5314efcf47574  patches/rc/023
 c1f2c497f2955b86664b64ffa145e44d495931551ec78e97730c8f451458dd0c  patches/rc/0238-drm-msm-dp-keep-training-pattern-active-until-stream.patch
 0962d246114e8212d98f803a8f1c5e44adff33b6bf4a887d8bef2400a0d0e978  patches/rc/0239-drm-msm-dp-reinit-video-comp-and-guard-stream-state.patch
 a7aa8cbca68e61a16e1e15d47457628d446812c2f01ff6d7fd6b331c29efd126  patches/rc/0240-drm-msm-dp-synchronize-HPD-IRQ-before-runtime-PM-put.patch
+bab4ee961eafd37e7e3a9ca3e2c1d97544ea412f9d3b0b4f6f0083c463dcef7b  patches/rc/0241-drm-msm-dp-re-read-EDID-on-demand-in-get-modes-when.patch
 b4fd41f24da57983323230a5fedbf2734470a85d5454dbef2780e3c7d44cf4dc  patches/rc/0242-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch
-afd398129bd51c873c50b12f91a493c8ac14c7883d8783fb29550fde91b58dfe  patches/rc/port-map.json
-5f7df7964af08d740d2efa75ea97346b417100a5a87540e7920d56c67846d426  patches/rc/series
+ff5e5b55269c64d04acdc6612742aa3ded4fac3db766314e2295c8aef2ce48eb  patches/rc/port-map.json
+de3e1fdd953062ca7a3969d3c7cb13f70ea76dfb71e3b6bf7ae1cbd0fc47441f  patches/rc/series

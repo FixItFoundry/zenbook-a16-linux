@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 205,
+  "target_patch_count": 206,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -1637,15 +1637,23 @@
       "after_tree": "706f849a48f30ea44a949f7711cd9c7d671788c0"
     },
     {
+      "original": "https://lore.kernel.org/r/20261225232936.23323-5-gianfranco.mariotti94@gmail.com",
+      "patch": "0241-drm-msm-dp-re-read-EDID-on-demand-in-get-modes-when.patch",
+      "disposition": "adapted",
+      "note": "drm/msm/dp: re-read EDID on demand in get_modes when blob is missing",
+      "before_tree": "706f849a48f30ea44a949f7711cd9c7d671788c0",
+      "after_tree": "7f65115eb535d60bb24d22691440ed9e2bf68ce3"
+    },
+    {
       "original": "https://lore.kernel.org/r/20261226-b4-ath12k-set-key-null-ar-v1-1-70b1d97c5a06@gmail.com",
       "patch": "0242-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch",
       "disposition": "added",
       "note": "wifi: ath12k: fix a NULL ar in set_key when a restart fails",
-      "before_tree": "706f849a48f30ea44a949f7711cd9c7d671788c0",
-      "after_tree": "4f72b116be14272763f5b9adb2e8d1f320d83a14"
+      "before_tree": "7f65115eb535d60bb24d22691440ed9e2bf68ce3",
+      "after_tree": "550e44c2ee20e923be22da48fa706aea7207a8f8"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "4f72b116be14272763f5b9adb2e8d1f320d83a14",
-  "patch_count": 205
+  "source_tree": "550e44c2ee20e923be22da48fa706aea7207a8f8",
+  "patch_count": 206
 }
