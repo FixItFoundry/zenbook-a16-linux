@@ -1,4 +1,4 @@
-35f5a46e9f42569e5b8eda0598fd98648a5976ca65db3249d5ea555fafa7175b  kernel/rc/build.json
+0104e76463b7c21ed24e52d89ff46f2da4ed235cfce3f6dfa31715b67a698996  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 4ea84cc731182d11d5dc96ef5af50dd7d6416148d82ea608af5de362a5a7bc4d  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -183,9 +183,9 @@ fcc40862ec7a739ba433d7ee00d2f2dcaf5f98a46f1b37ddc42d459f519c7272  patches/rc/021
 6fc486119a1cbf273e0c89debab802a0d688a951f7271d0be495f21fa3285f9d  patches/rc/0215-arm64-dts-qcom-glymur-asus-zenbook-a16-ux3607oa-Disa.patch
 88178e294e53ace1d160d4a418f45be0d5c02ed7f75c944252512c887f1317df  patches/rc/0216-ASoC-codecs-lpass-rx-macro-apply-compander-switch-to.patch
 77c068eccffae1c821152080a7c558d3930c4240f588c42cb2b01ebde8cd20f4  patches/rc/0217-drm-msm-dpu-clear-stale-mixer-state-when-reassigning.patch
-4f14565eb1c1b89e1d35948ecb78a68ce7f23da308d394832830ca546b1a85c8  patches/rc/0218-drm-msm-dpu-don-t-reassign-resources-on-color-manage.patch
+ce4347afd75b4c46d682d692e0f00c5b1b97ea10f50721653ae10cd078ab780a  patches/rc/0218-drm-msm-dpu-don-t-reassign-resources-on-color-manage.patch
 4b37b3508629d28a61cc32912b0efdee0c6cc70e73650a7cca338c9a5a56917c  patches/rc/0219-drm-msm-drop-the-CTM-modeset-hack-from-msm_atomic_ch.patch
-e7fc74bb8ce254c7787e1acd9b14eedeb288f61ceed9df57f8824f9ebd91cb59  patches/rc/0220-drm-msm-dpu-preserve-DSPP-ownership-on-other-display.patch
+8bd81bad92435963018017900b807969f4269bf14f751af4d3fd2c708ff030af  patches/rc/0220-drm-msm-dpu-always-reserve-the-DSPPs-wired-to-the-mi.patch
 37bbc7744519b7e22b243d4c14cf7b2377746250600954438f069d9c47747aa5  patches/rc/0221-drm-msm-dpu-clear-the-DSC-blocks-left-by-a-previous-.patch
 78ef61068a7a37aec22f7ed74ae6c01552dcaf1f6ba4115d9ed2b3ee0b355d15  patches/rc/0222-drm-msm-dpu-use-the-DSC-1.2-initial-line-calculation.patch
 0ece237ca4a584f90a5801eb6da73aeb2538cc69d0ea9c0a9c04b7e22433143d  patches/rc/0223-drm-msm-Compress-external-DisplayPort-streams-with-D.patch
@@ -199,5 +199,5 @@ e7fc74bb8ce254c7787e1acd9b14eedeb288f61ceed9df57f8824f9ebd91cb59  patches/rc/022
 d07ce069afcd27ac4b9eb163a51104de6c2e6b226716313fa65137583a92d428  patches/rc/0231-firmware-qcom-qseecom-register-qcom.tz.tpm-applicati.patch
 aa4dc412e558e2f2f24ad069c64dd216d2b68bfe4ce4318de2845b2c6588a9aa  patches/rc/0232-tpm-add-Qualcomm-QSEE-TPM-transport-driver.patch
 f2726f1c75fdc89b178f3a5ae0125a2ac6f7d7c56fb8f8a6d8cf12d242c2f877  patches/rc/0233-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch
-e468adb5aa2b4a9099a41ff78c974b96af51574790bf3cb5b4127b106a003c31  patches/rc/port-map.json
-422d21a88474e69db754da64261cddc98211776c1ff306138f63486b034b7423  patches/rc/series
+11a0bcb7be74d99097acd15727647abde427d95d6f4c4850e72cdc1b04f85314  patches/rc/port-map.json
+6dbbd776cbaba678d603e0bf5284008a819f0f3ca882acd5e37c81eb90d22814  patches/rc/series

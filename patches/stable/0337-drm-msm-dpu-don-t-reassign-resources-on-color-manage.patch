@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: "Beat M. Liechti" <beat@softbase.tech>
-Date: Sat, 19 Dec 2026 16:14:20 +0100
+Date: Thu, 24 Dec 2026 19:28:16 +0100
 Subject: [PATCH] drm/msm/dpu: don't reassign resources on color management
  changes
 
@@ -23,48 +23,69 @@ at the refresh rate and the external screen fills with garbage. Opening
 the lid again leads to a stream of "vblank timeout" and "frame done
 timeout" errors and the machine has to be power cycled.
 
-Color management affects the topology in only one way: DSPP blocks are
-requested when either CTM or GAMMA_LUT is set. Stop reallocating
-resources on a bare color_mgmt_changed, and instead require a full
-modeset in dpu_crtc_check_mode_changed() when CTM or GAMMA_LUT is set
-on a CRTC that has no DSPPs reserved. Clearing them needs no modeset:
-the CRTC keeps its DSPPs until the next modeset, which is harmless, and
-setting them again before that needs no modeset either. This relies on
-mixers[].hw_dspp being cleared when DSPPs are released, see the
-previous patch.
+Color management affects the topology in only one way: every mixer
+needs a DSPP when either CTM or GAMMA_LUT is set. As the DSPPs are
+always reserved together with their mixers, stop reallocating resources
+on a bare color_mgmt_changed, and instead require a full modeset in
+dpu_crtc_check_mode_changed() when CTM or GAMMA_LUT is set on a CRTC
+that has a mixer without a DSPP. This relies on mixers[].hw_dspp being
+cleared for such mixers, see the previous patch.
 
 Don't set allow_modeset here: if userspace did not allow a modeset, the
 atomic core rejects the commit instead of the CRTC being silently moved
 to other blocks.
 
+The legacy gamma ioctl and the fbdev color map always allow a modeset.
+If they are used on a CRTC that has a mixer without a DSPP, the first
+update now causes one visible modeset.
+
 Fixes: 39a750ff5fc9 ("drm/msm/dpu: Add DSPP GC driver to provide GAMMA_LUT DRM property")
 Cc: stable@vger.kernel.org
+Suggested-by: Tyler Baker <tyler.baker@oss.qualcomm.com> # DSPP check on all mixers
 Assisted-by: LLM
 Signed-off-by: Beat M. Liechti <beat@softbase.tech>
-Link: https://lore.kernel.org/r/20261219-dpu-no-resource-swap-v3-v4-2-bc2ca86ca387@softbase.tech
-Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+Link: https://lore.kernel.org/r/20261224-dpu-no-resource-swap-v3-v5-3-986dfb46f037@softbase.tech
 ---
- drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c | 9 +++++++--
- 1 file changed, 7 insertions(+), 2 deletions(-)
+ drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c | 21 +++++++++++++++++++--
+ 1 file changed, 19 insertions(+), 2 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
-index 917c9140eb49..e130b1ca13c0 100644
+index 917c9140e..f7a648d2a 100644
 --- a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
 +++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
-@@ -1519,6 +1519,12 @@ int dpu_crtc_check_mode_changed(struct drm_crtc_state *old_crtc_state,
+@@ -1492,6 +1492,18 @@ static int dpu_crtc_assign_resources(struct drm_crtc *crtc,
+ 	return 0;
+ }
+ 
++static bool dpu_crtc_has_dspps(const struct dpu_crtc_state *cstate)
++{
++	int i;
++
++	for (i = 0; i < cstate->num_mixers; i++) {
++		if (!cstate->mixers[i].hw_dspp)
++			return false;
++	}
++
++	return cstate->num_mixers > 0;
++}
++
+ /**
+  * dpu_crtc_check_mode_changed: check if full modeset is required
+  * @old_crtc_state:	Previous CRTC state
+@@ -1519,6 +1531,12 @@ int dpu_crtc_check_mode_changed(struct drm_crtc_state *old_crtc_state,
  	    (!clone_mode_requested && clone_mode_enabled))
  		new_crtc_state->mode_changed = true;
  
-+	/* CTM and GAMMA_LUT need DSPPs, which are only reserved on modeset */
++	/* CTM and GAMMA_LUT need a DSPP on every mixer, or other mixers */
 +	if (new_crtc_state->enable &&
 +	    (new_crtc_state->ctm || new_crtc_state->gamma_lut) &&
-+	    !to_dpu_crtc_state(old_crtc_state)->mixers[0].hw_dspp)
++	    !dpu_crtc_has_dspps(to_dpu_crtc_state(old_crtc_state)))
 +		new_crtc_state->mode_changed = true;
 +
  	return 0;
  }
  
-@@ -1538,8 +1544,7 @@ static int dpu_crtc_atomic_check(struct drm_crtc *crtc,
+@@ -1538,8 +1556,7 @@ static int dpu_crtc_atomic_check(struct drm_crtc *crtc,
  	bool needs_dirtyfb = dpu_crtc_needs_dirtyfb(crtc_state);
  
  	/* don't reallocate resources if only ACTIVE has beeen changed */
@@ -74,3 +95,6 @@ index 917c9140eb49..e130b1ca13c0 100644
  		rc = dpu_crtc_assign_resources(crtc, crtc_state);
  		if (rc < 0)
  			return rc;
+-- 
+2.55.0
+

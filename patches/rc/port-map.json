@@ -1453,135 +1453,135 @@
       "after_tree": "a8d45931c551e2474e36d8c225811bdc20264252"
     },
     {
-      "original": "stable 0337",
+      "original": "https://lore.kernel.org/r/20261224-dpu-no-resource-swap-v3-v5-3-986dfb46f037@softbase.tech",
       "patch": "0218-drm-msm-dpu-don-t-reassign-resources-on-color-manage.patch",
       "disposition": "backported",
-      "note": "colour changes keep a CRTC's CTL/LM",
+      "note": "v5 of the series",
       "before_tree": "f0f233e5a498835b6c2582504a0c656aed64631a",
-      "after_tree": "a438cd3af2a7acf895877208e840594e59be0985"
+      "after_tree": "9c69d9521c060fb72e3b204dbbc9079558eeb642"
     },
     {
       "original": "stable 0338",
       "patch": "0219-drm-msm-drop-the-CTM-modeset-hack-from-msm_atomic_ch.patch",
       "disposition": "adapted",
       "note": "drop the CTM modeset hack; keeps the loop variable for HDR",
-      "before_tree": "a438cd3af2a7acf895877208e840594e59be0985",
-      "after_tree": "745d958fecd4926ca73d544fa2e11e27e4e5be53"
+      "before_tree": "9c69d9521c060fb72e3b204dbbc9079558eeb642",
+      "after_tree": "64a3c745117841ad6351094fa3aa31fe3240c9fd"
     },
     {
-      "original": "stable 0339",
-      "patch": "0220-drm-msm-dpu-preserve-DSPP-ownership-on-other-display.patch",
+      "original": "https://lore.kernel.org/r/20261224-dpu-no-resource-swap-v3-v5-1-986dfb46f037@softbase.tech",
+      "patch": "0220-drm-msm-dpu-always-reserve-the-DSPPs-wired-to-the-mi.patch",
       "disposition": "backported",
-      "note": "keep another display's DSPP reservation",
-      "before_tree": "745d958fecd4926ca73d544fa2e11e27e4e5be53",
-      "after_tree": "de09519efcd483253aec0b8f4122f981f732c0d2"
+      "note": "v5 of the series; replaces the Omarchy DSPP ownership fix",
+      "before_tree": "64a3c745117841ad6351094fa3aa31fe3240c9fd",
+      "after_tree": "fc0e8e20a2aeb7eb071b560583bc0723c3c84b18"
     },
     {
       "original": "stable 0340",
       "patch": "0221-drm-msm-dpu-clear-the-DSC-blocks-left-by-a-previous-.patch",
       "disposition": "backported",
       "note": "clear stale hw_dsc[] pointers when switching from DSC to uncompressed",
-      "before_tree": "de09519efcd483253aec0b8f4122f981f732c0d2",
-      "after_tree": "f7f5d6cefdebd40a60a06f0f765a72fbcf0e7ba6"
+      "before_tree": "fc0e8e20a2aeb7eb071b560583bc0723c3c84b18",
+      "after_tree": "cee31e4e60097cac950c4c65f3ae694d86e19601"
     },
     {
       "original": "stable 0341",
       "patch": "0222-drm-msm-dpu-use-the-DSC-1.2-initial-line-calculation.patch",
       "disposition": "backported",
       "note": "use DSC 1.2 initial line latency calculation for DP on DPU 7+ (Glymur DPU 12.2)",
-      "before_tree": "f7f5d6cefdebd40a60a06f0f765a72fbcf0e7ba6",
-      "after_tree": "301e6655a9b32fd467fccd30cea2cf2dbfbd783d"
+      "before_tree": "cee31e4e60097cac950c4c65f3ae694d86e19601",
+      "after_tree": "9c562a1150c5588c9430d7387d83d7c6dc27a9fd"
     },
     {
       "original": "stable 0342",
       "patch": "0223-drm-msm-Compress-external-DisplayPort-streams-with-D.patch",
       "disposition": "adapted",
       "note": "external SST DP DSC + FEC on Glymur (next-20261211 MST + trained link_params adaptation)",
-      "before_tree": "301e6655a9b32fd467fccd30cea2cf2dbfbd783d",
-      "after_tree": "df9ee52d2ae6817d8391a9bdad6b4f68916a7376"
+      "before_tree": "9c562a1150c5588c9430d7387d83d7c6dc27a9fd",
+      "after_tree": "ab58ebff195a1a12f50ab1a1358f6ccb008d5dca"
     },
     {
       "original": "stable 0343",
       "patch": "0224-drm-msm-dp-show-DSC-and-FEC-state-in-debugfs.patch",
       "disposition": "backported",
       "note": "expose DP DSC and FEC state and sink DPCD in dp_debug",
-      "before_tree": "df9ee52d2ae6817d8391a9bdad6b4f68916a7376",
-      "after_tree": "e8559a8d8bc125c98004636bc274df20cdb9b435"
+      "before_tree": "ab58ebff195a1a12f50ab1a1358f6ccb008d5dca",
+      "after_tree": "f11d561de8a654f03a07e3c453ca9c82ad5cd601"
     },
     {
       "original": "0225-ASoC-qcom-q6apm-dai-Stop-the-stream-on-suspend.patch",
       "patch": "0225-ASoC-qcom-q6apm-dai-Stop-the-stream-on-suspend.patch",
       "disposition": "adapted",
       "note": "ASoC: qcom: q6apm-dai: Stop the stream on suspend",
-      "before_tree": "e8559a8d8bc125c98004636bc274df20cdb9b435",
-      "after_tree": "3abb05a909622018ec16d78a307fb43dd644236e"
+      "before_tree": "f11d561de8a654f03a07e3c453ca9c82ad5cd601",
+      "after_tree": "05af85c63bb6d3816dfc7a2b219556b2d9dd22f2"
     },
     {
       "original": "0226-ASoC-qcom-q6apm-Add-a-helper-to-stop-all-graphs.patch",
       "patch": "0226-ASoC-qcom-q6apm-Add-a-helper-to-stop-all-graphs.patch",
       "disposition": "kept",
       "note": "ASoC: qcom: q6apm: Add a helper to stop all graphs",
-      "before_tree": "3abb05a909622018ec16d78a307fb43dd644236e",
-      "after_tree": "15b1d9e3d95d6dd7b3884f2b3f8f773acbf0d550"
+      "before_tree": "05af85c63bb6d3816dfc7a2b219556b2d9dd22f2",
+      "after_tree": "483b0c0692a2bd1f4e27b7c9977fa69d9936fac8"
     },
     {
       "original": "0227-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch",
       "patch": "0227-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch",
       "disposition": "adapted",
       "note": "ASoC: qcom: x1e80100: Suspend the streams over system sleep",
-      "before_tree": "15b1d9e3d95d6dd7b3884f2b3f8f773acbf0d550",
-      "after_tree": "ba47bc4619ccedac15e0eb0c630153e3ad5fba9b"
+      "before_tree": "483b0c0692a2bd1f4e27b7c9977fa69d9936fac8",
+      "after_tree": "f594c0cd3a67520d1c1fb0c5725a81425154c906"
     },
     {
       "original": "0228-wifi-mac80211-parse-EHT-MCS15-disable-in-STA-mode.patch",
       "patch": "0228-wifi-mac80211-parse-EHT-MCS15-disable-in-STA-mode.patch",
       "disposition": "adapted",
       "note": "wifi: mac80211: parse EHT-MCS 15 disable bit in STA mode",
-      "before_tree": "ba47bc4619ccedac15e0eb0c630153e3ad5fba9b",
-      "after_tree": "5e3cd60d123eb76c22b46db88e40e5e26a416cd3"
+      "before_tree": "f594c0cd3a67520d1c1fb0c5725a81425154c906",
+      "after_tree": "4b3b52b9abbf3878bbfea2d55f8f12af58abf3ad"
     },
     {
       "original": "0229-soundwire-qcom-allow-system-sleep-with-a-deprepared-.patch",
       "patch": "0229-soundwire-qcom-allow-system-sleep-with-a-deprepared-.patch",
       "disposition": "added",
       "note": "soundwire: qcom: allow system sleep with a deprepared stream",
-      "before_tree": "5e3cd60d123eb76c22b46db88e40e5e26a416cd3",
-      "after_tree": "599c077b15c7beeca019e251c4d2de8d4d38b3cf"
+      "before_tree": "4b3b52b9abbf3878bbfea2d55f8f12af58abf3ad",
+      "after_tree": "c26dab066f4b84c57abfea9ac16f08de455dccda"
     },
     {
       "original": "0349-firmware-qcom-scm-add-TPM-backend-type-query.patch",
       "patch": "0230-firmware-qcom-scm-add-TPM-backend-type-query.patch",
       "disposition": "adapted",
       "note": "Xilin Wu: SCM TPM backend query",
-      "before_tree": "599c077b15c7beeca019e251c4d2de8d4d38b3cf",
-      "after_tree": "d4a1b842cf7a4f9f8fa9bf7fe67e89ee9c51f3f1"
+      "before_tree": "c26dab066f4b84c57abfea9ac16f08de455dccda",
+      "after_tree": "63a752ae10e8497470ce27862122207f57ad57c5"
     },
     {
       "original": "0350-firmware-qcom-qseecom-register-qcom.tz.tpm-applicati.patch",
       "patch": "0231-firmware-qcom-qseecom-register-qcom.tz.tpm-applicati.patch",
       "disposition": "backported",
       "note": "Xilin Wu: register QSEECOM TPM auxiliary device",
-      "before_tree": "d4a1b842cf7a4f9f8fa9bf7fe67e89ee9c51f3f1",
-      "after_tree": "c62027f58e2ad8a53d911bd57041c1f891e380a7"
+      "before_tree": "63a752ae10e8497470ce27862122207f57ad57c5",
+      "after_tree": "1049476dca3fc55d3e14dc3c45f381531a32f87f"
     },
     {
       "original": "0351-tpm-add-Qualcomm-QSEE-TPM-transport-driver.patch",
       "patch": "0232-tpm-add-Qualcomm-QSEE-TPM-transport-driver.patch",
       "disposition": "adapted",
       "note": "Xilin Wu: Qualcomm QSEECOM TPM driver; 4 KiB buffers, TPM_BUFSIZE is 8192 on this base",
-      "before_tree": "c62027f58e2ad8a53d911bd57041c1f891e380a7",
-      "after_tree": "1cf61652a373fce37b75040b99efbefe28aacb72"
+      "before_tree": "1049476dca3fc55d3e14dc3c45f381531a32f87f",
+      "after_tree": "2040a7343a92952b9f2a5539f01b9cc62038293e"
     },
     {
       "original": "0352-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch",
       "patch": "0233-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch",
       "disposition": "adapted",
       "note": "Protect secure-world OOB QUP clocks on the Zenbook A16",
-      "before_tree": "1cf61652a373fce37b75040b99efbefe28aacb72",
-      "after_tree": "af587d5bf76be96dc7914a576ae70494e6245fa3"
+      "before_tree": "2040a7343a92952b9f2a5539f01b9cc62038293e",
+      "after_tree": "ec87e5800ea2a5a401a81b8c5fe4cb8a52fbfef5"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "af587d5bf76be96dc7914a576ae70494e6245fa3",
+  "source_tree": "ec87e5800ea2a5a401a81b8c5fe4cb8a52fbfef5",
   "patch_count": 197
 }
