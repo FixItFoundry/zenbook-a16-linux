@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 200,
+  "target_patch_count": 204,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -1597,15 +1597,47 @@
       "after_tree": "8388180538fa97007509db86776ff9810f6a741e"
     },
     {
+      "original": "https://lore.kernel.org/r/20261225232445.23102-2-gianfranco.mariotti94@gmail.com",
+      "patch": "0237-drm-msm-dp-configure-voltage-swing-and-pre-emphasis.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: configure voltage swing and pre-emphasis for all active lanes",
+      "before_tree": "8388180538fa97007509db86776ff9810f6a741e",
+      "after_tree": "c01a28dd70a3c3f4abd818cf567fa8a88a341584"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261225232445.23102-4-gianfranco.mariotti94@gmail.com",
+      "patch": "0238-drm-msm-dp-keep-training-pattern-active-until-stream.patch",
+      "disposition": "adapted",
+      "note": "drm/msm/dp: keep training pattern active until stream video is ready",
+      "before_tree": "c01a28dd70a3c3f4abd818cf567fa8a88a341584",
+      "after_tree": "4288b07b907005abfeadb8cc5ba4e03fb688c1b1"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261225232445.23102-5-gianfranco.mariotti94@gmail.com",
+      "patch": "0239-drm-msm-dp-reinit-video-comp-and-guard-stream-state.patch",
+      "disposition": "adapted",
+      "note": "drm/msm/dp: reinit video_comp and guard stream state on link maintenance",
+      "before_tree": "4288b07b907005abfeadb8cc5ba4e03fb688c1b1",
+      "after_tree": "e33da47cfbdae152e1b3806834683fe957db803e"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261225232445.23102-6-gianfranco.mariotti94@gmail.com",
+      "patch": "0240-drm-msm-dp-synchronize-HPD-IRQ-before-runtime-PM-put.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: synchronize HPD IRQ before runtime PM put in hpd_disable",
+      "before_tree": "e33da47cfbdae152e1b3806834683fe957db803e",
+      "after_tree": "8d037221e0646b3a09cbe7d5f8cb7c993907e641"
+    },
+    {
       "original": "https://lore.kernel.org/r/20261226-b4-ath12k-set-key-null-ar-v1-1-70b1d97c5a06@gmail.com",
       "patch": "0242-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch",
       "disposition": "added",
       "note": "wifi: ath12k: fix a NULL ar in set_key when a restart fails",
-      "before_tree": "8388180538fa97007509db86776ff9810f6a741e",
-      "after_tree": "edacb58d4cf52ea6c7be30be306ecd493623a0c5"
+      "before_tree": "8d037221e0646b3a09cbe7d5f8cb7c993907e641",
+      "after_tree": "9e2c270411de59429e618ce2883b827f75db9bd7"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "edacb58d4cf52ea6c7be30be306ecd493623a0c5",
-  "patch_count": 200
+  "source_tree": "9e2c270411de59429e618ce2883b827f75db9bd7",
+  "patch_count": 204
 }

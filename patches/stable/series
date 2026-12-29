@@ -281,4 +281,8 @@
 0351-tpm-add-Qualcomm-QSEE-TPM-transport-driver.patch
 0352-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch
 0353-wifi-ath12k-fix-a-NULL-peer-table-lookup-during-firmware.patch
+0355-drm-msm-dp-configure-voltage-swing-and-pre-emphasis.patch
+0356-drm-msm-dp-keep-training-pattern-active-until-stream.patch
+0357-drm-msm-dp-reinit-video-comp-and-guard-stream-state.patch
+0358-drm-msm-dp-synchronize-HPD-IRQ-before-runtime-PM-put.patch
 0360-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch

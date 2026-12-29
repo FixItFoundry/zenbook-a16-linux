@@ -197,4 +197,8 @@
 0233-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch
 0234-wifi-ath12k-fix-a-NULL-peer-table-lookup-during-firmware.patch
 0236-LOCAL-drm-msm-dp-read-the-sink-on-plug-after-detect-ran.patch
+0237-drm-msm-dp-configure-voltage-swing-and-pre-emphasis.patch
+0238-drm-msm-dp-keep-training-pattern-active-until-stream.patch
+0239-drm-msm-dp-reinit-video-comp-and-guard-stream-state.patch
+0240-drm-msm-dp-synchronize-HPD-IRQ-before-runtime-PM-put.patch
 0242-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch

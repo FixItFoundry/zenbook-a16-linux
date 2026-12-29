@@ -1,4 +1,4 @@
-0e5e36b80441b0a1fd8e7e6b8539a367aa0ac9bdd49e5ae943e552a96de30a37  kernel/rc/build.json
+7aa4796570716f8b2e0f61468f60ad55b5b8e0aa16a7363fcb60a9be49009eea  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 4ea84cc731182d11d5dc96ef5af50dd7d6416148d82ea608af5de362a5a7bc4d  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -201,6 +201,10 @@ aa4dc412e558e2f2f24ad069c64dd216d2b68bfe4ce4318de2845b2c6588a9aa  patches/rc/023
 f2726f1c75fdc89b178f3a5ae0125a2ac6f7d7c56fb8f8a6d8cf12d242c2f877  patches/rc/0233-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch
 114e00cf8b2921ff4870f743ae406fb825157a96edab3da81b85ebdeaf4b2796  patches/rc/0234-wifi-ath12k-fix-a-NULL-peer-table-lookup-during-firmware.patch
 4e1620287e67ca92eb791e5d68ab00d06298bfe35aae1e238953f7b77e044f85  patches/rc/0236-LOCAL-drm-msm-dp-read-the-sink-on-plug-after-detect-ran.patch
+98f2218586fc349415662f00071e21e7067932353abb00bdaf633998447d7e89  patches/rc/0237-drm-msm-dp-configure-voltage-swing-and-pre-emphasis.patch
+c1f2c497f2955b86664b64ffa145e44d495931551ec78e97730c8f451458dd0c  patches/rc/0238-drm-msm-dp-keep-training-pattern-active-until-stream.patch
+0962d246114e8212d98f803a8f1c5e44adff33b6bf4a887d8bef2400a0d0e978  patches/rc/0239-drm-msm-dp-reinit-video-comp-and-guard-stream-state.patch
+a7aa8cbca68e61a16e1e15d47457628d446812c2f01ff6d7fd6b331c29efd126  patches/rc/0240-drm-msm-dp-synchronize-HPD-IRQ-before-runtime-PM-put.patch
 b4fd41f24da57983323230a5fedbf2734470a85d5454dbef2780e3c7d44cf4dc  patches/rc/0242-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch
-53d082cdbf02f3f6ecca350edb5633f1b08026c3043cf86f0210ae2f2d264b46  patches/rc/port-map.json
-9a9b46ec3a0f6e5f70239b70f28933a0172a420b035f72e47acbdabbb4d15a95  patches/rc/series
+b9ce50b6333b6c4b5e121e20dffb943b9e03c45a347db0560d925cca300d9923  patches/rc/port-map.json
+81e774c22d9db58dc0af71ed0b2a623db7f5c400875cec422a3f443f35543ea1  patches/rc/series
