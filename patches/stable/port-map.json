@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "044f3f5e2e8bba098db7cf697aca5c0abcb768e2",
+  "source_tree": "ee329e6a4d66050cbce32f74d08a88c2ef6bddea",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2411,7 +2411,7 @@
       "disposition": "added",
       "note": "drm/msm/dp: never train a link that is too small for the mode (#20)",
       "before_tree": "87693d829c7ddb50c3ca5d7da99b063c2349801e",
-      "after_tree": "044f3f5e2e8bba098db7cf697aca5c0abcb768e2"
+      "after_tree": "ee329e6a4d66050cbce32f74d08a88c2ef6bddea"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",

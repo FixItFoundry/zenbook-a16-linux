@@ -32,9 +32,12 @@ Also log when a link trains at reduced parameters, as nothing showed it.
 Tested in user space by running msm_dp_ctrl_on_link() before and after
 the change against a simulated sink: with this monitor at 100 Hz, 36 of
 341 sequences of training results left the display dark without an error
-before, and none after. The patched driver also runs on the A16, but no
-link training has failed there since, so the new fallback has not been
-exercised on hardware yet.
+before, and none after.
+
+On the A16, 3 of 8 screen off/on rounds had one failed training on port1.
+Each time the link came up at 4 lanes x HBR2 on the next attempt, as it
+did before this change. Two failures in a row, which is the case this
+changes, have not happened on hardware since.
 
 Link: https://github.com/FixItFoundry/zenbook-a16-linux/issues/20
 Assisted-by: Claude:claude-opus-5-6
@@ -44,7 +47,7 @@ Signed-off-by: Cyprien Singez <71818947+OxYz0n3@users.noreply.github.com>
  1 file changed, 22 insertions(+), 10 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
-index a6fb6ee29..d26ce97cd 100644
+index a6fb6ee29..89d1354e7 100644
 --- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
 +++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
 @@ -2813,6 +2813,7 @@ int msm_dp_ctrl_on_link(struct msm_dp_ctrl *msm_dp_ctrl,
@@ -98,7 +101,7 @@ index a6fb6ee29..d26ce97cd 100644
  	if (rc == 0) {  /* link train successfully */
 +		if (params->rate != panel->link_info.rate ||
 +		    params->num_lanes != panel->link_info.num_lanes)
-+			drm_info(ctrl->drm_dev,
++			drm_info(panel->connector->dev,
 +				 "%s: link trained at reduced rate=%u num_lanes=%u\n",
 +				 panel->connector->name, params->rate,
 +				 params->num_lanes);

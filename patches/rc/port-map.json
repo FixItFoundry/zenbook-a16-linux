@@ -1666,10 +1666,10 @@
       "disposition": "added",
       "note": "drm/msm/dp: never train a link that is too small for the mode (#20)",
       "before_tree": "b5a135d5eb7f3042e57139eda932f9b24310c04f",
-      "after_tree": "048fb720d4f1a5c52874d8141fdd55f62418232e"
+      "after_tree": "bd1bfc04b7fdb4ecb743d748e39ae700d8f77c74"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "048fb720d4f1a5c52874d8141fdd55f62418232e",
+  "source_tree": "bd1bfc04b7fdb4ecb743d748e39ae700d8f77c74",
   "patch_count": 208
 }
