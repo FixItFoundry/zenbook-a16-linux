@@ -294,6 +294,6 @@ e44b668b5c2a6a5e864ec30e6218c886c2d4e0c16ed14eec35f09da52d6a6a6f  patches/stable
 c4624a53cc18ba040b02dc85b67e0a015e8919acb6081a59b706486625bea2ca  patches/stable/0360-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch
 a7e25d8d1c008fef23a83d16540a442a741953360986336b9b582fae1075c493  patches/stable/0361-drm-msm-dp-read-eDP-sink-caps-from-.atomic_pre_enabl.patch
 52f31565db4a1d1d3e4a7f86bb01dd35f9aae714678a317d74cc027401696ade  patches/stable/0362-power-supply-qcom_battmgr-take-the-primary-USB-online.patch
-b72221e42eb34b80078baf6a0cbe4bd35f637e2de4281bed57153a2a44d07492  patches/stable/0363-drm-msm-dp-never-train-a-link-too-small-for-the-mode.patch
+3d9bc3cd8ad08ea87ff78ebf3f66002ec7a6950559c10543073cd1af5ec8fde0  patches/stable/0363-drm-msm-dp-never-train-a-link-too-small-for-the-mode.patch
 4aafe0b534d14670bbb2205cef3a3ca4ff707aa2ff0868e1ada2730f919c8882  patches/stable/port-map.json
 8fd39d3a829e529fce9a545baaaaa0bd6dde33c46a15be5dbcb35dd78e256c95  patches/stable/series

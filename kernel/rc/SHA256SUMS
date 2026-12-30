@@ -209,6 +209,6 @@ a7aa8cbca68e61a16e1e15d47457628d446812c2f01ff6d7fd6b331c29efd126  patches/rc/024
 bab4ee961eafd37e7e3a9ca3e2c1d97544ea412f9d3b0b4f6f0083c463dcef7b  patches/rc/0241-drm-msm-dp-re-read-EDID-on-demand-in-get-modes-when.patch
 b4fd41f24da57983323230a5fedbf2734470a85d5454dbef2780e3c7d44cf4dc  patches/rc/0242-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch
 b094b8b2bf94e17f88bd90c437fa71745909f545eccd36918a95b9f094dd1fd2  patches/rc/0243-power-supply-qcom_battmgr-take-the-primary-USB-online.patch
-19e9ee373d101483b22e2ead0b40c3c102da814519eb183e01045b05ab01f538  patches/rc/0244-drm-msm-dp-never-train-a-link-too-small-for-the-mode.patch
+13c8f3b866eda779f4f03b01258ac62c4ecfee86fd5a06bad95ab98e4252505e  patches/rc/0244-drm-msm-dp-never-train-a-link-too-small-for-the-mode.patch
 d5904c2c5d68c6e9048b046af2be7e46625e21230e693636fa407cbc8346da80  patches/rc/port-map.json
 412683531f9806bf2c7608a458821c7394b33593891ce3ca4fe4dad7cbbf1a87  patches/rc/series

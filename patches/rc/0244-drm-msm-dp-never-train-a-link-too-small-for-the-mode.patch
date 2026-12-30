@@ -38,6 +38,7 @@ exercised on hardware yet.
 
 Link: https://github.com/FixItFoundry/zenbook-a16-linux/issues/20
 Assisted-by: Claude:claude-opus-5-6
+Signed-off-by: Cyprien Singez <71818947+OxYz0n3@users.noreply.github.com>
 ---
  drivers/gpu/drm/msm/dp/dp_ctrl.c | 32 ++++++++++++++++++++++----------
  1 file changed, 22 insertions(+), 10 deletions(-)
