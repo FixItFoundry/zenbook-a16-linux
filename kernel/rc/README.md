@@ -8,7 +8,7 @@ Upstream development and LKML validation track for the **ASUS Zenbook A16 (`UX36
 | Underlying mainline RC | `v7.4-rc6`, commit `b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f` |
 | Ordered residual queue | [207 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
 | Patched source tree | `b5a135d5eb7f3042e57139eda932f9b24310c04f` |
-| Recorded release | `7.4.0-rc6-next-20261211-zenbook-a16+` (`PACKAGE_REVISION=8` → `-a16pkg8+`) |
+| Recorded release | `7.4.0-rc6-next-20261211+` (`PACKAGE_REVISION=9` → `7.4.0-rc6-next-20261211-a16pkg9+`) |
 | Prior release | `7.4.0-rc1-next-20261103-zenbook-a16+` (`ae9780ba94c7`, package revision 6) |
 
 ## Sync with the `pkg22` stable queue (`PACKAGE_REVISION=8`, December 29)

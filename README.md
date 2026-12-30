@@ -66,7 +66,7 @@ If a build is interrupted, pass `--resume` before `/path/to/linux.git` to reuse 
 
 > **Note for Omarchy users:** Do not install these Fedora/Ubuntu packages on Omarchy—use the published `linux-omarchy`, `linux-omarchy-dtbs`, `asus-zenbook-a16-firmware`, and `asus-zenbook-a16-support` packages instead ([status](docs/omarchy-status.md)).
 
-Build and install on native aarch64 Linux; the [package contract](packaging/zenbook-a16-kernel/README.md) lists the build tools. Each build emits three packages that must be installed together (`zenbook-a16-support`, the versioned kernel payload `kernel-zenbook-a16-*` / `linux-image-*`, and the tracking package `zenbook-a16-kernel`):
+Build and install on native aarch64 Linux; the [package contract](packaging/zenbook-a16-kernel/README.md) lists the build tools. Each build emits three packages that must be installed together (`zenbook-a16-support`, the versioned kernel payload `kernel-zenbook-a16-*` / `linux-image-*`, and the tracking package `zenbook-a16-kernel`, or `zenbook-a16-kernel-rc` for rc):
 
 ```sh
 # 1. Check board firmware (or fetch directly from ASUS with --from-asus; see firmware/README.md):
@@ -108,9 +108,9 @@ For openSUSE, Michi ([@scalpel4k](https://github.com/scalpel4k)) maintains an [A
 | Path | Purpose |
 |---|---|
 | [`kernel/stable/`](kernel/stable/README.md) | **Stable Release Track (`v7.3.11`)**: `build.sh`, `replay.py`, `build.json`, Kconfig (`config`, `required.config`), and `SHA256SUMS`. |
-| [`patches/stable/`](patches/stable/README.md) | **Stable Patch Queue (278 patches)**: Ordered `git format-patch` series for `v7.3.11` plus [`port-map.json`](patches/stable/port-map.json) tracking upstream equivalents. |
+| [`patches/stable/`](patches/stable/README.md) | **Stable Patch Queue (292 patches)**: Ordered `git format-patch` series for `v7.3.11` plus [`port-map.json`](patches/stable/port-map.json) tracking upstream equivalents. |
 | [`kernel/rc/`](kernel/rc/README.md) | **RC / Upstream Development Track (`v7.4-rc6` / `next-20261211`)**: `build.sh`, `replay.py`, `build.json`, Kconfig (`config`, `required.config`), and `SHA256SUMS`. |
-| [`patches/rc/`](patches/rc/README.md) | **RC Patch Queue (193 patches)**: Ordered `git format-patch` series for `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`) plus [`port-map.json`](patches/rc/port-map.json). |
+| [`patches/rc/`](patches/rc/README.md) | **RC Patch Queue (207 patches)**: Ordered `git format-patch` series for `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`) plus [`port-map.json`](patches/rc/port-map.json). |
 | [`kernel/arch-7.2.10/`](kernel/arch-7.2.10/BUILD-AND-UPGRADE.txt) | **Legacy Arch Linux 7.2.10 Recipe**: Retained `PKGBUILD` generator with side-by-side UKI and header support. |
 | [`packaging/`](packaging/zenbook-a16-kernel/README.md) | Distro packager ([`zenbook-a16-kernel/`](packaging/zenbook-a16-kernel/README.md)), shared post-install hooks and boot/initramfs verifiers ([`zenbook-a16-hooks/`](packaging/zenbook-a16-hooks/)), and Arch/Omarchy packaging ([`omarchy-a16-support/`](packaging/omarchy-a16-support/)). |
 | [`iso/`](iso/README.md) | Live image builder (`build-live-images.sh`), disk installer (`zenbook-install-to-disk.sh`), and firmware presence check and copy helper (`glymur-fetch-firmware.sh`). |

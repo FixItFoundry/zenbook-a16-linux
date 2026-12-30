@@ -4,7 +4,7 @@
   "mainline_rc_tag": "v7.4-rc6",
   "mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
   "source_tree": "b5a135d5eb7f3042e57139eda932f9b24310c04f",
-  "release": "7.4.0-rc6-next-20261211-zenbook-a16+",
+  "release": "7.4.0-rc6-next-20261211+",
   "patch_count": 207,
   "prior_release": "7.4.0-rc1-next-20261103-zenbook-a16+",
   "prior_source_tree": "ae9780ba94c73237250a58ecc44fca2485813f8a",

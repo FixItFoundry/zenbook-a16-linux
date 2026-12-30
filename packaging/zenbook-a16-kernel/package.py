@@ -14,6 +14,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 DTB = 'glymur-asus-zenbook-a16-ux3607oa.dtb'
+EPOCH = 1
 CMDLINE = ['selinux=0', 'asus_glymur_ec.fan_profile=2',
            'modprobe.blacklist=i2c_qcom_cci,qcom_camss,ov02c10']
 
@@ -29,16 +30,16 @@ def write_metadata(bundle, build_file, revision):
     if revision < 1 or not build['release'].endswith('+'):
         raise ValueError('positive package revision and recorded + release required')
     release = build['release'][:-1] + f'-a16pkg{revision}+'
-    version = build['promotion_date'].replace('-', '') + f'.{revision}'
-    named = re.search(r'-ZenbookA16-(\d{8})-', release)
-    if named and named.group(1) != version.split('.')[0]:
-        raise ValueError('release date must equal promotion_date; set both when promoting')
-    if not re.fullmatch(r'[A-Za-z0-9.+-]+', release) or not re.fullmatch(r'\d{8}\.\d+', version):
+    support_version = build['promotion_date'].replace('-', '') + f'.{revision}'
+    kernel = re.match(r'(\d+\.\d+\.\d+)(?:-(rc\d+))?[+-]', release)
+    if not kernel or not re.fullmatch(r'[A-Za-z0-9.+-]+', release) or not re.fullmatch(r'\d{8}\.\d+', support_version):
         raise ValueError('invalid package identity')
+    # "~" sorts a release candidate before the final release.
+    version = kernel[1] + (f'~{kernel[2]}' if kernel[2] else '') + f'-{revision}'
     paths = {'kernel_sha256': bundle / f'vmlinuz-{release}',
              'dtb_sha256': bundle / DTB, 'config_sha256': bundle / f'config-{release}'}
     data = {'schema': 1, 'package_family': 'zenbook-a16', 'package_version': version,
-            'kernel_release': release, 'source_tree': build['source_tree'],
+            'support_version': support_version, 'kernel_release': release, 'source_tree': build['source_tree'],
             'dsp_policy': 'pre-root-v1', 'cmdline': cmdline}
     if camera_enabled:
         data['camera_enabled'] = True
@@ -66,8 +67,10 @@ def stage(bundle, output, distro):
     verifier.verify_image(kernel)
     verifier.verify_dtb(dtb)
     data = verifier.validate_kernel_metadata(bundle, release, kernel, dtb, modules)
-    version = data.get('package_version', '')
-    if data.get('package_family') != 'zenbook-a16' or not re.fullmatch(r'\d{8}\.[1-9][0-9]*', version):
+    version, support_version = data.get('package_version', ''), data.get('support_version', '')
+    if (data.get('package_family') != 'zenbook-a16'
+            or not re.fullmatch(r'\d+\.\d+\.\d+(~rc\d+)?-[1-9][0-9]*', version)
+            or not re.fullmatch(r'\d{8}\.[1-9][0-9]*', support_version)):
         raise ValueError('missing managed package identity')
     config = bundle / f'config-{release}'
     if data.get('config_sha256') != hashlib.sha256(config.read_bytes()).hexdigest():
@@ -112,10 +115,15 @@ def stage(bundle, output, distro):
         keep = support / 'etc/apt/apt.conf.d/01zenbook-a16-keep-kernels'
         keep.parent.mkdir(parents=True)
         keep.write_text('APT::NeverAutoRemove { "^linux-image-.*-a16pkg[0-9]+\\+$"; "^linux-image-.*-zenbooka16-.*$"; };\n')
-    marker = roots['tracking'] / 'usr/share/doc/zenbook-a16-kernel/kernel-release'
+    marker = roots['tracking'] / f'usr/share/doc/{tracking_name(release)}/kernel-release'
     marker.parent.mkdir(parents=True)
     marker.write_text(release + '\n')
-    return roots, name, release, version
+    return roots, name, release, version, support_version
+
+
+def tracking_name(release):
+    # rc versions always sort above stable, so each track needs its own package.
+    return 'zenbook-a16-kernel' + ('-rc' if re.search(r'-(rc\d|next-)', release) else '')
 
 
 def script(action, distro, release):
@@ -127,22 +135,26 @@ def migration_check():
     return "bash -s -- --check <<'A16_MIGRATE'\n" + migration + 'A16_MIGRATE\n'
 
 
-def rpm_spec(roots, name, release, version):
+def rpm_spec(roots, name, release, version, support_version):
+    tracking = tracking_name(release)
+    rpm_version, rpm_release = version.split('-')
     support_files = '\n'.join('/' + str(p.relative_to(roots['support']))
                               for p in sorted(roots['support'].rglob('*')) if p.is_file() or p.is_symlink())
     # Disable buildroot rewriting: modules already carry the kernel build's signatures.
     return f'''%global __os_install_post %{{nil}}
 %global debug_package %{{nil}}
-Name: zenbook-a16-kernel
-Version: {version}
-Release: 1
+Name: {tracking}
+# Versions up to pkg22 were dates, which sort above kernel versions. Never drop the epoch.
+Epoch: {EPOCH}
+Version: {rpm_version}
+Release: {rpm_release}
 Summary: Track the tested Zenbook A16 kernel
 License: GPL-2.0-only
 URL: https://github.com/FixItFoundry/zenbook-a16-linux
 Source0: payload.tar
 ExclusiveArch: aarch64
 AutoReqProv: no
-Requires: {name} = %{{version}}-%{{release}}
+Requires: {name} = {EPOCH}:{version}
 
 %description
 Tracks a versioned kernel. Earlier kernel packages are retained for rollback.
@@ -150,8 +162,8 @@ Tracks a versioned kernel. Earlier kernel packages are retained for rollback.
 %package -n {name}
 Summary: Versioned Zenbook A16 kernel, modules, DTB and build headers
 AutoReqProv: no
-Requires: zenbook-a16-support >= %{{version}}
-Requires(pre): zenbook-a16-support >= %{{version}}
+Requires: zenbook-a16-support >= {support_version}
+Requires(pre): zenbook-a16-support >= {support_version}
 Provides: installonlypkg(kernel)
 Provides: zenbook-a16-dsp-abi = 1
 
@@ -159,6 +171,9 @@ Provides: zenbook-a16-dsp-abi = 1
 Build-identified A16 kernel. Installing it preserves existing kernel versions.
 
 %package -n zenbook-a16-support
+Epoch: 0
+Version: {support_version}
+Release: 1
 Summary: Zenbook A16 boot integration and verification
 AutoReqProv: no
 Requires: bash, coreutils, python3, kmod, util-linux, dtc, dracut, systemd, systemd-udev, grubby, grub2-tools, xz, zstd
@@ -201,7 +216,7 @@ fi
 
 %files
 %defattr(-,root,root,-)
-/usr/share/doc/zenbook-a16-kernel
+/usr/share/doc/{tracking}
 
 %files -n {name}
 %defattr(-,root,root,-)
@@ -219,16 +234,16 @@ fi
 '''
 
 
-def debian_controls(roots, name, release, version):
-    for kind, pkg in (('kernel', name), ('support', 'zenbook-a16-support'), ('tracking', 'zenbook-a16-kernel')):
+def debian_controls(roots, name, release, version, support_version):
+    for kind, pkg in (('kernel', name), ('support', 'zenbook-a16-support'), ('tracking', tracking_name(release))):
         control_dir = roots[kind] / 'DEBIAN'
         control_dir.mkdir()
         # Debian dracut added update-initramfs in 107-2.
-        relations = {'kernel': f'Depends: zenbook-a16-support (>= {version})\nProvides: zenbook-a16-dsp-abi (= 1)\n',
+        relations = {'kernel': f'Depends: zenbook-a16-support (>= {support_version})\nProvides: zenbook-a16-dsp-abi (= 1)\n',
                      'support': 'Depends: bash, coreutils, python3, kmod, util-linux, device-tree-compiler, initramfs-tools | dracut (>= 107-2), udev, grub-common, grub2-common, xz-utils, zstd\nRecommends: lsp-plugins-lv2, libspa-0.2-modules-extra\n',
-                     'tracking': f'Depends: {name} (= {version})\n'}[kind]
+                     'tracking': f'Depends: {name} (= {EPOCH}:{version})\n'}[kind]
         (control_dir / 'control').write_text(
-            f'Package: {pkg}\nVersion: {version}\nArchitecture: arm64\n'
+            f'Package: {pkg}\nVersion: {support_version if kind == "support" else f"{EPOCH}:{version}"}\nArchitecture: arm64\n'
             'Maintainer: Jesse Casco <jesse.casco@gmail.com>\n'
             'Section: kernel\nPriority: optional\n' + relations +
             'Homepage: https://github.com/FixItFoundry/zenbook-a16-linux\n'
@@ -267,7 +282,7 @@ def build_packages(bundle, output, distro):
     output.mkdir(parents=True, exist_ok=False)
     with tempfile.TemporaryDirectory(prefix='a16-packaging-', dir=output.parent) as directory:
         work = Path(directory)
-        roots, name, release, version = stage(bundle, work / 'payload', distro)
+        roots, name, release, version, support_version = stage(bundle, work / 'payload', distro)
         if distro == 'fedora':
             for sub in ('BUILD', 'BUILDROOT', 'SPECS', 'SOURCES', 'RPMS', 'SRPMS'):
                 (work / sub).mkdir()
@@ -275,7 +290,7 @@ def build_packages(bundle, output, distro):
                 for kind, root in roots.items():
                     archive.add(root, arcname=kind)
             spec = work / 'SPECS/zenbook-a16.spec'
-            spec.write_text(rpm_spec(roots, name, release, version))
+            spec.write_text(rpm_spec(roots, name, release, version, support_version))
             subprocess.run(['rpmbuild', '-bb', '--target', 'aarch64', '--define', f'_topdir {work}', str(spec)], check=True)
             packages = list((work / 'RPMS').rglob('*.rpm'))
             if len(packages) != 3:
@@ -283,10 +298,10 @@ def build_packages(bundle, output, distro):
             for path in packages:
                 shutil.copy2(path, output / path.name)
         else:
-            debian_controls(roots, name, release, version)
-            for kind, pkg in [('kernel', name), ('support', 'zenbook-a16-support'), ('tracking', 'zenbook-a16-kernel')]:
+            debian_controls(roots, name, release, version, support_version)
+            for kind, pkg in [('kernel', name), ('support', 'zenbook-a16-support'), ('tracking', tracking_name(release))]:
                 subprocess.run(['dpkg-deb', '--root-owner-group', '--build', str(roots[kind]),
-                                str(output / f'{pkg}_{version}_arm64.deb')], check=True)
+                                str(output / f'{pkg}_{support_version if kind == "support" else version}_arm64.deb')], check=True)
 
 
 def main():

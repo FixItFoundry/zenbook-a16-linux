@@ -1,7 +1,7 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
   "source_tree": "87693d829c7ddb50c3ca5d7da99b063c2349801e",
-  "release": "7.3.11-ZenbookA16-20261229-final1+",
+  "release": "7.3.11+",
   "patch_count": 292,
   "prior_release": "7.3.0-rc5-ZenbookA16-20261022-a16pkg3+",
   "prior_source_tree": "11f818cf609ff60e6f826f47e757f939b5442adc",

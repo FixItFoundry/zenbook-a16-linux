@@ -26,7 +26,7 @@ class Packages(unittest.TestCase):
         self.bundle = self.root / 'bundle'
         self.bundle.mkdir()
         self.build = self.root / 'build.json'
-        self.build.write_text(json.dumps({'release': '7.3.0-rc5-ZenbookA16-20261013-rc5-soc2+',
+        self.build.write_text(json.dumps({'release': '7.3.12+',
                                          'promotion_date': '2026-10-13', 'source_tree': 'e' * 40}))
         self.env = os.environ.copy()
         if sys.platform == 'darwin':
@@ -40,7 +40,7 @@ class Packages(unittest.TestCase):
             self.env['PATH'] = str(shim.parent) + os.pathsep + self.env['PATH']
 
     def fixture(self, revision):
-        release = f'7.3.0-rc5-ZenbookA16-20261013-rc5-soc2-a16pkg{revision}+'
+        release = json.loads(self.build.read_text())['release'][:-1] + f'-a16pkg{revision}+'
         modules = self.bundle / f'lib/modules/{release}'
         (modules / 'build/include/config').mkdir(parents=True)
         (modules / 'build/include/config/kernel.release').write_text(release + '\n')
@@ -75,9 +75,9 @@ class Packages(unittest.TestCase):
         release = self.fixture(1)
         for distro in ('fedora', 'ubuntu'):
             with self.subTest(distro=distro):
-                roots, name, actual, version = self.stage(distro, distro)
+                roots, name, actual, version, support_version = self.stage(distro, distro)
                 self.assertEqual(actual, release)
-                self.assertEqual(version, '20261013.1')
+                self.assertEqual((version, support_version), ('7.3.12-1', '20261013.1'))
                 modules = roots['kernel'] / f'usr/lib/modules/{release}'
                 flash_dtb = roots['kernel'] / f'usr/lib/linux-image-{release}/qcom/{package.DTB}'
                 if distro == 'ubuntu':
@@ -110,8 +110,9 @@ class Packages(unittest.TestCase):
                 self.assertFalse((roots['support'] / 'usr/share/alsa/ucm2/Qualcomm/glymur/glymur.conf').exists())
                 self.assertFalse((roots['support'] / 'usr/lib/firmware').exists())
                 if distro == 'fedora':
-                    recipe = package.rpm_spec(roots, name, release, version)
-                    self.assertIn('Requires(pre): zenbook-a16-support >= %{version}', recipe)
+                    recipe = package.rpm_spec(roots, name, release, version, support_version)
+                    self.assertIn('Requires(pre): zenbook-a16-support >= 20261013.1', recipe)
+                    self.assertIn(f'Requires: {name} = 1:7.3.12-1\n', recipe)
                     self.assertIn('Recommends: lsp-plugins-lv2, pipewire-module-filter-chain-lv2', recipe)
                     self.assertIn('Provides: installonlypkg(kernel)', recipe)
                     self.assertIn('Provides: zenbook-a16-dsp-abi = 1', recipe)
@@ -130,7 +131,7 @@ class Packages(unittest.TestCase):
                     for kept in (name, 'zenbook-a16-kernel', 'kernel-tools', 'kernel-headers'):
                         self.assertFalse(any(fnmatch.fnmatch(kept, p) for p in excluded), kept)
                 else:
-                    package.debian_controls(roots, name, release, version)
+                    package.debian_controls(roots, name, release, version, support_version)
                     support = roots['support']
                     self.assertIn('initramfs-tools | dracut (>= 107-2)', (support / 'DEBIAN/control').read_text())
                     self.assertTrue((support / 'etc/initramfs-tools/hooks/zenbook-a16').is_file())
@@ -147,7 +148,8 @@ class Packages(unittest.TestCase):
                     import re as _re
                     patterns = _re.findall(r'"([^"]+)"', apt_keep)
                     for pkg_name in ('linux-image-7.3.0-zenbooka16-20261022-final1-a16pkg8+',
-                                     'linux-image-7.4.0-rc1-next-20261103-zenbook-a16-a16pkg6+'):
+                                     'linux-image-7.4.0-rc1-next-20261103-zenbook-a16-a16pkg6+',
+                                     'linux-image-7.3.12-a16pkg23+'):
                         self.assertTrue(any(_re.search(pat, pkg_name) for pat in patterns), pkg_name)
                     for script in ('preinst', 'postinst', 'prerm', 'postrm'):
                         subprocess.run(['sh', '-n', str(roots['kernel'] / 'DEBIAN' / script)], check=True)
@@ -159,8 +161,8 @@ class Packages(unittest.TestCase):
 
     def test_deb_preinst_checks_collisions_without_support(self):
         release = self.fixture(1)
-        roots, name, _, version = self.stage('ubuntu', 'deb')
-        package.debian_controls(roots, name, release, version)
+        roots, name, _, version, support_version = self.stage('ubuntu', 'deb')
+        package.debian_controls(roots, name, release, version, support_version)
         script = (roots['kernel'] / 'DEBIAN/preinst').read_text()
         self.assertNotIn('/usr/lib/zenbook-a16/', script)
         script = script.replace('/usr/lib/', f'{self.root}/usr/lib/').replace('/boot/', f'{self.root}/boot/')
@@ -176,8 +178,8 @@ class Packages(unittest.TestCase):
 
     def test_unconfigured_image_removal_without_support(self):
         release = self.fixture(1)
-        roots, name, _, version = self.stage('ubuntu', 'deb')
-        package.debian_controls(roots, name, release, version)
+        roots, name, _, version, support_version = self.stage('ubuntu', 'deb')
+        package.debian_controls(roots, name, release, version, support_version)
         initrd = self.root / f'boot/initrd.img-{release}'
         initrd.parent.mkdir()
         for filename in ('prerm', 'postrm'):
@@ -192,13 +194,26 @@ class Packages(unittest.TestCase):
             self.assertIn('Reinstall zenbook-a16-support', result.stderr)
             initrd.unlink()
 
-    def test_release_date_must_match_promotion_date(self):
-        release = self.fixture(1)
-        self.build.write_text(json.dumps({'release': '7.3.0-rc5-ZenbookA16-20261013-rc5-soc2+',
-                                         'promotion_date': '2026-11-29', 'source_tree': 'e' * 40}))
-        with self.assertRaisesRegex(ValueError, 'promotion_date'):
+    def test_versions_and_tracking_name_follow_the_kernel(self):
+        for recorded, version, tracking in (
+                ('7.3.12+', '7.3.12-1', 'zenbook-a16-kernel'),
+                ('7.4.0-rc6-next-20261211+', '7.4.0~rc6-1', 'zenbook-a16-kernel-rc'),
+                ('7.4.0-next-20261221+', '7.4.0-1', 'zenbook-a16-kernel-rc')):
+            with self.subTest(recorded=recorded):
+                self.build.write_text(json.dumps({'release': recorded, 'promotion_date': '2026-10-13',
+                                                  'source_tree': 'e' * 40}))
+                release = self.fixture(1)
+                roots, name, _, actual, support_version = self.stage('ubuntu', f'track-{version}-{tracking}')
+                self.assertEqual(actual, version)
+                self.assertTrue((roots['tracking'] / f'usr/share/doc/{tracking}/kernel-release').is_file())
+                self.assertIn(f'\nName: {tracking}\n', package.rpm_spec(roots, name, release, actual, support_version))
+                package.debian_controls(roots, name, release, actual, support_version)
+                control = (roots['tracking'] / 'DEBIAN/control').read_text()
+                self.assertIn(f'Package: {tracking}\nVersion: 1:{version}\n', control)
+                self.assertIn('\nVersion: 20261013.1\n', (roots['support'] / 'DEBIAN/control').read_text())
+        self.build.write_text(json.dumps({'release': 'next+', 'promotion_date': '2026-10-13', 'source_tree': 'e' * 40}))
+        with self.assertRaisesRegex(ValueError, 'invalid package identity'):
             package.write_metadata(self.bundle, self.build, 1)
-        self.assertTrue(release)
 
     def test_revisions_have_disjoint_kernel_files(self):
         self.fixture(1)
@@ -246,9 +261,13 @@ class Packages(unittest.TestCase):
         for path in packages:
             self.assertEqual(subprocess.check_output(
                 ['rpm', '-qp', '--qf', '%{ARCH}', str(path)], text=True), 'aarch64')
-        roots, name, release, version = self.stage('fedora', 'wrong-target')
+        versions = {subprocess.check_output(['rpm', '-qp', '--qf', '%{NAME} %{EPOCHNUM}:%{VERSION}-%{RELEASE}', str(path)], text=True)
+                    for path in packages}
+        self.assertEqual(versions, {'zenbook-a16-kernel 1:7.3.12-1', 'kernel-zenbook-a16-7.3.12-a16pkg1+ 1:7.3.12-1',
+                                    'zenbook-a16-support 0:20261013.1-1'})
+        roots, name, release, version, support_version = self.stage('fedora', 'wrong-target')
         spec = self.root / 'wrong-target.spec'
-        spec.write_text(package.rpm_spec(roots, name, release, version))
+        spec.write_text(package.rpm_spec(roots, name, release, version, support_version))
         result = subprocess.run(['rpmbuild', '-bb', '--target', 'x86_64',
                                  '--define', f'_topdir {self.root}', str(spec)],
                                 capture_output=True, text=True, env={**os.environ, 'LC_ALL': 'C'})

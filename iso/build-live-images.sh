@@ -719,7 +719,7 @@ discover_raw_fedora_rpms_in_chroot(){
     name=$(chroot "$mnt" rpm -qp --queryformat '%{NAME}\n' "$rel")
     case "$name" in
       zenbook-a16-support) [[ -z "$support" ]] || return 1; support="$rel" ;;
-      zenbook-a16-kernel)  [[ -z "$meta" ]]    || return 1; meta="$rel" ;;
+      zenbook-a16-kernel|zenbook-a16-kernel-rc)  [[ -z "$meta" ]]    || return 1; meta="$rel" ;;
       "$payload_name")     [[ -z "$payload" ]] || return 1; payload="$rel" ;;
       *) say "FEDORA-RAW: unexpected RPM $name in $STAGE/rpms"; return 1 ;;
     esac
