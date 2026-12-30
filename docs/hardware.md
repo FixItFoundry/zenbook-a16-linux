@@ -28,15 +28,16 @@ The DTB is **not** supplied by firmware — GRUB loads ours explicitly. This req
 `insmod fdt` emitted at top level; without it every `devicetree` line fails *silently* and the
 machine boots the firmware's own DT, which looks like "my changes did nothing."
 
-⚠️ `systemd.mask=dev-tpm*.device` is **required** on the cmdline — without it the boot stalls
-~90 s probing a TPM that never answers.
+⚠️ Before `pkg22`, `systemd.mask=dev-tpm*.device` is **required** on the cmdline — without it the
+boot stalls ~90 s probing a TPM that never answers. `pkg22` has a working TPM driver and needs no mask.
 
 ❌ **EFI variable services are unavailable** on this 7.2-rc3 build (`GetVariable` returns
 `EFI_UNSUPPORTED`), so `efivarfs` fails and efivars-backed pstore does not exist. Two archived
 crash dumps prove variable services *did* work under 7.1 on the same firmware — the regression
 is unexplained. *(Update 2026-12-02: on 7.3.6 `pkg15`, EFI variable **reads** work via
 `qcom_qseecom` `uefisecapp` so `efibootmgr` lists entries, while runtime **writes** fail with
-`-EIO` / `EFI_DEVICE_ERROR` after ~3.5 s.)*
+`-EIO` / `EFI_DEVICE_ERROR` after ~3.5 s.)* *(Update 2026-12-29: writes work from `pkg22`, which
+leaves the firmware's QUP clocks running.)*
 
 ⛔ **ramoops can never capture on this hardware.** DRAM at `0xffc00000` does not survive a
 reset — proven with a canary across a clean reboot; the firmware scrubs it. This is why every

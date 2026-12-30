@@ -284,6 +284,7 @@ instmods() {
         [[ " $* " == *' rtc_qcom_glink '* ]] || exit 89
         [[ " $* " == *' pwrseq_pcie_m2 '* ]] || exit 90
         [[ " $* " == *' tpm_qcom '* ]] || exit 91
+        [[ " $* " == *' tpm_qcom_qsee '* ]] || exit 93
     fi
 }
 installkernel || exit 84
@@ -358,13 +359,15 @@ if installkernel; then exit 86; fi
             self.assertEqual(os.readlink(root / 'etc/systemd/system/dev-tpm0.device'), '/dev/null')
             self.assertEqual(os.readlink(root / 'etc/systemd/system/dev-tpmrm0.device'), '/dev/null')
 
-            # 3. Kernel with Qualcomm fTPM (CONFIG_TCG_QCOM=m) unmasks TPM devices
-            cfg.write_text('CONFIG_TCG_QCOM=m\n')
-            subprocess.run(['bash', str(HERE / 'activate-hardware.sh'),
-                            '--root', str(root), '--compatible-file', str(compat),
-                            '--kernel-release', '7.3-a16pkg1+'], check=True)
-            self.assertFalse((root / 'etc/systemd/system/dev-tpm0.device').exists())
-            self.assertFalse((root / 'etc/systemd/system/dev-tpmrm0.device').exists())
+            # 3. Kernel with a Qualcomm fTPM driver unmasks TPM devices
+            masks = [root / 'etc/systemd/system' / f'{name}.device' for name in ('dev-tpm0', 'dev-tpmrm0')]
+            for option, masked in (('CONFIG_TCG_QCOM=m', False), ('# CONFIG_TCG_QCOM_TPM_QSEE is not set', True),
+                                   ('CONFIG_TCG_QCOM_TPM_QSEE=m', False)):
+                cfg.write_text(option + '\n')
+                subprocess.run(['bash', str(HERE / 'activate-hardware.sh'),
+                                '--root', str(root), '--compatible-file', str(compat),
+                                '--kernel-release', '7.3-a16pkg1+'], check=True)
+                self.assertEqual([mask.is_symlink() for mask in masks], [masked] * 2, option)
 
     def test_activate_hardware_migrates_firmware_overrides_with_model_gate(self):
         a16_board = board2()

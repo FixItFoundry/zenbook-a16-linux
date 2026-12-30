@@ -1,0 +1,80 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Gianfranco Mariotti <gianfranco.mariotti94@gmail.com>
+Date: Sat, 26 Dec 2026 00:29:34 +0100
+Subject: [PATCH] drm/msm/dp: re-read EDID on demand in get_modes when blob
+ is missing
+
+When a DisplayPort connector is forced off (DRM_FORCE_OFF),
+drm_helper_probe_single_connector_modes() clears
+connector->edid_blob_ptr, and drm_edid_read_ddc() returns NULL if HPD
+plug runs while the connector is forced off.
+
+Since commit db6f98b9515f ("drm/msm/dp: remove cached drm_edid from
+panel"), msm_dp_display_get_modes() only calls
+drm_edid_connector_add_modes() on the existing edid_blob_ptr, so
+re-enabling detection without physically replugging the cable falls back
+to 640x480.
+
+Re-read EDID via drm_edid_read_ddc() in msm_dp_display_get_modes() when
+a sink is plugged in with a NULL edid_blob_ptr, and suppress the false
+"panel edid read failed" error log when connector->force is
+DRM_FORCE_OFF.
+
+Fixes: db6f98b9515f ("drm/msm/dp: remove cached drm_edid from panel")
+Signed-off-by: Gianfranco Mariotti <gianfranco.mariotti94@gmail.com>
+Link: https://lore.kernel.org/r/20261225232936.23323-5-gianfranco.mariotti94@gmail.com
+[Backported: also refresh the converter limits, as on plug]
+---
+ drivers/gpu/drm/msm/dp/dp_display.c | 22 ++++++++++++++++++++--
+ 1 file changed, 20 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index a77bcc529..9d0113ff0 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -324,7 +324,8 @@ static int msm_dp_display_process_hpd_high(struct msm_dp_display_private *dp)
+ 	msm_dp_panel_update_dfp(dp->panel, info, drm_edid);
+ 
+ 	if (!drm_edid) {
+-		DRM_ERROR("panel edid read failed\n");
++		if (connector->force != DRM_FORCE_OFF)
++			DRM_ERROR("panel edid read failed\n");
+ 		/* check edid read fail is due to unplug */
+ 		if (!msm_dp_aux_is_link_connected(dp->aux))
+ 			return -ETIMEDOUT;
+@@ -1123,6 +1124,7 @@ struct drm_dsc_config *msm_dp_get_dsc_config(struct msm_dp *dp,
+ int msm_dp_display_get_modes(struct msm_dp *dp)
+ {
+ 	struct msm_dp_display_private *msm_dp_display;
++	struct drm_connector *connector;
+ 
+ 	if (!dp) {
+ 		DRM_ERROR("invalid params\n");
+@@ -1131,7 +1133,23 @@ int msm_dp_display_get_modes(struct msm_dp *dp)
+ 
+ 	msm_dp_display = container_of(dp, struct msm_dp_display_private, msm_dp_display);
+ 
+-	return drm_edid_connector_add_modes(msm_dp_display->panel->connector);
++	connector = msm_dp_display->panel->connector;
++
++	guard(mutex)(&msm_dp_display->plugged_lock);
++
++	if (msm_dp_display->plugged && msm_dp_display->link->sink_count &&
++	    !connector->edid_blob_ptr) {
++		const struct drm_edid *drm_edid;
++
++		drm_edid = drm_edid_read_ddc(connector, &msm_dp_display->aux->ddc);
++		drm_edid_connector_update(connector, drm_edid);
++		msm_dp_panel_update_dfp(msm_dp_display->panel,
++					&connector->display_info, drm_edid);
++		msm_dp_display->audio_supported = connector->display_info.has_audio;
++		drm_edid_free(drm_edid);
++	}
++
++	return drm_edid_connector_add_modes(connector);
+ }
+ 
+ bool msm_dp_display_check_video_test(struct msm_dp *dp)
+-- 
+2.55.0
+

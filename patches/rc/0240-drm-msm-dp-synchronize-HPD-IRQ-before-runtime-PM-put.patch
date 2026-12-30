@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Gianfranco Mariotti <gianfranco.mariotti94@gmail.com>
+Date: Sat, 26 Dec 2026 00:24:45 +0100
+Subject: [PATCH] drm/msm/dp: synchronize HPD IRQ before runtime PM put in
+ hpd_disable
+
+msm_dp_bridge_hpd_disable() drops its runtime PM reference via
+pm_runtime_put_sync() while msm_dp_display_irq_thread() may still be
+running. This can deadlock in two ways:
+
+1. If the IRQ thread is inside msm_dp_bridge_hpd_notify() when
+   msm_dp_bridge_hpd_disable() drops its reference, the IRQ thread's own
+   pm_runtime_put_sync() becomes the last reference and runs
+   msm_dp_pm_runtime_suspend() on the IRQ thread itself, hanging in
+   disable_irq(dp->irq).
+2. If msm_dp_bridge_hpd_disable() triggers msm_dp_pm_runtime_suspend()
+   first, disable_irq(dp->irq) waits for the IRQ thread while the IRQ
+   thread blocks in pm_runtime_resume_and_get().
+
+Mask HPD interrupts (reading back REG_DP_DP_HPD_INT_MASK to flush the
+posted write) and call synchronize_irq(dp->irq) in
+msm_dp_bridge_hpd_disable() before disabling the HPD block and calling
+pm_runtime_put_sync().
+
+Fixes: 5043357e75ba ("drm/msm/dp: rework HPD handling")
+Suggested-by: Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>
+Signed-off-by: Gianfranco Mariotti <gianfranco.mariotti94@gmail.com>
+Link: https://lore.kernel.org/r/20261225232445.23102-6-gianfranco.mariotti94@gmail.com
+---
+ drivers/gpu/drm/msm/dp/dp_aux.c     | 2 ++
+ drivers/gpu/drm/msm/dp/dp_display.c | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_aux.c b/drivers/gpu/drm/msm/dp/dp_aux.c
+index 4577bd9f6..98b8e3c48 100644
+--- a/drivers/gpu/drm/msm/dp/dp_aux.c
++++ b/drivers/gpu/drm/msm/dp/dp_aux.c
+@@ -663,6 +663,8 @@ void msm_dp_aux_hpd_intr_disable(struct drm_dp_aux *msm_dp_aux)
+ 	reg &= ~DP_DP_HPD_INT_MASK;
+ 	msm_dp_write_aux(aux, REG_DP_DP_HPD_INT_MASK,
+ 		     reg & DP_DP_HPD_INT_MASK);
++	/* Flush posted write before callers synchronize_irq() */
++	msm_dp_read_aux(aux, REG_DP_DP_HPD_INT_MASK);
+ }
+ 
+ u32 msm_dp_aux_get_hpd_intr_status(struct drm_dp_aux *msm_dp_aux)
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index c79bdcce0..a77bcc529 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -2143,6 +2143,7 @@ void msm_dp_bridge_hpd_disable(struct drm_bridge *bridge)
+ 	struct msm_dp_display_private *dp = container_of(msm_dp_display, struct msm_dp_display_private, msm_dp_display);
+ 
+ 	msm_dp_aux_hpd_intr_disable(dp->aux);
++	synchronize_irq(dp->irq);
+ 	msm_dp_aux_hpd_disable(dp->aux);
+ 
+ 	pm_runtime_put_sync(&msm_dp_display->pdev->dev);
+-- 
+2.55.0
+

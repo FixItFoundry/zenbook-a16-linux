@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "8b488a460d0ec90ac4cfb56928dcd6c51af85e21",
+  "source_tree": "87693d829c7ddb50c3ca5d7da99b063c2349801e",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2230,72 +2230,184 @@
       "after_tree": "8058d57c6f1e0419b7a72fe196ea2c461d0f7ee9"
     },
     {
-      "original": "dpu-no-resource-swap v4 2/3",
+      "original": "https://lore.kernel.org/r/20261224-dpu-no-resource-swap-v3-v5-3-986dfb46f037@softbase.tech",
       "patch": "0337-drm-msm-dpu-don-t-reassign-resources-on-color-manage.patch",
       "disposition": "backported",
-      "note": "colour changes keep a CRTC's CTL/LM",
-      "before_tree": "8058d57c6f1e0419b7a72fe196ea2c461d0f7ee9",
-      "after_tree": "56d939a1b46c6c1f22df8eb432dd05ac7c60534a"
+      "note": "v5 of the series",
+      "before_tree": "530fd2a5b9e9e321a0e0922df715cca24a60d4e8",
+      "after_tree": "24bc3e49fa64231f8a6d11a119a2e7b01894984d"
     },
     {
       "original": "dpu-no-resource-swap v4 3/3",
       "patch": "0338-drm-msm-drop-the-CTM-modeset-hack-from-msm_atomic_ch.patch",
       "disposition": "adapted",
       "note": "drop the CTM modeset hack; keeps the loop variable for HDR",
-      "before_tree": "56d939a1b46c6c1f22df8eb432dd05ac7c60534a",
-      "after_tree": "93603a8b5e26d449b3271f083fa2dbe85db29f86"
+      "before_tree": "24bc3e49fa64231f8a6d11a119a2e7b01894984d",
+      "after_tree": "8ede1dab6177c4d93b579f5d2858919bcc74135c"
     },
     {
-      "original": "omacom/omarchy-pkgs 3109",
-      "patch": "0339-drm-msm-dpu-preserve-DSPP-ownership-on-other-display.patch",
+      "original": "https://lore.kernel.org/r/20261224-dpu-no-resource-swap-v3-v5-1-986dfb46f037@softbase.tech",
+      "patch": "0339-drm-msm-dpu-always-reserve-the-DSPPs-wired-to-the-mi.patch",
       "disposition": "backported",
-      "note": "keep another display's DSPP reservation",
-      "before_tree": "93603a8b5e26d449b3271f083fa2dbe85db29f86",
-      "after_tree": "50d05055134bbeafdd479bbf05118eada9a2c0f0"
+      "note": "v5 of the series; replaces the Omarchy DSPP ownership fix",
+      "before_tree": "8ede1dab6177c4d93b579f5d2858919bcc74135c",
+      "after_tree": "fea71126644e9744e6d44dffbe26ae86c3ba313b"
     },
     {
       "original": "omarchy-pkgs/2798dab6:3135",
       "patch": "0344-ASoC-qcom-q6apm-dai-Stop-the-stream-on-suspend.patch",
       "disposition": "kept",
       "note": "ASoC: qcom: q6apm-dai: Stop the stream on suspend",
-      "before_tree": "015df0562e924f0e0d299fb5d9b6f1ed3c388e2e",
-      "after_tree": "8402d6b8813066fd958e571c97e5307ac2762862"
+      "before_tree": "3870ed62b62e4fb2a23325f082c82c72e9de4b6e",
+      "after_tree": "875126bd64e450d55e5997b1058eec742e9a7dad"
     },
     {
       "original": "omarchy-pkgs/2798dab6:3136",
       "patch": "0345-ASoC-qcom-q6apm-Add-a-helper-to-stop-all-graphs.patch",
       "disposition": "kept",
       "note": "ASoC: qcom: q6apm: Add a helper to stop all graphs",
-      "before_tree": "8402d6b8813066fd958e571c97e5307ac2762862",
-      "after_tree": "538645a55e470a58a076cae946daff5067717cdf"
+      "before_tree": "875126bd64e450d55e5997b1058eec742e9a7dad",
+      "after_tree": "65c6ccb47ec36e587d5817a72512bc4b0085ee73"
     },
     {
       "original": "omarchy-pkgs/2798dab6:3137",
       "patch": "0346-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch",
       "disposition": "adapted",
       "note": "ASoC: qcom: x1e80100: Suspend the streams over system sleep",
-      "before_tree": "538645a55e470a58a076cae946daff5067717cdf",
-      "after_tree": "0a04e5bbb6d1816fe93d9d3044e1f1703980d27d"
+      "before_tree": "65c6ccb47ec36e587d5817a72512bc4b0085ee73",
+      "after_tree": "b58c0153a5bfeb209e50e6a69061f7c743d79401"
     },
     {
       "original": "omarchy-pkgs/d0ed8017:0685",
       "patch": "0347-wifi-mac80211-parse-EHT-MCS15-disable-in-STA-mode.patch",
       "disposition": "kept",
       "note": "wifi: mac80211: parse EHT-MCS 15 disable bit in STA mode",
-      "before_tree": "0a04e5bbb6d1816fe93d9d3044e1f1703980d27d",
-      "after_tree": "84e2b704cedaa353a9cb75f87a455ae58d42b6fb"
+      "before_tree": "b58c0153a5bfeb209e50e6a69061f7c743d79401",
+      "after_tree": "1943f878a4df3e3e0012ac5c0944ee68e799e692"
     },
     {
       "original": "0348-soundwire-qcom-allow-system-sleep-with-a-deprepared-.patch",
       "patch": "0348-soundwire-qcom-allow-system-sleep-with-a-deprepared-.patch",
       "disposition": "added",
       "note": "soundwire: qcom: allow system sleep with a deprepared stream",
-      "before_tree": "84e2b704cedaa353a9cb75f87a455ae58d42b6fb",
-      "after_tree": "8b488a460d0ec90ac4cfb56928dcd6c51af85e21"
+      "before_tree": "1943f878a4df3e3e0012ac5c0944ee68e799e692",
+      "after_tree": "d663dab394f434645cb34323605e7f866fc8944d"
+    },
+    {
+      "original": "https://github.com/strongtz/linux-radxa-qcom/commit/dc625a454146087d545eeca32577ae50f7202812",
+      "patch": "0349-firmware-qcom-scm-add-TPM-backend-type-query.patch",
+      "disposition": "adapted",
+      "note": "Xilin Wu: SCM TPM backend query, context adapted to 7.3.11",
+      "before_tree": "d663dab394f434645cb34323605e7f866fc8944d",
+      "after_tree": "360ebdf8cebea90b482b520f41edcaf1508de3a9"
+    },
+    {
+      "original": "https://github.com/strongtz/linux-radxa-qcom/commit/7fcb13b2c7fc30ecc06ecb142c96f95d05cf233a",
+      "patch": "0350-firmware-qcom-qseecom-register-qcom.tz.tpm-applicati.patch",
+      "disposition": "backported",
+      "note": "Xilin Wu: register QSEECOM TPM auxiliary device",
+      "before_tree": "360ebdf8cebea90b482b520f41edcaf1508de3a9",
+      "after_tree": "65604a11ce965f7b3611b7fc53b6c6243affd8dc"
+    },
+    {
+      "original": "https://github.com/strongtz/linux-radxa-qcom/commit/5f394194944d1123012a468ac33175056304e53d",
+      "patch": "0351-tpm-add-Qualcomm-QSEE-TPM-transport-driver.patch",
+      "disposition": "backported",
+      "note": "Xilin Wu: Qualcomm QSEECOM TPM driver",
+      "before_tree": "65604a11ce965f7b3611b7fc53b6c6243affd8dc",
+      "after_tree": "770c2dc580e9e94233fd4e46a7ad0ddc84cf95f2"
+    },
+    {
+      "original": "https://github.com/burk3/glymur-flake/blob/main/dts/gcc-protected-oob-qup.dts",
+      "patch": "0352-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch",
+      "disposition": "adapted",
+      "note": "Protect secure-world OOB QUP clocks on the Zenbook A16",
+      "before_tree": "770c2dc580e9e94233fd4e46a7ad0ddc84cf95f2",
+      "after_tree": "57df1c33fefbcc71891580e35f4e1f34e560d276"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261226-b4-ath12k-peer-table-recovery-v1-1-a4594ae44415@gmail.com",
+      "patch": "0353-wifi-ath12k-fix-a-NULL-peer-table-lookup-during-firmware.patch",
+      "disposition": "backported",
+      "note": "ath-next v1: no peer lookups in a freed table during firmware recovery (#46)",
+      "before_tree": "57df1c33fefbcc71891580e35f4e1f34e560d276",
+      "after_tree": "88d1765ce985f25b706c62a41ac5f70c10a7b9b3"
+    },
+    {
+      "original": "https://github.com/SimplyLuma/luma/pull/1015",
+      "patch": "0354-drm-msm-dp-Limit-the-bpc-to-what-a-DP-to-HDMI-conver.patch",
+      "disposition": "added",
+      "note": "8 bpc when a DP to HDMI converter cannot carry deep colour at the mode's TMDS clock",
+      "before_tree": "88d1765ce985f25b706c62a41ac5f70c10a7b9b3",
+      "after_tree": "bcb49d36a883e03b87d2b00de2fe98d037cd52da"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261225232445.23102-2-gianfranco.mariotti94@gmail.com",
+      "patch": "0355-drm-msm-dp-configure-voltage-swing-and-pre-emphasis.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: configure voltage swing and pre-emphasis for all active lanes",
+      "before_tree": "bcb49d36a883e03b87d2b00de2fe98d037cd52da",
+      "after_tree": "1f782607ad1c93f3297bfa20f88c108e0c49036f"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261225232445.23102-4-gianfranco.mariotti94@gmail.com",
+      "patch": "0356-drm-msm-dp-keep-training-pattern-active-until-stream.patch",
+      "disposition": "adapted",
+      "note": "drm/msm/dp: keep training pattern active until stream video is ready",
+      "before_tree": "1f782607ad1c93f3297bfa20f88c108e0c49036f",
+      "after_tree": "a6d71ee4da7bc2c6a18d3c77e1126ac209882096"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261225232445.23102-5-gianfranco.mariotti94@gmail.com",
+      "patch": "0357-drm-msm-dp-reinit-video-comp-and-guard-stream-state.patch",
+      "disposition": "adapted",
+      "note": "drm/msm/dp: reinit video_comp and guard stream state on link maintenance",
+      "before_tree": "a6d71ee4da7bc2c6a18d3c77e1126ac209882096",
+      "after_tree": "39d50af2a645cfaf7975250b68ec6f7f8f75d8fb"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261225232445.23102-6-gianfranco.mariotti94@gmail.com",
+      "patch": "0358-drm-msm-dp-synchronize-HPD-IRQ-before-runtime-PM-put.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: synchronize HPD IRQ before runtime PM put in hpd_disable",
+      "before_tree": "39d50af2a645cfaf7975250b68ec6f7f8f75d8fb",
+      "after_tree": "9abd6ea0a2d11d38554be131c260c0911a9b4e00"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261225232936.23323-5-gianfranco.mariotti94@gmail.com",
+      "patch": "0359-drm-msm-dp-re-read-EDID-on-demand-in-get-modes-when.patch",
+      "disposition": "adapted",
+      "note": "drm/msm/dp: re-read EDID on demand in get_modes when blob is missing",
+      "before_tree": "9abd6ea0a2d11d38554be131c260c0911a9b4e00",
+      "after_tree": "b7dd31514c24d3faec3ad47d29152d0da2c8bb52"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261226-b4-ath12k-set-key-null-ar-v1-1-70b1d97c5a06@gmail.com",
+      "patch": "0360-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch",
+      "disposition": "added",
+      "note": "wifi: ath12k: fix a NULL ar in set_key when a restart fails",
+      "before_tree": "b7dd31514c24d3faec3ad47d29152d0da2c8bb52",
+      "after_tree": "4af6dca4ecda3332280ddfeefcd886efdcf853bc"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/d67a92da1ccf6b4bd79b0ceeea9d082ad486c2e9",
+      "patch": "0361-drm-msm-dp-read-eDP-sink-caps-from-.atomic_pre_enabl.patch",
+      "disposition": "backported",
+      "note": "read the eDP sink caps before the mode is programmed: 24 bpp instead of 18 on the first enable",
+      "before_tree": "4af6dca4ecda3332280ddfeefcd886efdcf853bc",
+      "after_tree": "99b633ae546414492cc98d0d9dc8118fbdf82924"
+    },
+    {
+      "original": "local",
+      "patch": "0362-power-supply-qcom_battmgr-take-the-primary-USB-online.patch",
+      "disposition": "added",
+      "note": "no event loop when the firmware always answers 0 to USB_ONLINE (#49)",
+      "before_tree": "99b633ae546414492cc98d0d9dc8118fbdf82924",
+      "after_tree": "87693d829c7ddb50c3ca5d7da99b063c2349801e"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 278,
+  "patch_count": 292,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",
@@ -4243,32 +4355,32 @@
       "patch": "0340-drm-msm-dpu-clear-the-DSC-blocks-left-by-a-previous-.patch",
       "disposition": "backported",
       "note": "clear stale hw_dsc[] pointers when switching from DSC to uncompressed",
-      "before_tree": "50d05055134bbeafdd479bbf05118eada9a2c0f0",
-      "after_tree": "da3458e5c180da4bfd79b3f3d9f0ff8fc8693ce2"
+      "before_tree": "fea71126644e9744e6d44dffbe26ae86c3ba313b",
+      "after_tree": "5f139e5c9a74e96c5e1508c4a6bacfe4f8c79c7d"
     },
     {
       "original": "omarchy-pkgs 2416 (Jim Martin)",
       "patch": "0341-drm-msm-dpu-use-the-DSC-1.2-initial-line-calculation.patch",
       "disposition": "backported",
       "note": "use DSC 1.2 initial line latency calculation for DP on DPU 7+ (Glymur DPU 12.2)",
-      "before_tree": "da3458e5c180da4bfd79b3f3d9f0ff8fc8693ce2",
-      "after_tree": "ad04c189198134ef0fd6d27bfd540f26e791beaa"
+      "before_tree": "5f139e5c9a74e96c5e1508c4a6bacfe4f8c79c7d",
+      "after_tree": "057e3a7539ab1ff31b29fe724f0f0ab2f9d4715c"
     },
     {
       "original": "omarchy-pkgs 2420 (Jim Martin)",
       "patch": "0342-drm-msm-Compress-external-DisplayPort-streams-with-D.patch",
       "disposition": "adapted",
       "note": "external DP DSC + FEC on Glymur (2-DSC topology, prefer DSC over 6 bpc fallback, HDR SDP + link-fit compatibility)",
-      "before_tree": "ad04c189198134ef0fd6d27bfd540f26e791beaa",
-      "after_tree": "b14ab671ca687df636cb939c7e0e156456acc735"
+      "before_tree": "057e3a7539ab1ff31b29fe724f0f0ab2f9d4715c",
+      "after_tree": "016f9adf75553c2fec78c59dee817d97fab30511"
     },
     {
       "original": "omarchy-pkgs 2423 (Jim Martin)",
       "patch": "0343-drm-msm-dp-show-DSC-and-FEC-state-in-debugfs.patch",
       "disposition": "backported",
       "note": "expose DP DSC and FEC state and sink DPCD in dp_debug",
-      "before_tree": "b14ab671ca687df636cb939c7e0e156456acc735",
-      "after_tree": "354fd7342b1401fa411c19bb0e17c86a78fe62a1"
+      "before_tree": "016f9adf75553c2fec78c59dee817d97fab30511",
+      "after_tree": "3870ed62b62e4fb2a23325f082c82c72e9de4b6e"
     }
   ]
 }

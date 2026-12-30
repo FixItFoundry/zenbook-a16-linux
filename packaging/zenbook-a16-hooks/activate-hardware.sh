@@ -3,8 +3,8 @@
 # Activated by the post-install hook pipeline: package-owned assets live under
 # /usr/share/{zenbook-a16,alsa/ucm2} and are linked into /etc only
 # when running on UX3607OA hardware (or when --force is passed by the disk
-# installer). Bridges Qualcomm's qcom-next / qcom-topics CONFIG_TCG_QCOM fTPM
-# support by only masking dev-tpm0/dev-tpmrm0 when CONFIG_TCG_QCOM is absent.
+# installer). Bridges Qualcomm's fTPM drivers (CONFIG_TCG_QCOM_TPM_QSEE, or
+# CONFIG_TCG_QCOM on qcom-next) by only masking dev-tpm0/dev-tpmrm0 when both are absent.
 set -Eeuo pipefail
 
 ROOT="/"
@@ -81,7 +81,7 @@ kernel_has_qcom_tpm() {
         shopt -u nullglob
     fi
     for cfg in "${configs[@]}"; do
-        if [[ -f "$cfg" ]] && grep -Eq '^CONFIG_TCG_QCOM=[ym]$' "$cfg"; then
+        if [[ -f "$cfg" ]] && grep -Eq '^CONFIG_TCG_QCOM(_TPM_QSEE)?=[ym]$' "$cfg"; then
             return 0
         fi
     done
@@ -118,7 +118,7 @@ if [[ ! -e "$ROOT/etc/modules-load.d/zenbook-a16.conf" ]]; then
     printf 'scmi-cpufreq\n' > "$ROOT/etc/modules-load.d/zenbook-a16.conf"
 fi
 
-# 3. Bridge Qualcomm fTPM (CONFIG_TCG_QCOM) vs legacy bare-metal TPM lockup mask
+# 3. Bridge Qualcomm fTPM vs legacy bare-metal TPM lockup mask
 mkdir -p "$ROOT/etc/systemd/system"
 if kernel_has_qcom_tpm; then
     for unit in dev-tpm0.device dev-tpmrm0.device; do

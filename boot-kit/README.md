@@ -85,7 +85,7 @@ backups out of directories that get scanned.
 
   ⚠️ **`arm64.nopauth` and `kvm-arm.mode=protected` are still carried on the `legacy 7.1`
   recovery entry**, which predates konrad1 and therefore does not contain the fix.
-  ⚠️ **The TPM masks are NOT optional** — they are the ~90 s boot stall above. They were
+  ⚠️ **Before `pkg22`, the TPM masks are NOT optional** — they are the ~90 s boot stall above. They were
   briefly mislabelled "benign" during the 07-31 audit; Jesse caught it. Keep them.
   ⏭️ **Still unjustified and worth a single-variable retest:** `clk_ignore_unused` and
   `pd_ignore_unused`. They mask missing clock/genpd references in our DT — the exact bug

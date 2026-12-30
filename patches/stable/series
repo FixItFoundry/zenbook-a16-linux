@@ -266,7 +266,7 @@
 0336-drm-msm-dpu-clear-stale-mixer-state-when-reassigning.patch
 0337-drm-msm-dpu-don-t-reassign-resources-on-color-manage.patch
 0338-drm-msm-drop-the-CTM-modeset-hack-from-msm_atomic_ch.patch
-0339-drm-msm-dpu-preserve-DSPP-ownership-on-other-display.patch
+0339-drm-msm-dpu-always-reserve-the-DSPPs-wired-to-the-mi.patch
 0340-drm-msm-dpu-clear-the-DSC-blocks-left-by-a-previous-.patch
 0341-drm-msm-dpu-use-the-DSC-1.2-initial-line-calculation.patch
 0342-drm-msm-Compress-external-DisplayPort-streams-with-D.patch
@@ -276,3 +276,17 @@
 0346-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch
 0347-wifi-mac80211-parse-EHT-MCS15-disable-in-STA-mode.patch
 0348-soundwire-qcom-allow-system-sleep-with-a-deprepared-.patch
+0349-firmware-qcom-scm-add-TPM-backend-type-query.patch
+0350-firmware-qcom-qseecom-register-qcom.tz.tpm-applicati.patch
+0351-tpm-add-Qualcomm-QSEE-TPM-transport-driver.patch
+0352-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch
+0353-wifi-ath12k-fix-a-NULL-peer-table-lookup-during-firmware.patch
+0354-drm-msm-dp-Limit-the-bpc-to-what-a-DP-to-HDMI-conver.patch
+0355-drm-msm-dp-configure-voltage-swing-and-pre-emphasis.patch
+0356-drm-msm-dp-keep-training-pattern-active-until-stream.patch
+0357-drm-msm-dp-reinit-video-comp-and-guard-stream-state.patch
+0358-drm-msm-dp-synchronize-HPD-IRQ-before-runtime-PM-put.patch
+0359-drm-msm-dp-re-read-EDID-on-demand-in-get-modes-when.patch
+0360-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch
+0361-drm-msm-dp-read-eDP-sink-caps-from-.atomic_pre_enabl.patch
+0362-power-supply-qcom_battmgr-take-the-primary-USB-online.patch

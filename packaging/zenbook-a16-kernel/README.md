@@ -72,8 +72,8 @@ their existing metadata and boot policy.
 A tracking-package upgrade adds a new payload package rather than replacing the
 previous payload. It also updates shared support hooks and runs `activate-hardware`
 in post-install to link UX3607OA audio/platform configs into `/etc` and conditionally
-unmask `/dev/tpm0` and `/dev/tpmrm0` when `CONFIG_TCG_QCOM` is enabled in the kernel
-config. Fedora marks payloads as install-only; Ubuntu supplies an APT never-auto-remove
+unmask `/dev/tpm0` and `/dev/tpmrm0` when `CONFIG_TCG_QCOM_TPM_QSEE` (or `CONFIG_TCG_QCOM`) is
+enabled in the kernel config. Fedora marks payloads as install-only; Ubuntu supplies an APT never-auto-remove
 rule for this family. There is no automatic kernel pruning. Manual removal refuses a
 running managed kernel or the recorded rollback kernel.
 

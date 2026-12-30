@@ -1,6 +1,40 @@
-# Current build — 2026-12-28
+# Current build — 2026-12-29
 
-`pkg21` (`stable`, Linux `7.3.11`) and `rc pkg7` (`next-20261211` / `v7.4-rc6`) supersede `pkg20`, which remains the fallback:
+`pkg22` (`stable`, Linux `7.3.11`) and `rc pkg8` (`next-20261211` / `v7.4-rc6`) supersede `pkg21`, which remains the fallback:
+
+| Track | Patches | Replayed source tree | Package release | Test boot |
+|---|---:|---|---|---|
+| stable | 292 | `87693d829c7ddb50c3ca5d7da99b063c2349801e` | `7.3.11-ZenbookA16-20261229-final1-a16pkg22+` | `d19a3b09` |
+| rc | 207 | `b5a135d5eb7f3042e57139eda932f9b24310c04f` | `7.4.0-rc6-next-20261211-zenbook-a16-a16pkg8+` | `190ed8ee` |
+
+Both tracks passed the `scripts/ci.py` replay and hardware-free checks, were built from scratch on the A16 (BIOS `UX3607OA.314`) and booted from GRUB, with Secure Boot on and a local key. The HDMI, USB-C display and power-on display results are from the builds just before these, which differ only in the battery fix. The other results are from these builds unless noted:
+
+- **TPM 2.0:** the self-test passes, and random numbers, PCR reads, key creation and sealing and unsealing a secret work, also after two suspends (both tracks).
+- **EFI variables:** creating, reading back and deleting a variable works on both tracks. `pkg21` fails with an I/O error after about 3.5 s.
+- **Battery driver:** with a USB-C charger connected, USB power reads online and the event loop is gone (about 1,200 interrupts per second before, at most 3 now). Unplugging and reconnecting the charger is seen correctly (tested on both tracks with the same driver).
+- **Packages:** the `stable` and `rc` RPMs install with `dnf` on Fedora 45 and upgrade from `pkg21` and `rc pkg7`. They keep Fedora's kernel as the default, boot in a virtual machine and uninstall cleanly.
+- **HDMI:** 4K at 60 Hz uses 8-bit colour and 3440x1440 at 85 Hz stays at 10-bit. The picture comes back after turning the port off and on, also with the night light on (both tracks, no display errors). On an earlier `stable` build, near-black and near-white steps were distinct at 4K60.
+- **USB-C DisplayPort:** a 1920x1080 display at 120 Hz works on `stable`, with no display errors. Not tested on `rc`.
+- **Built-in screen:** 24-bit colour from boot and after suspend.
+- **Display connected at power-on:** works on both tracks (`rc` with `0236`). An earlier `rc` build also kept working after unplugging and reconnecting it.
+- **Deep sleep:** `CXSD`/`DDR` reach 96.5% idle and 86.5% while audio plays on `stable`, 96.8% and 84.8% on `rc` (one 30 s suspend each).
+- **Boot health:** `tainted=0`, no failed units, about 20 s to boot on both; built-in display, speakers, mic and Wi-Fi work before and after suspend. Wi-Fi reconnects about 10 s after waking.
+
+Known issues:
+
+- **Reset during sleep:** an earlier `pkg22` test build reset itself once in more than 40 suspends. The log shows no cause, and nothing was damaged. It did not happen in the 30 suspends after that.
+- **Going back to `pkg21` or older** can take about 1 min 45 s to boot; see the [changelog](../CHANGELOG.md) for the command line that avoids it.
+- **IMA** still logs `No TPM chip found`, because it starts before the TPM driver loads.
+- **Display link:** `stable` can log a failed link training, as on `pkg21`. It did not happen on the final build.
+- **`rc`:** `tx_macro` still logs a few `ASoC error (-5)` lines on register `0x800`.
+
+The early wake listed for `pkg21` did not happen in 57 suspends with nobody touching the laptop, at 82–100% battery on AC power.
+
+Not covered: the `ath12k` recovery crash itself (`0353`, `0360`/`0234`, `0242`), TPM disk unlock, BitLocker with the TPM in use from Linux, installing Fedora with working EFI writes, the battery fix on other Snapdragon X laptops, DEB packages, and a long soak.
+
+# Earlier build — 2026-12-28 (`pkg21`)
+
+`pkg21` (`stable`, Linux `7.3.11`) and `rc pkg7` (`next-20261211` / `v7.4-rc6`) replaced `pkg20`:
 
 | Track | Patches | Replayed source tree | Package release | Test boot |
 |---|---:|---|---|---|

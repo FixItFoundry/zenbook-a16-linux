@@ -1,0 +1,188 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Luma <packages@simplyluma.com>
+Date: Sun, 27 Dec 2026 23:04:12 -0500
+Subject: [PATCH] drm/msm/dp: Limit the bpc to what a DP to HDMI converter can
+ carry
+
+msm_dp picks the link bpp from the bpc in the EDID and from the DP link
+rate. When a protocol converter sits in between, the stream also has to
+fit the TMDS link behind it. The driver reads the downstream port caps
+that say what that link can do, but only uses them for the subconnector
+property.
+
+An ASUS VP349CGL connected over USB-C shows the effect. The branch device
+on the link (OUI 00-e0-4c, "Dp1.4") is a DP to HDMI converter: it reports
+an HDMI port with detailed caps (DPCD 0x005 = 0x1d) of at most 600 MHz
+TMDS and 12 bpc (DPCD 0x080 = 0b f0 02 1f). The EDID behind it is that of
+an HDMI input, with DC_30bit and DC_36bit, so display_info.bpc is 12 and
+msm_dp sends 30 bpp for 3440x1440@100:
+
+  8 bpc:  543.5 MHz TMDS
+  10 bpc: 679.4 MHz TMDS
+
+The 10 bpc stream fits the DP link (HBR3 x4), but the converter cannot
+forward it as RGB. The mode still lights up, but near-white shades
+become indistinguishable, and so do near-black ones. The MSA is right
+(MISC0 = 0x41, 10 bpc full range RGB). At 24 bpp (MISC0 = 0x21), with
+the same cable, mode and link, the shades are distinct again.
+3840x2160@60 has the same problem: 594 MHz becomes 742.5 MHz.
+
+Take the converter's max bpc and max TMDS clock, and the sink's max TMDS
+clock if it is driven over TMDS, into account when choosing the bpp.
+i915 does the same in intel_dp_max_bpp(). Never go below 8 bpc for TMDS;
+that depth is mandatory in HDMI. Ignore the TMDS limit if converter and
+sink both support FRL, because the converter can then use FRL on its
+own. Displays connected over DP all the way are not affected.
+
+msm_dp_display_mode_valid() passes half the pixel clock for 4:2:0 modes,
+msm_dp_panel_init_panel_info() passes the full one. Halve it there as
+well, or 4:2:0 modes would be held to twice their TMDS clock.
+
+Fixes: c943b4948b58 ("drm/msm/dp: add displayPort driver support")
+Link: https://github.com/SimplyLuma/luma/pull/1015
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/gpu/drm/msm/dp/dp_display.c |  1 +
+ drivers/gpu/drm/msm/dp/dp_panel.c   | 60 +++++++++++++++++++++++++++++++++++--
+ drivers/gpu/drm/msm/dp/dp_panel.h   |  7 +++++
+ 3 files changed, 66 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index 97cac7039..57abf2ca6 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -314,6 +314,7 @@ static int msm_dp_display_process_hpd_high(struct msm_dp_display_private *dp)
+ 
+ 	drm_edid = drm_edid_read_ddc(connector, &dp->aux->ddc);
+ 	drm_edid_connector_update(connector, drm_edid);
++	msm_dp_panel_update_dfp(dp->panel, info, drm_edid);
+ 
+ 	if (!drm_edid) {
+ 		DRM_ERROR("panel edid read failed\n");
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.c b/drivers/gpu/drm/msm/dp/dp_panel.c
+index 3106c8af4..1e5435b64 100644
+--- a/drivers/gpu/drm/msm/dp/dp_panel.c
++++ b/drivers/gpu/drm/msm/dp/dp_panel.c
+@@ -287,6 +287,26 @@ static int msm_dp_panel_read_dpcd(struct msm_dp_panel *msm_dp_panel, bool is_edp
+ 	return rc;
+ }
+ 
++/*
++ * A DP to HDMI or DVI converter has to carry the stream over TMDS, whose clock
++ * is the pixel clock at 8 bpc and rises with the bpc. Drop deep color if that
++ * exceeds what the converter or the sink behind it can do.
++ */
++static u32 msm_dp_panel_limit_dfp_bpp(const struct msm_dp_panel *msm_dp_panel,
++				      u32 bpp, u32 mode_pclk_khz)
++{
++	const u32 max_tmds_clock = msm_dp_panel->dfp_max_tmds_clock;
++
++	if (msm_dp_panel->dfp_max_bpc)
++		bpp = min(bpp, msm_dp_panel->dfp_max_bpc * 3);
++
++	while (max_tmds_clock && bpp > 24 &&
++	       mult_frac(mode_pclk_khz, bpp, 24) > max_tmds_clock)
++		bpp -= 6;
++
++	return bpp;
++}
++
+ static u32 msm_dp_panel_get_supported_bpp(struct msm_dp_panel *msm_dp_panel,
+ 		u32 mode_edid_bpp, u32 mode_pclk_khz)
+ {
+@@ -295,6 +315,7 @@ static u32 msm_dp_panel_get_supported_bpp(struct msm_dp_panel *msm_dp_panel,
+ 	u32 bpp, data_rate_khz;
+ 
+ 	bpp = min(mode_edid_bpp, max_supported_bpp);
++	bpp = msm_dp_panel_limit_dfp_bpp(msm_dp_panel, bpp, mode_pclk_khz);
+ 
+ 	link_info = &msm_dp_panel->link_info;
+ 	data_rate_khz = link_info->num_lanes * link_info->rate * 8;
+@@ -374,6 +395,34 @@ u32 msm_dp_panel_get_mode_bpp(struct msm_dp_panel *msm_dp_panel,
+ 	return bpp;
+ }
+ 
++/**
++ * msm_dp_panel_update_dfp() - read the limits of a protocol converter
++ * @msm_dp_panel: DP panel, with the DPCD and the downstream port caps read
++ * @info: display info of the sink, already updated from @drm_edid
++ * @drm_edid: EDID of the sink, may be NULL
++ */
++void msm_dp_panel_update_dfp(struct msm_dp_panel *msm_dp_panel,
++			     const struct drm_display_info *info,
++			     const struct drm_edid *drm_edid)
++{
++	const u8 *dpcd = msm_dp_panel->dpcd;
++	const u8 *port_cap = msm_dp_panel->downstream_ports;
++	u32 max_tmds_clock;
++
++	max_tmds_clock = drm_dp_downstream_max_tmds_clock(dpcd, port_cap, drm_edid);
++
++	/* The sink's TMDS limit only matters if it is driven over TMDS */
++	if (max_tmds_clock && info->max_tmds_clock)
++		max_tmds_clock = min_t(u32, max_tmds_clock, info->max_tmds_clock);
++
++	/* An HDMI 2.1 converter can use FRL instead if the sink does so too */
++	if (drm_dp_get_pcon_max_frl_bw(dpcd, port_cap) && info->hdmi.max_lanes)
++		max_tmds_clock = 0;
++
++	msm_dp_panel->dfp_max_bpc = drm_dp_downstream_max_bpc(dpcd, port_cap, drm_edid);
++	msm_dp_panel->dfp_max_tmds_clock = max_tmds_clock;
++}
++
+ static u8 msm_dp_panel_get_edid_checksum(const struct edid *edid)
+ {
+ 	edid += edid->extensions;
+@@ -1434,6 +1483,7 @@ int msm_dp_panel_init_panel_info(struct msm_dp_panel *msm_dp_panel,
+ {
+ 	struct drm_display_mode *drm_mode;
+ 	struct msm_dp_panel_private *panel;
++	u32 pclk_khz;
+ 
+ 	panel = container_of(msm_dp_panel, struct msm_dp_panel_private, msm_dp_panel);
+ 
+@@ -1470,8 +1520,14 @@ int msm_dp_panel_init_panel_info(struct msm_dp_panel *msm_dp_panel,
+ 				drm_mode->clock);
+ 	drm_dbg_dp(panel->drm_dev, "bpp = %d\n", msm_dp_panel->msm_dp_mode.bpp);
+ 
+-	msm_dp_panel->msm_dp_mode.bpp = msm_dp_panel_get_mode_bpp(msm_dp_panel, msm_dp_panel->msm_dp_mode.bpp,
+-						      msm_dp_panel->msm_dp_mode.drm_mode.clock);
++	/* YUV 420 needs half the clock, on the DP link and on TMDS */
++	pclk_khz = drm_mode->clock;
++	if (msm_dp_panel->msm_dp_mode.out_fmt_is_yuv_420)
++		pclk_khz /= 2;
++
++	msm_dp_panel->msm_dp_mode.bpp = msm_dp_panel_get_mode_bpp(msm_dp_panel,
++								  msm_dp_panel->msm_dp_mode.bpp,
++								  pclk_khz);
+ 
+ 	drm_dbg_dp(panel->drm_dev, "updated bpp = %d\n",
+ 				msm_dp_panel->msm_dp_mode.bpp);
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.h b/drivers/gpu/drm/msm/dp/dp_panel.h
+index 18c47a14a..b3040f844 100644
+--- a/drivers/gpu/drm/msm/dp/dp_panel.h
++++ b/drivers/gpu/drm/msm/dp/dp_panel.h
+@@ -83,6 +83,10 @@ struct msm_dp_panel {
+ 	bool vsc_sdp_supported;
+ 	u32 hw_revision;
+ 
++	/* limits of a DP to HDMI/DVI/VGA converter, 0 if there are none */
++	u32 dfp_max_bpc;
++	u32 dfp_max_tmds_clock; /* kHz */
++
+ 	u32 max_bw_code;
+ };
+ 
+@@ -95,6 +99,9 @@ int msm_dp_panel_read_link_caps(struct msm_dp_panel *msm_dp_panel,
+ 				struct drm_connector *connector);
+ u32 msm_dp_panel_get_mode_bpp(struct msm_dp_panel *msm_dp_panel, u32 mode_max_bpp,
+ 			u32 mode_pclk_khz);
++void msm_dp_panel_update_dfp(struct msm_dp_panel *msm_dp_panel,
++			     const struct drm_display_info *info,
++			     const struct drm_edid *drm_edid);
+ void msm_dp_panel_handle_sink_request(struct msm_dp_panel *msm_dp_panel,
+ 				      const struct drm_edid *drm_edid);
+ void msm_dp_panel_tpg_config(struct msm_dp_panel *msm_dp_panel, bool enable);
+-- 
+2.55.0
+
