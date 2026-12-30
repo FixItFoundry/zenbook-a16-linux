@@ -45,6 +45,8 @@ class Packages(unittest.TestCase):
         (modules / 'build/include/config').mkdir(parents=True)
         (modules / 'build/include/config/kernel.release').write_text(release + '\n')
         (modules / 'build/Makefile').write_text('# generated external-module build headers\n')
+        for filename in ('modules.dep', 'modules.alias.bin', 'modules.builtin', 'modules.order'):
+            (modules / filename).touch()
         (modules / 'driver.ko').write_bytes(b'signed module fixture')
         image = bytearray(4096)
         image[56:60] = b'ARM\x64'
@@ -79,6 +81,10 @@ class Packages(unittest.TestCase):
                 self.assertEqual(actual, release)
                 self.assertEqual((version, support_version), ('7.3.12-1', '20261013.1'))
                 modules = roots['kernel'] / f'usr/lib/modules/{release}'
+                for filename in ('modules.dep', 'modules.alias.bin'):
+                    self.assertEqual((modules / filename).exists(), distro == 'fedora')
+                for filename in ('modules.builtin', 'modules.order'):
+                    self.assertTrue((modules / filename).is_file())
                 flash_dtb = roots['kernel'] / f'usr/lib/linux-image-{release}/qcom/{package.DTB}'
                 if distro == 'ubuntu':
                     self.assertEqual(flash_dtb.read_bytes(), (modules / 'dtb/qcom' / package.DTB).read_bytes())
@@ -159,40 +165,121 @@ class Packages(unittest.TestCase):
                     self.assertIn('Recommends: lsp-plugins-lv2, libspa-0.2-modules-extra', (roots['support'] / 'DEBIAN/control').read_text())
                     self.assertIn('/usr/lib/zenbook-a16/migrate-hooks && /usr/lib/zenbook-a16/activate-hardware', (roots['support'] / 'DEBIAN/postinst').read_text())
 
-    def test_deb_preinst_checks_collisions_without_support(self):
+    @unittest.skipUnless(shutil.which('dpkg-deb'), 'dpkg-deb required')
+    def test_deb_contains_stock_ubuntu_scripts_and_trigger(self):
         release = self.fixture(1)
-        roots, name, _, version, support_version = self.stage('ubuntu', 'deb')
-        package.debian_controls(roots, name, release, version, support_version)
-        script = (roots['kernel'] / 'DEBIAN/preinst').read_text()
-        self.assertNotIn('/usr/lib/zenbook-a16/', script)
-        script = script.replace('/usr/lib/', f'{self.root}/usr/lib/').replace('/boot/', f'{self.root}/boot/')
-        for action in ('install', 'upgrade'):
-            subprocess.run(['sh', '-c', script, 'preinst', action], check=True)
-        artifact = self.root / f'boot/vmlinuz-{release}'
-        artifact.parent.mkdir()
-        artifact.symlink_to('missing')
-        for action in ('install', 'upgrade'):
-            result = subprocess.run(['sh', '-c', script, 'preinst', action], capture_output=True, text=True)
-            self.assertEqual(result.returncode, 1)
-            self.assertIn('Refusing to replace', result.stderr)
+        output = self.root / 'debs'
+        with patch.dict(os.environ, self.env), patch.object(package.subprocess, 'check_output', side_effect=self.dt_tools):
+            package.build_packages(self.bundle, output, 'ubuntu')
+        control = self.root / 'control'
+        subprocess.run(['dpkg-deb', '--control', next(output.glob('linux-image-*.deb')), control], check=True)
+        for filename in ('preinst', 'postinst', 'prerm', 'postrm', 'triggers'):
+            actual = control / filename
+            stock = (HERE / 'ubuntu' / filename).read_text()
+            self.assertEqual(actual.read_text(), stock.replace('7.3.0-27-generic', release))
+            self.assertEqual(os.access(actual, os.X_OK), filename != 'triggers')
+        self.assertEqual((control / 'triggers').read_text(), f'interest linux-update-{release}\n')
+        self.assertIn('linux-base', (control / 'control').read_text())
 
-    def test_unconfigured_image_removal_without_support(self):
+    @unittest.skipUnless(shutil.which('run-parts'), 'run-parts required')
+    def test_ubuntu_kernel_hooks_and_removal(self):
         release = self.fixture(1)
         roots, name, _, version, support_version = self.stage('ubuntu', 'deb')
         package.debian_controls(roots, name, release, version, support_version)
-        initrd = self.root / f'boot/initrd.img-{release}'
-        initrd.parent.mkdir()
-        for filename in ('prerm', 'postrm'):
-            script = (roots['kernel'] / 'DEBIAN' / filename).read_text()
-            for prefix in ('/usr/lib/', '/boot/', '/var/lib/'):
-                script = script.replace(prefix, str(self.root) + prefix)
-            command = ['sh', '-c', script, filename, 'remove']
-            subprocess.run(command, check=True)
-            initrd.touch()
-            result = subprocess.run(command, capture_output=True, text=True)
-            self.assertEqual(result.returncode, 1)
-            self.assertIn('Reinstall zenbook-a16-support', result.stderr)
-            initrd.unlink()
+        root = self.root / 'system'
+        root.mkdir()
+        trace = root / 'trace'
+        env = self.env | {'TRACE': str(trace), 'PATH': str(root) + os.pathsep + self.env['PATH']}
+
+        def executable(path, body):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(body)
+            path.chmod(0o755)
+
+        def redirect(path, destination):
+            body = path.read_text()
+            for prefix in ('/usr/lib/', '/usr/share/', '/etc/kernel/', '/boot/', '/var/lib/'):
+                body = body.replace(prefix, str(root) + prefix)
+            executable(root / destination, body)
+
+        for filename in ('preinst', 'postinst', 'prerm', 'postrm'):
+            redirect(roots['kernel'] / 'DEBIAN' / filename, filename)
+        for command in ('depmod', 'linux-update-symlinks', 'linux-check-removal', 'dpkg-trigger'):
+            executable(root / command, '#!/bin/sh\necho "${0##*/} $*" >> "$TRACE"\n'
+                       'if [ "${0##*/}" = linux-check-removal ]; then exit "${DECISION:-0}"; fi\n')
+        for phase in ('preinst', 'postinst', 'prerm', 'postrm'):
+            directory = root / f'etc/kernel/{phase}.d'
+            vendor = root / f'usr/share/kernel/{phase}.d'
+            vendor.mkdir(parents=True)
+            executable(directory / phase, '#!/bin/sh\necho "${0##*/} $DEB_MAINT_PARAMS $*" >> "$TRACE"\n')
+        if subprocess.run(['run-parts', '--test', directory, vendor], capture_output=True).returncode:
+            self.skipTest('run-parts with multiple hook directories required')
+
+        def run(script, *args, **settings):
+            return subprocess.run([root / script, *args], env=env | settings, check=True)
+
+        modules = root / f'usr/lib/modules/{release}'
+        marker = modules / '.fresh-install'
+        pending = root / f'usr/lib/linux/triggers/{release}'
+        image = root / f'boot/vmlinuz-{release}'
+        run('preinst', 'install')
+        self.assertTrue(marker.exists())
+        run('postinst', 'configure')
+        self.assertFalse(marker.exists())
+        self.assertTrue(pending.exists())
+        self.assertEqual(trace.read_text().splitlines(), [
+            f'preinst install {release} {image}', f'depmod {release}',
+            f'linux-update-symlinks install {release} {image}', f'dpkg-trigger --no-await linux-update-{release}'])
+        early = 'usr/share/kernel/postinst.d/01-zenbook-a16'
+        redirect(roots['support'] / early, early)
+        executable(root / 'usr/lib/zenbook-a16/package-kernel', '#!/bin/sh\necho "$*" >> "$TRACE"\n')
+        run('postinst', 'triggered', 'linux-update-' + release)
+        self.assertFalse(pending.exists())
+        self.assertEqual(trace.read_text().splitlines()[-2:], [
+            f'prepare ubuntu {release}', f'postinst configure {release} {image}'])
+        run('prerm', 'upgrade', version)
+        run('postrm', 'upgrade', version)
+        self.assertNotIn('linux-update-symlinks remove', trace.read_text())
+        run('preinst', 'upgrade', version)
+        run('postinst', 'configure', version)
+        self.assertIn(f'linux-update-symlinks upgrade {release}', trace.read_text())
+        self.assertTrue(pending.exists())
+
+        hook = 'usr/share/kernel/prerm.d/zenbook-a16-dtb'
+        redirect(roots['support'] / hook, hook)
+        dtbs = root / f'boot/dtbs/{release}'
+        backup = dtbs / 'qcom' / (package.DTB + '.bak')
+        backup.parent.mkdir(parents=True)
+        backup.touch()
+        (dtbs / package.DTB).symlink_to('qcom/' + package.DTB)
+        (root / 'boot/dtb').symlink_to('dtbs/another/qcom/' + package.DTB)
+        with self.assertRaises(subprocess.CalledProcessError):
+            run('prerm', 'remove', DECISION='1')
+        self.assertTrue(backup.exists())
+        run('prerm', 'remove')
+        self.assertFalse(backup.exists())
+        self.assertFalse((dtbs / package.DTB).is_symlink())
+        self.assertTrue((root / 'boot/dtb').is_symlink())
+        run('postrm', 'remove')
+        self.assertFalse(pending.exists())
+        self.assertEqual(trace.read_text().splitlines()[-4:], [
+            f'linux-check-removal {release}', f'prerm remove {release} {image}',
+            f'linux-update-symlinks remove {release} {image}', f'postrm remove {release} {image}'])
+        for file in ('modules.dep', 'modules.alias.bin', 'modules.weakdep'):
+            (modules / file).touch()
+        run('postrm', 'purge')
+        self.assertFalse(modules.exists())
+
+        # Older image DEBs use the stock removal scripts through updated support
+        helpers = Path('usr/lib/zenbook-a16')
+        for filename in ('package-kernel', 'prerm', 'postrm'):
+            redirect(roots['support'] / helpers / filename, helpers / filename)
+        trace.write_text('')
+        run(helpers / 'package-kernel', 'remove-check', 'ubuntu', release)
+        run(helpers / 'package-kernel', 'remove', 'ubuntu', release)
+        self.assertEqual(trace.read_text().splitlines(), [
+            f'linux-check-removal {release}', f'prerm remove {release} {image}',
+            f'linux-update-symlinks remove {release} {image}', f'postrm remove {release} {image}'])
 
     def test_versions_and_tracking_name_follow_the_kernel(self):
         for recorded, version, tracking in (
@@ -319,7 +406,7 @@ class Lifecycle(unittest.TestCase):
             self.assertIn('Refusing to replace', result.stderr)
             self.assertEqual(artifact.read_bytes(), b'working kernel')
 
-    def test_running_and_saved_rollback_kernels_cannot_be_removed(self):
+    def test_fedora_running_and_saved_rollback_kernels_cannot_be_removed(self):
         release = '7.3-ZenbookA16-a16pkg1+'
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -329,13 +416,13 @@ class Lifecycle(unittest.TestCase):
             uname.write_text('#!/bin/sh\nprintf "%s\\n" "$RUNNING"\n')
             uname.chmod(0o755)
             env = os.environ | {'PATH': str(root) + os.pathsep + os.environ['PATH'], 'RUNNING': release}
-            result = subprocess.run(['bash', str(script), 'remove-check', 'ubuntu', release], env=env, capture_output=True, text=True)
+            result = subprocess.run(['bash', str(script), 'remove-check', 'fedora', release], env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 1)
             self.assertIn('running A16 kernel', result.stderr)
             state = root / 'var/lib/zenbook-a16/rollback.json'
             state.parent.mkdir(parents=True)
             state.write_text(json.dumps({'kernel': '/boot/vmlinuz-' + release}))
-            result = subprocess.run(['bash', str(script), 'remove-check', 'ubuntu', release], env=env | {'RUNNING': 'stock'}, capture_output=True, text=True)
+            result = subprocess.run(['bash', str(script), 'remove-check', 'fedora', release], env=env | {'RUNNING': 'stock'}, capture_output=True, text=True)
             self.assertEqual(result.returncode, 1)
             self.assertIn('preserved rollback kernel', result.stderr)
 
@@ -362,7 +449,7 @@ class Lifecycle(unittest.TestCase):
                 path.chmod(0o755)
             trace = root / 'trace'
             for action, distro, failure in (('post', 'fedora', 23), ('post', 'ubuntu', 23),
-                                            ('remove', 'fedora', 91), ('remove', 'ubuntu', 23)):
+                                            ('remove', 'fedora', 91)):
                 with self.subTest(action=action, distro=distro):
                     trace.write_text('')
                     result = subprocess.run(['bash', str(script), action, distro, '7.3-ZenbookA16-a16pkg1+'],

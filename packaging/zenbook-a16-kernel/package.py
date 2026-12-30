@@ -94,6 +94,12 @@ def stage(bundle, output, distro):
                  f'boot/dtbs/{release}/qcom/{DTB}', f'usr/lib/modules/{release}/dtb/qcom/{DTB}'):
         copy(dtb, payload / dest)
     if distro == 'ubuntu':
+        # Let postinst generate depmod indexes and postrm purge them
+        module_dir = payload / f'usr/lib/modules/{release}'
+        for pattern in ('modules.*.bin', 'modules.alias', 'modules.dep', 'modules.devname',
+                        'modules.softdep', 'modules.symbols', 'modules.weakdep'):
+            for index in module_dir.glob(pattern):
+                index.unlink()
         # flash-kernel searches here before copying the DTB into /boot/dtbs.
         copy(dtb, payload / f'usr/lib/linux-image-{release}/qcom/{DTB}')
     copy(config, payload / f'boot/config-{release}')
@@ -112,6 +118,11 @@ def stage(bundle, output, distro):
         mask.parent.mkdir(parents=True)
         mask.write_text('[main]\nexcludepkgs=kernel,kernel-core,kernel-modules*,kernel-uki-*,kernel-devel*\n')
     if distro == 'ubuntu':
+        copy(HERE / 'ubuntu/01-zenbook-a16', support / 'usr/share/kernel/postinst.d/01-zenbook-a16', 0o755)
+        copy(HERE / 'ubuntu/zenbook-a16-dtb', support / 'usr/share/kernel/prerm.d/zenbook-a16-dtb', 0o755)
+        # Older DEBs pass the kernel release to package-kernel for removal
+        for filename in ('prerm', 'postrm'):
+            ubuntu_script(support / 'usr/lib/zenbook-a16', filename, '${A16_RELEASE:?}')
         keep = support / 'etc/apt/apt.conf.d/01zenbook-a16-keep-kernels'
         keep.parent.mkdir(parents=True)
         keep.write_text('APT::NeverAutoRemove { "^linux-image-.*-a16pkg[0-9]+\\+$"; "^linux-image-.*-zenbooka16-.*$"; };\n')
@@ -234,13 +245,21 @@ fi
 '''
 
 
+def ubuntu_script(directory, filename, release):
+    # Preserve the case of the kernel release in Ubuntu hooks and the dpkg trigger
+    stock = (HERE / 'ubuntu' / filename).read_text()
+    path = directory / filename
+    path.write_text(stock.replace('7.3.0-27-generic', release))
+    path.chmod(0o644 if filename == 'triggers' else 0o755)
+
+
 def debian_controls(roots, name, release, version, support_version):
     for kind, pkg in (('kernel', name), ('support', 'zenbook-a16-support'), ('tracking', tracking_name(release))):
         control_dir = roots[kind] / 'DEBIAN'
         control_dir.mkdir()
         # Debian dracut added update-initramfs in 107-2.
-        relations = {'kernel': f'Depends: zenbook-a16-support (>= {support_version})\nProvides: zenbook-a16-dsp-abi (= 1)\n',
-                     'support': 'Depends: bash, coreutils, python3, kmod, util-linux, device-tree-compiler, initramfs-tools | dracut (>= 107-2), udev, grub-common, grub2-common, xz-utils, zstd\nRecommends: lsp-plugins-lv2, libspa-0.2-modules-extra\n',
+        relations = {'kernel': f'Depends: zenbook-a16-support (>= {support_version}), kmod, linux-base (>= 4.5ubuntu1~16.04.1), debianutils (>= 5.22)\nProvides: zenbook-a16-dsp-abi (= 1)\n',
+                     'support': 'Depends: bash, coreutils, python3, kmod, linux-base, debianutils (>= 5.22), util-linux, device-tree-compiler, initramfs-tools | dracut (>= 107-2), udev, grub-common, grub2-common, xz-utils, zstd\nRecommends: lsp-plugins-lv2, libspa-0.2-modules-extra\n',
                      'tracking': f'Depends: {name} (= {EPOCH}:{version})\n'}[kind]
         (control_dir / 'control').write_text(
             f'Package: {pkg}\nVersion: {support_version if kind == "support" else f"{EPOCH}:{version}"}\nArchitecture: arm64\n'
@@ -249,28 +268,8 @@ def debian_controls(roots, name, release, version, support_version):
             'Homepage: https://github.com/FixItFoundry/zenbook-a16-linux\n'
             'Description: Managed Zenbook A16 kernel support\n'
             ' Versioned artifacts and scoped boot hooks; firmware is supplied separately.\n')
-    # The image can be unpacked before support, even on a fresh install.
-    check = (HERE / 'check-release.sh').read_text()
-    preinst = f"sh -s -- {release} <<'A16_CHECK'\n{check}A16_CHECK"
-    # An image unpacked without its Depends may never have been configured.
-    # It has no generated boot artifacts to clean up in that case.
-    unconfigured = f'''if [ ! -x /usr/lib/zenbook-a16/package-kernel ]; then
-    if [ "$(uname -r)" != "{release}" ] && [ ! -e /boot/initrd.img-{release} ] &&
-       [ ! -e /var/lib/zenbook-a16/rollback.json ]; then
-        exit 0
-    fi
-    echo "Reinstall zenbook-a16-support before removing {release}." >&2
-    exit 1
-fi
-'''
-    for filename, cases, body in [
-            ('preinst', 'install|upgrade', preinst),
-            ('postinst', 'configure', script('post', 'ubuntu', release)),
-            ('prerm', 'remove', unconfigured + script('remove-check', 'ubuntu', release)),
-            ('postrm', 'remove', unconfigured + script('remove', 'ubuntu', release))]:
-        path = roots['kernel'] / 'DEBIAN' / filename
-        path.write_text(f'#!/bin/sh\nset -eu\ncase "$1" in\n{cases})\n{body}\n;;\nesac\n')
-        path.chmod(0o755)
+    for filename in ('preinst', 'postinst', 'prerm', 'postrm', 'triggers'):
+        ubuntu_script(roots['kernel'] / 'DEBIAN', filename, release)
     for filename, body in [('preinst', 'case "$1" in\ninstall|upgrade)\n' + migration_check() + ';;\nesac\n'),
                            ('postinst', 'case "$1" in\nconfigure) /usr/lib/zenbook-a16/migrate-hooks && /usr/lib/zenbook-a16/activate-hardware ;;\nesac\n')]:
         path = roots['support'] / 'DEBIAN' / filename

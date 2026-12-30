@@ -27,17 +27,21 @@ case "$action" in
         /usr/lib/zenbook-a16/check-release "$release"
         prepare_boot
         ;;
-    post)
+    prepare|post)
         # dpkg guarantees the support dependency only at configure time.
         if [[ "$distro" == ubuntu ]]; then
             prepare_boot
         fi
         # A later failure must not leave a newly selected kernel as the default.
-        trap restore_boot_default EXIT
+        if [[ "$action" == post ]]; then
+            trap restore_boot_default EXIT
+        fi
         python3 "$helper" managed "$release"
         if [[ -x /usr/lib/zenbook-a16/activate-hardware ]]; then
             /usr/lib/zenbook-a16/activate-hardware --kernel-release "$release"
         fi
+        # Stock postinst handles depmod and the remaining hooks
+        [[ "$action" != prepare ]] || exit 0
         depmod -a "$release"
         if [[ "$distro" == fedora ]]; then
             dracut --force --no-hostonly --kver "$release" "/boot/initramfs-$release.img"
@@ -55,6 +59,11 @@ case "$action" in
         python3 /usr/lib/zenbook-a16/verify-boot.py --bootloader "grub-$([[ $distro == fedora ]] && echo bls || echo ubuntu)" --kernel-release "$release"
         ;;
     remove-check)
+        # Older Ubuntu images delegate removal checks to this helper
+        if [[ "$distro" == ubuntu ]]; then
+            export A16_RELEASE="$release"
+            exec /usr/lib/zenbook-a16/prerm remove
+        fi
         if [[ "$(uname -r)" == "$release" ]]; then
             echo "Refusing to remove the running A16 kernel ($release). Boot another kernel first." >&2
             exit 1
@@ -67,17 +76,15 @@ state = Path('/var/lib/zenbook-a16/rollback.json')
 if state.exists() and json.loads(state.read_text()).get('kernel') == '/boot/vmlinuz-' + sys.argv[1]:
     sys.exit('Refusing to remove the preserved rollback kernel. Select a different rollback target first.')
 PY
-        # Check before dpkg removes the image, while recovery is still possible.
-        if [[ "$distro" == ubuntu && -f /var/lib/zenbook-a16/rollback.json ]]; then
-            python3 "$helper" preserve-default ubuntu
-        fi
         ;;
     remove)
+        if [[ "$distro" == ubuntu ]]; then
+            export A16_RELEASE="$release"
+            exec /usr/lib/zenbook-a16/postrm remove
+        fi
         trap restore_boot_default EXIT
-        # Native package managers remove the owned Image/DTBs/modules themselves.
-        if [[ "$distro" == fedora ]]; then
-            kernel-install remove "$release"
-            python3 - "$release" <<'PY'
+        kernel-install remove "$release"
+        python3 - "$release" <<'PY'
 from pathlib import Path
 import sys
 for directory in (Path('/boot/loader/entries'), Path('/boot/efi/loader/entries')):
@@ -85,11 +92,7 @@ for directory in (Path('/boot/loader/entries'), Path('/boot/efi/loader/entries')
         if ('version ' + sys.argv[1]) in entry.read_text().splitlines():
             entry.unlink()
 PY
-            rm -f "/boot/initramfs-$release.img"
-        else
-            update-initramfs -d -k "$release"
-            update-grub
-        fi
+        rm -f "/boot/initramfs-$release.img"
         ;;
     *) exit 2 ;;
 esac

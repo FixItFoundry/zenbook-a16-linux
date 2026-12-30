@@ -1,0 +1,5 @@
+#!/bin/bash
+# Run after support configuration and before initramfs generation and GRUB
+set -eu
+[[ ${DEB_MAINT_PARAMS:-} == configure* && $1 =~ -a16pkg[1-9][0-9]*\+$ ]] || exit 0
+exec /usr/lib/zenbook-a16/package-kernel prepare ubuntu "$1"

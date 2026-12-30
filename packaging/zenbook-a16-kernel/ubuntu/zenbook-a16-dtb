@@ -1,0 +1,14 @@
+#!/bin/bash
+# Clean up the DTB backup and links that flash-kernel creates outside dpkg
+set -eu
+[[ ${DEB_MAINT_PARAMS:-} == remove* && $1 =~ ^[A-Za-z0-9.+-]+-a16pkg[1-9][0-9]*\+$ ]] || exit 0
+dtbs="/boot/dtbs/$1"
+dtb=glymur-asus-zenbook-a16-ux3607oa.dtb
+[[ ! -L "$dtbs" && ! -L "$dtbs/qcom" ]] || exit 0
+rm -f "$dtbs/qcom/$dtb.bak"
+if [[ $(readlink "$dtbs/$dtb") == "qcom/$dtb" ]]; then
+    rm -f "$dtbs/$dtb"
+fi
+if [[ $(readlink /boot/dtb) == "dtbs/$1/qcom/$dtb" ]]; then
+    rm -f /boot/dtb
+fi

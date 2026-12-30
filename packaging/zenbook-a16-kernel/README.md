@@ -1,10 +1,10 @@
 # Managed A16 kernel packages
 
-Fedora is the first native package target; Ubuntu uses the same verified payload
-and boot policy. Arch uses the split kernel and support package workflow with
-post-install hooks. RPM install, boot and removal pass on Fedora 45, and DEB
-install, upgrade, recovery and purge pass on Ubuntu 26.10. This
-does not make the RC kernel production-ready.
+Fedora and Ubuntu use the same verified kernel payload. Arch uses the split
+kernel and support package workflow with post-install hooks.
+RPM install, boot and removal pass on Fedora 45. The Ubuntu
+26.10 scripts have fixture coverage for install, upgrade, removal and purge.
+The RC kernel still needs hardware testing.
 
 ## Build without installing
 
@@ -82,8 +82,11 @@ previous payload. It also updates shared support hooks and runs `activate-hardwa
 in post-install to link UX3607OA audio/platform configs into `/etc` and conditionally
 unmask `/dev/tpm0` and `/dev/tpmrm0` when `CONFIG_TCG_QCOM_TPM_QSEE` (or `CONFIG_TCG_QCOM`) is
 enabled in the kernel config. Fedora marks payloads as install-only; Ubuntu supplies an APT never-auto-remove
-rule for this family. There is no automatic kernel pruning. Manual removal refuses a
-running managed kernel or the recorded rollback kernel.
+rule for this family. There is no automatic kernel pruning. Fedora refuses removal
+of the running or recorded rollback kernel. Ubuntu uses `linux-check-removal`,
+which normally prompts for a running kernel and can skip confirmation in
+noninteractive environments. It does not check the A16 rollback record. Boot
+another kernel and check the selected default before removing an image.
 
 Future package-manager updates require publishing each rebuilt/tested set to a
 signed RPM/APT repository. No repository is configured or published here. A new
@@ -98,13 +101,23 @@ identities and dependency resolution first. Firmware
 is supplied separately and must pass `glymur-fetch-firmware.sh --check`; these
 packages do not replace the installer's audio/platform setup.
 
-Both formats check for release collisions before unpacking a new kernel. The DEB
-image's preinst is self-contained so `sudo dpkg -i ./*.deb` works in a directory
-containing one complete set, even when the image sorts before support. The
-versioned dependency orders configuration. Firmware checks and boot selection
-preservation run during image configuration, before initramfs generation or GRUB
-updates. After correcting a configuration failure, retry with
-`sudo dpkg --configure -a` to avoid unpacking the same release again.
+Fedora checks for release collisions before unpacking. Ubuntu image DEBs use
+the four maintainer scripts and trigger declaration from the Ubuntu Kernel
+Team's `linux-image-7.3.0-27-generic` (7.3.0-27.27, GPL-2.0-only). The copies
+in [ubuntu/](ubuntu/) come from `/var/lib/dpkg/info/linux-image-7.3.0-27-generic.*`.
+The packager substitutes the exact kernel release, including its case and
+trailing `+`. Reinstalling the same DEB follows dpkg's upgrade path.
+
+The Ubuntu image can unpack before support. Its `linux-update-<release>`
+trigger runs the kernel hooks after support is configured. The early A16 hook
+checks firmware, preserves the boot selection and activates hardware before
+initramfs generation. The late hook verifies the result after GRUB updates.
+After correcting a configuration failure, retry with `sudo dpkg --configure -a`.
+
+Ubuntu runs removal hooks directly. The A16 prerm hook cleans up the board DTB
+backup and matching links left by `flash-kernel`. Updated support also routes
+older images' `package-kernel` removal calls through the Ubuntu scripts.
+Removal does not attempt to restore a potentially stale GRUB selection.
 
 The packages save the existing default in `/var/lib/zenbook-a16/rollback.json`.
 Fedora requires an
@@ -117,11 +130,12 @@ historical top-level boot-copy arrangement remains unsupported.
 Ubuntu pins a stable version-specific GRUB ID in
 `/etc/default/grub.d/99-zenbook-a16-default.cfg`; its generic newest-kernel entry
 cannot serve as a rollback identity. Fedora restores its saved BLS selection.
-The old default stays selected after adding a kernel, including after an initramfs
-failure. If restoration fails, the transaction reports an error. Choose a new
+The packages preserve the GRUB default when adding a kernel. Ubuntu updates
+the generic kernel and initrd symlinks independently of that selection.
+If restoration fails, the transaction reports an error. Choose a new
 entry manually for testing; do not reboot after an unsuccessful verification.
 Changing the saved default later requires reviewing the stored rollback policy;
-subsequent A16 upgrades refuse a conflicting default instead of replacing it.
+subsequent A16 upgrades refuse a conflicting default.
 If the pinned Ubuntu image disappears, the next DEB configuration can recover
 an unchanged package-generated GRUB ID pin. It verifies the running managed
 A16 kernel's GRUB entry, image, DTB and initramfs before recording it as the
