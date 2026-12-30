@@ -1659,9 +1659,17 @@
       "note": "no event loop when the firmware always answers 0 to USB_ONLINE (#49)",
       "before_tree": "550e44c2ee20e923be22da48fa706aea7207a8f8",
       "after_tree": "b5a135d5eb7f3042e57139eda932f9b24310c04f"
+    },
+    {
+      "original": "stable 0363",
+      "patch": "0244-drm-msm-dp-never-train-a-link-too-small-for-the-mode.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: never train a link that is too small for the mode (#20)",
+      "before_tree": "b5a135d5eb7f3042e57139eda932f9b24310c04f",
+      "after_tree": "048fb720d4f1a5c52874d8141fdd55f62418232e"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "b5a135d5eb7f3042e57139eda932f9b24310c04f",
-  "patch_count": 207
+  "source_tree": "048fb720d4f1a5c52874d8141fdd55f62418232e",
+  "patch_count": 208
 }
