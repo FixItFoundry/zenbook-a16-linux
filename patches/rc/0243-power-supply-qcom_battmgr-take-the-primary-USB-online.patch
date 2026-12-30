@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Tue, 29 Dec 2026 21:15:00 -0500
+Subject: [PATCH] power: supply: qcom_battmgr: take the primary USB online
+ state from the battery status
+
+usb.online has two sources on X1E80100 and Glymur: charging_source in the
+battery status, and the USB_ONLINE property that multi-port support reads
+when user space asks for "online". The firmware of the ASUS Zenbook A16
+(BIOS 314) always answers 0 to USB_ONLINE, also while it charges over
+USB-C.
+
+The next battery status then changes usb.online back to 1 and sends an
+event, user space answers the event by reading the supply again, and that
+stores 0 again. With a charger connected this never ends: about 40 events
+and 1200 pmic_glink interrupts per second, with "online" reading 0.
+
+Use the battery status for the primary port's online state, as before
+multi-port support. The other USB properties and the extra ports still
+use the property requests.
+
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/power/supply/qcom_battmgr.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/drivers/power/supply/qcom_battmgr.c b/drivers/power/supply/qcom_battmgr.c
+index 351d0803b..1d50ee5ad 100644
+--- a/drivers/power/supply/qcom_battmgr.c
++++ b/drivers/power/supply/qcom_battmgr.c
+@@ -1114,6 +1114,13 @@ static int qcom_battmgr_usb_x1e80100_update(struct qcom_battmgr *battmgr,
+ 	unsigned int prop;
+ 	int ret;
+ 
++	/*
++	 * The battery status owns usb.online. Some firmware always answers 0
++	 * to USB_ONLINE, and storing that makes the next status raise an event.
++	 */
++	if (psp == POWER_SUPPLY_PROP_ONLINE)
++		return qcom_battmgr_bat_sc8280xp_update(battmgr, psp);
++
+ 	if (psp >= ARRAY_SIZE(x1e80100_usb_prop_map))
+ 		return -EINVAL;
+ 
+-- 
+2.55.0
+

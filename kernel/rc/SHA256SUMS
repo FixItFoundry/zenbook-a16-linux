@@ -1,4 +1,4 @@
-8b3691ff814ae77a6d08874a50a94375be57476adae50b5e9e555b2b90134587  kernel/rc/build.json
+5b9406d1980f392e2ee265a213807bb205d009511096493c8ba1446a1fb469e6  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 4ea84cc731182d11d5dc96ef5af50dd7d6416148d82ea608af5de362a5a7bc4d  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -208,5 +208,6 @@ c1f2c497f2955b86664b64ffa145e44d495931551ec78e97730c8f451458dd0c  patches/rc/023
 a7aa8cbca68e61a16e1e15d47457628d446812c2f01ff6d7fd6b331c29efd126  patches/rc/0240-drm-msm-dp-synchronize-HPD-IRQ-before-runtime-PM-put.patch
 bab4ee961eafd37e7e3a9ca3e2c1d97544ea412f9d3b0b4f6f0083c463dcef7b  patches/rc/0241-drm-msm-dp-re-read-EDID-on-demand-in-get-modes-when.patch
 b4fd41f24da57983323230a5fedbf2734470a85d5454dbef2780e3c7d44cf4dc  patches/rc/0242-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch
-ff5e5b55269c64d04acdc6612742aa3ded4fac3db766314e2295c8aef2ce48eb  patches/rc/port-map.json
-de3e1fdd953062ca7a3969d3c7cb13f70ea76dfb71e3b6bf7ae1cbd0fc47441f  patches/rc/series
+b094b8b2bf94e17f88bd90c437fa71745909f545eccd36918a95b9f094dd1fd2  patches/rc/0243-power-supply-qcom_battmgr-take-the-primary-USB-online.patch
+b75b87daedba8fbd6e2b5a81c3d0e9061a954868c9cf0c338405a766138615e1  patches/rc/port-map.json
+58a4d318410c59b8c5f6b72fbcc164910f91641a046941087ec534d253c7314b  patches/rc/series

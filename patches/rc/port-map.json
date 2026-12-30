@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 206,
+  "target_patch_count": 207,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -1651,9 +1651,17 @@
       "note": "wifi: ath12k: fix a NULL ar in set_key when a restart fails",
       "before_tree": "7f65115eb535d60bb24d22691440ed9e2bf68ce3",
       "after_tree": "550e44c2ee20e923be22da48fa706aea7207a8f8"
+    },
+    {
+      "original": "local",
+      "patch": "0243-power-supply-qcom_battmgr-take-the-primary-USB-online.patch",
+      "disposition": "added",
+      "note": "no event loop when the firmware always answers 0 to USB_ONLINE (#49)",
+      "before_tree": "550e44c2ee20e923be22da48fa706aea7207a8f8",
+      "after_tree": "b5a135d5eb7f3042e57139eda932f9b24310c04f"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "550e44c2ee20e923be22da48fa706aea7207a8f8",
-  "patch_count": 206
+  "source_tree": "b5a135d5eb7f3042e57139eda932f9b24310c04f",
+  "patch_count": 207
 }
