@@ -6,15 +6,15 @@ Upstream development and LKML validation track for the **ASUS Zenbook A16 (`UX36
 |---|---|
 | Upstream `linux-next` base | `next-20261211`, commit `b9e6e52465c9671bf006314041a9f8fd5277f9b1` |
 | Underlying mainline RC | `v7.4-rc6`, commit `b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f` |
-| Ordered residual queue | [206 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
-| Patched source tree | `550e44c2ee20e923be22da48fa706aea7207a8f8` |
+| Ordered residual queue | [207 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
+| Patched source tree | `b5a135d5eb7f3042e57139eda932f9b24310c04f` |
 | Recorded release | `7.4.0-rc6-next-20261211-zenbook-a16+` (`PACKAGE_REVISION=8` → `-a16pkg8+`) |
 | Prior release | `7.4.0-rc1-next-20261103-zenbook-a16+` (`ae9780ba94c7`, package revision 6) |
 
 ## Sync with the `pkg22` stable queue (`PACKAGE_REVISION=8`, December 29)
 
-Expanded `next-20261211` from 193 to **206 patches** (`550e44c2ee20e923be22da48fa706aea7207a8f8`):
-- Added the firmware TPM (`0230`–`0233`), the `ath12k` firmware recovery fix (`0234`) and the DP to HDMI colour depth limit (`0235`), mirroring `stable` `0349`–`0354`, and the DisplayPort fixes (`0237`–`0241`) and second `ath12k` recovery fix (`0242`), mirroring `0355`–`0360`. Updated the colour-change fixes (`0218`, `0220`) to v5. The TPM driver uses fixed 4 KiB buffers here, because `TPM_BUFSIZE` is 8 KiB on this base and two of those do not fit the control area.
+Expanded `next-20261211` from 193 to **207 patches** (`b5a135d5eb7f3042e57139eda932f9b24310c04f`):
+- Added the firmware TPM (`0230`–`0233`), the `ath12k` firmware recovery fix (`0234`) and the DP to HDMI colour depth limit (`0235`), mirroring `stable` `0349`–`0354`, and the DisplayPort fixes (`0237`–`0241`) and second `ath12k` recovery fix (`0242`), mirroring `0355`–`0360`. Added the battery driver loop fix (`0243`), mirroring `0362`. Updated the colour-change fixes (`0218`, `0220`) to v5. The TPM driver uses fixed 4 KiB buffers here, because `TPM_BUFSIZE` is 8 KiB on this base and two of those do not fit the control area.
 - `0236`: read a display that is already connected at power-on. The base returns early from the plug handler if `detect()` ran first, so the display had no EDID and no modes.
 - Test results: [Current build](../../docs/current-build.md).
 

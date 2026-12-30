@@ -34,8 +34,8 @@ Qualcomm is actively developing Snapdragon X2 (`glymur`) laptop support upstream
 
 1. **A Distro Packaging & Update Layer**: Delivers side-by-side installable **Fedora RPMs**, **Ubuntu/Debian DEBs**, and portable bundles alongside early-DSP initramfs barriers (`dracut`, `initramfs-tools`), verified DTBs, ALSA UCM2 / WirePlumber audio routing, DMI-gated power/sleep rules (`90-asus-zenbook-a16-power.rules`, `zenbook-a16-sleep`), and firmware verification tools.
 2. **A Two-Track Kernel Bridge (`stable` & `rc`)**:
-   - **`stable` ([`kernel/stable/`](kernel/stable/README.md) + [`patches/stable/`](patches/stable/README.md))**: Pinned to **Linux `v7.3.11`** (`5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f`) with 291 residual backported and local patches (`99b633ae546414492cc98d0d9dc8118fbdf82924`, `pkg22`; `pkg21` kept as fallback). Aligned with **`linux-omarchy 7.3`**.
-   - **`rc` ([`kernel/rc/`](kernel/rc/README.md) + [`patches/rc/`](patches/rc/README.md))**: Pinned to **Linux `v7.4-rc6` `linux-next` (`next-20261211`, `b9e6e52465c9671bf006314041a9f8fd5277f9b1`)** with 206 residual patches (`550e44c2ee20e923be22da48fa706aea7207a8f8`, `PACKAGE_REVISION=8`), mirroring `stable` (`pkg22`). Used for validating LKML series and tracking `linux-next`.
+   - **`stable` ([`kernel/stable/`](kernel/stable/README.md) + [`patches/stable/`](patches/stable/README.md))**: Pinned to **Linux `v7.3.11`** (`5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f`) with 292 residual backported and local patches (`87693d829c7ddb50c3ca5d7da99b063c2349801e`, `pkg22`; `pkg21` kept as fallback). Aligned with **`linux-omarchy 7.3`**.
+   - **`rc` ([`kernel/rc/`](kernel/rc/README.md) + [`patches/rc/`](patches/rc/README.md))**: Pinned to **Linux `v7.4-rc6` `linux-next` (`next-20261211`, `b9e6e52465c9671bf006314041a9f8fd5277f9b1`)** with 207 residual patches (`b5a135d5eb7f3042e57139eda932f9b24310c04f`, `PACKAGE_REVISION=8`), mirroring `stable` (`pkg22`). Used for validating LKML series and tracking `linux-next`.
 
 ---
 

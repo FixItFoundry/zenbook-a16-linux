@@ -2,16 +2,17 @@
 
 Dated changes and corrections; [current status](docs/current-build.md) is recorded separately.
 
-## 2026-12-29 — `pkg22` (`stable`) and `pkg8` (`rc`): TPM 2.0, EFI variable writes, and display and Wi-Fi fixes
+## 2026-12-29 — `pkg22` (`stable`) and `pkg8` (`rc`): TPM 2.0, EFI variable writes, and display, Wi-Fi and battery fixes
 
-- [`patches/stable/`](patches/stable/README.md): 278 → **291 patches** on `v7.3.11` (tree `99b633ae546414492cc98d0d9dc8118fbdf82924`, `7.3.11-ZenbookA16-20261229-final1-a16pkg22+`).
+- [`patches/stable/`](patches/stable/README.md): 278 → **292 patches** on `v7.3.11` (tree `87693d829c7ddb50c3ca5d7da99b063c2349801e`, `7.3.11-ZenbookA16-20261229-final1-a16pkg22+`).
   - Added the firmware TPM (`0349`–`0352`, #44, #45), contributed by rafi67000: Xilin Wu's QSEE TPM driver, and Burke Cates's finding that Linux must leave two QUP clocks alone. The same clocks broke EFI variable writes, so tools like `efibootmgr` can now change boot entries.
   - Added two `ath12k` fixes from Christopher Griffin (`0353`, `0360`, #46) for kernel crashes while Wi-Fi recovers from a firmware failure.
   - Added a colour depth fix from Luma (`0354`): modes that a DP to HDMI converter cannot carry in 10-bit, such as 4K at 60 Hz on the built-in HDMI port, now use 8-bit. Before, near-black and near-white shades could merge.
   - Added five DisplayPort fixes from Gianfranco Mariotti (`0355`–`0359`): signal levels set on every lane, no second link training on plug, retraining only while a picture is being sent, a possible hang when hotplug detection is turned off, and an EDID re-read so that a port that was turned off and on again does not stay at 640x480. The rest of that series reworks hotplug and suspend handling and is left for later.
   - Backported a mainline fix from Loïc Minier (`0361`): the built-in screen now starts at 24-bit colour. Before, the first mode set after boot could leave it at 18-bit until the next suspend. `rc` has it in its base.
+  - Fixed an endless loop in the battery driver (`0362`, #49, reported by esboych). On `pkg17` to `pkg21`, a connected USB-C charger can show as offline and the driver keeps sending events, about 40 events and 1,200 interrupts per second on the A16 tested here.
   - Updated the night-light and gamma fix to v5 (`0337`, `0339`): old colour settings can no longer stay behind on a display that reuses the hardware. `0339` replaces the Omarchy fix that did part of this.
-- [`patches/rc/`](patches/rc/README.md): 193 → **206 patches** on `next-20261211` (tree `550e44c2ee20e923be22da48fa706aea7207a8f8`, `7.4.0-rc6-next-20261211-zenbook-a16-a16pkg8+`): `0230`–`0235` and `0237`–`0242` mirror `stable` `0349`–`0360`, and `0218` and `0220` are updated like `0337` and `0339`. `0236` fixes a display that is plugged in at power-on: it got no picture, and Hyprland crashed in a loop. `rc pkg7` has that bug; `stable` does not.
+- [`patches/rc/`](patches/rc/README.md): 193 → **207 patches** on `next-20261211` (tree `b5a135d5eb7f3042e57139eda932f9b24310c04f`, `7.4.0-rc6-next-20261211-zenbook-a16-a16pkg8+`): `0230`–`0235` and `0237`–`0242` mirror `stable` `0349`–`0360`, `0243` mirrors `0362`, and `0218` and `0220` are updated like `0337` and `0339`. `0236` fixes a display that is plugged in at power-on: it got no picture, and Hyprland crashed in a loop. `rc pkg7` has that bug; `stable` does not.
 - The TPM driver is in the initramfs on Fedora, Ubuntu/Debian and Omarchy, and the hooks remove the old `/dev/tpm*` masks when the kernel has the driver.
 - **Going back to `pkg21` or older:** those kernels have no TPM driver, so without the masks systemd waits 45 s for the TPM twice and the boot takes about 1 min 45 s. To avoid it, add `systemd.mask=dev-tpm0.device systemd.mask=dev-tpmrm0.device systemd.tpm2_wait=0` to that kernel's command line.
 - Test results, known issues and what is not covered: [Current build](docs/current-build.md).
