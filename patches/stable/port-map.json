@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "42e7edb921185274ba73b0b08653e8715c61e237",
+  "source_tree": "bcc181d26a0e0fe731f2c0ca84b7fe4ba0a067e2",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2690,10 +2690,66 @@
       "note": "LOCAL: drm/msm/dp: restart an active output after a quick replug",
       "before_tree": "d9b96a156b2b5f69b73b417881d94602157925c4",
       "after_tree": "42e7edb921185274ba73b0b08653e8715c61e237"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261024-hpd-irq-events-v8-1-6ee949e7a384@oss.qualcomm.com",
+      "patch": "0402-drm-connector-report-out-of-band-IRQ-HPD-events.patch",
+      "disposition": "adapted",
+      "note": "drm/connector: report out-of-band IRQ_HPD events",
+      "before_tree": "42e7edb921185274ba73b0b08653e8715c61e237",
+      "after_tree": "c89c040a593321d2bcddbeaa866363f70be0d147"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261024-hpd-irq-events-v8-2-6ee949e7a384@oss.qualcomm.com",
+      "patch": "0403-drm-connector-pass-down-IRQ-HPD-to-the-drivers.patch",
+      "disposition": "adapted",
+      "note": "drm/connector: pass down IRQ_HPD to the drivers",
+      "before_tree": "c89c040a593321d2bcddbeaa866363f70be0d147",
+      "after_tree": "f5a6e4dbd421fbbc8db17cf335d377fa46b32ef2"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261024-hpd-irq-events-v8-3-6ee949e7a384@oss.qualcomm.com",
+      "patch": "0404-drm-bridge-pass-down-IRQ-HPD-to-the-drivers.patch",
+      "disposition": "adapted",
+      "note": "drm/bridge: pass down IRQ_HPD to the drivers",
+      "before_tree": "f5a6e4dbd421fbbc8db17cf335d377fa46b32ef2",
+      "after_tree": "e0d8fdbfae2db69e471901ea2ae3c7b1c4f19a4d"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261024-hpd-irq-events-v8-4-6ee949e7a384@oss.qualcomm.com",
+      "patch": "0405-drm-bridge-pass-extra-events-to-the-HPD-callback.patch",
+      "disposition": "adapted",
+      "note": "drm/bridge: pass extra events to the HPD callback",
+      "before_tree": "e0d8fdbfae2db69e471901ea2ae3c7b1c4f19a4d",
+      "after_tree": "a8cc5bc9b6d5e0f50471fda00bc5b3077e555167"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261024-hpd-irq-events-v8-5-6ee949e7a384@oss.qualcomm.com",
+      "patch": "0406-drm-bridge-aux-hpd-let-drivers-pass-IRQ-HPD-events.patch",
+      "disposition": "adapted",
+      "note": "drm/bridge: aux-hpd: let drivers pass IRQ_HPD events",
+      "before_tree": "a8cc5bc9b6d5e0f50471fda00bc5b3077e555167",
+      "after_tree": "2f24ae23e17b951db334d959da73fd0b71697386"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261024-hpd-irq-events-v8-7-6ee949e7a384@oss.qualcomm.com",
+      "patch": "0407-drm-msm-dp-handle-the-IRQ-HPD-events-reported-by-USB.patch",
+      "disposition": "adapted",
+      "note": "drm/msm/dp: handle the IRQ_HPD events reported by USB-C",
+      "before_tree": "2f24ae23e17b951db334d959da73fd0b71697386",
+      "after_tree": "64f9f1f56a577d235dda94126a2fdef1baee69cc"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261024-hpd-irq-events-v8-8-6ee949e7a384@oss.qualcomm.com",
+      "patch": "0408-soc-qcom-pmic-glink-altmode-pass-down-HPD-IRQ-events.patch",
+      "disposition": "adapted",
+      "note": "soc: qcom: pmic-glink-altmode: pass down HPD_IRQ events",
+      "before_tree": "64f9f1f56a577d235dda94126a2fdef1baee69cc",
+      "after_tree": "bcc181d26a0e0fe731f2c0ca84b7fe4ba0a067e2"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 327,
+  "patch_count": 334,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",

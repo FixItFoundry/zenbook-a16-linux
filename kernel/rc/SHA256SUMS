@@ -1,4 +1,4 @@
-f840ac0354565926a4475b84415e06cb2fe4cd12fb421af93e71e82bb3e51585  kernel/rc/build.json
+ff3bbb6faa7b1f0811ea13a1af77d207fdf29b05553140beeef8ac109f3cbb10  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 e48106b46373b3c70bb34479b5a3e560506c80447a9e84964612439c56fd8f08  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -244,5 +244,12 @@ b08d3b7120b7c97223e881cce71993140b9d77df7df5a110039438f6bf7fa7e7  patches/rc/027
 3f1fe00e9c97d14b3c24027f2f96304b8ac2c20b10b618a49a0a785caa7793fd  patches/rc/0281-drm-msm-dp-read-an-external-sink-again-while-its-lin.patch
 c725c07a2f909810a912621fe3491b20f2047a3b0fab1955e7424b742806d52a  patches/rc/0282-drm-msm-dp-restart-an-active-output-after-a-quick-re.patch
 a037f936086a613f16137dbba3082def614db7c8f9ebeb723cf052edfd38e999  patches/rc/0283-soundwire-bus-Dispatch-SDCA-cascade-IRQs-for-DT-seed.patch
-8952d007812a6947186b635bfb95c2ea0176a17b1d156439289bbb66a37f3a85  patches/rc/port-map.json
-c71930ce6aff93bd8eec675afaa316cdce2449b1669765be3f42eaf31d6e55f0  patches/rc/series
+323ccdabbb960bd7334b06f629a305dabf485165b110a3977a410fafa87ae225  patches/rc/0284-drm-connector-report-out-of-band-IRQ-HPD-events.patch
+47b0df35266e0e4f80e14f8300a612162c6e2e0468a062cb76bf327c1ea01168  patches/rc/0285-drm-connector-pass-down-IRQ-HPD-to-the-drivers.patch
+2b93e9a0c7d28887eaf1013f4c235de2569da0a3b10cf9b16ed3f309409ee2d2  patches/rc/0286-drm-bridge-pass-down-IRQ-HPD-to-the-drivers.patch
+0f59b9dc31d9a603f4f26dc9ef33f9aa907fae349df9481f36b737f9b577af28  patches/rc/0287-drm-bridge-pass-extra-events-to-the-HPD-callback.patch
+e33eaad3871440a61d8c85a2ce5d9b705a2dc26fbe51a1868abfc90e15636d97  patches/rc/0288-drm-bridge-aux-hpd-let-drivers-pass-IRQ-HPD-events.patch
+5c549ca72a56a037a60c6eaa44be35492356441c1f8ecadf72162cb7412449ca  patches/rc/0289-drm-msm-dp-handle-the-IRQ-HPD-events-reported-by-USB.patch
+39649b2e522800f994515c7f97df280dd1bc02209f50a1b22176b00e238435ef  patches/rc/0290-soc-qcom-pmic-glink-altmode-pass-down-HPD-IRQ-events.patch
+62406dccd42fbd39b9d7d87d9ce395ff8e2d171b751999f1552e1ca5596f0802  patches/rc/port-map.json
+591a086c4dcad1efaf3ad85b64983aaeb166074bdfd51960375c2b73b8947260  patches/rc/series
