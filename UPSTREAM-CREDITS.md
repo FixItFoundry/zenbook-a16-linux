@@ -24,6 +24,22 @@ new fixes (`0112`–`0143`) from in-repo overlays, LKML, `qcom-next`, and
 overlap), plus the November 12 RPMh/RTC fixes (`0144`–`0146`) and nine carried-forward patches (`0147`–`0155`). Its [patch map](patches/stable/port-map.json) preserves original
 provenance and authorship trailers on every patch.
 
+## December 31, 2026 — `pkg23` (`stable` `0363`–`0409`, `rc` `0244`–`0291`): USB-C display hotplug, camera regulator, Wi-Fi 7 multi-link
+
+- **IRQ_HPD events from USB-C (`stable` `0402`–`0408`, `rc` `0284`–`0290`)**: **Dmitry Baryshkov**, LKML `20261024-hpd-irq-events-v8-0-6ee949e7a384@oss.qualcomm.com` (1–5, 7 and 8 of 9). Adapted; 6 is already covered by a check we carry, and 9 is for a Huawei laptop.
+- **DisplayPort hotplug, second part (`stable` `0395`–`0399`, `rc` `0276`–`0280`)**: **Gianfranco Mariotti**, LKML `20261225232936.23323-1-gianfranco.mariotti94@gmail.com` (1, 2, 3, 5 and 6 of 6). Adapted to both tracks.
+- **Link never smaller than the mode (`stable` `0363`, `rc` `0244`)**: **Cyprien Singez**, #20.
+- **Display mode limits (`stable` `0379`–`0383`, `0386`, `rc` `0260`–`0264`, `0266`)**: **Mahadevan P** and **Jessica Zhang**, LKML `20261229-lm_fixes_final-v5-0-a8f2cdba78cd@oss.qualcomm.com`. `0386` is adapted.
+- **Colour matrix fixes (`stable` `0364`–`0365`, `rc` `0245`–`0246`)**: **Jialin Yang**, LKML `20261229-dpu-ctm-pcc-fix-v1-0-87a29ea6a672@gmail.com`.
+- **PM8010 camera regulator, v11 (`stable` `0387`–`0394`, `rc` `0268`–`0275`)**: **Konrad Dybcio**, **Jishnu Prakash**, **Dhruvin Rajpura** and **Kamal Wadhwa**, LKML `20261230-pm8010_i2c_support-v11-0-39427d57d98d@oss.qualcomm.com`. `0391` and `0393` are adapted.
+- **`ath12k` multi-link switching (`stable` `0372`–`0378`, `rc` `0253`–`0259`)**: **Miaoqing Pan**, LKML `20261225043704.3915154-1-miaoqing.pan@oss.qualcomm.com`. `0376`, `0378` and `rc` `0257` are adapted.
+- **`iris` error handling (`stable` `0366`–`0370`, `rc` `0247`–`0251`)**: **Gourav Kumar**, LKML `20261222-iris-core-open-error-fixes-v2-0-b07d9f17564c@oss.qualcomm.com`.
+- **USB-C port state locking (`stable` `0371`, `rc` `0252`)**: **Liviu Nicoara**, LKML `20261224234720.26254-1-lnicoara@thinkoid.org`.
+- **Speaker amplifier runtime PM (`stable` `0384`, `rc` `0265`)**: **Brian Norris**, LKML `20261221033806.102-2-m202672221@hust.edu.cn`.
+- **Headphone compander switch, v3 (`stable` `0385`, `rc` `0267`)**: **Roman Stingler**, LKML `20261229190520.45686-1-roman.stingler@gmail.com`.
+- **Headset plugged in at boot (`rc` `0283`; `stable` has it as `0244`)**: **Bill Burton**.
+- **Display restarts after sleep, a quick replug or a lost link (`stable` `0400`, `0401`, `0409`, `rc` `0281`, `0282`, `0291`)**: local fixes.
+
 ## December 29, 2026 — `pkg22` (`stable` `0349`–`0362`, `rc` `0230`–`0243`): TPM 2.0, Wi-Fi recovery, display and battery fixes
 
 - **Firmware TPM (`stable` `0349`–`0351`, `rc` `0230`–`0232`)**: **Xilin Wu**, `strongtz/linux-radxa-qcom`. Ported to the A16 by **rafi67000** (#45).

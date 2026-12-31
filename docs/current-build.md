@@ -1,6 +1,39 @@
-# Current build — 2026-12-29
+# Current build — 2026-12-31
 
-`pkg22` (`stable`, Linux `7.3.11`) and `rc pkg8` (`next-20261211` / `v7.4-rc6`) supersede `pkg21`, which remains the fallback:
+`pkg23` (`stable`, Linux `7.3.11`) and `rc pkg9` (`next-20261211` / `v7.4-rc6`) supersede `pkg22`, which remains the fallback:
+
+| Track | Patches | Replayed source tree | Package release | Test boot |
+|---|---:|---|---|---|
+| stable | 335 | `ec4a7e9cb7f0d2294ca753911acaed97a4810c82` | `7.3.11-a16pkg23+` | `39c3ea27` |
+| rc | 250 | `82859e5b4193b8faf32738a3cfa625ca9ac0cc32` | `7.4.0-rc6-next-20261211-a16pkg9+` | `a9d55e63` |
+
+Both tracks passed the `scripts/ci.py` replay and hardware-free checks, were built from scratch on the A16 (BIOS `UX3607OA.314`) and booted from GRUB, with Secure Boot on and a local key. On these final builds the first suspend brings back both USB-C displays (the hub monitor at 3440x1440), and headset, speakers, mics and Wi-Fi work. The display results marked † are from test builds with the same patches; the other results are from builds just before the last eight display patches (`0402`–`0409`, `rc` `0284`–`0291`). They apply to both tracks unless noted:
+
+- **Monitor on a USB-C hub (3440x1440 at 85 Hz over HDMI) †:** six resolutions up to 3840x2160 at 30 Hz work, and the picture comes back after 16 of 16 screen off/on rounds, 5 of 5 HDMI replugs (at full resolution) and 4 of 4 suspends (at 1080p, because the hub had already dropped to it; see below).
+- **Lost link †:** a link broken on purpose comes back in 4 of 4 tries. The driver stops after two restarts, and the next screen off/on works again. On `rc`, 60 quick off/on rounds at full link speed needed four restarts, and all of them worked.
+- **USB-C DisplayPort †:** a 1920x1080 display at 120 Hz works from power-on, after replugs and screen off/on, and after the first suspend of a boot, where it stays dark on `pkg22`.
+- **HDMI port:** a monitor works up to 5120x2160 at 60 Hz, also after three replugs and screen off/on.
+- **Headset:** plugging, unplugging and booting with it plugged in work, with sound and mic.
+- **Cameras:** RGB and IR both run at 30 fps.
+- **Deep sleep:** `CXSD` reaches 87–91% in a 30 s suspend on the final builds, with the USB-C display turned off and a monitor on the hub. `pkg22` reaches 89–90% in the same setup. Earlier builds of this batch reached 98% with the monitor on the HDMI port.
+- **Boot health:** `tainted=0`; built-in display, speakers, mic and Wi-Fi work.
+- **Packages:** the `stable` and `rc` RPMs install with `dnf` on Fedora 45 and upgrade from `pkg22` and `rc pkg8`. They keep Fedora's kernel as the default, boot in a virtual machine and uninstall cleanly.
+
+Known issues:
+
+- **Monitor on a USB-C hub drops to 1080p:** the hub tested here (Genesys Logic) sometimes reports half its link speed after the output starts, and higher resolutions disappear. `pkg22` does it too. Replug the HDMI cable at the hub, or restart.
+- **Monitor on a USB-C hub missing after a restart:** with the same hub, a restart while the monitor works leaves it undetected on the next boot, and the boot after that finds it again. `pkg22` does it too.
+- **Hub ethernet** drops for a moment whenever a display on the same hub starts or changes mode, also on `pkg22`.
+- **Failed boots:** one `rc` and one `stable` test boot reset before writing any log. It did not happen again in the boots after that, and the cause is unknown.
+- **Early wake:** a USB-C display that reconnects when its signal stops can wake the laptop a few seconds into a suspend, also on `pkg22`.
+- **Display link:** a failed link training can still be logged. The driver recovered each time.
+- **`rc`:** `tx_macro` still logs a few `ASoC error (-5)` lines on register `0x800`.
+
+Not covered: a monitor like the one in #22, which sends constant IRQ_HPD messages (the new IRQ_HPD handling needs a test there), Wi-Fi 7 multi-link (`0372`–`0378`), a display that needs DSC, DEB packages, and a long soak.
+
+# Earlier build — 2026-12-29 (`pkg22`)
+
+`pkg22` (`stable`, Linux `7.3.11`) and `rc pkg8` (`next-20261211` / `v7.4-rc6`) replaced `pkg21`:
 
 | Track | Patches | Replayed source tree | Package release | Test boot |
 |---|---:|---|---|---|

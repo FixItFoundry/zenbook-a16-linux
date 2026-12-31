@@ -1,8 +1,8 @@
 # Full A16/Qualcomm stack on Linux 7.3.11
 
-Apply the 292 files in [series](series), in order, to Linux `v7.3.11`
+Apply the 335 files in [series](series), in order, to Linux `v7.3.11`
 (`5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f`). They reproduce source tree
-`87693d829c7ddb50c3ca5d7da99b063c2349801e` (package revision 22; earlier, `8b488a460d0ec90ac4cfb56928dcd6c51af85e21` for package revision 21; on `v7.3.10`: `50d05055134bbeafdd479bbf05118eada9a2c0f0` for package revision 20; `ec4b292ae26e787531d43d20f97d873ef609307b` for package revision 19; `a9a6c23fadd5cd0774ab408bf963e9890578adae` on `v7.3.9` for package revision 18; `5bf78faaa54c3785c833558f17edd3a9e832c3ae` on `v7.3.8` for package revision 17; on `v7.3.6`, `a1e121e1823348e59e744b1345b1587b32c497e7` for package revision 16, `0b17d8b9b3707524340fd1c01536a8db15c0e21d` after retiring `0009` and `0064`, `cff377d4de09f5acb809004b7b8fb710e9a0eaa5` for package revision 15, `a25b51b1ceda63f568d36f0dd4847c0787dfcfaa`
+`ec4a7e9cb7f0d2294ca753911acaed97a4810c82` (package revision 23; earlier, `87693d829c7ddb50c3ca5d7da99b063c2349801e` for package revision 22, `8b488a460d0ec90ac4cfb56928dcd6c51af85e21` for package revision 21; on `v7.3.10`: `50d05055134bbeafdd479bbf05118eada9a2c0f0` for package revision 20; `ec4b292ae26e787531d43d20f97d873ef609307b` for package revision 19; `a9a6c23fadd5cd0774ab408bf963e9890578adae` on `v7.3.9` for package revision 18; `5bf78faaa54c3785c833558f17edd3a9e832c3ae` on `v7.3.8` for package revision 17; on `v7.3.6`, `a1e121e1823348e59e744b1345b1587b32c497e7` for package revision 16, `0b17d8b9b3707524340fd1c01536a8db15c0e21d` after retiring `0009` and `0064`, `cff377d4de09f5acb809004b7b8fb710e9a0eaa5` for package revision 15, `a25b51b1ceda63f568d36f0dd4847c0787dfcfaa`
 for package revision 14 before the November 28 QCE swap and dead-code drops,
 `91e3f125093798823e8c2f1945e8a859298cf266` prior to retiring `0012` and adding
 `0207`–`0213`, and `c9073bc3daaf012b47e5c0631316308f4a3f3a7c` on `v7.3`).
@@ -32,6 +32,8 @@ Revision 20 adds the mainline IOMMU flush-queue fix (`0328`) and removes the 128
 Revision 21 rebases to `v7.3.11` (nothing retired or refreshed), updates the Glymur USB-C DP combo PHY series (`0230`–`0239`) from v7 to v9, and adds DSC and FEC for external DisplayPort (`0340`–`0343`, #33), deep sleep while audio plays (`0344`–`0346`, `0348`) and the Wi-Fi 7 EHT-MCS 15 fix (`0347`).
 
 Revision 22 adds the firmware TPM and the clock protection it needs (`0349`–`0352`, #44, #45), two `ath12k` firmware recovery fixes (`0353`, `0360`, #46), a colour depth limit for DP to HDMI converters (`0354`) and DisplayPort link and hotplug fixes (`0355`–`0359`), starts the built-in screen at 24-bit colour (`0361`), stops the battery driver's event loop (`0362`, #49), and updates the colour-change fixes (`0337`, `0339`) to v5.
+Revision 23 reworks USB-C display hotplug (`0395`–`0399`, `0402`–`0408`; retires `0262`), restarts outputs that lose their link or miss a quick replug (`0400`, `0401`, `0409`), adds link size and mode checks (`0363`, `0379`–`0383`, `0386`), colour matrix fixes (`0364`–`0365`), `iris`, altmode and speaker fixes (`0366`–`0371`, `0384`) and `ath12k` multi-link switching (`0372`–`0378`), and updates the camera regulator to v11 (`0387`–`0394`, replacing `0104`–`0105`) and the compander fix to v3 (`0385`, replacing `0335`).
+
 The [kernel recipe](../../kernel/stable/README.md) describes all groups.
 
 ## Upstream equivalents
