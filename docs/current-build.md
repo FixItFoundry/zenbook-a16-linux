@@ -4,12 +4,14 @@
 
 | Track | Patches | Replayed source tree | Package release | Test boot |
 |---|---:|---|---|---|
-| stable | 335 | `ec4a7e9cb7f0d2294ca753911acaed97a4810c82` | `7.3.11-a16pkg23+` | `39c3ea27` |
-| rc | 250 | `82859e5b4193b8faf32738a3cfa625ca9ac0cc32` | `7.4.0-rc6-next-20261211-a16pkg9+` | `a9d55e63` |
+| stable | 342 | `0476bf6ae225df6d68bb639d87078a49a789b040` | `7.3.11-a16pkg23+` | `35c97bb3` |
+| rc | 257 | `4cad833cc034f99812cccbe7a6ccfcf5453b1491` | `7.4.0-rc6-next-20261211-a16pkg9+` | `e54a3cd4` |
 
-Both tracks passed the `scripts/ci.py` replay and hardware-free checks, were built from scratch on the A16 (BIOS `UX3607OA.314`) and booted from GRUB, with Secure Boot on and a local key. On these final builds the first suspend brings back both USB-C displays (the hub monitor at 3440x1440), and headset, speakers, mics and Wi-Fi work. The display results marked † are from test builds with the same patches; the other results are from builds just before the last eight display patches (`0402`–`0409`, `rc` `0284`–`0291`). They apply to both tracks unless noted:
+Both tracks passed the `scripts/ci.py` replay and hardware-free checks, were built from scratch on the A16 (BIOS `UX3607OA.314`) and booted from GRUB, with Secure Boot on and a local key. On these final builds the hub monitor comes back after each of three suspends, and speakers, mic, cameras and Wi-Fi work. The results marked ‡ are from test builds with the same code. The others are from builds before the last seven patches (`0410`–`0416`, `rc` `0292`–`0298`), and those not marked † also from before the eight display patches ahead of them (`0402`–`0409`, `rc` `0284`–`0291`). They apply to both tracks unless noted:
 
 - **Monitor on a USB-C hub (3440x1440 at 85 Hz over HDMI) †:** six resolutions up to 3840x2160 at 30 Hz work, and the picture comes back after 16 of 16 screen off/on rounds, 5 of 5 HDMI replugs (at full resolution) and 4 of 4 suspends (at 1080p, because the hub had already dropped to it; see below).
+- **Monitor unplugged during sleep ‡:** with the hub unplugged while the laptop sleeps, the desktop responds 2.5 s after the wake-up on both tracks. It took about 7 s on `pkg22`. Screen off/on (12 of 12 rounds per track) and recovery of a link broken on purpose (2 of 2 per track) still work.
+- **Clock at boot:** the kernel set the system time from the firmware clock on 18 of 18 boots (9 per track). Before, it could not read that clock on 21 of 47 boots. The firmware clock itself is about 20 seconds off here, until network time corrects the system time.
 - **Lost link †:** a link broken on purpose comes back in 4 of 4 tries. The driver stops after two restarts, and the next screen off/on works again. On `rc`, 60 quick off/on rounds at full link speed needed four restarts, and all of them worked.
 - **USB-C DisplayPort †:** a 1920x1080 display at 120 Hz works from power-on, after replugs and screen off/on, and after the first suspend of a boot, where it stays dark on `pkg22`.
 - **HDMI port:** a monitor works up to 5120x2160 at 60 Hz, also after three replugs and screen off/on.
@@ -22,6 +24,7 @@ Both tracks passed the `scripts/ci.py` replay and hardware-free checks, were bui
 Known issues:
 
 - **Monitor on a USB-C hub drops to 1080p:** the hub tested here (Genesys Logic) sometimes reports half its link speed after the output starts, and higher resolutions disappear. `pkg22` does it too. Replug the HDMI cable at the hub, or restart.
+- **Monitor on a USB-C hub shows "no signal" after the hub is unplugged and plugged back in:** the monitor tested here (LG UltraGear+, 3440x1440 at 85 Hz through the hub) can need its input switched by hand. `pkg22` does it too. The link to the hub is fine, and it did not happen at 3440x1440 and 50 Hz.
 - **Monitor on a USB-C hub missing after a restart:** with the same hub, a restart while the monitor works leaves it undetected on the next boot, and the boot after that finds it again. `pkg22` does it too.
 - **Hub ethernet** drops for a moment whenever a display on the same hub starts or changes mode, also on `pkg22`.
 - **Failed boots:** one `rc` and one `stable` test boot reset before writing any log. It did not happen again in the boots after that, and the cause is unknown.

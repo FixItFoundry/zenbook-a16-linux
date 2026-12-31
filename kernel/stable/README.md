@@ -1,7 +1,7 @@
 # Linux 7.3.11 A16/Qualcomm stable track
 
 Local source port of the full A16 stack to **Linux v7.3.11**. The current
-335-patch queue (`ec4a7e9cb7f0`, package revision 23) is described in the
+342-patch queue (`0476bf6ae225`, package revision 23) is described in the
 [`pkg23` changelog entry](../../CHANGELOG.md). Package revision 22 (`87693d829c7d`) and package revision 21 (`8b488a460d0e`, on `v7.3.11`), package revision 20 (`50d05055134b`) and package revision 19 (`ec4b292ae26e`), both on `v7.3.10`, package revision 18 (`a9a6c23fadd5`, on `v7.3.9`), earlier package revision 17
 (`5bf78faaa54c`, on `v7.3.8`) and package revision 16
 (`a1e121e18233`, on `v7.3.6`) carried forward
@@ -20,8 +20,8 @@ installs or selects a kernel.
 | Identity | Value |
 |---|---|
 | Upstream base | `v7.3.11`, commit `5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f` |
-| Ordered residual queue | [335 patches](../../patches/stable/README.md) |
-| Patched source tree | `ec4a7e9cb7f0d2294ca753911acaed97a4810c82` |
+| Ordered residual queue | [342 patches](../../patches/stable/README.md) |
+| Patched source tree | `0476bf6ae225df6d68bb639d87078a49a789b040` |
 | Recorded release | `7.3.11+` (`PACKAGE_REVISION=23` → `7.3.11-a16pkg23+`) |
 | Package revision 6 | `7.3.0-ZenbookA16-20261022-final1-a16pkg6+` (`bd1327aac6e1`, prior to `0156`–`0158`) |
 | Package revision 7 | `7.3.0-ZenbookA16-20261022-final1-a16pkg7+` (`f5b887e39ef7`) |
@@ -37,7 +37,7 @@ installs or selects a kernel.
 | Package revision 20 | `7.3.10-ZenbookA16-20261222-final1-a16pkg20+` (`50d05055134b`; verified 2026-12-22, boot `197c1c83`; fallback for `pkg21`) |
 | Package revision 21 | `7.3.11-ZenbookA16-20261226-final1-a16pkg21+` (`8b488a460d0e`; verified 2026-12-28, boot `16f67d27`; fallback for `pkg22`) |
 | Package revision 22 | `7.3.11-ZenbookA16-20261229-final1-a16pkg22+` (`87693d829c7d`; verified 2026-12-29, boot `d19a3b09`; fallback for `pkg23`) |
-| Package revision 23 | `7.3.11-a16pkg23+` (`ec4a7e9cb7f0`; verified 2026-12-31, boot `39c3ea27`) |
+| Package revision 23 | `7.3.11-a16pkg23+` (`0476bf6ae225`; verified 2026-12-31, boot `35c97bb3`) |
 
 The queue retains the 64-patch A16 baseline, 40-patch Qualcomm bridge and
 10-patch camera/microphone overlay (minus three complete patches already in

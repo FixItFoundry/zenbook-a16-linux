@@ -1,15 +1,15 @@
 # RC / Upstream Development Patch Stack (`patches/rc`)
 
-Apply the 250 patches in [series](series), in order, to Linux `next-20261211`
+Apply the 257 patches in [series](series), in order, to Linux `next-20261211`
 (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`, built on mainline `v7.4-rc6`). They reproduce source tree
-`82859e5b4193b8faf32738a3cfa625ca9ac0cc32` and reverse cleanly back to base tree
+`4cad833cc034f99812cccbe7a6ccfcf5453b1491` and reverse cleanly back to base tree
 `d71d6950a4e02ebfdb5edc1216d3c701b10932ef`. Use the matching
 [config, verifier, and build helper](../../kernel/rc/README.md).
 
 ## Disposition vs. the Stable Queue (`patches/stable`)
 
 [port-map.json](port-map.json) records how each rc patch relates to
-[`patches/stable`](../stable/README.md). The table below is from the November 28 port onto `next-20261127`; the `pkg17` (`0150`–`0176`), `pkg18` (`0177`–`0192`, retiring `0067`), `pkg19` (`0193`–`0212`, retiring `0026`) additions mirror the matching stable patches plus `rc`-only `0182` (PDC extended SPI lid fix), `0192` (`qmp_combo` `pipe_clk` suspend-WARN fix) and `0203`–`0205` (SDCA/`wcd9378` jack fixes `next-20261211` needs for the headset), `pkg20` (`0213`–`0220`) `pkg21` (`0221`–`0229`) and `pkg22` (`0230`–`0235`, `0237`–`0243`, plus `rc`-only `0236` for a display connected at power-on) and `pkg23` (`0244`–`0291`, plus `rc`-only `0283` for a headset plugged in at boot; retires `0047`, `0048`, `0159`, `0216` and `0236`), and are listed in [`CHANGELOG.md`](../../CHANGELOG.md):
+[`patches/stable`](../stable/README.md). The table below is from the November 28 port onto `next-20261127`; the `pkg17` (`0150`–`0176`), `pkg18` (`0177`–`0192`, retiring `0067`), `pkg19` (`0193`–`0212`, retiring `0026`) additions mirror the matching stable patches plus `rc`-only `0182` (PDC extended SPI lid fix), `0192` (`qmp_combo` `pipe_clk` suspend-WARN fix) and `0203`–`0205` (SDCA/`wcd9378` jack fixes `next-20261211` needs for the headset), `pkg20` (`0213`–`0220`) `pkg21` (`0221`–`0229`) and `pkg22` (`0230`–`0235`, `0237`–`0243`, plus `rc`-only `0236` for a display connected at power-on) and `pkg23` (`0244`–`0298`, plus `rc`-only `0283` for a headset plugged in at boot; retires `0047`, `0048`, `0159`, `0216` and `0236`), and are listed in [`CHANGELOG.md`](../../CHANGELOG.md):
 
 | Category | Count | Summary |
 |---|---:|---|

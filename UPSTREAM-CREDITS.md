@@ -24,7 +24,7 @@ new fixes (`0112`–`0143`) from in-repo overlays, LKML, `qcom-next`, and
 overlap), plus the November 12 RPMh/RTC fixes (`0144`–`0146`) and nine carried-forward patches (`0147`–`0155`). Its [patch map](patches/stable/port-map.json) preserves original
 provenance and authorship trailers on every patch.
 
-## December 31, 2026 — `pkg23` (`stable` `0363`–`0409`, `rc` `0244`–`0291`): USB-C display hotplug, camera regulator, Wi-Fi 7 multi-link
+## December 31, 2026 — `pkg23` (`stable` `0363`–`0416`, `rc` `0244`–`0298`): USB-C display hotplug, camera regulator, Wi-Fi 7 multi-link
 
 - **IRQ_HPD events from USB-C (`stable` `0402`–`0408`, `rc` `0284`–`0290`)**: **Dmitry Baryshkov**, LKML `20261024-hpd-irq-events-v8-0-6ee949e7a384@oss.qualcomm.com` (1–5, 7 and 8 of 9). Adapted; 6 is already covered by a check we carry, and 9 is for a Huawei laptop.
 - **DisplayPort hotplug, second part (`stable` `0395`–`0399`, `rc` `0276`–`0280`)**: **Gianfranco Mariotti**, LKML `20261225232936.23323-1-gianfranco.mariotti94@gmail.com` (1, 2, 3, 5 and 6 of 6). Adapted to both tracks.
@@ -38,6 +38,9 @@ provenance and authorship trailers on every patch.
 - **Speaker amplifier runtime PM (`stable` `0384`, `rc` `0265`)**: **Brian Norris**, LKML `20261221033806.102-2-m202672221@hust.edu.cn`.
 - **Headphone compander switch, v3 (`stable` `0385`, `rc` `0267`)**: **Roman Stingler**, LKML `20261229190520.45686-1-roman.stingler@gmail.com`.
 - **Headset plugged in at boot (`rc` `0283`; `stable` has it as `0244`)**: **Bill Burton**.
+- **USB-C monitor unplugged during sleep (`stable` `0410`–`0413`, `rc` `0292`–`0295`)**: **scalpel4k**, #15. `0412`, `0413`, `rc` `0294` and `0295` are adapted to the newer hotplug code here.
+- **Firmware clock as `rtc0` (`stable` `0416`, `rc` `0298`)**: **scalpel4k**, #15. Adapted: without `allow-set-time`, so that Linux does not change the clock that Windows reads.
+- **Time limit for a missing monitor's sink count, and clock registration (`stable` `0414`, `0415`, `rc` `0296`, `0297`)**: local fixes.
 - **Display restarts after sleep, a quick replug or a lost link (`stable` `0400`, `0401`, `0409`, `rc` `0281`, `0282`, `0291`)**: local fixes.
 
 ## December 29, 2026 — `pkg22` (`stable` `0349`–`0362`, `rc` `0230`–`0243`): TPM 2.0, Wi-Fi recovery, display and battery fixes
