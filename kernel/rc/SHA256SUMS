@@ -1,4 +1,4 @@
-026873b7a7e4aa589af286059b0059e879a64db8982cb38195e50a62cf0ede01  kernel/rc/build.json
+07fbf1e12b1bfd7e1bfd07b7b60d4e2093f40b10bd5840ec9c63974709efbc2b  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 e48106b46373b3c70bb34479b5a3e560506c80447a9e84964612439c56fd8f08  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -209,5 +209,6 @@ a7aa8cbca68e61a16e1e15d47457628d446812c2f01ff6d7fd6b331c29efd126  patches/rc/024
 bab4ee961eafd37e7e3a9ca3e2c1d97544ea412f9d3b0b4f6f0083c463dcef7b  patches/rc/0241-drm-msm-dp-re-read-EDID-on-demand-in-get-modes-when.patch
 b4fd41f24da57983323230a5fedbf2734470a85d5454dbef2780e3c7d44cf4dc  patches/rc/0242-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch
 b094b8b2bf94e17f88bd90c437fa71745909f545eccd36918a95b9f094dd1fd2  patches/rc/0243-power-supply-qcom_battmgr-take-the-primary-USB-online.patch
-b75b87daedba8fbd6e2b5a81c3d0e9061a954868c9cf0c338405a766138615e1  patches/rc/port-map.json
-58a4d318410c59b8c5f6b72fbcc164910f91641a046941087ec534d253c7314b  patches/rc/series
+13c8f3b866eda779f4f03b01258ac62c4ecfee86fd5a06bad95ab98e4252505e  patches/rc/0244-drm-msm-dp-never-train-a-link-too-small-for-the-mode.patch
+fd95d0463cc3beb33657c8c033e978f505d88b2f7e5c3a9ff913289f04cbedca  patches/rc/port-map.json
+412683531f9806bf2c7608a458821c7394b33593891ce3ca4fe4dad7cbbf1a87  patches/rc/series

@@ -205,3 +205,4 @@
 0241-drm-msm-dp-re-read-EDID-on-demand-in-get-modes-when.patch
 0242-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch
 0243-power-supply-qcom_battmgr-take-the-primary-USB-online.patch
+0244-drm-msm-dp-never-train-a-link-too-small-for-the-mode.patch

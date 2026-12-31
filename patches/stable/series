@@ -290,3 +290,4 @@
 0360-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch
 0361-drm-msm-dp-read-eDP-sink-caps-from-.atomic_pre_enabl.patch
 0362-power-supply-qcom_battmgr-take-the-primary-USB-online.patch
+0363-drm-msm-dp-never-train-a-link-too-small-for-the-mode.patch
