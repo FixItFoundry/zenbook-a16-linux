@@ -1,4 +1,4 @@
-64d6b9885157beb701f7b9d2aaf6ecd70144e9bdb8dd8baa3496cd5589ac32b8  kernel/stable/build.json
+75d56c2d0e66203a6b8180e0bbed09ad6f69b31c2ba89565b904d694119e4e8a  kernel/stable/build.json
 b13790d0cbdcdc4bf29e9d41dcc125e6bd647c45441e5b6175867a1bf4ad093d  kernel/stable/build.sh
 0a09a002edb41e4a858055f05f8bdec8c6227d4e24303a5e46b87324eeb1b924  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -297,5 +297,10 @@ a7e25d8d1c008fef23a83d16540a442a741953360986336b9b582fae1075c493  patches/stable
 3d9bc3cd8ad08ea87ff78ebf3f66002ec7a6950559c10543073cd1af5ec8fde0  patches/stable/0363-drm-msm-dp-never-train-a-link-too-small-for-the-mode.patch
 d6996332cfb311fb92d645155c481483bdbe5264be0996abcd875cf6e3aa9584  patches/stable/0364-drm-msm-dpu-convert-CTM-S31.32-sign-magnitude-to-Q3..patch
 03dbd57bffa265840cc330943ba0fee1ef801b03eeddf97b451b945daf7fbaab  patches/stable/0365-drm-msm-dpu-fix-transposed-PCC-matrix-in-dpu-crtc-ge.patch
-004b9e34d22ff83781b093a232c843f40db183d9ba9a0a9353d557858f9d86eb  patches/stable/port-map.json
-f0a091495dfda82de4c7f39b04714ea68e2b4cc8de57ed3b21f0989d1daed59d  patches/stable/series
+f63ea9c0c8f372ebc1deb8a91b5a04f303c835540500983a2d45add466775c64  patches/stable/0366-media-iris-Tear-the-core-down-when-the-firmware-does.patch
+1fc198e303c22b7a67dd77672214bd7b067f538ec385b3a23f45096a99999868  patches/stable/0367-media-iris-Fix-leak-of-the-formats-in-the-iris-open.patch
+3cf272d40dd28897dffdd8e7570ef79893950150793e66ad4fdfd1dc99da8d6b  patches/stable/0368-media-iris-Fix-NULL-dereference-in-the-decoder-insta.patch
+ea5669fd46a1b05c1bf86864474d62b5bd721ddd564a1bd970f7464fc5f54c4b  patches/stable/0369-media-iris-Return-the-real-error-when-the-m2m-setup.patch
+1acd36054967f7e030e5c1b8cca7341020a297bbf99a9c8f64ebc47b99ef9874  patches/stable/0370-media-iris-Drop-duplicate-defines.patch
+f01a691a83c3db0f4e79fca9b638e8e99dce4b582f13426811c9e7f42888408c  patches/stable/port-map.json
+a016a718eeb53257759d945365ab92cd9ec5307fd1640e8d989fd00cb839e842  patches/stable/series

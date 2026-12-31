@@ -293,3 +293,8 @@
 0363-drm-msm-dp-never-train-a-link-too-small-for-the-mode.patch
 0364-drm-msm-dpu-convert-CTM-S31.32-sign-magnitude-to-Q3..patch
 0365-drm-msm-dpu-fix-transposed-PCC-matrix-in-dpu-crtc-ge.patch
+0366-media-iris-Tear-the-core-down-when-the-firmware-does.patch
+0367-media-iris-Fix-leak-of-the-formats-in-the-iris-open.patch
+0368-media-iris-Fix-NULL-dereference-in-the-decoder-insta.patch
+0369-media-iris-Return-the-real-error-when-the-m2m-setup.patch
+0370-media-iris-Drop-duplicate-defines.patch

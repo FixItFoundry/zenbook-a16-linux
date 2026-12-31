@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 210,
+  "target_patch_count": 215,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -1683,9 +1683,49 @@
       "note": "drm/msm/dpu: fix transposed PCC matrix in _dpu_crtc_get_pcc_coeff()",
       "before_tree": "1efc4fb9ee47b58d033123fd06b48d08a5b95512",
       "after_tree": "d6284b5f8d359e9d55aafceff6a063e1201ec81c"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261222-iris-core-open-error-fixes-v2-1-b07d9f17564c@oss.qualcomm.com",
+      "patch": "0247-media-iris-Tear-the-core-down-when-the-firmware-does.patch",
+      "disposition": "added",
+      "note": "media: iris: Tear the core down when the firmware does not become ready",
+      "before_tree": "d6284b5f8d359e9d55aafceff6a063e1201ec81c",
+      "after_tree": "ad8cca3cfc516d60cd4304eb4cb95d3d3ce47593"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261222-iris-core-open-error-fixes-v2-2-b07d9f17564c@oss.qualcomm.com",
+      "patch": "0248-media-iris-Fix-leak-of-the-formats-in-the-iris-open.patch",
+      "disposition": "added",
+      "note": "media: iris: Fix leak of the formats in the iris_open error handling",
+      "before_tree": "ad8cca3cfc516d60cd4304eb4cb95d3d3ce47593",
+      "after_tree": "9a12dd0fedd0d2fb5fefec2a9c0d83f55a534db0"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261222-iris-core-open-error-fixes-v2-3-b07d9f17564c@oss.qualcomm.com",
+      "patch": "0249-media-iris-Fix-NULL-dereference-in-the-decoder-insta.patch",
+      "disposition": "added",
+      "note": "media: iris: Fix NULL dereference in the decoder instance init",
+      "before_tree": "9a12dd0fedd0d2fb5fefec2a9c0d83f55a534db0",
+      "after_tree": "28b92619356c4f145287de0affa9be290873eeb3"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261222-iris-core-open-error-fixes-v2-4-b07d9f17564c@oss.qualcomm.com",
+      "patch": "0250-media-iris-Return-the-real-error-when-the-m2m-setup.patch",
+      "disposition": "added",
+      "note": "media: iris: Return the real error when the m2m setup in iris_open fails",
+      "before_tree": "28b92619356c4f145287de0affa9be290873eeb3",
+      "after_tree": "0a7238d80b58f666efb18fe1057bc82feb500f10"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261222-iris-core-open-error-fixes-v2-5-b07d9f17564c@oss.qualcomm.com",
+      "patch": "0251-media-iris-Drop-duplicate-defines.patch",
+      "disposition": "added",
+      "note": "media: iris: Drop duplicate defines",
+      "before_tree": "0a7238d80b58f666efb18fe1057bc82feb500f10",
+      "after_tree": "d57156436d67130436c11f5741d41e64cc951a18"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "cf6ffb46a0e7a96a2b1e7e8d1c6c82df51d30e2e",
-  "patch_count": 210
+  "source_tree": "055d5dccccff6554ed0c9ddff7397bc966531e5b",
+  "patch_count": 215
 }

@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Gourav Kumar <gourav.kumar@oss.qualcomm.com>
+Date: Tue, 22 Dec 2026 12:24:22 +0530
+Subject: [PATCH] media: iris: Return the real error when the m2m setup in
+ iris_open fails
+
+Creating the m2m device and context returns an ERR_PTR() carrying the
+reason for the failure, but open replaces it with -EINVAL. User space
+therefore cannot tell an out-of-memory condition from an invalid
+request, and may treat a transient failure as a programming error.
+
+Neither function returns NULL, so use IS_ERR() instead of
+IS_ERR_OR_NULL() and return the error from the pointer.
+
+Cc: stable@vger.kernel.org
+Fixes: fa186c97e3d2 ("media: iris: implement iris v4l2 file ops")
+Signed-off-by: Gourav Kumar <gourav.kumar@oss.qualcomm.com>
+Reviewed-by: Deepa Madivalara <deepa.madivalara@oss.qualcomm.com>
+Reviewed-by: Bryan O'Donoghue <bryan.odonoghue@linaro.org>
+Link: https://lore.kernel.org/r/20261222-iris-core-open-error-fixes-v2-4-b07d9f17564c@oss.qualcomm.com
+---
+ drivers/media/platform/qcom/iris/iris_vidc.c | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/media/platform/qcom/iris/iris_vidc.c b/drivers/media/platform/qcom/iris/iris_vidc.c
+index 9293e8ba6..e227b697c 100644
+--- a/drivers/media/platform/qcom/iris/iris_vidc.c
++++ b/drivers/media/platform/qcom/iris/iris_vidc.c
+@@ -194,14 +194,14 @@ int iris_open(struct file *filp)
+ 	iris_v4l2_fh_init(inst, filp);
+ 
+ 	inst->m2m_dev = v4l2_m2m_init(&iris_m2m_ops);
+-	if (IS_ERR_OR_NULL(inst->m2m_dev)) {
+-		ret = -EINVAL;
++	if (IS_ERR(inst->m2m_dev)) {
++		ret = PTR_ERR(inst->m2m_dev);
+ 		goto fail_v4l2_fh_deinit;
+ 	}
+ 
+ 	inst->m2m_ctx = v4l2_m2m_ctx_init(inst->m2m_dev, inst, iris_m2m_queue_init);
+-	if (IS_ERR_OR_NULL(inst->m2m_ctx)) {
+-		ret = -EINVAL;
++	if (IS_ERR(inst->m2m_ctx)) {
++		ret = PTR_ERR(inst->m2m_ctx);
+ 		goto fail_m2m_release;
+ 	}
+ 
+-- 
+2.55.0
+
