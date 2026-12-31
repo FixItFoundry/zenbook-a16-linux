@@ -298,3 +298,4 @@
 0368-media-iris-Fix-NULL-dereference-in-the-decoder-insta.patch
 0369-media-iris-Return-the-real-error-when-the-m2m-setup.patch
 0370-media-iris-Drop-duplicate-defines.patch
+0371-soc-qcom-pmic-glink-altmode-synchronize-port-state-b.patch

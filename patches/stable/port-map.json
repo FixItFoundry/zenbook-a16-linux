@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "02f24259306173c90fdcf86ec75e935cd736ee7e",
+  "source_tree": "50715071f4dd7c2596fe1554825a1aa124a6195a",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2468,10 +2468,18 @@
       "note": "media: iris: Drop duplicate defines",
       "before_tree": "4e6b94856d79cc75a34ea1f6691ed87839095f69",
       "after_tree": "95926e408bab495e8e2f0269fe48e439b67313e0"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261224234720.26254-1-lnicoara@thinkoid.org",
+      "patch": "0371-soc-qcom-pmic-glink-altmode-synchronize-port-state-b.patch",
+      "disposition": "added",
+      "note": "soc: qcom: pmic_glink_altmode: synchronize port state between notify and worker",
+      "before_tree": "95926e408bab495e8e2f0269fe48e439b67313e0",
+      "after_tree": "8fa25ace1f3d8bdae0746d16f5597267842a254f"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 300,
+  "patch_count": 301,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",

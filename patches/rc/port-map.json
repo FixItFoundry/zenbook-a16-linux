@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 215,
+  "target_patch_count": 216,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -1723,9 +1723,17 @@
       "note": "media: iris: Drop duplicate defines",
       "before_tree": "0a7238d80b58f666efb18fe1057bc82feb500f10",
       "after_tree": "d57156436d67130436c11f5741d41e64cc951a18"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261224234720.26254-1-lnicoara@thinkoid.org",
+      "patch": "0252-soc-qcom-pmic-glink-altmode-synchronize-port-state-b.patch",
+      "disposition": "added",
+      "note": "soc: qcom: pmic_glink_altmode: synchronize port state between notify and worker",
+      "before_tree": "d57156436d67130436c11f5741d41e64cc951a18",
+      "after_tree": "3f0d61e177e7c17be61e4ee19510a8a3c5580a0d"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "055d5dccccff6554ed0c9ddff7397bc966531e5b",
-  "patch_count": 215
+  "source_tree": "05abd95aaa727151b755290eb3e398622fb239e8",
+  "patch_count": 216
 }

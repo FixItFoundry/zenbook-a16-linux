@@ -1,4 +1,4 @@
-b2fbba13b4fa3e3b73951bb39499e4fb57d61a2d43cce5bdce02a1dd06dfae80  kernel/rc/build.json
+7930b892aeb11903a5bd05998830f58b95e525017863060ec599304ed798ae73  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 e48106b46373b3c70bb34479b5a3e560506c80447a9e84964612439c56fd8f08  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -217,5 +217,6 @@ f63ea9c0c8f372ebc1deb8a91b5a04f303c835540500983a2d45add466775c64  patches/rc/024
 3cf272d40dd28897dffdd8e7570ef79893950150793e66ad4fdfd1dc99da8d6b  patches/rc/0249-media-iris-Fix-NULL-dereference-in-the-decoder-insta.patch
 ea5669fd46a1b05c1bf86864474d62b5bd721ddd564a1bd970f7464fc5f54c4b  patches/rc/0250-media-iris-Return-the-real-error-when-the-m2m-setup.patch
 1acd36054967f7e030e5c1b8cca7341020a297bbf99a9c8f64ebc47b99ef9874  patches/rc/0251-media-iris-Drop-duplicate-defines.patch
-13c2137b901bd73269a1b924d86acf4317334f41df54fbfe93cdca33c5957ca8  patches/rc/port-map.json
-7577858832e3984b4bf6d26d5847be230e8b05a9f2758d1ab06333db97dff94f  patches/rc/series
+ca197180a9615630e3f1425252ad0ed5caebe6f1eeacd4b8d5912f8eb0efb085  patches/rc/0252-soc-qcom-pmic-glink-altmode-synchronize-port-state-b.patch
+46f1966b64e64da4f33460e46792e6d625e30f94ab615bfa0e3d36b0b4db0eff  patches/rc/port-map.json
+849bc98e6b5269e6cc7cbc59bd37c662868887d7d8574dc4e11da8b9ce44843c  patches/rc/series
