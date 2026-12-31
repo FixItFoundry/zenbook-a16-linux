@@ -291,3 +291,5 @@
 0361-drm-msm-dp-read-eDP-sink-caps-from-.atomic_pre_enabl.patch
 0362-power-supply-qcom_battmgr-take-the-primary-USB-online.patch
 0363-drm-msm-dp-never-train-a-link-too-small-for-the-mode.patch
+0364-drm-msm-dpu-convert-CTM-S31.32-sign-magnitude-to-Q3..patch
+0365-drm-msm-dpu-fix-transposed-PCC-matrix-in-dpu-crtc-ge.patch

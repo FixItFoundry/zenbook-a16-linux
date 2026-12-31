@@ -206,3 +206,5 @@
 0242-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch
 0243-power-supply-qcom_battmgr-take-the-primary-USB-online.patch
 0244-drm-msm-dp-never-train-a-link-too-small-for-the-mode.patch
+0245-drm-msm-dpu-convert-CTM-S31.32-sign-magnitude-to-Q3..patch
+0246-drm-msm-dpu-fix-transposed-PCC-matrix-in-dpu-crtc-ge.patch

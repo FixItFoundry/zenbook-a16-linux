@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jialin Yang <zeshimengxin71453@gmail.com>
+Date: Wed, 30 Dec 2026 00:22:35 +0800
+Subject: [PATCH] drm/msm/dpu: fix transposed PCC matrix in
+ _dpu_crtc_get_pcc_coeff()
+
+dpu_setup_dspp_pcc() writes cfg->r.{r,g,b} to PCC_RED_{R,G,B}_OFF,
+cfg->g.{r,g,b} to PCC_GREEN_{R,G,B}_OFF, and cfg->b.{r,g,b} to
+PCC_BLUE_{R,G,B}_OFF, so struct dpu_hw_pcc_cfg is row-major by output
+channel.
+
+_dpu_crtc_get_pcc_coeff() previously assigned the row-major DRM CTM
+array into columns (cfg->g.r = matrix[1], cfg->b.r = matrix[2], and so
+on), programming the transposed matrix into hardware. Assign each row
+of ctm->matrix to the matching output channel row in cfg.
+
+Fixes: 4259ff7ae509 ("drm/msm/dpu: add support for pcc color block in dpu driver")
+Cc: stable@vger.kernel.org
+Signed-off-by: Jialin Yang <zeshimengxin71453@gmail.com>
+Link: https://lore.kernel.org/r/20261229-dpu-ctm-pcc-fix-v1-2-87a29ea6a672@gmail.com
+---
+ drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
+index 93d8918df..c32f24b19 100644
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
+@@ -806,15 +806,15 @@ static void _dpu_crtc_get_pcc_coeff(struct drm_crtc_state *state,
+ 		return;
+ 
+ 	cfg->r.r = dpu_crtc_convert_s3_15(ctm->matrix[0]);
+-	cfg->g.r = dpu_crtc_convert_s3_15(ctm->matrix[1]);
+-	cfg->b.r = dpu_crtc_convert_s3_15(ctm->matrix[2]);
++	cfg->r.g = dpu_crtc_convert_s3_15(ctm->matrix[1]);
++	cfg->r.b = dpu_crtc_convert_s3_15(ctm->matrix[2]);
+ 
+-	cfg->r.g = dpu_crtc_convert_s3_15(ctm->matrix[3]);
++	cfg->g.r = dpu_crtc_convert_s3_15(ctm->matrix[3]);
+ 	cfg->g.g = dpu_crtc_convert_s3_15(ctm->matrix[4]);
+-	cfg->b.g = dpu_crtc_convert_s3_15(ctm->matrix[5]);
++	cfg->g.b = dpu_crtc_convert_s3_15(ctm->matrix[5]);
+ 
+-	cfg->r.b = dpu_crtc_convert_s3_15(ctm->matrix[6]);
+-	cfg->g.b = dpu_crtc_convert_s3_15(ctm->matrix[7]);
++	cfg->b.r = dpu_crtc_convert_s3_15(ctm->matrix[6]);
++	cfg->b.g = dpu_crtc_convert_s3_15(ctm->matrix[7]);
+ 	cfg->b.b = dpu_crtc_convert_s3_15(ctm->matrix[8]);
+ }
+ 
+-- 
+2.55.0
+

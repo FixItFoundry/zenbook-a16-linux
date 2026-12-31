@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "044f3f5e2e8bba098db7cf697aca5c0abcb768e2",
+  "source_tree": "0700949f5c2539578a6fc10617a39160b578c2b7",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2412,10 +2412,26 @@
       "note": "drm/msm/dp: never train a link that is too small for the mode (#20)",
       "before_tree": "87693d829c7ddb50c3ca5d7da99b063c2349801e",
       "after_tree": "044f3f5e2e8bba098db7cf697aca5c0abcb768e2"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261229-dpu-ctm-pcc-fix-v1-1-87a29ea6a672@gmail.com",
+      "patch": "0364-drm-msm-dpu-convert-CTM-S31.32-sign-magnitude-to-Q3..patch",
+      "disposition": "added",
+      "note": "drm/msm/dpu: convert CTM S31.32 sign-magnitude to Q3.15",
+      "before_tree": "3551b6043b1e3bd9ea0224dda11e019b38c4d0dd",
+      "after_tree": "37d32a98a3a3db106f6833457dd946d970139e58"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261229-dpu-ctm-pcc-fix-v1-2-87a29ea6a672@gmail.com",
+      "patch": "0365-drm-msm-dpu-fix-transposed-PCC-matrix-in-dpu-crtc-ge.patch",
+      "disposition": "added",
+      "note": "drm/msm/dpu: fix transposed PCC matrix in _dpu_crtc_get_pcc_coeff()",
+      "before_tree": "37d32a98a3a3db106f6833457dd946d970139e58",
+      "after_tree": "b1646b6cd1592954d539ce415dd516512a4fe0fc"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 293,
+  "patch_count": 295,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",

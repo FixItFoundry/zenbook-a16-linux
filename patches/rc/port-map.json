@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 208,
+  "target_patch_count": 210,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -1667,9 +1667,25 @@
       "note": "drm/msm/dp: never train a link that is too small for the mode (#20)",
       "before_tree": "b5a135d5eb7f3042e57139eda932f9b24310c04f",
       "after_tree": "048fb720d4f1a5c52874d8141fdd55f62418232e"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261229-dpu-ctm-pcc-fix-v1-1-87a29ea6a672@gmail.com",
+      "patch": "0245-drm-msm-dpu-convert-CTM-S31.32-sign-magnitude-to-Q3..patch",
+      "disposition": "added",
+      "note": "drm/msm/dpu: convert CTM S31.32 sign-magnitude to Q3.15",
+      "before_tree": "10ac795e726408e8e0646bb3d183e21ff7280ae0",
+      "after_tree": "1efc4fb9ee47b58d033123fd06b48d08a5b95512"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261229-dpu-ctm-pcc-fix-v1-2-87a29ea6a672@gmail.com",
+      "patch": "0246-drm-msm-dpu-fix-transposed-PCC-matrix-in-dpu-crtc-ge.patch",
+      "disposition": "added",
+      "note": "drm/msm/dpu: fix transposed PCC matrix in _dpu_crtc_get_pcc_coeff()",
+      "before_tree": "1efc4fb9ee47b58d033123fd06b48d08a5b95512",
+      "after_tree": "d6284b5f8d359e9d55aafceff6a063e1201ec81c"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "048fb720d4f1a5c52874d8141fdd55f62418232e",
-  "patch_count": 208
+  "source_tree": "cf6ffb46a0e7a96a2b1e7e8d1c6c82df51d30e2e",
+  "patch_count": 210
 }
