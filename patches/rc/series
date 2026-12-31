@@ -239,3 +239,4 @@
 0280-drm-msm-dp-dispatch-native-IRQ-HPD-directly-to-msm-d.patch
 0281-drm-msm-dp-read-an-external-sink-again-while-its-lin.patch
 0282-drm-msm-dp-restart-an-active-output-after-a-quick-re.patch
+0283-soundwire-bus-Dispatch-SDCA-cascade-IRQs-for-DT-seed.patch

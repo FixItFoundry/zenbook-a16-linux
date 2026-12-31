@@ -1,4 +1,4 @@
-ca46c8c3c3569324f353a40dc284f5e87feae8f67d6e68e8ba4fae9152e9586e  kernel/rc/build.json
+f840ac0354565926a4475b84415e06cb2fe4cd12fb421af93e71e82bb3e51585  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 e48106b46373b3c70bb34479b5a3e560506c80447a9e84964612439c56fd8f08  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -243,5 +243,6 @@ b08d3b7120b7c97223e881cce71993140b9d77df7df5a110039438f6bf7fa7e7  patches/rc/027
 4182af53bcde9e0908a5e019e43e9d7bea0213fdd7f8aec8a4f5e7ef4c8f57ed  patches/rc/0280-drm-msm-dp-dispatch-native-IRQ-HPD-directly-to-msm-d.patch
 3f1fe00e9c97d14b3c24027f2f96304b8ac2c20b10b618a49a0a785caa7793fd  patches/rc/0281-drm-msm-dp-read-an-external-sink-again-while-its-lin.patch
 c725c07a2f909810a912621fe3491b20f2047a3b0fab1955e7424b742806d52a  patches/rc/0282-drm-msm-dp-restart-an-active-output-after-a-quick-re.patch
-ad164057f9a6dba40b80f8d2efb0633b64a512e345c1533ab9f59a68051c4c2a  patches/rc/port-map.json
-faac98cf42794393e606226bd7157733a402e6fc001543c7dd79c55976de4221  patches/rc/series
+a037f936086a613f16137dbba3082def614db7c8f9ebeb723cf052edfd38e999  patches/rc/0283-soundwire-bus-Dispatch-SDCA-cascade-IRQs-for-DT-seed.patch
+8952d007812a6947186b635bfb95c2ea0176a17b1d156439289bbb66a37f3a85  patches/rc/port-map.json
+c71930ce6aff93bd8eec675afaa316cdce2449b1669765be3f42eaf31d6e55f0  patches/rc/series

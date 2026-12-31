@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 241,
+  "target_patch_count": 242,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -1931,9 +1931,17 @@
       "note": "LOCAL: drm/msm/dp: restart an active output after a quick replug",
       "before_tree": "fbe448ff25d80b32096ef592c4481f67fe5dc245",
       "after_tree": "8721d56b8571910a0344e98cd42382408c2747c1"
+    },
+    {
+      "original": "omarchy-pkgs/3034",
+      "patch": "0283-soundwire-bus-Dispatch-SDCA-cascade-IRQs-for-DT-seed.patch",
+      "disposition": "added",
+      "note": "soundwire: bus: Dispatch SDCA cascade IRQs for DT-seeded SDCA slaves",
+      "before_tree": "8721d56b8571910a0344e98cd42382408c2747c1",
+      "after_tree": "026c62b22b15fd556e4d0662773e3e5bfd318502"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "8721d56b8571910a0344e98cd42382408c2747c1",
-  "patch_count": 241
+  "source_tree": "026c62b22b15fd556e4d0662773e3e5bfd318502",
+  "patch_count": 242
 }
