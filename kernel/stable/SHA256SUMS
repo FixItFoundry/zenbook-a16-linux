@@ -1,4 +1,4 @@
-d67c9cc38bb198a7a9af52889e80c2c5d7f62e753eda085facfd3c5702971831  kernel/stable/build.json
+cce8da1294472a1c02e3c668fcc324b15be2571750a88b92ca69bf6ca9c66ded  kernel/stable/build.json
 b13790d0cbdcdc4bf29e9d41dcc125e6bd647c45441e5b6175867a1bf4ad093d  kernel/stable/build.sh
 0a09a002edb41e4a858055f05f8bdec8c6227d4e24303a5e46b87324eeb1b924  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -303,5 +303,12 @@ f63ea9c0c8f372ebc1deb8a91b5a04f303c835540500983a2d45add466775c64  patches/stable
 ea5669fd46a1b05c1bf86864474d62b5bd721ddd564a1bd970f7464fc5f54c4b  patches/stable/0369-media-iris-Return-the-real-error-when-the-m2m-setup.patch
 1acd36054967f7e030e5c1b8cca7341020a297bbf99a9c8f64ebc47b99ef9874  patches/stable/0370-media-iris-Drop-duplicate-defines.patch
 1cca0532ad35155dc791c5130408b983d370450c83a250f4242a30ee4816bdf7  patches/stable/0371-soc-qcom-pmic-glink-altmode-synchronize-port-state-b.patch
-4c1d197d61817b3ab179f65fa671f789eb1d425369eed847a1dd733d0d4f5e93  patches/stable/port-map.json
-990f417b1dd3b2d3009f1a81be31d623d2fad52084d7714f7144a8acda232caf  patches/stable/series
+e006143e7a75a9091c08241463f6ecc8d913fbd93e294215fc02f623ff33c84a  patches/stable/0372-wifi-ath12k-add-WMI-response-handling-for-MLO-link-s.patch
+f786a7ddd40dadaa6c0ae5985e08608434eb8dc7838579bcb2a293331ae23d3c  patches/stable/0373-wifi-ath12k-send-overwrite-flags-and-AP-MLD-addr-in.patch
+3d085da4cc581c30e6fc4d1783eedd114a0e38f2e94c2d9f382abfe2edeaf160  patches/stable/0374-wifi-ath12k-fix-ath12k-mac-op-change-vif-links-for-a.patch
+0e36466424f295f982e0f988280cc11845557f24019594f05be518319d0300f6  patches/stable/0375-wifi-ath12k-skip-links-without-channel-context-in-at.patch
+4e9a0d2efe552ce6463efc9b617c114bf4fe02fc5045f9bcdd056567046f9f4b  patches/stable/0376-wifi-ath12k-restart-STA-link-vdev-on-chanctx-assign.patch
+84a7919c424154c3f9b164ddefa62564d8d7e359d3f3fe8ada8e30b9ac9bfd55  patches/stable/0377-wifi-ath12k-use-WMI-MLO-VDEV-BITMAP-SZ-for-vdev-bitm.patch
+f67f49ce6ed0a9b66468ab8a28dd849474a6f1e3b55035f2b2a706b26df4393c  patches/stable/0378-wifi-ath12k-handle-MLO-active-link-updates.patch
+dfbbecabe201655271071e69210de5bec2afb4cf513b1306202f7fe0ac709f32  patches/stable/port-map.json
+42994be004dde83d94477652c590005255032c3e77b0438780a3916ba0176e09  patches/stable/series
