@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "a9152d9795b0d183b27050b86f1c83ac990690fa",
+  "source_tree": "b7dc7fe698003aea99c39088325a0d4f73c4a274",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2214,14 +2214,6 @@
       "after_tree": "eb0b002ac8b90228e87514ede0b54e07c01da5db"
     },
     {
-      "original": "20261220191437.165424-1-roman.stingler@gmail.com",
-      "patch": "0335-ASoC-codecs-lpass-rx-macro-apply-compander-switch-to.patch",
-      "disposition": "backported",
-      "note": "compander switch works on a live headphone path",
-      "before_tree": "eb0b002ac8b90228e87514ede0b54e07c01da5db",
-      "after_tree": "3e0ab0a7fa0eacffe03b3e530fe6584786491307"
-    },
-    {
       "original": "dpu-no-resource-swap v4 1/3",
       "patch": "0336-drm-msm-dpu-clear-stale-mixer-state-when-reassigning.patch",
       "disposition": "backported",
@@ -2580,6 +2572,14 @@
       "note": "ASoC: codecs: wsa884x: Avoid dev_get_regmap() in runtime PM callbacks",
       "before_tree": "aecf7a52b34a62482bafbeb6892b13f7881a139f",
       "after_tree": "8188a176a7ae666830d8249d62524cc7c4f2206d"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261229190520.45686-1-roman.stingler@gmail.com",
+      "patch": "0385-ASoC-codecs-lpass-rx-macro-apply-compander-switch-to.patch",
+      "disposition": "added",
+      "note": "ASoC: codecs: lpass-rx-macro: apply compander switch to live path",
+      "before_tree": "8188a176a7ae666830d8249d62524cc7c4f2206d",
+      "after_tree": "02abf0029a568cfa6da1fa164adc921e5ca8f170"
     },
     {
       "original": "https://lore.kernel.org/r/20261229-lm_fixes_final-v5-6-a8f2cdba78cd@oss.qualcomm.com",

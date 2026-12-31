@@ -262,7 +262,6 @@
 0332-LOCAL-drm-msm-dp-add-HDR-output-Colorspace-HDR_OUTPU.patch
 0333-LOCAL-drm-msm-send-new-HDR-metadata-without-a-modese.patch
 0334-arm64-dts-qcom-glymur-asus-zenbook-a16-ux3607oa-Disa.patch
-0335-ASoC-codecs-lpass-rx-macro-apply-compander-switch-to.patch
 0336-drm-msm-dpu-clear-stale-mixer-state-when-reassigning.patch
 0337-drm-msm-dpu-don-t-reassign-resources-on-color-manage.patch
 0338-drm-msm-drop-the-CTM-modeset-hack-from-msm_atomic_ch.patch
@@ -312,4 +311,5 @@
 0382-drm-msm-dpu-check-mode-against-PINGPONG-or-DSC-max-w.patch
 0383-drm-msm-dpu-filter-writeback-modes-using-writeback-m.patch
 0384-ASoC-codecs-wsa884x-Avoid-dev-get-regmap-in-runtime.patch
+0385-ASoC-codecs-lpass-rx-macro-apply-compander-switch-to.patch
 0386-drm-msm-dpu-remove-max-mixer-width-from-catalog.patch

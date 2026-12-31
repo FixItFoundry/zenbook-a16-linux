@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Roman Stingler <roman.stingler@gmail.com>
-Date: Sun, 20 Dec 2026 20:14:37 +0100
+Date: Tue, 29 Dec 2026 20:05:20 +0100
 Subject: [PATCH] ASoC: codecs: lpass-rx-macro: apply compander switch to
  live path
 
@@ -21,6 +21,17 @@ the existing DAPM sequences:
 
 When the path is down the flag is still only recorded, as before.
 
+Validate the requested value is 0 or 1 before using it, since
+CONFIG_SND_CTL_INPUT_VALIDATION can be disabled and raw userspace
+long values would otherwise reach the live enable/disable path.
+An out-of-range value like 2 would reload coefficients and pulse
+soft reset without halting; 1L << 32 on 64-bit would truncate to
+0 and disable the live compander. Return -EINVAL for those.
+
+Return 1 when the switch value changes and 0 when it is unchanged,
+so the ALSA control put callback reports the change and mixer
+clients receive the update notification.
+
 This also lets userspace disable the companders as a workaround
 for a latch seen on the ASUS Zenbook A16 (UX3607OA, WCD9378):
 under fast level swings one HPH channel goes quiet and the other
@@ -35,17 +46,16 @@ built into the kernel.
 
 Tested-by: Volodymyr Patuta <fiplox@users.noreply.github.com>
 Signed-off-by: Roman Stingler <roman.stingler@gmail.com>
-Link: https://lore.kernel.org/r/20261220191437.165424-1-roman.stingler@gmail.com
-Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+Link: https://lore.kernel.org/r/20261229190520.45686-1-roman.stingler@gmail.com
 ---
- sound/soc/codecs/lpass-rx-macro.c | 54 ++++++++++++++++++++++++++++++---------
- 1 file changed, 42 insertions(+), 12 deletions(-)
+ sound/soc/codecs/lpass-rx-macro.c | 67 +++++++++++++++++++++++++++++++--------
+ 1 file changed, 53 insertions(+), 14 deletions(-)
 
 diff --git a/sound/soc/codecs/lpass-rx-macro.c b/sound/soc/codecs/lpass-rx-macro.c
-index a51e6f220e86..675b48d0c2f4 100644
+index 38152c9b1..b4f29d96b 100644
 --- a/sound/soc/codecs/lpass-rx-macro.c
 +++ b/sound/soc/codecs/lpass-rx-macro.c
-@@ -2228,6 +2228,19 @@ static int rx_macro_enable_main_path(struct snd_soc_dapm_widget *w,
+@@ -2212,6 +2212,19 @@ static int rx_macro_enable_main_path(struct snd_soc_dapm_widget *w,
  	return 0;
  }
  
@@ -65,7 +75,7 @@ index a51e6f220e86..675b48d0c2f4 100644
  static int rx_macro_config_compander(struct snd_soc_component *component,
  				struct rx_macro *rx,
  				int comp, int event)
-@@ -2270,16 +2283,8 @@ static int rx_macro_config_compander(struct snd_soc_component *component,
+@@ -2254,16 +2267,8 @@ static int rx_macro_config_compander(struct snd_soc_component *component,
  					      CDC_RX_RXn_COMP_EN_MASK, 0x1);
  	}
  
@@ -84,7 +94,7 @@ index a51e6f220e86..675b48d0c2f4 100644
  
  	return 0;
  }
-@@ -2508,14 +2513,39 @@ static int rx_macro_get_compander(struct snd_kcontrol *kcontrol,
+@@ -2490,16 +2495,50 @@ static int rx_macro_get_compander(struct snd_kcontrol *kcontrol,
  }
  
  static int rx_macro_set_compander(struct snd_kcontrol *kcontrol,
@@ -94,19 +104,28 @@ index a51e6f220e86..675b48d0c2f4 100644
  	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 +	struct snd_soc_dapm_context *dapm = snd_soc_component_to_dapm(component);
  	int comp = ((struct soc_mixer_control *)  kcontrol->private_value)->shift;
- 	int value = ucontrol->value.integer.value[0];
+-	int value = ucontrol->value.integer.value[0];
++	long value = ucontrol->value.integer.value[0];
  	struct rx_macro *rx = snd_soc_component_get_drvdata(component);
++	int ret = 0;
  
 -	rx->comp_enabled[comp] = value;
-+	/* rx_macro_enable_interp_clk() maintains main_clk_users[] under the DAPM
-+	 * mutex, so take it to keep the live update consistent with power changes.
++	if (value < 0 || value > 1)
++		return -EINVAL;
+ 
+-	return 0;
++	/*
++	 * rx_macro_enable_interp_clk() maintains main_clk_users[] under the
++	 * DAPM mutex, so take it to keep the live update consistent with
++	 * power changes.
 +	 */
 +	snd_soc_dapm_mutex_lock(dapm);
 +
 +	if (rx->comp_enabled[comp] != value) {
 +		rx->comp_enabled[comp] = value;
 +
-+		/* The path may already be powered: apply the change to the live
++		/*
++		 * The path may already be powered: apply the change to the live
 +		 * compander instead of only recording the flag for the next
 +		 * power-up.
 +		 */
@@ -120,9 +139,16 @@ index a51e6f220e86..675b48d0c2f4 100644
 +				rx_macro_compander_disable(component, rx, comp);
 +			}
 +		}
++
++		ret = 1;
 +	}
 +
 +	snd_soc_dapm_mutex_unlock(dapm);
- 
- 	return 0;
++
++	return ret;
  }
+ 
+ static int rx_macro_mux_get(struct snd_kcontrol *kcontrol,
+-- 
+2.55.0
+

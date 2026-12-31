@@ -1,4 +1,4 @@
-231d8c51c59bd1f5a1e2bc72367d046b357984af10caf8c1ebc48738a2ecb65b  kernel/stable/build.json
+756aed5ab30cf166f6766a1b9ec03f596f34df118270c29f9a243daa9e20fa72  kernel/stable/build.json
 b13790d0cbdcdc4bf29e9d41dcc125e6bd647c45441e5b6175867a1bf4ad093d  kernel/stable/build.sh
 0a09a002edb41e4a858055f05f8bdec8c6227d4e24303a5e46b87324eeb1b924  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -266,7 +266,6 @@ c8f2a5a9e2f1533715588b4947a25eae95a02d2888d08bf143536438fd9b52d5  patches/stable
 e677f164f1c016995b0c8a019712ec0fa8f0ba04cb2d4a81ac98b06a6f9a198a  patches/stable/0332-LOCAL-drm-msm-dp-add-HDR-output-Colorspace-HDR_OUTPU.patch
 c20809ea79cdee003f355505b94570d2f8270ed1f15d3965ad80da566232d3a6  patches/stable/0333-LOCAL-drm-msm-send-new-HDR-metadata-without-a-modese.patch
 0ae385fea2c9cb10ba855ed3a2701df72753f452036771cddc0dbc072d5b2fb2  patches/stable/0334-arm64-dts-qcom-glymur-asus-zenbook-a16-ux3607oa-Disa.patch
-ea758eef468654c4a149984ea0e6d846e1bb41ad01dd29bec4f80456652a6c4f  patches/stable/0335-ASoC-codecs-lpass-rx-macro-apply-compander-switch-to.patch
 2e690b8053965592671e6f47023e514b88e27716b9118a5e9d0685134aa6fb76  patches/stable/0336-drm-msm-dpu-clear-stale-mixer-state-when-reassigning.patch
 a3d68745594629285c1b57ab3a4c7d7351f7b34f4966d088ee80bb9b586b5b00  patches/stable/0337-drm-msm-dpu-don-t-reassign-resources-on-color-manage.patch
 8e5d709c0093f102a7fc0fbb490dd237a1a9b7761bccec8cc14c28fccfbe7696  patches/stable/0338-drm-msm-drop-the-CTM-modeset-hack-from-msm_atomic_ch.patch
@@ -316,6 +315,7 @@ a0f97f0f4ec53bc6c169dec846ff513562980230909018c3142d5557703daf02  patches/stable
 58161fe988aa16f9bb95fe1886d1be86036a0f8a5416ece967f8e4a9f13378b7  patches/stable/0382-drm-msm-dpu-check-mode-against-PINGPONG-or-DSC-max-w.patch
 f98a5e4e61508d589c5af7df8b5982c762c1f6d21ea8bb1c48f4762107af4b64  patches/stable/0383-drm-msm-dpu-filter-writeback-modes-using-writeback-m.patch
 80d6e5a3ee2ca1d6d660fcbb2c5dc1825266fc7e6eac6696464c7225151f9ec4  patches/stable/0384-ASoC-codecs-wsa884x-Avoid-dev-get-regmap-in-runtime.patch
+2df86bb4b60d86e2d9e7fc78f274c3778c0e47d890996039d6e274da8c021256  patches/stable/0385-ASoC-codecs-lpass-rx-macro-apply-compander-switch-to.patch
 c521cb2cc0d440847396ab6f9cb5c099ad8b14a3e0f8a489801e38ce7b252160  patches/stable/0386-drm-msm-dpu-remove-max-mixer-width-from-catalog.patch
-26491d7415bc68808eb45bdbc5217d58a1bd1414f34732a3ebbcac7880738a04  patches/stable/port-map.json
-b0954690d0487b5dd51c65492cb06c53332fc0d212c43538c7b6ad10147d70fa  patches/stable/series
+fdb1228c3845613f412563095b267d4b1f3a33c28813a15ecebeb878f8848877  patches/stable/port-map.json
+5fa9eb9ce2432e143a0844e5cb406a9dd59ca3eff04ee1422fc2616a975c4bbd  patches/stable/series
