@@ -1,4 +1,4 @@
-f3e085e6bfce02a59f8c7ae42fb13324a7862590d9c312d4b949d3204f458a8f  kernel/rc/build.json
+817dffcc3cd8de0cd48db5864fbeb13b322aede6916f2cdea51c8691d3556d38  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 e48106b46373b3c70bb34479b5a3e560506c80447a9e84964612439c56fd8f08  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -122,7 +122,6 @@ f5a531c2f7ee5b85580e5e2393f43fe4dcc1a4bc00c727b976c6b963b4c506bd  patches/rc/014
 6c37d16378464e966f833bdac39a86df5a597c6448ca215a724893ec6b785339  patches/rc/0156-LOCAL-drm-msm-dp-report-failed-external-DP-enables-t.patch
 b04ed9f6c845dda72d93e6833145bcea385b6d4e20cc086b77a54f005ce94220  patches/rc/0157-LOCAL-drm-msm-dp-read-link-status-from-the-failing-P.patch
 5c3c6678af6a1ef153e060cd27f4c66956d4b2c67ed8902ef4692f26fb2e167d  patches/rc/0158-LOCAL-drm-msm-dp-propagate-link-retrain-error-from.patch
-0632fb420b14a1a90d7381a4c14b35a0fffb7e06ab47487863f4ced143833be2  patches/rc/0159-LOCAL-drm-msm-dp-balance-runtime-PM-references.patch
 61f2baf690d544c3bba8b4370a7891b81a9f917045a98cbdb76e031ff47cf7f7  patches/rc/0160-soundwire-qcom-always-set-master-port_params-num-and.patch
 65a7063c7c7e094196cb4ac75b6f1d585684ff2424fd98b3e0386e548cfd8cc6  patches/rc/0161-ASoC-wcd9378-sdca-set-nbits-8-on-PDE-and-GE-controls.patch
 a828a9fce4dd6336501f67822b963c49427a4de3ff7ed9309cf3495928c75b6d  patches/rc/0162-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-reserve.patch
@@ -198,7 +197,6 @@ aa4dc412e558e2f2f24ad069c64dd216d2b68bfe4ce4318de2845b2c6588a9aa  patches/rc/023
 f2726f1c75fdc89b178f3a5ae0125a2ac6f7d7c56fb8f8a6d8cf12d242c2f877  patches/rc/0233-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch
 114e00cf8b2921ff4870f743ae406fb825157a96edab3da81b85ebdeaf4b2796  patches/rc/0234-wifi-ath12k-fix-a-NULL-peer-table-lookup-during-firmware.patch
 a57a158c9c17189ed12bcf479418060378aa0e63a406383d59d5314efcf47574  patches/rc/0235-drm-msm-dp-Limit-the-bpc-to-what-a-DP-to-HDMI-conver.patch
-4e1620287e67ca92eb791e5d68ab00d06298bfe35aae1e238953f7b77e044f85  patches/rc/0236-LOCAL-drm-msm-dp-read-the-sink-on-plug-after-detect-ran.patch
 98f2218586fc349415662f00071e21e7067932353abb00bdaf633998447d7e89  patches/rc/0237-drm-msm-dp-configure-voltage-swing-and-pre-emphasis.patch
 c1f2c497f2955b86664b64ffa145e44d495931551ec78e97730c8f451458dd0c  patches/rc/0238-drm-msm-dp-keep-training-pattern-active-until-stream.patch
 0962d246114e8212d98f803a8f1c5e44adff33b6bf4a887d8bef2400a0d0e978  patches/rc/0239-drm-msm-dp-reinit-video-comp-and-guard-stream-state.patch
@@ -238,5 +236,10 @@ c99e98f2510f5729224bea7237f3bd7ba7478f6cc87a5bbb65744c7b6802ba89  patches/rc/026
 aa7f2d75d2d4d81b7d4a01f1857fe3ddd8701528fa360f386fd6eabbf487abed  patches/rc/0273-dt-bindings-mfd-pm8008-Make-interrupts-optional.patch
 e0ba1a3b215ea2af17115127cfd0af4b5cc2c03a29a6d0332496967bbbefb332  patches/rc/0274-mfd-qcom-pm8008-Tolerate-missing-interrupt.patch
 e6fb8e00aa93c728b5d570d39f6a8b215370418ed800f2a34ca0da553be4b7ed  patches/rc/0275-dt-bindings-mfd-pm8008-Make-vdd-l1-l2-supply-conditi.patch
-90b2a598763505510fe62b8a6b91b4cbf56970c8a564e8be59d1aed790031c3b  patches/rc/port-map.json
-b9b3ef98b007fa0fc75dcf92b374dca24a13bf50628686f718e5911b52e0ed2b  patches/rc/series
+32b91d3bc8a8cd1b3573072d9f1bff27ba1f4be662c74393a4ad96f61bb5acc5  patches/rc/0276-drm-msm-dp-track-DP-SINK-COUNT-capability-and-sync-p.patch
+a605e7a56b81cb5ad4d0cc9b093553562f97df4b71fed10f4a6448ce6219c0bf  patches/rc/0277-drm-msm-dp-fix-HPD-plugged-AUX-gate-and-runtime-PM-t.patch
+b793bd0f442bc1de82e73efd9c2f9cc2291a5d695d2904e7ebf7e8edabd9a53a  patches/rc/0278-drm-msm-dp-keep-PHY-initialized-while-plugged-across.patch
+b08d3b7120b7c97223e881cce71993140b9d77df7df5a110039438f6bf7fa7e7  patches/rc/0279-drm-msm-dp-guard-internal-HPD-state-checks-when-exte.patch
+4182af53bcde9e0908a5e019e43e9d7bea0213fdd7f8aec8a4f5e7ef4c8f57ed  patches/rc/0280-drm-msm-dp-dispatch-native-IRQ-HPD-directly-to-msm-d.patch
+12b32ad7041885bac37b5eddc69839b0b2ff16f7ea149a53dca38626a32f4f48  patches/rc/port-map.json
+da99f761eb16821ae7780b94994840ac9ad020290c02caaea3368d8b339297df  patches/rc/series

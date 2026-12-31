@@ -190,7 +190,6 @@
 0259-LOCAL-drm-msm-dp-report-failed-external-DP-enables-t.patch
 0260-LOCAL-drm-msm-dp-read-link-status-from-the-failing-P.patch
 0261-LOCAL-drm-msm-dp-propagate-link-retrain-error-from.patch
-0262-LOCAL-drm-msm-dp-balance-runtime-PM-references.patch
 0263-soundwire-stream-skip-bps-mismatch-check-for-PDM-str.patch
 0264-soundwire-qcom-add-Glymur-multi-master-and-port-para.patch
 0265-wifi-cfg80211-pick-MLO-TX-and-RX-rates-independently.patch
@@ -319,3 +318,8 @@
 0392-dt-bindings-mfd-pm8008-Make-interrupts-optional.patch
 0393-mfd-qcom-pm8008-Tolerate-missing-interrupt.patch
 0394-dt-bindings-mfd-pm8008-Make-vdd-l1-l2-supply-conditi.patch
+0395-drm-msm-dp-track-DP-SINK-COUNT-capability-and-sync-p.patch
+0396-drm-msm-dp-fix-HPD-plugged-AUX-gate-and-runtime-PM-t.patch
+0397-drm-msm-dp-keep-PHY-initialized-while-plugged-across.patch
+0398-drm-msm-dp-guard-internal-HPD-state-checks-when-exte.patch
+0399-drm-msm-dp-dispatch-native-IRQ-HPD-directly-to-msm-d.patch

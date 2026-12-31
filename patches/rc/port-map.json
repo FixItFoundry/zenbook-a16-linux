@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 236,
+  "target_patch_count": 239,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -981,14 +981,6 @@
       "after_tree": "0912fc7a35a84c199fab04a1e497776c73cb42dc"
     },
     {
-      "original": "local/msm-dp-pm-runtime-plugged-balance",
-      "patch": "0159-LOCAL-drm-msm-dp-balance-runtime-PM-references.patch",
-      "disposition": "adapted",
-      "note": "Balance pm_runtime_resume_and_get/put_sync across plugged transitions in msm_dp_bridge_detect() (#20/#22)",
-      "before_tree": "0912fc7a35a84c199fab04a1e497776c73cb42dc",
-      "after_tree": "aef010aadc7c888243ef1714c95d1cf857032321"
-    },
-    {
       "original": "srinivas-glymur/soundwire-qcom-port-params",
       "patch": "0160-soundwire-qcom-always-set-master-port_params-num-and.patch",
       "disposition": "backported",
@@ -1573,14 +1565,6 @@
       "after_tree": "1a6f4d10cddfb2dd037db76b81c6c6d1162b4e67"
     },
     {
-      "original": "local",
-      "patch": "0236-LOCAL-drm-msm-dp-read-the-sink-on-plug-after-detect-ran.patch",
-      "disposition": "added",
-      "note": "rc only: display connected at power-on had no EDID or modes",
-      "before_tree": "1a6f4d10cddfb2dd037db76b81c6c6d1162b4e67",
-      "after_tree": "7266dcb60db1208260eb24f431bd298d1f967b59"
-    },
-    {
       "original": "https://lore.kernel.org/r/20261225232445.23102-2-gianfranco.mariotti94@gmail.com",
       "patch": "0237-drm-msm-dp-configure-voltage-swing-and-pre-emphasis.patch",
       "disposition": "added",
@@ -1891,9 +1875,49 @@
       "note": "dt-bindings: mfd: pm8008: Make vdd-l1-l2-supply conditional on LDO1/LDO2 use",
       "before_tree": "5cb9e2cb67402e0a643ca7c8c418f583d912251f",
       "after_tree": "7177eaa809f40f682d06deb7cc35c3aa7b36e545"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261225232936.23323-2-gianfranco.mariotti94@gmail.com",
+      "patch": "0276-drm-msm-dp-track-DP-SINK-COUNT-capability-and-sync-p.patch",
+      "disposition": "adapted",
+      "note": "drm/msm/dp: track DP_SINK_COUNT capability and sync prev_sink_count",
+      "before_tree": "7177eaa809f40f682d06deb7cc35c3aa7b36e545",
+      "after_tree": "344f7b689f38286b2d3a3783148070f339264e8b"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261225232936.23323-3-gianfranco.mariotti94@gmail.com",
+      "patch": "0277-drm-msm-dp-fix-HPD-plugged-AUX-gate-and-runtime-PM-t.patch",
+      "disposition": "adapted",
+      "note": "drm/msm/dp: fix HPD plugged, AUX gate, and runtime PM tracking",
+      "before_tree": "344f7b689f38286b2d3a3783148070f339264e8b",
+      "after_tree": "6d2d509225fc673886c3e158e85c5902a97cb85b"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261225232936.23323-4-gianfranco.mariotti94@gmail.com",
+      "patch": "0278-drm-msm-dp-keep-PHY-initialized-while-plugged-across.patch",
+      "disposition": "adapted",
+      "note": "drm/msm/dp: keep PHY initialized while plugged across link unprepare",
+      "before_tree": "6d2d509225fc673886c3e158e85c5902a97cb85b",
+      "after_tree": "e3330e506c4dd0f9b6e5abfb5369bb492b263495"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261225232936.23323-6-gianfranco.mariotti94@gmail.com",
+      "patch": "0279-drm-msm-dp-guard-internal-HPD-state-checks-when-exte.patch",
+      "disposition": "adapted",
+      "note": "drm/msm/dp: guard internal HPD state checks when external HPD is used",
+      "before_tree": "e3330e506c4dd0f9b6e5abfb5369bb492b263495",
+      "after_tree": "5a991707153940ce4b683c8a979c2b8e96a2fa98"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261225232936.23323-7-gianfranco.mariotti94@gmail.com",
+      "patch": "0280-drm-msm-dp-dispatch-native-IRQ-HPD-directly-to-msm-d.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: dispatch native IRQ_HPD directly to msm_dp_irq_hpd_handle()",
+      "before_tree": "5a991707153940ce4b683c8a979c2b8e96a2fa98",
+      "after_tree": "1ac5b12337b3b88c0ebc43994224f3be64620230"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "636d24b52daa5efe049c1743b4f2c57ec4a30251",
-  "patch_count": 236
+  "source_tree": "1ac5b12337b3b88c0ebc43994224f3be64620230",
+  "patch_count": 239
 }

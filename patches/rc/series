@@ -118,7 +118,6 @@
 0156-LOCAL-drm-msm-dp-report-failed-external-DP-enables-t.patch
 0157-LOCAL-drm-msm-dp-read-link-status-from-the-failing-P.patch
 0158-LOCAL-drm-msm-dp-propagate-link-retrain-error-from.patch
-0159-LOCAL-drm-msm-dp-balance-runtime-PM-references.patch
 0160-soundwire-qcom-always-set-master-port_params-num-and.patch
 0161-ASoC-wcd9378-sdca-set-nbits-8-on-PDE-and-GE-controls.patch
 0162-LOCAL-arm64-dts-qcom-glymur-asus-zenbook-a16-reserve.patch
@@ -194,7 +193,6 @@
 0233-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch
 0234-wifi-ath12k-fix-a-NULL-peer-table-lookup-during-firmware.patch
 0235-drm-msm-dp-Limit-the-bpc-to-what-a-DP-to-HDMI-conver.patch
-0236-LOCAL-drm-msm-dp-read-the-sink-on-plug-after-detect-ran.patch
 0237-drm-msm-dp-configure-voltage-swing-and-pre-emphasis.patch
 0238-drm-msm-dp-keep-training-pattern-active-until-stream.patch
 0239-drm-msm-dp-reinit-video-comp-and-guard-stream-state.patch
@@ -234,3 +232,8 @@
 0273-dt-bindings-mfd-pm8008-Make-interrupts-optional.patch
 0274-mfd-qcom-pm8008-Tolerate-missing-interrupt.patch
 0275-dt-bindings-mfd-pm8008-Make-vdd-l1-l2-supply-conditi.patch
+0276-drm-msm-dp-track-DP-SINK-COUNT-capability-and-sync-p.patch
+0277-drm-msm-dp-fix-HPD-plugged-AUX-gate-and-runtime-PM-t.patch
+0278-drm-msm-dp-keep-PHY-initialized-while-plugged-across.patch
+0279-drm-msm-dp-guard-internal-HPD-state-checks-when-exte.patch
+0280-drm-msm-dp-dispatch-native-IRQ-HPD-directly-to-msm-d.patch

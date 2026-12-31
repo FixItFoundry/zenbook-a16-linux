@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "c3e30720fd140fce9595ac26c19b2f4d99c16f76",
+  "source_tree": "3eb985eb6c5050280d962cd31a18553ffc00e60c",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2634,10 +2634,50 @@
       "note": "dt-bindings: mfd: pm8008: Make vdd-l1-l2-supply conditional on LDO1/LDO2 use",
       "before_tree": "ee567bd34a020462da4325366c96969d0a0f0f8a",
       "after_tree": "2603f1795ff1d34f2c9b6588c1a6fb6f7f1c258b"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261225232936.23323-2-gianfranco.mariotti94@gmail.com",
+      "patch": "0395-drm-msm-dp-track-DP-SINK-COUNT-capability-and-sync-p.patch",
+      "disposition": "adapted",
+      "note": "drm/msm/dp: track DP_SINK_COUNT capability and sync prev_sink_count",
+      "before_tree": "2603f1795ff1d34f2c9b6588c1a6fb6f7f1c258b",
+      "after_tree": "071a627fa91504813a0997ed79ac95de4c238c26"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261225232936.23323-3-gianfranco.mariotti94@gmail.com",
+      "patch": "0396-drm-msm-dp-fix-HPD-plugged-AUX-gate-and-runtime-PM-t.patch",
+      "disposition": "adapted",
+      "note": "drm/msm/dp: fix HPD plugged, AUX gate, and runtime PM tracking",
+      "before_tree": "071a627fa91504813a0997ed79ac95de4c238c26",
+      "after_tree": "facc081c554b40ded638ed6b731a965a23a389dc"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261225232936.23323-4-gianfranco.mariotti94@gmail.com",
+      "patch": "0397-drm-msm-dp-keep-PHY-initialized-while-plugged-across.patch",
+      "disposition": "adapted",
+      "note": "drm/msm/dp: keep PHY initialized while plugged across link unprepare",
+      "before_tree": "facc081c554b40ded638ed6b731a965a23a389dc",
+      "after_tree": "d59820f6308c18f8ede329370ece26c1fa6edccb"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261225232936.23323-6-gianfranco.mariotti94@gmail.com",
+      "patch": "0398-drm-msm-dp-guard-internal-HPD-state-checks-when-exte.patch",
+      "disposition": "adapted",
+      "note": "drm/msm/dp: guard internal HPD state checks when external HPD is used",
+      "before_tree": "d59820f6308c18f8ede329370ece26c1fa6edccb",
+      "after_tree": "399277ffcf56e07e2d9f0f52ec7d416bc4cd3a54"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261225232936.23323-7-gianfranco.mariotti94@gmail.com",
+      "patch": "0399-drm-msm-dp-dispatch-native-IRQ-HPD-directly-to-msm-d.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: dispatch native IRQ_HPD directly to msm_dp_irq_hpd_handle()",
+      "before_tree": "399277ffcf56e07e2d9f0f52ec7d416bc4cd3a54",
+      "after_tree": "3eb985eb6c5050280d962cd31a18553ffc00e60c"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 321,
+  "patch_count": 325,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",
@@ -4195,14 +4235,6 @@
       "note": "Propagate msm_dp_ctrl_link_retrain() error in msm_dp_ctrl_prepare_stream_on() (#20)",
       "before_tree": "5ffd652f0b11029de9f68b824efc83d111a0920d",
       "after_tree": "165ef2b5b8dfb881b7aed6aee0784370d79d921c"
-    },
-    {
-      "original": "local/msm-dp-pm-runtime-plugged-balance",
-      "patch": "0262-LOCAL-drm-msm-dp-balance-runtime-PM-references.patch",
-      "disposition": "kept",
-      "note": "Balance pm_runtime_resume_and_get/put_sync across plugged transitions in plug_handle and detect (#20/#22)",
-      "before_tree": "165ef2b5b8dfb881b7aed6aee0784370d79d921c",
-      "after_tree": "5cadb2b25d211da16aa16f928998eb496d465d8a"
     },
     {
       "original": "omarchy-pkgs/3032",

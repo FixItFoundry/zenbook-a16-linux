@@ -1,4 +1,4 @@
-50e7d3ef61cdf5c227820c746d242ea3bc24ad434325946224f116e3e6b5e569  kernel/stable/build.json
+3306bb6f3ef71f5db70b228b2bb82f3d06dbc61625f89bed28a8617d58ac2e8f  kernel/stable/build.json
 b13790d0cbdcdc4bf29e9d41dcc125e6bd647c45441e5b6175867a1bf4ad093d  kernel/stable/build.sh
 0a09a002edb41e4a858055f05f8bdec8c6227d4e24303a5e46b87324eeb1b924  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -194,7 +194,6 @@ b82bb4729937976e1fe0d0dfb1565b6b3d42029d1154e281ce8a207ec8e382d6  patches/stable
 98c5cbbfbdbfb1cee3fb34c8d610dc31f46e50ed4f5d73bb10d9b31c94c74861  patches/stable/0259-LOCAL-drm-msm-dp-report-failed-external-DP-enables-t.patch
 d1d0c4adc25a7f371c84db9cb57aee5efea9327f756107bc240fc4bab82cc498  patches/stable/0260-LOCAL-drm-msm-dp-read-link-status-from-the-failing-P.patch
 d18b8106c24aeca6bbdf8be058f16daeabf2f532ea10108378cc094da410576b  patches/stable/0261-LOCAL-drm-msm-dp-propagate-link-retrain-error-from.patch
-cb1c8c8da00e3447e16ebb92950f7acee5e1a6258bb686cebbe1b14263b25edd  patches/stable/0262-LOCAL-drm-msm-dp-balance-runtime-PM-references.patch
 273d57140470622ab125f9133eaa80fd207455f85703b978d5711dcb6262e2da  patches/stable/0263-soundwire-stream-skip-bps-mismatch-check-for-PDM-str.patch
 66d8fa4b47f1197818a1087286565128b9cc08b310c93d0bb164937f36d57f27  patches/stable/0264-soundwire-qcom-add-Glymur-multi-master-and-port-para.patch
 e790f99611f7907f025b4fed0be3a60e0b7be1dd5bbc76cfed5e57157b0b0cc5  patches/stable/0265-wifi-cfg80211-pick-MLO-TX-and-RX-rates-independently.patch
@@ -323,5 +322,10 @@ e0c03b89f74b0162527c32078803911d9809c4056755a0a7d6f0f0e843f9c1cc  patches/stable
 aa7f2d75d2d4d81b7d4a01f1857fe3ddd8701528fa360f386fd6eabbf487abed  patches/stable/0392-dt-bindings-mfd-pm8008-Make-interrupts-optional.patch
 b62e43e0f89a8b36c4e47443a05969d72f0849c80f199fb6f572b56b3ab81438  patches/stable/0393-mfd-qcom-pm8008-Tolerate-missing-interrupt.patch
 e6fb8e00aa93c728b5d570d39f6a8b215370418ed800f2a34ca0da553be4b7ed  patches/stable/0394-dt-bindings-mfd-pm8008-Make-vdd-l1-l2-supply-conditi.patch
-f5a0e39fd2d15e833ff9a1d6158b23dc857e6ec6599c89bbdc0328a4f18545e0  patches/stable/port-map.json
-62cb97dddd3fa016371a508df959807c70f7b1ace5f372e91206feec9c9a0621  patches/stable/series
+bfc3413be847902c3c6e8b96b0857dfddb5e9c2639cc1a73561849fc01689973  patches/stable/0395-drm-msm-dp-track-DP-SINK-COUNT-capability-and-sync-p.patch
+cf1e4888442f4c24704bd04b12756b904bc90e5bb26494f9955810603c5a054b  patches/stable/0396-drm-msm-dp-fix-HPD-plugged-AUX-gate-and-runtime-PM-t.patch
+b9bdb41be0f0c3cc055fa80dbf8430fd86c4f5dd2b5cb768ec9f8b633872d990  patches/stable/0397-drm-msm-dp-keep-PHY-initialized-while-plugged-across.patch
+7107750aa1c7b9d9c25d9047c983f80c08d886f10ca034d4865195d98b53101d  patches/stable/0398-drm-msm-dp-guard-internal-HPD-state-checks-when-exte.patch
+0419a865111e719b819007f5baf599624bba328a462c20a583ebcf7049f0fcc2  patches/stable/0399-drm-msm-dp-dispatch-native-IRQ-HPD-directly-to-msm-d.patch
+7224bae346370dc8808105ceef01bbe7e299035091f670132c1afd76e75cf521  patches/stable/port-map.json
+ed185301783da543517aaa0b6a5e3fea08df28890fc9982fbe3eee2581d2a73d  patches/stable/series
