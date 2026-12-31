@@ -323,3 +323,5 @@
 0397-drm-msm-dp-keep-PHY-initialized-while-plugged-across.patch
 0398-drm-msm-dp-guard-internal-HPD-state-checks-when-exte.patch
 0399-drm-msm-dp-dispatch-native-IRQ-HPD-directly-to-msm-d.patch
+0400-drm-msm-dp-read-an-external-sink-again-while-its-lin.patch
+0401-drm-msm-dp-restart-an-active-output-after-a-quick-re.patch

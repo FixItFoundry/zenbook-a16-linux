@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Wed, 30 Dec 2026 09:44:34 -0500
+Subject: [PATCH] LOCAL: drm/msm/dp: read an external sink again while its
+ link is down
+
+Once a sink is plugged, msm_dp_hpd_plug_handle() only reads it again if it
+had no downstream sink. An external sink or an LTTPR can lose its state
+while the link is down, for example in system sleep, and the LTTPR mode is
+only set when the sink is read.
+
+Read an external sink again on a plug event while its link is down. Leave
+it alone while the link is up, so connector probes don't disturb a picture.
+
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/gpu/drm/msm/dp/dp_display.c | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index 9e729573c..67707aba0 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -461,7 +461,12 @@ static int msm_dp_hpd_plug_handle(struct msm_dp_display_private *dp)
+ 	guard(mutex)(&dp->plugged_lock);
+ 
+ 	if (dp->plugged) {
+-		if (!dp->link->sink_count) {
++		/*
++		 * An external sink or an LTTPR can lose its state while the
++		 * link is down, for example in system sleep: read it again.
++		 */
++		if (!dp->link->sink_count ||
++		    (!dp->msm_dp_display.is_edp && !dp->msm_dp_display.link_ready)) {
+ 			phy_deinit = msm_dp_display_host_phy_init(dp);
+ 			ret = msm_dp_display_process_hpd_high(dp);
+ 			if (ret && ret != -ENOTCONN) {
+-- 
+2.55.0
+

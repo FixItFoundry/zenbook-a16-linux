@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "3eb985eb6c5050280d962cd31a18553ffc00e60c",
+  "source_tree": "42e7edb921185274ba73b0b08653e8715c61e237",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2674,10 +2674,26 @@
       "note": "drm/msm/dp: dispatch native IRQ_HPD directly to msm_dp_irq_hpd_handle()",
       "before_tree": "399277ffcf56e07e2d9f0f52ec7d416bc4cd3a54",
       "after_tree": "3eb985eb6c5050280d962cd31a18553ffc00e60c"
+    },
+    {
+      "original": "local",
+      "patch": "0400-drm-msm-dp-read-an-external-sink-again-while-its-lin.patch",
+      "disposition": "added",
+      "note": "LOCAL: drm/msm/dp: read an external sink again while its link is down",
+      "before_tree": "3eb985eb6c5050280d962cd31a18553ffc00e60c",
+      "after_tree": "d9b96a156b2b5f69b73b417881d94602157925c4"
+    },
+    {
+      "original": "local",
+      "patch": "0401-drm-msm-dp-restart-an-active-output-after-a-quick-re.patch",
+      "disposition": "added",
+      "note": "LOCAL: drm/msm/dp: restart an active output after a quick replug",
+      "before_tree": "d9b96a156b2b5f69b73b417881d94602157925c4",
+      "after_tree": "42e7edb921185274ba73b0b08653e8715c61e237"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 325,
+  "patch_count": 327,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",

@@ -1,4 +1,4 @@
-817dffcc3cd8de0cd48db5864fbeb13b322aede6916f2cdea51c8691d3556d38  kernel/rc/build.json
+ca46c8c3c3569324f353a40dc284f5e87feae8f67d6e68e8ba4fae9152e9586e  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 e48106b46373b3c70bb34479b5a3e560506c80447a9e84964612439c56fd8f08  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -241,5 +241,7 @@ a605e7a56b81cb5ad4d0cc9b093553562f97df4b71fed10f4a6448ce6219c0bf  patches/rc/027
 b793bd0f442bc1de82e73efd9c2f9cc2291a5d695d2904e7ebf7e8edabd9a53a  patches/rc/0278-drm-msm-dp-keep-PHY-initialized-while-plugged-across.patch
 b08d3b7120b7c97223e881cce71993140b9d77df7df5a110039438f6bf7fa7e7  patches/rc/0279-drm-msm-dp-guard-internal-HPD-state-checks-when-exte.patch
 4182af53bcde9e0908a5e019e43e9d7bea0213fdd7f8aec8a4f5e7ef4c8f57ed  patches/rc/0280-drm-msm-dp-dispatch-native-IRQ-HPD-directly-to-msm-d.patch
-12b32ad7041885bac37b5eddc69839b0b2ff16f7ea149a53dca38626a32f4f48  patches/rc/port-map.json
-da99f761eb16821ae7780b94994840ac9ad020290c02caaea3368d8b339297df  patches/rc/series
+3f1fe00e9c97d14b3c24027f2f96304b8ac2c20b10b618a49a0a785caa7793fd  patches/rc/0281-drm-msm-dp-read-an-external-sink-again-while-its-lin.patch
+c725c07a2f909810a912621fe3491b20f2047a3b0fab1955e7424b742806d52a  patches/rc/0282-drm-msm-dp-restart-an-active-output-after-a-quick-re.patch
+ad164057f9a6dba40b80f8d2efb0633b64a512e345c1533ab9f59a68051c4c2a  patches/rc/port-map.json
+faac98cf42794393e606226bd7157733a402e6fc001543c7dd79c55976de4221  patches/rc/series
