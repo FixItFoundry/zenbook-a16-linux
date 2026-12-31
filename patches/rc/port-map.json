@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 250,
+  "target_patch_count": 255,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -2003,9 +2003,49 @@
       "note": "LOCAL: drm/msm/dp: restart an output that loses its link",
       "before_tree": "878abd2c5407c73d4bc1a69470865ab516b8604e",
       "after_tree": "584b7474d8a8d31f0260cbb29edf02a62152c112"
+    },
+    {
+      "original": "issues/15",
+      "patch": "0292-soc-qcom-pmic-glink-report-the-Type-C-partner-state.patch",
+      "disposition": "added",
+      "note": "LOCAL: soc: qcom: pmic_glink: report the Type-C partner state of a port",
+      "before_tree": "584b7474d8a8d31f0260cbb29edf02a62152c112",
+      "after_tree": "a7f3804603dbb574a414882f0265c111c7437d40"
+    },
+    {
+      "original": "issues/15",
+      "patch": "0293-usb-typec-ucsi-glink-report-the-partner-state-to-pmi.patch",
+      "disposition": "added",
+      "note": "LOCAL: usb: typec: ucsi_glink: report the partner state to pmic_glink",
+      "before_tree": "a7f3804603dbb574a414882f0265c111c7437d40",
+      "after_tree": "cfdcd2f207a02b66aa34c0fe9eea60eca24c4925"
+    },
+    {
+      "original": "issues/15",
+      "patch": "0294-soc-qcom-pmic-glink-altmode-no-HPD-for-a-port-withou.patch",
+      "disposition": "adapted",
+      "note": "LOCAL: soc: qcom: pmic_glink_altmode: no HPD for a port without a partner",
+      "before_tree": "cfdcd2f207a02b66aa34c0fe9eea60eca24c4925",
+      "after_tree": "85b46159f52da88fe6252c674ba6c23e4b78ec4c"
+    },
+    {
+      "original": "issues/15",
+      "patch": "0295-drm-msm-dp-bound-the-sink-reads-of-a-plug-and-a-dete.patch",
+      "disposition": "adapted",
+      "note": "LOCAL: drm/msm/dp: bound the sink reads of a plug and a detect",
+      "before_tree": "85b46159f52da88fe6252c674ba6c23e4b78ec4c",
+      "after_tree": "b70edb03b3a187a8dc0dd1dc48264014ea6a6c1f"
+    },
+    {
+      "original": "local",
+      "patch": "0296-drm-msm-dp-bound-the-sink-count-read-of-a-detect.patch",
+      "disposition": "added",
+      "note": "LOCAL: drm/msm/dp: bound the sink count read of a detect",
+      "before_tree": "b70edb03b3a187a8dc0dd1dc48264014ea6a6c1f",
+      "after_tree": "52b9a08e7cc27d294a576b90aa63a78d576cf5ab"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "584b7474d8a8d31f0260cbb29edf02a62152c112",
-  "patch_count": 250
+  "source_tree": "52b9a08e7cc27d294a576b90aa63a78d576cf5ab",
+  "patch_count": 255
 }

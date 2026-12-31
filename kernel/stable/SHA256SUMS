@@ -1,4 +1,4 @@
-0d532caf0fa03877c4bdbab374d368f30f116fec80f03c694024d861bf8d22f4  kernel/stable/build.json
+ee8167abd7dfa96834cc70cb2af5a9169c9b2fb32dd590f878767ab870b4ec3b  kernel/stable/build.json
 b13790d0cbdcdc4bf29e9d41dcc125e6bd647c45441e5b6175867a1bf4ad093d  kernel/stable/build.sh
 0a09a002edb41e4a858055f05f8bdec8c6227d4e24303a5e46b87324eeb1b924  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -337,5 +337,10 @@ e33eaad3871440a61d8c85a2ce5d9b705a2dc26fbe51a1868abfc90e15636d97  patches/stable
 a831024e0206f00e3dab49cab0a4ad0845eabb98ba90a05300c3681dc385b118  patches/stable/0407-drm-msm-dp-handle-the-IRQ-HPD-events-reported-by-USB.patch
 6c0e997ed32ffecf030253f38d1b6455aa1715cf48bd6faf0aa58d8b7fe7540b  patches/stable/0408-soc-qcom-pmic-glink-altmode-pass-down-HPD-IRQ-events.patch
 3e03ed99773a576731cac2db643d5fa074ab1c6b4f1f097ce325e5627d456859  patches/stable/0409-drm-msm-dp-restart-an-output-that-loses-its-link.patch
-033db8dba0b94210668290e38aef25ca0d6d179cff63131f96f4e70ad0ac2f8d  patches/stable/port-map.json
-29cb4271ce6f3db83fcd5e490638a25953dfe0e67fa426d19a0377c9dfc727e6  patches/stable/series
+1d50c83efcb2c3b5ab86e9d44ad33a1b93752038ade23468d098b98ed52f3817  patches/stable/0410-soc-qcom-pmic-glink-report-the-Type-C-partner-state.patch
+4e83ecf77fbc4771b30abcee12a3a52af44755c6217d1212b700031ff67a2685  patches/stable/0411-usb-typec-ucsi-glink-report-the-partner-state-to-pmi.patch
+410ea66537a1ebaef12eb4e12ce399f0f9763473f586a6d441b6990c8bbe8ffe  patches/stable/0412-soc-qcom-pmic-glink-altmode-no-HPD-for-a-port-withou.patch
+6215b8e0da32656b6d722c40ff389990af6ca1566fa1a53840f5bc65d72cba2f  patches/stable/0413-drm-msm-dp-bound-the-sink-reads-of-a-plug-and-a-dete.patch
+83c892a85757c6d73a438a9092d37fe772bdc0e46031f5045ce4f7dcc05db81f  patches/stable/0414-drm-msm-dp-bound-the-sink-count-read-of-a-detect.patch
+b701aff50e6c2f5859edf7e17eb07336b4dc3ad108f1873ec69503cc85b90fc9  patches/stable/port-map.json
+02617366e2fbf878813a7553fef86b5188a24a31354e0bdbfe801b59d8876dd5  patches/stable/series

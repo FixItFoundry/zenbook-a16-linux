@@ -1,4 +1,4 @@
-dc5e29b275debd6ff2a1ca0ad60a3542087cea86450abfe67d5b934716d52bd8  kernel/rc/build.json
+3bb1cf6d3db801d36fbff571332c13c58125a28ed0781d1c56fdb57c5fe0f1ef  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 e48106b46373b3c70bb34479b5a3e560506c80447a9e84964612439c56fd8f08  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -252,5 +252,10 @@ e33eaad3871440a61d8c85a2ce5d9b705a2dc26fbe51a1868abfc90e15636d97  patches/rc/028
 5c549ca72a56a037a60c6eaa44be35492356441c1f8ecadf72162cb7412449ca  patches/rc/0289-drm-msm-dp-handle-the-IRQ-HPD-events-reported-by-USB.patch
 39649b2e522800f994515c7f97df280dd1bc02209f50a1b22176b00e238435ef  patches/rc/0290-soc-qcom-pmic-glink-altmode-pass-down-HPD-IRQ-events.patch
 aadd8e48e3bee2c6ac5871f63d5ad2c73e758e8c325d8097ae14102da77bc9cd  patches/rc/0291-drm-msm-dp-restart-an-output-that-loses-its-link.patch
-d3470761bd3548f8216fb354f00c3fb3f15d86f2cc96a30492e6b2115acb04a1  patches/rc/port-map.json
-84784764c7bad01ba8bf2dd82e7b5e22d096148f0d66704f8d510f0fb2be6bfd  patches/rc/series
+e47551e767925a45d9402f4646c60ecbba6fbd3e33ce4f227de2076d9dae19ee  patches/rc/0292-soc-qcom-pmic-glink-report-the-Type-C-partner-state.patch
+d011a0d578058c5eafd3aec737e69150f6db4925f0ccf2b7efbab1139719709a  patches/rc/0293-usb-typec-ucsi-glink-report-the-partner-state-to-pmi.patch
+957a52a9a0e66f16cfdc4d296f003c145a33a5ecf84cd6a037daa2b59822ac73  patches/rc/0294-soc-qcom-pmic-glink-altmode-no-HPD-for-a-port-withou.patch
+2a91a1dbb910d4869f4e03a53042320eb981841ef3f33cee34d2d1f28348b28c  patches/rc/0295-drm-msm-dp-bound-the-sink-reads-of-a-plug-and-a-dete.patch
+ad819210dbb3461d12a441cff17f6edadff3b8e05395086bef23ccae6616859c  patches/rc/0296-drm-msm-dp-bound-the-sink-count-read-of-a-detect.patch
+e14fa4d71ddbf353473e84b20e1ae339f737c4643d399292956c32642d27647e  patches/rc/port-map.json
+d57a83baa95886aad19977a386b27f430cfe3eed7a91396b549a6cfa66142f72  patches/rc/series

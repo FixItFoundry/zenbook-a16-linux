@@ -333,3 +333,8 @@
 0407-drm-msm-dp-handle-the-IRQ-HPD-events-reported-by-USB.patch
 0408-soc-qcom-pmic-glink-altmode-pass-down-HPD-IRQ-events.patch
 0409-drm-msm-dp-restart-an-output-that-loses-its-link.patch
+0410-soc-qcom-pmic-glink-report-the-Type-C-partner-state.patch
+0411-usb-typec-ucsi-glink-report-the-partner-state-to-pmi.patch
+0412-soc-qcom-pmic-glink-altmode-no-HPD-for-a-port-withou.patch
+0413-drm-msm-dp-bound-the-sink-reads-of-a-plug-and-a-dete.patch
+0414-drm-msm-dp-bound-the-sink-count-read-of-a-detect.patch

@@ -1,0 +1,147 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: scalpel4k <scalpel4k@gmail.com>
+Date: Thu, 31 Dec 2026 09:00:00 +0100
+Subject: [PATCH] LOCAL: drm/msm/dp: bound the sink reads of a plug and a
+ detect
+
+Problem: the mouse pointer freezes for seconds, and displays stay dark,
+while a DP sink does not answer: a cable without a monitor behind it, a
+monitor that is off, or a port whose AUX channel is dead.
+
+A DPCD access to a silent sink takes 8 s: 32 tries of 250 ms. A plug and a
+detect do two of them each, and both hold plugged_lock. The detect runs in
+the compositor's connector probe, so the compositor hangs for its own reads
+and for those of the plug before it, up to 33 s in a row.
+
+Let the AUX transfers fail at once after a limit: 1.5 s for the read of a
+plug, 0.5 s for a detect. A sink that answers needs a fraction of that. The
+transfer that is running at the limit still ends by its own timeout, so the
+wait can be 0.25 s longer. eDP plugs have no limit.
+
+Signed-off-by: scalpel4k <scalpel4k@gmail.com>
+[Adapted: context only, for the newer HPD code here.]
+---
+ drivers/gpu/drm/msm/dp/dp_aux.c     | 20 +++++++++++++++++++-
+ drivers/gpu/drm/msm/dp/dp_aux.h     |  1 +
+ drivers/gpu/drm/msm/dp/dp_display.c | 15 +++++++++++++++
+ 3 files changed, 35 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_aux.c b/drivers/gpu/drm/msm/dp/dp_aux.c
+index 8ee26ef06..e8a5768e7 100644
+--- a/drivers/gpu/drm/msm/dp/dp_aux.c
++++ b/drivers/gpu/drm/msm/dp/dp_aux.c
+@@ -41,6 +41,8 @@ struct msm_dp_aux_private {
+ 	bool is_edp;
+ 	bool enable_xfers;
+ 	bool hpd_enabled;
++	/* jiffies after which transfers fail at once, 0 for no limit */
++	unsigned long deadline;
+ 	u32 offset;
+ 	u32 segment;
+ 
+@@ -356,6 +358,7 @@ static ssize_t msm_dp_aux_transfer(struct drm_dp_aux *msm_dp_aux,
+ 	int const aux_cmd_native_max = 16;
+ 	int const aux_cmd_i2c_max = 128;
+ 	struct msm_dp_aux_private *aux;
++	unsigned long deadline;
+ 
+ 	aux = container_of(msm_dp_aux, struct msm_dp_aux_private, msm_dp_aux);
+ 
+@@ -392,7 +395,9 @@ static ssize_t msm_dp_aux_transfer(struct drm_dp_aux *msm_dp_aux,
+ 	 * can end up with long timeouts if someone tries to access the DP AUX
+ 	 * character device when no DP device is connected.
+ 	 */
+-	if (!aux->is_edp && !aux->enable_xfers) {
++	deadline = READ_ONCE(aux->deadline);
++	if ((!aux->is_edp && !aux->enable_xfers) ||
++	    (deadline && time_after(jiffies, deadline))) {
+ 		ret = -ENXIO;
+ 		goto exit;
+ 	}
+@@ -528,6 +533,19 @@ void msm_dp_aux_enable_xfers(struct drm_dp_aux *msm_dp_aux, bool enabled)
+ 	aux->enable_xfers = enabled;
+ }
+ 
++/*
++ * Fail every transfer that starts more than @ms from now, 0 lifts the limit.
++ * A sink that does not answer costs 8 s per DPCD access otherwise: 32 tries
++ * of 250 ms.
++ */
++void msm_dp_aux_set_deadline(struct drm_dp_aux *msm_dp_aux, unsigned int ms)
++{
++	struct msm_dp_aux_private *aux =
++		container_of(msm_dp_aux, struct msm_dp_aux_private, msm_dp_aux);
++
++	WRITE_ONCE(aux->deadline, ms ? (jiffies + msecs_to_jiffies(ms)) ?: 1 : 0);
++}
++
+ void msm_dp_aux_reconfig(struct drm_dp_aux *msm_dp_aux)
+ {
+ 	struct msm_dp_aux_private *aux;
+diff --git a/drivers/gpu/drm/msm/dp/dp_aux.h b/drivers/gpu/drm/msm/dp/dp_aux.h
+index 1d1b98231..f67fddb33 100644
+--- a/drivers/gpu/drm/msm/dp/dp_aux.h
++++ b/drivers/gpu/drm/msm/dp/dp_aux.h
+@@ -12,6 +12,7 @@ int msm_dp_aux_register(struct drm_dp_aux *msm_dp_aux);
+ void msm_dp_aux_unregister(struct drm_dp_aux *msm_dp_aux);
+ irqreturn_t msm_dp_aux_isr(struct drm_dp_aux *msm_dp_aux, u32 isr);
+ void msm_dp_aux_enable_xfers(struct drm_dp_aux *msm_dp_aux, bool enabled);
++void msm_dp_aux_set_deadline(struct drm_dp_aux *msm_dp_aux, unsigned int ms);
+ void msm_dp_aux_init(struct drm_dp_aux *msm_dp_aux);
+ void msm_dp_aux_deinit(struct drm_dp_aux *msm_dp_aux);
+ void msm_dp_aux_reconfig(struct drm_dp_aux *msm_dp_aux);
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index 85e136e7a..ac885dc6d 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -317,6 +317,13 @@ static int msm_dp_display_lttpr_init(struct msm_dp_display_private *dp, u8 *dpcd
+ 	return lttpr_count;
+ }
+ 
++/*
++ * How long a sink may stay silent. The read of a plug blocks the next HPD
++ * notification of its port, a detect blocks the compositor.
++ */
++#define MSM_DP_PLUG_READ_MS	1500
++#define MSM_DP_DETECT_READ_MS	500
++
+ static int msm_dp_display_process_hpd_high(struct msm_dp_display_private *dp)
+ {
+ 	struct drm_connector *connector = dp->msm_dp_display.connector;
+@@ -325,6 +332,9 @@ static int msm_dp_display_process_hpd_high(struct msm_dp_display_private *dp)
+ 	u8 dpcd[DP_RECEIVER_CAP_SIZE];
+ 	const struct drm_edid *drm_edid = NULL;
+ 
++	if (!dp->msm_dp_display.is_edp)
++		msm_dp_aux_set_deadline(dp->aux, MSM_DP_PLUG_READ_MS);
++
+ 	rc = drm_dp_read_dpcd_caps(dp->aux, dpcd);
+ 	if (rc)
+ 		goto end;
+@@ -374,6 +384,7 @@ static int msm_dp_display_process_hpd_high(struct msm_dp_display_private *dp)
+ 	msm_dp_link_reset_phy_params_vx_px(dp->link);
+ 
+ end:
++	msm_dp_aux_set_deadline(dp->aux, 0);
+ 	if (rc)
+ 		msm_dp_link_set_sink_count(dp->link, 0);
+ 	drm_edid_free(drm_edid);
+@@ -1457,6 +1468,8 @@ enum drm_connector_status msm_dp_bridge_detect(struct drm_bridge *bridge,
+ 		goto end;
+ 	}
+ 
++	msm_dp_aux_set_deadline(priv->aux, MSM_DP_DETECT_READ_MS);
++
+ 	ret = drm_dp_read_dpcd_caps(priv->aux, dpcd);
+ 	if (ret) {
+ 		DRM_DEBUG_DP("failed to read caps\n");
+@@ -1481,6 +1494,8 @@ enum drm_connector_status msm_dp_bridge_detect(struct drm_bridge *bridge,
+ 	}
+ 
+ end:
++	msm_dp_aux_set_deadline(priv->aux, 0);
++
+ 	/*
+ 	 * If we detected the DPRX, leave the controller on so that it doesn't
+ 	 * lose the state; always release detect's own runtime PM reference.
+

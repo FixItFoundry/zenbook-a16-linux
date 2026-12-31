@@ -1,0 +1,262 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: scalpel4k <scalpel4k@gmail.com>
+Date: Thu, 31 Dec 2026 09:00:00 +0100
+Subject: [PATCH] LOCAL: soc: qcom: pmic_glink_altmode: no HPD for a port
+ without a partner
+
+Problem: after a resume the firmware reports HPD for a DisplayPort cable
+that was removed during the sleep. The DP driver gets "connected" for an
+empty port and reads a sink that is not there. The compositor's connector
+probe waits behind that read, so no display is enabled, not even the
+internal one: lid open, dark screen for more than a minute.
+
+Count a port as connected only while the firmware reports HPD and UCSI does
+not report the partner as absent. A port UCSI knows nothing about yet counts
+as the firmware reports it.
+
+The two come in any order. A change of the partner state runs a work for
+the port, which updates the mux and the bridge if the result differs from
+what the bridge was told last. A mutex serializes it with the work of the
+firmware notification. A change of the result is logged with both inputs.
+
+A "connected" that arrives before UCSI has read the port still starts one
+read of the sink. The DP driver bounds that read.
+
+Signed-off-by: scalpel4k <scalpel4k@gmail.com>
+[Adapted: read the port under its spinlock, and pass IRQ_HPD on to the bridge,
+ as the altmode driver here already does.]
+---
+ drivers/soc/qcom/pmic_glink_altmode.c | 136 ++++++++++++++++++++++++++++------
+ 1 file changed, 115 insertions(+), 21 deletions(-)
+
+diff --git a/drivers/soc/qcom/pmic_glink_altmode.c b/drivers/soc/qcom/pmic_glink_altmode.c
+index ef913aa58..7f25c0fe0 100644
+--- a/drivers/soc/qcom/pmic_glink_altmode.c
++++ b/drivers/soc/qcom/pmic_glink_altmode.c
+@@ -10,6 +10,7 @@
+ #include <linux/of.h>
+ #include <linux/of_device.h>
+ #include <linux/mutex.h>
++#include <linux/notifier.h>
+ #include <linux/property.h>
+ #include <linux/spinlock.h>
+ #include <linux/soc/qcom/pdr.h>
+@@ -24,8 +25,6 @@
+ 
+ #include <linux/soc/qcom/pmic_glink.h>
+ 
+-#define PMIC_GLINK_MAX_PORTS	3
+-
+ #define USBC_SC8180X_NOTIFY_IND	0x13
+ #define USBC_CMD_WRITE_REQ      0x15
+ #define USBC_NOTIFY_IND		0x16
+@@ -117,11 +116,18 @@ struct pmic_glink_altmode_port {
+ 	struct typec_altmode tbt_alt;
+ 
+ 	struct work_struct work;
++	struct work_struct partner_work;
+ 	/* Protects notification fields shared between notify and worker */
+ 	spinlock_t lock;
+ 
++	/* serializes the mux and bridge updates of the two works */
++	struct mutex dp_lock;
++
+ 	struct auxiliary_device *bridge;
+ 
++	/* the last status given to the bridge was "connected" */
++	bool connected;
++
+ 	enum typec_orientation orientation;
+ 	u16 svid;
+ 	struct usbc_sc8280x_tbt_data tbt_data;
+@@ -147,6 +153,8 @@ struct pmic_glink_altmode {
+ 
+ 	struct work_struct enable_work;
+ 
++	struct notifier_block partner_nb;
++
+ 	struct pmic_glink_altmode_port ports[PMIC_GLINK_MAX_PORTS];
+ };
+ 
+@@ -356,12 +364,51 @@ static void pmic_glink_altmode_safe(struct pmic_glink_altmode *altmode,
+ 		dev_err(altmode->dev, "failed to setup retimer to USB: %d\n", ret);
+ }
+ 
++/*
++ * After a system sleep the firmware repeats HPD for a cable that was removed
++ * while asleep; only UCSI knows that the partner is gone. A port UCSI knows
++ * nothing about yet counts as the firmware reports it.
++ */
++static bool pmic_glink_altmode_present(struct pmic_glink_altmode_port *alt_port,
++				       u8 hpd_state)
++{
++	return hpd_state &&
++	       pmic_glink_partner_get(alt_port->index) != PMIC_GLINK_PARTNER_ABSENT;
++}
++
++/* called with dp_lock held */
++static void pmic_glink_altmode_update_dp(struct pmic_glink_altmode *altmode,
++					 struct pmic_glink_altmode_port *alt_port,
++					 u8 mux_ctrl, u8 mode, u8 hpd_state,
++					 bool hpd_irq)
++{
++	bool present = pmic_glink_altmode_present(alt_port, hpd_state);
++
++	if (mux_ctrl == MUX_CTRL_STATE_NO_CONN)
++		pmic_glink_altmode_safe(altmode, alt_port);
++	else
++		pmic_glink_altmode_enable_dp(altmode, alt_port, mode, present,
++					     hpd_irq);
++
++	if (present != alt_port->connected)
++		dev_info(altmode->dev, "DP port=%u connected=%d fw_hpd=%d partner=%d\n",
++			 alt_port->index, present, hpd_state,
++			 pmic_glink_partner_get(alt_port->index));
++
++	alt_port->connected = present;
++	drm_aux_hpd_bridge_notify_extra(&alt_port->bridge->dev,
++					present ? connector_status_connected :
++						  connector_status_disconnected,
++					present && hpd_irq ?
++					DRM_CONNECTOR_DP_IRQ_HPD :
++					DRM_CONNECTOR_NO_EXTRA_STATUS);
++}
++
+ static void pmic_glink_altmode_worker(struct work_struct *work)
+ {
+ 	struct pmic_glink_altmode_port *alt_port = work_to_altmode_port(work);
+ 	struct pmic_glink_altmode *altmode = alt_port->altmode;
+ 	struct usbc_sc8280x_tbt_data tbt_data;
+-	enum drm_connector_status conn_status;
+ 	enum typec_orientation orientation;
+ 	u16 svid;
+ 	u8 mux_ctrl;
+@@ -369,6 +416,8 @@ static void pmic_glink_altmode_worker(struct work_struct *work)
+ 	u8 hpd_state;
+ 	u8 hpd_irq;
+ 
++	mutex_lock(&alt_port->dp_lock);
++
+ 	scoped_guard(spinlock_irqsave, &alt_port->lock) {
+ 		orientation = alt_port->orientation;
+ 		svid = alt_port->svid;
+@@ -387,23 +436,8 @@ static void pmic_glink_altmode_worker(struct work_struct *work)
+ 	 * HPD notification
+ 	 */
+ 	if (svid == USB_TYPEC_DP_SID) {
+-		if (mux_ctrl == MUX_CTRL_STATE_NO_CONN) {
+-			pmic_glink_altmode_safe(altmode, alt_port);
+-		} else {
+-			pmic_glink_altmode_enable_dp(altmode, alt_port, mode,
+-						     hpd_state, hpd_irq);
+-		}
+-
+-		if (hpd_state)
+-			conn_status = connector_status_connected;
+-		else
+-			conn_status = connector_status_disconnected;
+-
+-		drm_aux_hpd_bridge_notify_extra(&alt_port->bridge->dev,
+-						conn_status,
+-						hpd_irq ?
+-						DRM_CONNECTOR_DP_IRQ_HPD :
+-						DRM_CONNECTOR_NO_EXTRA_STATUS);
++		pmic_glink_altmode_update_dp(altmode, alt_port, mux_ctrl, mode,
++					     hpd_state, hpd_irq);
+ 	} else if (mux_ctrl == MUX_CTRL_STATE_TUNNELING) {
+ 		if (svid == USB_TYPEC_TBT_SID)
+ 			pmic_glink_altmode_enable_tbt(altmode, alt_port,
+@@ -421,9 +455,50 @@ static void pmic_glink_altmode_worker(struct work_struct *work)
+ 		pmic_glink_altmode_safe(altmode, alt_port);
+ 	}
+ 
++	mutex_unlock(&alt_port->dp_lock);
++
+ 	pmic_glink_altmode_request(altmode, ALTMODE_PAN_ACK, alt_port->index);
+ }
+ 
++/* UCSI saw the partner come or go: update the port if that changes its state */
++static void pmic_glink_altmode_partner_worker(struct work_struct *work)
++{
++	struct pmic_glink_altmode_port *alt_port =
++		container_of(work, struct pmic_glink_altmode_port, partner_work);
++	u8 mux_ctrl, mode, hpd_state;
++	u16 svid;
++
++	guard(mutex)(&alt_port->dp_lock);
++
++	scoped_guard(spinlock_irqsave, &alt_port->lock) {
++		svid = alt_port->svid;
++		mux_ctrl = alt_port->mux_ctrl;
++		mode = alt_port->mode;
++		hpd_state = alt_port->hpd_state;
++	}
++
++	if (svid == USB_TYPEC_DP_SID &&
++	    pmic_glink_altmode_present(alt_port, hpd_state) != alt_port->connected)
++		pmic_glink_altmode_update_dp(alt_port->altmode, alt_port, mux_ctrl,
++					     mode, hpd_state, false);
++}
++
++/* atomic context */
++static int pmic_glink_altmode_partner_notify(struct notifier_block *nb,
++					     unsigned long state, void *data)
++{
++	struct pmic_glink_altmode *altmode =
++		container_of(nb, struct pmic_glink_altmode, partner_nb);
++	unsigned long port = (unsigned long)data;
++
++	if (!altmode->ports[port].altmode)
++		return NOTIFY_DONE;
++
++	queue_work(system_freezable_wq, &altmode->ports[port].partner_work);
++
++	return NOTIFY_OK;
++}
++
+ static enum typec_orientation pmic_glink_altmode_orientation(unsigned int orientation)
+ {
+ 	if (orientation == 0)
+@@ -613,6 +688,18 @@ static void pmic_glink_altmode_enable_worker(struct work_struct *work)
+ 		dev_err(altmode->dev, "failed to request altmode notifications: %d\n", ret);
+ }
+ 
++static void pmic_glink_altmode_stop_partner(void *data)
++{
++	struct pmic_glink_altmode *altmode = data;
++	unsigned int port;
++
++	pmic_glink_partner_unregister_notifier(&altmode->partner_nb);
++
++	for (port = 0; port < ARRAY_SIZE(altmode->ports); port++)
++		if (altmode->ports[port].altmode)
++			cancel_work_sync(&altmode->ports[port].partner_work);
++}
++
+ static void pmic_glink_altmode_pdr_notify(void *priv, int state)
+ {
+ 	struct pmic_glink_altmode *altmode = priv;
+@@ -676,6 +763,8 @@ static int pmic_glink_altmode_probe(struct auxiliary_device *adev,
+ 		alt_port->altmode = altmode;
+ 		alt_port->index = port;
+ 		INIT_WORK(&alt_port->work, pmic_glink_altmode_worker);
++		INIT_WORK(&alt_port->partner_work, pmic_glink_altmode_partner_worker);
++		mutex_init(&alt_port->dp_lock);
+ 		spin_lock_init(&alt_port->lock);
+ 
+ 		alt_port->bridge = devm_drm_dp_hpd_bridge_alloc(dev, to_of_node(fwnode));
+@@ -770,7 +859,12 @@ static int pmic_glink_altmode_probe(struct auxiliary_device *adev,
+ 
+ 	pmic_glink_client_register(altmode->client);
+ 
+-	return 0;
++	altmode->partner_nb.notifier_call = pmic_glink_altmode_partner_notify;
++	ret = pmic_glink_partner_register_notifier(&altmode->partner_nb);
++	if (ret)
++		return ret;
++
++	return devm_add_action_or_reset(dev, pmic_glink_altmode_stop_partner, altmode);
+ }
+ 
+ static const struct auxiliary_device_id pmic_glink_altmode_id_table[] = {
+

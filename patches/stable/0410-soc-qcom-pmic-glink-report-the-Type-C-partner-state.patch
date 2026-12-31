@@ -1,0 +1,118 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: scalpel4k <scalpel4k@gmail.com>
+Date: Sun, 6 Dec 2026 12:00:00 +0100
+Subject: [PATCH] LOCAL: soc: qcom: pmic_glink: report the Type-C partner
+ state of a port
+
+Problem: a DisplayPort cable is unplugged while the laptop sleeps. After
+the resume the firmware still reports HPD for that port, so the DP driver
+looks for a monitor on an empty port. The compositor waits for it, and the
+internal display stays dark after the lid is opened.
+
+Two clients of pmic_glink know about a cable: the altmode driver sees the
+firmware's HPD, UCSI sees the partner. Only UCSI learns that the partner is
+gone, and it has no way to tell the altmode driver.
+
+Add the partner state per port (unknown, absent, present) to pmic_glink,
+with a getter and an atomic notifier chain. A client sets the state of a
+port; only a change goes to the chain. PMIC_GLINK_MAX_PORTS moves to the
+header, for the clients.
+
+Signed-off-by: scalpel4k <scalpel4k@gmail.com>
+---
+ drivers/soc/qcom/pmic_glink.c       | 44 +++++++++++++++++++++++++++++++++++++
+ include/linux/soc/qcom/pmic_glink.h | 20 +++++++++++++++++
+ 2 files changed, 64 insertions(+)
+
+diff --git a/drivers/soc/qcom/pmic_glink.c b/drivers/soc/qcom/pmic_glink.c
+index 715ba8eac..9020f6ab1 100644
+--- a/drivers/soc/qcom/pmic_glink.c
++++ b/drivers/soc/qcom/pmic_glink.c
+@@ -57,6 +57,50 @@ struct pmic_glink {
+ static struct pmic_glink *__pmic_glink;
+ static DEFINE_MUTEX(__pmic_glink_lock);
+ 
++static ATOMIC_NOTIFIER_HEAD(pmic_glink_partner_chain);
++static enum pmic_glink_partner pmic_glink_partner_state[PMIC_GLINK_MAX_PORTS];
++
++/**
++ * pmic_glink_partner_set() - record the Type-C partner state of a port
++ * @port: port index, as the connector's "reg" in the device tree
++ * @state: what UCSI reports now
++ *
++ * A change goes to the notifier chain; the same state again does not.
++ */
++void pmic_glink_partner_set(unsigned int port, enum pmic_glink_partner state)
++{
++	if (port >= PMIC_GLINK_MAX_PORTS)
++		return;
++
++	if (xchg(&pmic_glink_partner_state[port], state) == state)
++		return;
++
++	atomic_notifier_call_chain(&pmic_glink_partner_chain, state,
++				   (void *)(unsigned long)port);
++}
++EXPORT_SYMBOL_GPL(pmic_glink_partner_set);
++
++enum pmic_glink_partner pmic_glink_partner_get(unsigned int port)
++{
++	if (port >= PMIC_GLINK_MAX_PORTS)
++		return PMIC_GLINK_PARTNER_UNKNOWN;
++
++	return READ_ONCE(pmic_glink_partner_state[port]);
++}
++EXPORT_SYMBOL_GPL(pmic_glink_partner_get);
++
++int pmic_glink_partner_register_notifier(struct notifier_block *nb)
++{
++	return atomic_notifier_chain_register(&pmic_glink_partner_chain, nb);
++}
++EXPORT_SYMBOL_GPL(pmic_glink_partner_register_notifier);
++
++int pmic_glink_partner_unregister_notifier(struct notifier_block *nb)
++{
++	return atomic_notifier_chain_unregister(&pmic_glink_partner_chain, nb);
++}
++EXPORT_SYMBOL_GPL(pmic_glink_partner_unregister_notifier);
++
+ struct pmic_glink_client {
+ 	struct list_head node;
+ 
+diff --git a/include/linux/soc/qcom/pmic_glink.h b/include/linux/soc/qcom/pmic_glink.h
+index 99daf565a..c5c902126 100644
+--- a/include/linux/soc/qcom/pmic_glink.h
++++ b/include/linux/soc/qcom/pmic_glink.h
+@@ -5,6 +5,8 @@
+ #ifndef __SOC_QCOM_PMIC_GLINK_H__
+ #define __SOC_QCOM_PMIC_GLINK_H__
+ 
++#include <linux/notifier.h>
++
+ struct pmic_glink;
+ struct pmic_glink_client;
+ 
+@@ -32,4 +34,22 @@ struct pmic_glink_client *devm_pmic_glink_client_alloc(struct device *dev,
+ 						       void *priv);
+ void pmic_glink_client_register(struct pmic_glink_client *client);
+ 
++#define PMIC_GLINK_MAX_PORTS	3
++
++/* Type-C partner of a port, as UCSI reports it. Unknown until UCSI has run. */
++enum pmic_glink_partner {
++	PMIC_GLINK_PARTNER_UNKNOWN = 0,
++	PMIC_GLINK_PARTNER_ABSENT,
++	PMIC_GLINK_PARTNER_PRESENT,
++};
++
++/*
++ * Every change is sent to the notifier chain: the action is the new state,
++ * the data is the port index. The callbacks run in atomic context.
++ */
++void pmic_glink_partner_set(unsigned int port, enum pmic_glink_partner state);
++enum pmic_glink_partner pmic_glink_partner_get(unsigned int port);
++int pmic_glink_partner_register_notifier(struct notifier_block *nb);
++int pmic_glink_partner_unregister_notifier(struct notifier_block *nb);
++
+ #endif
+
