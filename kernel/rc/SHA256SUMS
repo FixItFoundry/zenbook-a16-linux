@@ -1,4 +1,4 @@
-438c8250caa9b76dc85249aa4e036fe9ea705053342df11fa7a7b495066a4ecc  kernel/rc/build.json
+d35250238cabe5e578c5d2d8b15c07c285b718cdb30997230cbb4b95924be7b1  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 e48106b46373b3c70bb34479b5a3e560506c80447a9e84964612439c56fd8f08  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -225,5 +225,11 @@ befecd2fb26bd768207eaaad24b352646344432f4c5cf3481964f0edc8c14a4f  patches/rc/025
 51e092ee648a6efcda1ed67f1fd0331ff0b627230d8ba8eb9d039569b66fa5bd  patches/rc/0257-wifi-ath12k-restart-STA-link-vdev-on-chanctx-assign.patch
 a473a0129255b0141aa65349385c965d75c16ff41d4053dbae4c7aaed9e2ea03  patches/rc/0258-wifi-ath12k-use-WMI-MLO-VDEV-BITMAP-SZ-for-vdev-bitm.patch
 580d5b21e60ca77be3433048695adfc813bdbd4421e959b4a9203938c597fac0  patches/rc/0259-wifi-ath12k-handle-MLO-active-link-updates.patch
-ea787032da7b17ed6df1ca4f2320236be9ecd6074bf351e51f7cb6a4f8f4a153  patches/rc/port-map.json
-931dc46fba6b941353c8cb9dfa3710da7be61e55903b8ef0cdf56ec5edc899f5  patches/rc/series
+d6b900d444c2f56bdc068350553b895a6e6dd4242420e62629eeb5ed90d9d1b6  patches/rc/0260-drm-msm-dpu-split-modes-a-single-layer-mixer-cannot.patch
+f5baa4db0eb5cf19409d15b94d5c3455b0bbdea1d7bc6c628a6d9c9a77de77c4  patches/rc/0261-drm-msm-dpu-do-not-assume-a-merged-datapath-when-val.patch
+d728c5f6ec0aa5fb3a5aaefd429d553dfe8722c186a385b93743b60c5b3814e9  patches/rc/0262-drm-msm-dpu-limit-the-mode-width-to-a-pipe-if-the-LM.patch
+8f7beefe03a2ca446ae17257d8c801504496ecfa15ca344de05bd29617c179d2  patches/rc/0263-drm-msm-dpu-check-mode-against-PINGPONG-or-DSC-max-w.patch
+fa6fc5ca6b96669e2325267d667cf6da2194696715d72e12cacd0ce45873a6f1  patches/rc/0264-drm-msm-dpu-filter-writeback-modes-using-writeback-m.patch
+c488d8d9e4c8f2f03eff5e9d3c130e3b503a0cb4a71c69415069a71a239e3c25  patches/rc/0266-drm-msm-dpu-remove-max-mixer-width-from-catalog.patch
+fb7f42cdd71d7e3a395e152cd1d5e235c8f0d2ff10f4169ff5b7705bf5b5d97d  patches/rc/port-map.json
+7864050fa5b70076bf7ebd3339837198052a1bf3366f19038f4a5b20e891299a  patches/rc/series

@@ -306,3 +306,9 @@
 0376-wifi-ath12k-restart-STA-link-vdev-on-chanctx-assign.patch
 0377-wifi-ath12k-use-WMI-MLO-VDEV-BITMAP-SZ-for-vdev-bitm.patch
 0378-wifi-ath12k-handle-MLO-active-link-updates.patch
+0379-drm-msm-dpu-split-modes-a-single-layer-mixer-cannot.patch
+0380-drm-msm-dpu-do-not-assume-a-merged-datapath-when-val.patch
+0381-drm-msm-dpu-limit-the-mode-width-to-a-pipe-if-the-LM.patch
+0382-drm-msm-dpu-check-mode-against-PINGPONG-or-DSC-max-w.patch
+0383-drm-msm-dpu-filter-writeback-modes-using-writeback-m.patch
+0386-drm-msm-dpu-remove-max-mixer-width-from-catalog.patch

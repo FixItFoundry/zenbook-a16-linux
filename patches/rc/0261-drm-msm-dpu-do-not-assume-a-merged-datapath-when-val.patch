@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Mahadevan P <mahadevan.p@oss.qualcomm.com>
+Date: Tue, 29 Dec 2026 21:19:21 +0530
+Subject: [PATCH] drm/msm/dpu: do not assume a merged datapath when
+ validating mode clock
+
+dpu_crtc_mode_valid() halves the adjusted mode clock whenever the
+hardware has a 3d_mux block, assuming the mode will be driven by two
+layer mixers. Modes no wider than MAX_HDISPLAY_SPLIT are driven by a
+single mixer, so for those the check permits twice the pixel rate the
+datapath can sustain.
+
+Divide by the mixer count the mode will really be driven by, as reported
+by dpu_crtc_num_lm_for_mode(). Split modes still get the halved rate,
+single mixer modes are held to what one mixer sustains, and parts
+without a 3d_mux divide by one.
+
+Signed-off-by: Mahadevan P <mahadevan.p@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261229-lm_fixes_final-v5-2-a8f2cdba78cd@oss.qualcomm.com
+---
+ drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
+index 185b64c70..f441013ff 100644
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
+@@ -10,6 +10,7 @@
+ #include <linux/sort.h>
+ #include <linux/debugfs.h>
+ #include <linux/ktime.h>
++#include <linux/math64.h>
+ #include <linux/bits.h>
+ 
+ #include <drm/drm_atomic.h>
+@@ -1680,8 +1681,8 @@ static enum drm_mode_status dpu_crtc_mode_valid(struct drm_crtc *crtc,
+ 	adjusted_mode_clk = dpu_core_perf_adjusted_mode_clk(mode->clock,
+ 							    dpu_kms->perf.perf_cfg);
+ 
+-	if (dpu_kms->catalog->caps->has_3d_merge)
+-		adjusted_mode_clk /= 2;
++	adjusted_mode_clk = div_u64(adjusted_mode_clk,
++				    dpu_crtc_num_lm_for_mode(dpu_kms, mode));
+ 
+ 	/*
+ 	 * The given mode, adjusted for the perf clock factor, should not exceed
+-- 
+2.55.0
+

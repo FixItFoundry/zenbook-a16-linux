@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "4739a463d8673bee450b3aaac84a7d714c7944b6",
+  "source_tree": "2d9dae1966a25d80ba893bd31b6b62457576c7b3",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2532,10 +2532,58 @@
       "note": "wifi: ath12k: handle MLO active link updates",
       "before_tree": "06e3eef45c4831e0644694991d01f240849901b1",
       "after_tree": "6fbe0c35a911f51a0da6f4f4c477ccb6518c7b16"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261229-lm_fixes_final-v5-1-a8f2cdba78cd@oss.qualcomm.com",
+      "patch": "0379-drm-msm-dpu-split-modes-a-single-layer-mixer-cannot.patch",
+      "disposition": "added",
+      "note": "drm/msm/dpu: split modes a single layer mixer cannot clock",
+      "before_tree": "6fbe0c35a911f51a0da6f4f4c477ccb6518c7b16",
+      "after_tree": "77518943c674d7ce517ba3906c330bc6c0db3d35"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261229-lm_fixes_final-v5-2-a8f2cdba78cd@oss.qualcomm.com",
+      "patch": "0380-drm-msm-dpu-do-not-assume-a-merged-datapath-when-val.patch",
+      "disposition": "added",
+      "note": "drm/msm/dpu: do not assume a merged datapath when validating mode clock",
+      "before_tree": "77518943c674d7ce517ba3906c330bc6c0db3d35",
+      "after_tree": "d2e16efa7d28aa70b0ab26e3446b5334c5f73d82"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261229-lm_fixes_final-v5-3-a8f2cdba78cd@oss.qualcomm.com",
+      "patch": "0381-drm-msm-dpu-limit-the-mode-width-to-a-pipe-if-the-LM.patch",
+      "disposition": "added",
+      "note": "drm/msm/dpu: limit the mode width to a pipe if the LM has no source split",
+      "before_tree": "d2e16efa7d28aa70b0ab26e3446b5334c5f73d82",
+      "after_tree": "1ecc8f9594a3989562eadc6e067b3043c95d7d42"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261229-lm_fixes_final-v5-4-a8f2cdba78cd@oss.qualcomm.com",
+      "patch": "0382-drm-msm-dpu-check-mode-against-PINGPONG-or-DSC-max-w.patch",
+      "disposition": "added",
+      "note": "drm/msm/dpu: check mode against PINGPONG or DSC max width",
+      "before_tree": "1ecc8f9594a3989562eadc6e067b3043c95d7d42",
+      "after_tree": "ce1372206a7ccd1df7c2c8a75aad6df769dbdb07"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261229-lm_fixes_final-v5-5-a8f2cdba78cd@oss.qualcomm.com",
+      "patch": "0383-drm-msm-dpu-filter-writeback-modes-using-writeback-m.patch",
+      "disposition": "added",
+      "note": "drm/msm/dpu: filter writeback modes using writeback maxlinewidth",
+      "before_tree": "ce1372206a7ccd1df7c2c8a75aad6df769dbdb07",
+      "after_tree": "aecf7a52b34a62482bafbeb6892b13f7881a139f"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261229-lm_fixes_final-v5-6-a8f2cdba78cd@oss.qualcomm.com",
+      "patch": "0386-drm-msm-dpu-remove-max-mixer-width-from-catalog.patch",
+      "disposition": "added",
+      "note": "drm/msm/dpu: remove max_mixer_width from catalog",
+      "before_tree": "02abf0029a568cfa6da1fa164adc921e5ca8f170",
+      "after_tree": "c1c37eba67ca2df9f9f4d85764a7b8f168a745cf"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 308,
+  "patch_count": 314,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",

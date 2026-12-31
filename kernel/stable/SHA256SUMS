@@ -1,4 +1,4 @@
-cce8da1294472a1c02e3c668fcc324b15be2571750a88b92ca69bf6ca9c66ded  kernel/stable/build.json
+ec616654fd01d272d73970d545bcde3678431049bdba7422e06d39219f4dd99c  kernel/stable/build.json
 b13790d0cbdcdc4bf29e9d41dcc125e6bd647c45441e5b6175867a1bf4ad093d  kernel/stable/build.sh
 0a09a002edb41e4a858055f05f8bdec8c6227d4e24303a5e46b87324eeb1b924  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -310,5 +310,11 @@ f786a7ddd40dadaa6c0ae5985e08608434eb8dc7838579bcb2a293331ae23d3c  patches/stable
 4e9a0d2efe552ce6463efc9b617c114bf4fe02fc5045f9bcdd056567046f9f4b  patches/stable/0376-wifi-ath12k-restart-STA-link-vdev-on-chanctx-assign.patch
 84a7919c424154c3f9b164ddefa62564d8d7e359d3f3fe8ada8e30b9ac9bfd55  patches/stable/0377-wifi-ath12k-use-WMI-MLO-VDEV-BITMAP-SZ-for-vdev-bitm.patch
 f67f49ce6ed0a9b66468ab8a28dd849474a6f1e3b55035f2b2a706b26df4393c  patches/stable/0378-wifi-ath12k-handle-MLO-active-link-updates.patch
-dfbbecabe201655271071e69210de5bec2afb4cf513b1306202f7fe0ac709f32  patches/stable/port-map.json
-42994be004dde83d94477652c590005255032c3e77b0438780a3916ba0176e09  patches/stable/series
+c4ed77cca68fa705b369101ae9b211bb269eaaa40dda7a83f81c41938aad51e9  patches/stable/0379-drm-msm-dpu-split-modes-a-single-layer-mixer-cannot.patch
+072cd7c23d2d083e32ee097d6bb5a205e3458c18477565668f31b978e4e5e90f  patches/stable/0380-drm-msm-dpu-do-not-assume-a-merged-datapath-when-val.patch
+a0f97f0f4ec53bc6c169dec846ff513562980230909018c3142d5557703daf02  patches/stable/0381-drm-msm-dpu-limit-the-mode-width-to-a-pipe-if-the-LM.patch
+58161fe988aa16f9bb95fe1886d1be86036a0f8a5416ece967f8e4a9f13378b7  patches/stable/0382-drm-msm-dpu-check-mode-against-PINGPONG-or-DSC-max-w.patch
+f98a5e4e61508d589c5af7df8b5982c762c1f6d21ea8bb1c48f4762107af4b64  patches/stable/0383-drm-msm-dpu-filter-writeback-modes-using-writeback-m.patch
+c521cb2cc0d440847396ab6f9cb5c099ad8b14a3e0f8a489801e38ce7b252160  patches/stable/0386-drm-msm-dpu-remove-max-mixer-width-from-catalog.patch
+fa91c03eaba81caab7b9b8af91a4551794e03ff5eb014ef70197a6070f555bd9  patches/stable/port-map.json
+6edde025d8169c7977cba4c8c429d3a913945df297da3c840d8a0f6f1699c8eb  patches/stable/series
