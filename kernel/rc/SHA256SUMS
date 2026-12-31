@@ -1,4 +1,4 @@
-fa3684ec39938f5615e4bd91affe8336dcf07ad3475e5038cf6ac95c8aa26e73  kernel/rc/build.json
+dc5e29b275debd6ff2a1ca0ad60a3542087cea86450abfe67d5b934716d52bd8  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 e48106b46373b3c70bb34479b5a3e560506c80447a9e84964612439c56fd8f08  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -204,7 +204,7 @@ a7aa8cbca68e61a16e1e15d47457628d446812c2f01ff6d7fd6b331c29efd126  patches/rc/024
 bab4ee961eafd37e7e3a9ca3e2c1d97544ea412f9d3b0b4f6f0083c463dcef7b  patches/rc/0241-drm-msm-dp-re-read-EDID-on-demand-in-get-modes-when.patch
 b4fd41f24da57983323230a5fedbf2734470a85d5454dbef2780e3c7d44cf4dc  patches/rc/0242-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch
 b094b8b2bf94e17f88bd90c437fa71745909f545eccd36918a95b9f094dd1fd2  patches/rc/0243-power-supply-qcom_battmgr-take-the-primary-USB-online.patch
-13c8f3b866eda779f4f03b01258ac62c4ecfee86fd5a06bad95ab98e4252505e  patches/rc/0244-drm-msm-dp-never-train-a-link-too-small-for-the-mode.patch
+3e3a9fbc5ce1183c494593f182c3f4fba22a23f63273d80e0e38af6b1406e594  patches/rc/0244-drm-msm-dp-never-train-a-link-too-small-for-the-mode.patch
 fe92675a325a6781f3e8979cb27ca53b69064013d5c6f339379a8fa777c8ab1d  patches/rc/0245-drm-msm-dpu-convert-CTM-S31.32-sign-magnitude-to-Q3..patch
 1a29c446ab43172ce9d9cbc07587e0a0fddb53506c7247726f549f55a0b832dc  patches/rc/0246-drm-msm-dpu-fix-transposed-PCC-matrix-in-dpu-crtc-ge.patch
 f63ea9c0c8f372ebc1deb8a91b5a04f303c835540500983a2d45add466775c64  patches/rc/0247-media-iris-Tear-the-core-down-when-the-firmware-does.patch
@@ -252,5 +252,5 @@ e33eaad3871440a61d8c85a2ce5d9b705a2dc26fbe51a1868abfc90e15636d97  patches/rc/028
 5c549ca72a56a037a60c6eaa44be35492356441c1f8ecadf72162cb7412449ca  patches/rc/0289-drm-msm-dp-handle-the-IRQ-HPD-events-reported-by-USB.patch
 39649b2e522800f994515c7f97df280dd1bc02209f50a1b22176b00e238435ef  patches/rc/0290-soc-qcom-pmic-glink-altmode-pass-down-HPD-IRQ-events.patch
 aadd8e48e3bee2c6ac5871f63d5ad2c73e758e8c325d8097ae14102da77bc9cd  patches/rc/0291-drm-msm-dp-restart-an-output-that-loses-its-link.patch
-7f4d09a04c25a4c06942a57683801f03853e9e2b77ee0e7d7675aab60849f6ce  patches/rc/port-map.json
+d3470761bd3548f8216fb354f00c3fb3f15d86f2cc96a30492e6b2115acb04a1  patches/rc/port-map.json
 84784764c7bad01ba8bf2dd82e7b5e22d096148f0d66704f8d510f0fb2be6bfd  patches/rc/series

@@ -1,4 +1,4 @@
-77cc16451b1ce0a09bf2bd3d96c84997a8e8efdb1c69594f2c7199cb1a86018c  kernel/stable/build.json
+0d532caf0fa03877c4bdbab374d368f30f116fec80f03c694024d861bf8d22f4  kernel/stable/build.json
 b13790d0cbdcdc4bf29e9d41dcc125e6bd647c45441e5b6175867a1bf4ad093d  kernel/stable/build.sh
 0a09a002edb41e4a858055f05f8bdec8c6227d4e24303a5e46b87324eeb1b924  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -290,7 +290,7 @@ e44b668b5c2a6a5e864ec30e6218c886c2d4e0c16ed14eec35f09da52d6a6a6f  patches/stable
 c4624a53cc18ba040b02dc85b67e0a015e8919acb6081a59b706486625bea2ca  patches/stable/0360-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch
 a7e25d8d1c008fef23a83d16540a442a741953360986336b9b582fae1075c493  patches/stable/0361-drm-msm-dp-read-eDP-sink-caps-from-.atomic_pre_enabl.patch
 52f31565db4a1d1d3e4a7f86bb01dd35f9aae714678a317d74cc027401696ade  patches/stable/0362-power-supply-qcom_battmgr-take-the-primary-USB-online.patch
-3d9bc3cd8ad08ea87ff78ebf3f66002ec7a6950559c10543073cd1af5ec8fde0  patches/stable/0363-drm-msm-dp-never-train-a-link-too-small-for-the-mode.patch
+48d27a08cfec6614d5b712e3b49eb7c193dff2aab594a249499d45ed203b4d0f  patches/stable/0363-drm-msm-dp-never-train-a-link-too-small-for-the-mode.patch
 d6996332cfb311fb92d645155c481483bdbe5264be0996abcd875cf6e3aa9584  patches/stable/0364-drm-msm-dpu-convert-CTM-S31.32-sign-magnitude-to-Q3..patch
 03dbd57bffa265840cc330943ba0fee1ef801b03eeddf97b451b945daf7fbaab  patches/stable/0365-drm-msm-dpu-fix-transposed-PCC-matrix-in-dpu-crtc-ge.patch
 f63ea9c0c8f372ebc1deb8a91b5a04f303c835540500983a2d45add466775c64  patches/stable/0366-media-iris-Tear-the-core-down-when-the-firmware-does.patch
@@ -337,5 +337,5 @@ e33eaad3871440a61d8c85a2ce5d9b705a2dc26fbe51a1868abfc90e15636d97  patches/stable
 a831024e0206f00e3dab49cab0a4ad0845eabb98ba90a05300c3681dc385b118  patches/stable/0407-drm-msm-dp-handle-the-IRQ-HPD-events-reported-by-USB.patch
 6c0e997ed32ffecf030253f38d1b6455aa1715cf48bd6faf0aa58d8b7fe7540b  patches/stable/0408-soc-qcom-pmic-glink-altmode-pass-down-HPD-IRQ-events.patch
 3e03ed99773a576731cac2db643d5fa074ab1c6b4f1f097ce325e5627d456859  patches/stable/0409-drm-msm-dp-restart-an-output-that-loses-its-link.patch
-563f59b85b5a6f3d9620bb1a5c9d3b5adf9b2156057c344ac559bba0fe2bd5c7  patches/stable/port-map.json
+033db8dba0b94210668290e38aef25ca0d6d179cff63131f96f4e70ad0ac2f8d  patches/stable/port-map.json
 29cb4271ce6f3db83fcd5e490638a25953dfe0e67fa426d19a0377c9dfc727e6  patches/stable/series
