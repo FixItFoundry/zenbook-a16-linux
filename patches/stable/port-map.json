@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "2d9dae1966a25d80ba893bd31b6b62457576c7b3",
+  "source_tree": "a9152d9795b0d183b27050b86f1c83ac990690fa",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2574,6 +2574,14 @@
       "after_tree": "aecf7a52b34a62482bafbeb6892b13f7881a139f"
     },
     {
+      "original": "https://lore.kernel.org/r/20261221033806.102-2-m202672221@hust.edu.cn",
+      "patch": "0384-ASoC-codecs-wsa884x-Avoid-dev-get-regmap-in-runtime.patch",
+      "disposition": "added",
+      "note": "ASoC: codecs: wsa884x: Avoid dev_get_regmap() in runtime PM callbacks",
+      "before_tree": "aecf7a52b34a62482bafbeb6892b13f7881a139f",
+      "after_tree": "8188a176a7ae666830d8249d62524cc7c4f2206d"
+    },
+    {
       "original": "https://lore.kernel.org/r/20261229-lm_fixes_final-v5-6-a8f2cdba78cd@oss.qualcomm.com",
       "patch": "0386-drm-msm-dpu-remove-max-mixer-width-from-catalog.patch",
       "disposition": "added",
@@ -2583,7 +2591,7 @@
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 314,
+  "patch_count": 315,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",

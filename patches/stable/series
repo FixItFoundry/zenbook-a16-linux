@@ -311,4 +311,5 @@
 0381-drm-msm-dpu-limit-the-mode-width-to-a-pipe-if-the-LM.patch
 0382-drm-msm-dpu-check-mode-against-PINGPONG-or-DSC-max-w.patch
 0383-drm-msm-dpu-filter-writeback-modes-using-writeback-m.patch
+0384-ASoC-codecs-wsa884x-Avoid-dev-get-regmap-in-runtime.patch
 0386-drm-msm-dpu-remove-max-mixer-width-from-catalog.patch

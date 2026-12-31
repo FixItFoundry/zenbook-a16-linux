@@ -1,4 +1,4 @@
-ec616654fd01d272d73970d545bcde3678431049bdba7422e06d39219f4dd99c  kernel/stable/build.json
+231d8c51c59bd1f5a1e2bc72367d046b357984af10caf8c1ebc48738a2ecb65b  kernel/stable/build.json
 b13790d0cbdcdc4bf29e9d41dcc125e6bd647c45441e5b6175867a1bf4ad093d  kernel/stable/build.sh
 0a09a002edb41e4a858055f05f8bdec8c6227d4e24303a5e46b87324eeb1b924  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -315,6 +315,7 @@ c4ed77cca68fa705b369101ae9b211bb269eaaa40dda7a83f81c41938aad51e9  patches/stable
 a0f97f0f4ec53bc6c169dec846ff513562980230909018c3142d5557703daf02  patches/stable/0381-drm-msm-dpu-limit-the-mode-width-to-a-pipe-if-the-LM.patch
 58161fe988aa16f9bb95fe1886d1be86036a0f8a5416ece967f8e4a9f13378b7  patches/stable/0382-drm-msm-dpu-check-mode-against-PINGPONG-or-DSC-max-w.patch
 f98a5e4e61508d589c5af7df8b5982c762c1f6d21ea8bb1c48f4762107af4b64  patches/stable/0383-drm-msm-dpu-filter-writeback-modes-using-writeback-m.patch
+80d6e5a3ee2ca1d6d660fcbb2c5dc1825266fc7e6eac6696464c7225151f9ec4  patches/stable/0384-ASoC-codecs-wsa884x-Avoid-dev-get-regmap-in-runtime.patch
 c521cb2cc0d440847396ab6f9cb5c099ad8b14a3e0f8a489801e38ce7b252160  patches/stable/0386-drm-msm-dpu-remove-max-mixer-width-from-catalog.patch
-fa91c03eaba81caab7b9b8af91a4551794e03ff5eb014ef70197a6070f555bd9  patches/stable/port-map.json
-6edde025d8169c7977cba4c8c429d3a913945df297da3c840d8a0f6f1699c8eb  patches/stable/series
+26491d7415bc68808eb45bdbc5217d58a1bd1414f34732a3ebbcac7880738a04  patches/stable/port-map.json
+b0954690d0487b5dd51c65492cb06c53332fc0d212c43538c7b6ad10147d70fa  patches/stable/series

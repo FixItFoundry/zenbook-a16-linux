@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 229,
+  "target_patch_count": 230,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -1829,6 +1829,14 @@
       "after_tree": "d4b8f8497c10903c9f984e7039a7008846bfc96a"
     },
     {
+      "original": "https://lore.kernel.org/r/20261221033806.102-2-m202672221@hust.edu.cn",
+      "patch": "0265-ASoC-codecs-wsa884x-Avoid-dev-get-regmap-in-runtime.patch",
+      "disposition": "added",
+      "note": "ASoC: codecs: wsa884x: Avoid dev_get_regmap() in runtime PM callbacks",
+      "before_tree": "d4b8f8497c10903c9f984e7039a7008846bfc96a",
+      "after_tree": "a3cd297a98ab19c4e204d027100f3d56536a505b"
+    },
+    {
       "original": "https://lore.kernel.org/r/20261229-lm_fixes_final-v5-6-a8f2cdba78cd@oss.qualcomm.com",
       "patch": "0266-drm-msm-dpu-remove-max-mixer-width-from-catalog.patch",
       "disposition": "added",
@@ -1838,6 +1846,6 @@
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "f4dac29be79d2412b4f86d8f468241df0943e05d",
-  "patch_count": 229
+  "source_tree": "d2c95cd77fa5a86286526e74d950f22de742bdda",
+  "patch_count": 230
 }
