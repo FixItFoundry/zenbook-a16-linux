@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 255,
+  "target_patch_count": 257,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -2043,9 +2043,25 @@
       "note": "LOCAL: drm/msm/dp: bound the sink count read of a detect",
       "before_tree": "b70edb03b3a187a8dc0dd1dc48264014ea6a6c1f",
       "after_tree": "52b9a08e7cc27d294a576b90aa63a78d576cf5ab"
+    },
+    {
+      "original": "local",
+      "patch": "0297-rtc-qcom-glink-register-when-the-firmware-service-is.patch",
+      "disposition": "added",
+      "note": "LOCAL: rtc: qcom-glink: register when the firmware service is up",
+      "before_tree": "52b9a08e7cc27d294a576b90aa63a78d576cf5ab",
+      "after_tree": "054e6e99f1483f8e47beeba3834789025dea99d6"
+    },
+    {
+      "original": "issues/15",
+      "patch": "0298-arm64-dts-qcom-glymur-asus-zenbook-a16-use-the-firmw.patch",
+      "disposition": "adapted",
+      "note": "LOCAL: arm64: dts: qcom: glymur-asus-zenbook-a16: use the firmware clock as rtc0",
+      "before_tree": "054e6e99f1483f8e47beeba3834789025dea99d6",
+      "after_tree": "4cad833cc034f99812cccbe7a6ccfcf5453b1491"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "52b9a08e7cc27d294a576b90aa63a78d576cf5ab",
-  "patch_count": 255
+  "source_tree": "4cad833cc034f99812cccbe7a6ccfcf5453b1491",
+  "patch_count": 257
 }

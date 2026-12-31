@@ -1,4 +1,4 @@
-3bb1cf6d3db801d36fbff571332c13c58125a28ed0781d1c56fdb57c5fe0f1ef  kernel/rc/build.json
+63008c0e4184471366b1c421147e434a850fdf1ffce47313ceca29ab9b5d0e28  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 e48106b46373b3c70bb34479b5a3e560506c80447a9e84964612439c56fd8f08  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -257,5 +257,7 @@ d011a0d578058c5eafd3aec737e69150f6db4925f0ccf2b7efbab1139719709a  patches/rc/029
 957a52a9a0e66f16cfdc4d296f003c145a33a5ecf84cd6a037daa2b59822ac73  patches/rc/0294-soc-qcom-pmic-glink-altmode-no-HPD-for-a-port-withou.patch
 2a91a1dbb910d4869f4e03a53042320eb981841ef3f33cee34d2d1f28348b28c  patches/rc/0295-drm-msm-dp-bound-the-sink-reads-of-a-plug-and-a-dete.patch
 ad819210dbb3461d12a441cff17f6edadff3b8e05395086bef23ccae6616859c  patches/rc/0296-drm-msm-dp-bound-the-sink-count-read-of-a-detect.patch
-e14fa4d71ddbf353473e84b20e1ae339f737c4643d399292956c32642d27647e  patches/rc/port-map.json
-d57a83baa95886aad19977a386b27f430cfe3eed7a91396b549a6cfa66142f72  patches/rc/series
+79684165a5e332aa70c05c8e9a7ecb4262f79cb567390daf0c1dbc772844a44c  patches/rc/0297-rtc-qcom-glink-register-when-the-firmware-service-is.patch
+4faeabab1e267f5d25a282cb71fda3ae74b779f73f2d4848d4c62149e853363f  patches/rc/0298-arm64-dts-qcom-glymur-asus-zenbook-a16-use-the-firmw.patch
+1c8af5c94490f907e5402c89461025d0f4fe1384b4f5b701717354a2cf646c7f  patches/rc/port-map.json
+d86fcc2f7ff8432e01344f20959f078c4b2900e7f8705785168fcaa820db8584  patches/rc/series

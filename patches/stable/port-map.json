@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "014614c2283ddec7597700eb473bffaf69361af9",
+  "source_tree": "0476bf6ae225df6d68bb639d87078a49a789b040",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2794,10 +2794,26 @@
       "note": "LOCAL: drm/msm/dp: bound the sink count read of a detect",
       "before_tree": "64beba4888fb5bc4de19b2cee031eb351a764c9d",
       "after_tree": "014614c2283ddec7597700eb473bffaf69361af9"
+    },
+    {
+      "original": "local",
+      "patch": "0415-rtc-qcom-glink-register-when-the-firmware-service-is.patch",
+      "disposition": "added",
+      "note": "LOCAL: rtc: qcom-glink: register when the firmware service is up",
+      "before_tree": "014614c2283ddec7597700eb473bffaf69361af9",
+      "after_tree": "875b5a777c9c41d418b44d2ec9641d127c2cd4a5"
+    },
+    {
+      "original": "issues/15",
+      "patch": "0416-arm64-dts-qcom-glymur-asus-zenbook-a16-use-the-firmw.patch",
+      "disposition": "adapted",
+      "note": "LOCAL: arm64: dts: qcom: glymur-asus-zenbook-a16: use the firmware clock as rtc0",
+      "before_tree": "875b5a777c9c41d418b44d2ec9641d127c2cd4a5",
+      "after_tree": "0476bf6ae225df6d68bb639d87078a49a789b040"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 340,
+  "patch_count": 342,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",
