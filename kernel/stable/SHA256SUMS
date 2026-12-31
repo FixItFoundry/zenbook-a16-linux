@@ -1,4 +1,4 @@
-ce4dca6c1d57a81c1eacecc6221c1d2cae586dd3e1aad583bb3f9ffd67d221a6  kernel/stable/build.json
+376d81738c3bda3c239e9eba652b4594a5a8cbaac905f72f9489d894b3448308  kernel/stable/build.json
 b13790d0cbdcdc4bf29e9d41dcc125e6bd647c45441e5b6175867a1bf4ad093d  kernel/stable/build.sh
 0a09a002edb41e4a858055f05f8bdec8c6227d4e24303a5e46b87324eeb1b924  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -336,5 +336,6 @@ a7558cadad0defe272642bd47d878100627d530a8b512faf24247cfd243275bb  patches/stable
 e33eaad3871440a61d8c85a2ce5d9b705a2dc26fbe51a1868abfc90e15636d97  patches/stable/0406-drm-bridge-aux-hpd-let-drivers-pass-IRQ-HPD-events.patch
 a831024e0206f00e3dab49cab0a4ad0845eabb98ba90a05300c3681dc385b118  patches/stable/0407-drm-msm-dp-handle-the-IRQ-HPD-events-reported-by-USB.patch
 6c0e997ed32ffecf030253f38d1b6455aa1715cf48bd6faf0aa58d8b7fe7540b  patches/stable/0408-soc-qcom-pmic-glink-altmode-pass-down-HPD-IRQ-events.patch
-b76354f1b3c965bb5f06b4d6bc93926ffdfcf3206723875435710f72589e7faa  patches/stable/port-map.json
-554cf083c391d3ff3183a31273baa7aafaeb700c013bd04c9bc308c1c6a64330  patches/stable/series
+3e03ed99773a576731cac2db643d5fa074ab1c6b4f1f097ce325e5627d456859  patches/stable/0409-drm-msm-dp-restart-an-output-that-loses-its-link.patch
+563f59b85b5a6f3d9620bb1a5c9d3b5adf9b2156057c344ac559bba0fe2bd5c7  patches/stable/port-map.json
+29cb4271ce6f3db83fcd5e490638a25953dfe0e67fa426d19a0377c9dfc727e6  patches/stable/series

@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "bcc181d26a0e0fe731f2c0ca84b7fe4ba0a067e2",
+  "source_tree": "ec4a7e9cb7f0d2294ca753911acaed97a4810c82",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2746,10 +2746,18 @@
       "note": "soc: qcom: pmic-glink-altmode: pass down HPD_IRQ events",
       "before_tree": "64f9f1f56a577d235dda94126a2fdef1baee69cc",
       "after_tree": "bcc181d26a0e0fe731f2c0ca84b7fe4ba0a067e2"
+    },
+    {
+      "original": "local",
+      "patch": "0409-drm-msm-dp-restart-an-output-that-loses-its-link.patch",
+      "disposition": "added",
+      "note": "LOCAL: drm/msm/dp: restart an output that loses its link",
+      "before_tree": "bcc181d26a0e0fe731f2c0ca84b7fe4ba0a067e2",
+      "after_tree": "ec4a7e9cb7f0d2294ca753911acaed97a4810c82"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 334,
+  "patch_count": 335,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",

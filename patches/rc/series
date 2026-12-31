@@ -247,3 +247,4 @@
 0288-drm-bridge-aux-hpd-let-drivers-pass-IRQ-HPD-events.patch
 0289-drm-msm-dp-handle-the-IRQ-HPD-events-reported-by-USB.patch
 0290-soc-qcom-pmic-glink-altmode-pass-down-HPD-IRQ-events.patch
+0291-drm-msm-dp-restart-an-output-that-loses-its-link.patch

@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 249,
+  "target_patch_count": 250,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -1995,9 +1995,17 @@
       "note": "soc: qcom: pmic-glink-altmode: pass down HPD_IRQ events",
       "before_tree": "4808f882b4e4bf651f59103965f1a05130f625f1",
       "after_tree": "405779dc53f2334365101f622039e4861a9f3ce1"
+    },
+    {
+      "original": "local",
+      "patch": "0291-drm-msm-dp-restart-an-output-that-loses-its-link.patch",
+      "disposition": "added",
+      "note": "LOCAL: drm/msm/dp: restart an output that loses its link",
+      "before_tree": "405779dc53f2334365101f622039e4861a9f3ce1",
+      "after_tree": "82859e5b4193b8faf32738a3cfa625ca9ac0cc32"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "405779dc53f2334365101f622039e4861a9f3ce1",
-  "patch_count": 249
+  "source_tree": "82859e5b4193b8faf32738a3cfa625ca9ac0cc32",
+  "patch_count": 250
 }
