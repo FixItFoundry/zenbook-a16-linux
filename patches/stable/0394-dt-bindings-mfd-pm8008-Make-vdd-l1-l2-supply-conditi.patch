@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kamal Wadhwa <kamal.wadhwa@oss.qualcomm.com>
+Date: Wed, 30 Dec 2026 14:39:50 +0530
+Subject: [PATCH] dt-bindings: mfd: pm8008: Make vdd-l1-l2-supply
+ conditional on LDO1/LDO2 use
+
+Some PM8010 designs don't use LDO1/LDO2 at all and tie VIN_1_2 to
+ground instead of to a real rail, so there's nothing sensible to put
+in vdd-l1-l2-supply. Right now it's in the top-level required: list
+unconditionally, so dtbs_check rejects a node that correctly leaves
+it out.
+
+Only require vdd-l1-l2-supply when the regulators node actually
+declares ldo1 or ldo2. Boards that use neither can now omit both the
+LDO nodes and the supply; boards that use either still have to supply
+it, so all existing in-tree users keep passing dtbs_check unchanged.
+
+Suggested-by: Loïc Minier <loic.minier@oss.qualcomm.com>
+Reviewed-by: Krzysztof Kozlowski <krzysztof.kozlowski@oss.qualcomm.com>
+Signed-off-by: Kamal Wadhwa <kamal.wadhwa@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-8-39427d57d98d@oss.qualcomm.com
+---
+ Documentation/devicetree/bindings/mfd/qcom,pm8008.yaml | 15 ++++++++++++++-
+ 1 file changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/Documentation/devicetree/bindings/mfd/qcom,pm8008.yaml b/Documentation/devicetree/bindings/mfd/qcom,pm8008.yaml
+index 4354cf884..4d424784e 100644
+--- a/Documentation/devicetree/bindings/mfd/qcom,pm8008.yaml
++++ b/Documentation/devicetree/bindings/mfd/qcom,pm8008.yaml
+@@ -113,7 +113,6 @@ properties:
+ required:
+   - compatible
+   - reg
+-  - vdd-l1-l2-supply
+   - vdd-l3-l4-supply
+   - vdd-l5-supply
+   - vdd-l6-supply
+@@ -149,6 +148,20 @@ allOf:
+         interrupts: false
+         "#interrupt-cells": false
+ 
++  - if:
++      properties:
++        regulators:
++          anyOf:
++            - required:
++                - ldo1
++            - required:
++                - ldo2
++      required:
++        - regulators
++    then:
++      required:
++        - vdd-l1-l2-supply
++
+ additionalProperties: false
+ 
+ examples:
+-- 
+2.55.0
+

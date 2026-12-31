@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 230,
+  "target_patch_count": 236,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -339,22 +339,6 @@
       "note": "",
       "before_tree": "b5bf6307f6b20bacf5d9d4b3c0ef427c720ba047",
       "after_tree": "a4f05152bdad203ef5dd399660ddbb5514bf88ac"
-    },
-    {
-      "original": "0047-mfd-qcom-pm8008-support-PM8010-without-dropping-PM80.patch",
-      "patch": "0047-mfd-qcom-pm8008-support-PM8010-without-dropping-PM80.patch",
-      "disposition": "adapted",
-      "note": "Rebased onto next-20261211",
-      "before_tree": "a4f05152bdad203ef5dd399660ddbb5514bf88ac",
-      "after_tree": "0baad0f21bba715518a4540b4485ef3d4cb45885"
-    },
-    {
-      "original": "0048-regulator-qcom-pm8008-add-PM8010-voltage-tables-and-.patch",
-      "patch": "0048-regulator-qcom-pm8008-add-PM8010-voltage-tables-and-.patch",
-      "disposition": "kept",
-      "note": "",
-      "before_tree": "0baad0f21bba715518a4540b4485ef3d4cb45885",
-      "after_tree": "2795263786ee1e7fb6e93436acf631d39a7023d8"
     },
     {
       "original": "0049-media-i2c-add-HM1092-with-native-rc5-pad-API.patch",
@@ -1843,9 +1827,73 @@
       "note": "ASoC: codecs: lpass-rx-macro: apply compander switch to live path",
       "before_tree": "c58c02fc75dbec5e851ba9e869548d48e1e9a35f",
       "after_tree": "bb5f4cc81663ce0ad4048ca89dc6a06cbd2f46f1"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-1-39427d57d98d@oss.qualcomm.com",
+      "patch": "0268-dt-bindings-mfd-pm8008-Add-qcom-pm8010-i2c-compatibl.patch",
+      "disposition": "added",
+      "note": "dt-bindings: mfd: pm8008: Add qcom,pm8010-i2c compatible",
+      "before_tree": "bb5f4cc81663ce0ad4048ca89dc6a06cbd2f46f1",
+      "after_tree": "ff6affbe3cca0d5b3d598c48d642358d105bf36e"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-2-39427d57d98d@oss.qualcomm.com",
+      "patch": "0269-regulator-pm8008-Add-PM8010-support.patch",
+      "disposition": "added",
+      "note": "regulator: pm8008: Add PM8010 support",
+      "before_tree": "ff6affbe3cca0d5b3d598c48d642358d105bf36e",
+      "after_tree": "4c533e21b6cd69d8d80a41400e6b95a7756b512c"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-3-39427d57d98d@oss.qualcomm.com",
+      "patch": "0270-dt-bindings-mfd-pm8008-Add-mode-constants-for-PM8010.patch",
+      "disposition": "added",
+      "note": "dt-bindings: mfd: pm8008: Add mode constants for PM8010 regulators",
+      "before_tree": "4c533e21b6cd69d8d80a41400e6b95a7756b512c",
+      "after_tree": "08978b1b161d53063bffa67c26f206e7a977b25c"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-4-39427d57d98d@oss.qualcomm.com",
+      "patch": "0271-regulator-pm8008-Add-mode-voting-support-for-PM8010.patch",
+      "disposition": "added",
+      "note": "regulator: pm8008: Add mode voting support for PM8010",
+      "before_tree": "08978b1b161d53063bffa67c26f206e7a977b25c",
+      "after_tree": "8b84cab76cce96d456b9798ed2d419f705c37b28"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-5-39427d57d98d@oss.qualcomm.com",
+      "patch": "0272-mfd-qcom-pm8008-Add-PM8010-support.patch",
+      "disposition": "added",
+      "note": "mfd: qcom-pm8008: Add PM8010 support",
+      "before_tree": "8b84cab76cce96d456b9798ed2d419f705c37b28",
+      "after_tree": "23cda90a0a252e6d30814bd7919999282f507d4d"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-6-39427d57d98d@oss.qualcomm.com",
+      "patch": "0273-dt-bindings-mfd-pm8008-Make-interrupts-optional.patch",
+      "disposition": "added",
+      "note": "dt-bindings: mfd: pm8008: Make interrupts optional",
+      "before_tree": "23cda90a0a252e6d30814bd7919999282f507d4d",
+      "after_tree": "40ccb4784fcc4d5e2167082432b43515803eefe7"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-7-39427d57d98d@oss.qualcomm.com",
+      "patch": "0274-mfd-qcom-pm8008-Tolerate-missing-interrupt.patch",
+      "disposition": "added",
+      "note": "mfd: qcom-pm8008: Tolerate missing interrupt",
+      "before_tree": "40ccb4784fcc4d5e2167082432b43515803eefe7",
+      "after_tree": "5cb9e2cb67402e0a643ca7c8c418f583d912251f"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-8-39427d57d98d@oss.qualcomm.com",
+      "patch": "0275-dt-bindings-mfd-pm8008-Make-vdd-l1-l2-supply-conditi.patch",
+      "disposition": "added",
+      "note": "dt-bindings: mfd: pm8008: Make vdd-l1-l2-supply conditional on LDO1/LDO2 use",
+      "before_tree": "5cb9e2cb67402e0a643ca7c8c418f583d912251f",
+      "after_tree": "7177eaa809f40f682d06deb7cc35c3aa7b36e545"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "5ddce21ded6f235f390ca916db29c6f21c6ad209",
-  "patch_count": 230
+  "source_tree": "636d24b52daa5efe049c1743b4f2c57ec4a30251",
+  "patch_count": 236
 }

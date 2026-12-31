@@ -1,4 +1,4 @@
-e1da96dcafea20902f951e8fbc29863c50ec142af1eb8549a4324bf738621c7e  kernel/rc/build.json
+f3e085e6bfce02a59f8c7ae42fb13324a7862590d9c312d4b949d3204f458a8f  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 e48106b46373b3c70bb34479b5a3e560506c80447a9e84964612439c56fd8f08  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -42,8 +42,6 @@ a0e14c623cda5f3441ccaf3192dbf284dd551b403e97f1d7baee955e0ab53c02  patches/rc/004
 c05b2354da56ba67c3488c5fd17b9cbe614949112d5d0095518f0daf2b0559bb  patches/rc/0044-FROMLIST-arm64-dts-qcom-glymur-Add-CAMSS-and-CSIPHY-.patch
 988d84ed85b22599fb68c1ad55eb8d12f138b13ffc99570796af2866f73850fd  patches/rc/0045-FROMLIST-arm64-dts-qcom-glymur-Add-CCI-definitions-f.patch
 4a2b2421c70f99db94e4d9f9ccb362e92edb972d3b7dc44c6085b3c0f9092c77  patches/rc/0046-FROMLIST-arm64-dts-qcom-glymur-Add-camera-MCLK-pinct.patch
-28d247919ae11a70c8f91dee5d144541196286f496ad5c9fda3535643779a47a  patches/rc/0047-mfd-qcom-pm8008-support-PM8010-without-dropping-PM80.patch
-9253cf051eba259afe1d1bbd40338ebc74870c1792bf50de921c6ac415bca7bd  patches/rc/0048-regulator-qcom-pm8008-add-PM8010-voltage-tables-and-.patch
 f54d8150897a97615873472c49ac455566b0a55609ac7a7fcc204276c75cec30  patches/rc/0049-media-i2c-add-HM1092-with-native-rc5-pad-API.patch
 e73ca36d811252691c46c38821f386c8f487b17ad44870830c47bdeaeb63f97f  patches/rc/0051-arm64-dts-qcom-wire-A16-RGB-and-IR-cameras-with-runt.patch
 2c55cbf3c846cf9e7975ce7986503d15a82f5b648eed05ae8e097399fd7dd14c  patches/rc/0052-pinctrl-qcom-match-A16-Windows-DMIC-pin-settings.patch
@@ -232,5 +230,13 @@ fa6fc5ca6b96669e2325267d667cf6da2194696715d72e12cacd0ce45873a6f1  patches/rc/026
 42c7f59334dc2a53efb01aa6c39178738060923589905aa942ad3e561bc56022  patches/rc/0265-ASoC-codecs-wsa884x-Avoid-dev-get-regmap-in-runtime.patch
 c488d8d9e4c8f2f03eff5e9d3c130e3b503a0cb4a71c69415069a71a239e3c25  patches/rc/0266-drm-msm-dpu-remove-max-mixer-width-from-catalog.patch
 0d1ef5c22dbf105141f1963f1688cf17773c7f94fa870994d8875ffb02bbde36  patches/rc/0267-ASoC-codecs-lpass-rx-macro-apply-compander-switch-to.patch
-fea5bfbb5fb15a23f37c261d18dbf937a821b48535edf20f49df4fbf956fe0e1  patches/rc/port-map.json
-391aa881ca72faa842ee258cf270f3dac70e9cbd8e8704a7cb27650e0f30da69  patches/rc/series
+6bb7d4ffb8f832c5ca402234214f73161dd511233b42ce4f9fc68547f2accd94  patches/rc/0268-dt-bindings-mfd-pm8008-Add-qcom-pm8010-i2c-compatibl.patch
+c99e98f2510f5729224bea7237f3bd7ba7478f6cc87a5bbb65744c7b6802ba89  patches/rc/0269-regulator-pm8008-Add-PM8010-support.patch
+1eeb4003b8530f7befedb32a63b5c06814b864221945d912ba876ba3a4b7be2f  patches/rc/0270-dt-bindings-mfd-pm8008-Add-mode-constants-for-PM8010.patch
+9ddcc7480daf9b6580840ba65e13557bbf863c2b8ecf2afb28a283056f7c1f2f  patches/rc/0271-regulator-pm8008-Add-mode-voting-support-for-PM8010.patch
+095845ff08678b4742aadadee4286dfaf8aed45395621a3feb08ec81b067274d  patches/rc/0272-mfd-qcom-pm8008-Add-PM8010-support.patch
+aa7f2d75d2d4d81b7d4a01f1857fe3ddd8701528fa360f386fd6eabbf487abed  patches/rc/0273-dt-bindings-mfd-pm8008-Make-interrupts-optional.patch
+e0ba1a3b215ea2af17115127cfd0af4b5cc2c03a29a6d0332496967bbbefb332  patches/rc/0274-mfd-qcom-pm8008-Tolerate-missing-interrupt.patch
+e6fb8e00aa93c728b5d570d39f6a8b215370418ed800f2a34ca0da553be4b7ed  patches/rc/0275-dt-bindings-mfd-pm8008-Make-vdd-l1-l2-supply-conditi.patch
+90b2a598763505510fe62b8a6b91b4cbf56970c8a564e8be59d1aed790031c3b  patches/rc/port-map.json
+b9b3ef98b007fa0fc75dcf92b374dca24a13bf50628686f718e5911b52e0ed2b  patches/rc/series

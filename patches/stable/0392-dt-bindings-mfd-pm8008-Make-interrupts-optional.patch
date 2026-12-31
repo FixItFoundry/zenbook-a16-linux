@@ -1,0 +1,84 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>
+Date: Wed, 30 Dec 2026 14:39:48 +0530
+Subject: [PATCH] dt-bindings: mfd: pm8008: Make interrupts optional
+
+Some designs integrate the PMIC with the interrupt pin left
+unconnected, deliberately. That of course compromises some
+functionality, but the core function of programming the voltage
+regulators remains there.
+
+On this PMIC, all internal fault and alarm sources (UVLO, OVLO,
+over-temp, LDO OCP, temp alarm) are combined into one signal and
+driven out on a GPIO pin. That signal only works once it lands on a
+real interrupt input elsewhere, such as an MSM GPIO or a peer PMIC's
+GPIO, which is what the node's 'interrupts' property describes.
+
+The same sources are also what 'interrupt-controller' and
+'#interrupt-cells' let this node report to its own children, such as
+the qpnp-temp-alarm MFD cell. So 'interrupts' and
+'interrupt-controller' only make sense together: a node needs both,
+or neither. Use an allOf: if/then/else to require 'interrupts' when
+'interrupt-controller' is present, and disallow both when it's not,
+so a node without 'interrupt-controller' can't still declare
+'#interrupt-cells' and pass dtbs_check.
+
+The 'then' branch only needs to require 'interrupts': the common
+interrupt-controller.yaml meta-schema already requires
+'#interrupt-cells' whenever 'interrupt-controller' is present, and
+dtschema already treats a required 'interrupts' as satisfied by
+'interrupts-extended' too, matching the existing in-tree qcom,pm8008
+users, which all use 'interrupts-extended'.
+
+Signed-off-by: Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>
+Co-developed-by: Jishnu Prakash <jishnu.prakash@oss.qualcomm.com>
+Signed-off-by: Jishnu Prakash <jishnu.prakash@oss.qualcomm.com>
+Reviewed-by: Krzysztof Kozlowski <krzysztof.kozlowski@oss.qualcomm.com>
+Signed-off-by: Kamal Wadhwa <kamal.wadhwa@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-6-39427d57d98d@oss.qualcomm.com
+---
+ Documentation/devicetree/bindings/mfd/qcom,pm8008.yaml | 14 +++++++++++---
+ 1 file changed, 11 insertions(+), 3 deletions(-)
+
+diff --git a/Documentation/devicetree/bindings/mfd/qcom,pm8008.yaml b/Documentation/devicetree/bindings/mfd/qcom,pm8008.yaml
+index 19db1cec4..4354cf884 100644
+--- a/Documentation/devicetree/bindings/mfd/qcom,pm8008.yaml
++++ b/Documentation/devicetree/bindings/mfd/qcom,pm8008.yaml
+@@ -113,7 +113,6 @@ properties:
+ required:
+   - compatible
+   - reg
+-  - interrupts
+   - vdd-l1-l2-supply
+   - vdd-l3-l4-supply
+   - vdd-l5-supply
+@@ -122,8 +121,6 @@ required:
+   - gpio-controller
+   - "#gpio-cells"
+   - gpio-ranges
+-  - interrupt-controller
+-  - "#interrupt-cells"
+   - "#thermal-sensor-cells"
+ 
+ allOf:
+@@ -141,6 +138,17 @@ allOf:
+                 regulator-allowed-modes: false
+                 regulator-initial-mode: false
+ 
++  - if:
++      required:
++        - interrupt-controller
++    then:
++      required:
++        - interrupts
++    else:
++      properties:
++        interrupts: false
++        "#interrupt-cells": false
++
+ additionalProperties: false
+ 
+ examples:
+-- 
+2.55.0
+

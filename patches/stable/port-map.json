@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "b7dc7fe698003aea99c39088325a0d4f73c4a274",
+  "source_tree": "c3e30720fd140fce9595ac26c19b2f4d99c16f76",
   "original_patch_count": 177,
   "patches": [
     {
@@ -869,24 +869,6 @@
       "after": "67fe79b01bf071aa3e0ce08193da2f658a462562",
       "before_tree": "5cb2d4c14b77eb78204cbada3a6122a6b14ba03b",
       "after_tree": "67fe79b01bf071aa3e0ce08193da2f658a462562"
-    },
-    {
-      "original": "camera-microphone-20261022/0002-mfd-pm8010-i2c.patch",
-      "status": "unchanged",
-      "patch": "0104-mfd-pm8010-i2c.patch",
-      "before": "67fe79b01bf071aa3e0ce08193da2f658a462562",
-      "after": "e4f81bb6e13cdcd642f327787e110ca59032fbb8",
-      "before_tree": "67fe79b01bf071aa3e0ce08193da2f658a462562",
-      "after_tree": "e4f81bb6e13cdcd642f327787e110ca59032fbb8"
-    },
-    {
-      "original": "camera-microphone-20261022/0003-regulator-pm8010.patch",
-      "status": "unchanged",
-      "patch": "0105-regulator-pm8010.patch",
-      "before": "e4f81bb6e13cdcd642f327787e110ca59032fbb8",
-      "after": "c5739d4273dd62ce5f245ec909f83cdcfa3986d5",
-      "before_tree": "e4f81bb6e13cdcd642f327787e110ca59032fbb8",
-      "after_tree": "c5739d4273dd62ce5f245ec909f83cdcfa3986d5"
     },
     {
       "original": "camera-microphone-20261022/0004-media-hm1092.patch",
@@ -2588,10 +2570,74 @@
       "note": "drm/msm/dpu: remove max_mixer_width from catalog",
       "before_tree": "02abf0029a568cfa6da1fa164adc921e5ca8f170",
       "after_tree": "c1c37eba67ca2df9f9f4d85764a7b8f168a745cf"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-1-39427d57d98d@oss.qualcomm.com",
+      "patch": "0387-dt-bindings-mfd-pm8008-Add-qcom-pm8010-i2c-compatibl.patch",
+      "disposition": "added",
+      "note": "dt-bindings: mfd: pm8008: Add qcom,pm8010-i2c compatible",
+      "before_tree": "c1c37eba67ca2df9f9f4d85764a7b8f168a745cf",
+      "after_tree": "40d225041f0dc0be599854f4dee9937d7195ac54"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-2-39427d57d98d@oss.qualcomm.com",
+      "patch": "0388-regulator-pm8008-Add-PM8010-support.patch",
+      "disposition": "added",
+      "note": "regulator: pm8008: Add PM8010 support",
+      "before_tree": "40d225041f0dc0be599854f4dee9937d7195ac54",
+      "after_tree": "c56be2265b6e76fa01b6e7b1372fb146b6ea3a08"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-3-39427d57d98d@oss.qualcomm.com",
+      "patch": "0389-dt-bindings-mfd-pm8008-Add-mode-constants-for-PM8010.patch",
+      "disposition": "added",
+      "note": "dt-bindings: mfd: pm8008: Add mode constants for PM8010 regulators",
+      "before_tree": "c56be2265b6e76fa01b6e7b1372fb146b6ea3a08",
+      "after_tree": "0d3655c6a542f6ab98d899c245ee1ec06df0db52"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-4-39427d57d98d@oss.qualcomm.com",
+      "patch": "0390-regulator-pm8008-Add-mode-voting-support-for-PM8010.patch",
+      "disposition": "added",
+      "note": "regulator: pm8008: Add mode voting support for PM8010",
+      "before_tree": "0d3655c6a542f6ab98d899c245ee1ec06df0db52",
+      "after_tree": "9489e4ad7f0829a2e3238c11afc1c560f33e97a5"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-5-39427d57d98d@oss.qualcomm.com",
+      "patch": "0391-mfd-qcom-pm8008-Add-PM8010-support.patch",
+      "disposition": "adapted",
+      "note": "mfd: qcom-pm8008: Add PM8010 support",
+      "before_tree": "9489e4ad7f0829a2e3238c11afc1c560f33e97a5",
+      "after_tree": "1750445ceecbc95e8e82e1f145fe1576fffe6082"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-6-39427d57d98d@oss.qualcomm.com",
+      "patch": "0392-dt-bindings-mfd-pm8008-Make-interrupts-optional.patch",
+      "disposition": "added",
+      "note": "dt-bindings: mfd: pm8008: Make interrupts optional",
+      "before_tree": "1750445ceecbc95e8e82e1f145fe1576fffe6082",
+      "after_tree": "05b6ea5bff3b11ad9bce511639d48232be140535"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-7-39427d57d98d@oss.qualcomm.com",
+      "patch": "0393-mfd-qcom-pm8008-Tolerate-missing-interrupt.patch",
+      "disposition": "adapted",
+      "note": "mfd: qcom-pm8008: Tolerate missing interrupt",
+      "before_tree": "05b6ea5bff3b11ad9bce511639d48232be140535",
+      "after_tree": "ee567bd34a020462da4325366c96969d0a0f0f8a"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-8-39427d57d98d@oss.qualcomm.com",
+      "patch": "0394-dt-bindings-mfd-pm8008-Make-vdd-l1-l2-supply-conditi.patch",
+      "disposition": "added",
+      "note": "dt-bindings: mfd: pm8008: Make vdd-l1-l2-supply conditional on LDO1/LDO2 use",
+      "before_tree": "ee567bd34a020462da4325366c96969d0a0f0f8a",
+      "after_tree": "2603f1795ff1d34f2c9b6588c1a6fb6f7f1c258b"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 315,
+  "patch_count": 321,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",
@@ -3181,22 +3227,6 @@
       "note": "",
       "before_tree": "4fc44982f01749411271861e6d0aaa814d4773b3",
       "after_tree": "6cc8179cab8498b1d8150d04d83098b3fca25ced"
-    },
-    {
-      "original": "0104-mfd-pm8010-i2c.patch",
-      "patch": "0104-mfd-pm8010-i2c.patch",
-      "disposition": "kept",
-      "note": "",
-      "before_tree": "6cc8179cab8498b1d8150d04d83098b3fca25ced",
-      "after_tree": "cd64c3da0a95e57cf24138aad260fadc98f2c1ff"
-    },
-    {
-      "original": "0105-regulator-pm8010.patch",
-      "patch": "0105-regulator-pm8010.patch",
-      "disposition": "kept",
-      "note": "",
-      "before_tree": "cd64c3da0a95e57cf24138aad260fadc98f2c1ff",
-      "after_tree": "67d533798935fd68eae5d1eded02a5fd8eb3b1dc"
     },
     {
       "original": "0106-media-hm1092.patch",

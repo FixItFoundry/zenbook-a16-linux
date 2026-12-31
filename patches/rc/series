@@ -38,8 +38,6 @@
 0044-FROMLIST-arm64-dts-qcom-glymur-Add-CAMSS-and-CSIPHY-.patch
 0045-FROMLIST-arm64-dts-qcom-glymur-Add-CCI-definitions-f.patch
 0046-FROMLIST-arm64-dts-qcom-glymur-Add-camera-MCLK-pinct.patch
-0047-mfd-qcom-pm8008-support-PM8010-without-dropping-PM80.patch
-0048-regulator-qcom-pm8008-add-PM8010-voltage-tables-and-.patch
 0049-media-i2c-add-HM1092-with-native-rc5-pad-API.patch
 0051-arm64-dts-qcom-wire-A16-RGB-and-IR-cameras-with-runt.patch
 0052-pinctrl-qcom-match-A16-Windows-DMIC-pin-settings.patch
@@ -228,3 +226,11 @@
 0265-ASoC-codecs-wsa884x-Avoid-dev-get-regmap-in-runtime.patch
 0266-drm-msm-dpu-remove-max-mixer-width-from-catalog.patch
 0267-ASoC-codecs-lpass-rx-macro-apply-compander-switch-to.patch
+0268-dt-bindings-mfd-pm8008-Add-qcom-pm8010-i2c-compatibl.patch
+0269-regulator-pm8008-Add-PM8010-support.patch
+0270-dt-bindings-mfd-pm8008-Add-mode-constants-for-PM8010.patch
+0271-regulator-pm8008-Add-mode-voting-support-for-PM8010.patch
+0272-mfd-qcom-pm8008-Add-PM8010-support.patch
+0273-dt-bindings-mfd-pm8008-Make-interrupts-optional.patch
+0274-mfd-qcom-pm8008-Tolerate-missing-interrupt.patch
+0275-dt-bindings-mfd-pm8008-Make-vdd-l1-l2-supply-conditi.patch

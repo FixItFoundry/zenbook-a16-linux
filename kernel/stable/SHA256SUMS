@@ -1,4 +1,4 @@
-756aed5ab30cf166f6766a1b9ec03f596f34df118270c29f9a243daa9e20fa72  kernel/stable/build.json
+50e7d3ef61cdf5c227820c746d242ea3bc24ad434325946224f116e3e6b5e569  kernel/stable/build.json
 b13790d0cbdcdc4bf29e9d41dcc125e6bd647c45441e5b6175867a1bf4ad093d  kernel/stable/build.sh
 0a09a002edb41e4a858055f05f8bdec8c6227d4e24303a5e46b87324eeb1b924  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -74,8 +74,6 @@ f1fc670dffa2f68ba687ea598571da442e90d1725cfeaa2b50176972ddee2236  patches/stable
 638db0d370c4b402cc217fccc8d038a04f453371d5640fc0d6c13bc5ff6d4930  patches/stable/0101-arm64-dts-qcom-glymur-Add-CCI-definitions-for-Glymur.patch
 2f526bff1c8cea71ee12c23d42de52125eacbb26d26f2a5fcb68b972156c224d  patches/stable/0102-arm64-dts-qcom-glymur-Add-camera-MCLK-pinctrl.patch
 03ffc1eab9e28ef543f60d219b97b50430f999618219d2d979af814586b2104c  patches/stable/0103-i2c-cci-require-exact-clock-rates.patch
-55157892585bdfd646941d78370f3e0f6043351ab5bd9eb2383aaa2c93a41f57  patches/stable/0104-mfd-pm8010-i2c.patch
-a56865e3ef31e95f3e92a4ca96a5ee9ce12a08849c06d025fa11546f1a543875  patches/stable/0105-regulator-pm8010.patch
 0f5d71f69f747f1d23d5aae942e495fb210b6badcae230e99f53eedba4efc5ce  patches/stable/0106-media-hm1092.patch
 9a03ec537670cf856bfa52dc9dde77acd4112a792ddb045475b47777750f36f9  patches/stable/0107-camss-glymur-nonsecure-resources.patch
 d91f46b12c28a6bf8b0dabfd317c92348cf7cc2cc150947a23b867919ed68f3d  patches/stable/0108-arm64-dts-a16-rgb-ir.patch
@@ -317,5 +315,13 @@ f98a5e4e61508d589c5af7df8b5982c762c1f6d21ea8bb1c48f4762107af4b64  patches/stable
 80d6e5a3ee2ca1d6d660fcbb2c5dc1825266fc7e6eac6696464c7225151f9ec4  patches/stable/0384-ASoC-codecs-wsa884x-Avoid-dev-get-regmap-in-runtime.patch
 2df86bb4b60d86e2d9e7fc78f274c3778c0e47d890996039d6e274da8c021256  patches/stable/0385-ASoC-codecs-lpass-rx-macro-apply-compander-switch-to.patch
 c521cb2cc0d440847396ab6f9cb5c099ad8b14a3e0f8a489801e38ce7b252160  patches/stable/0386-drm-msm-dpu-remove-max-mixer-width-from-catalog.patch
-fdb1228c3845613f412563095b267d4b1f3a33c28813a15ecebeb878f8848877  patches/stable/port-map.json
-5fa9eb9ce2432e143a0844e5cb406a9dd59ca3eff04ee1422fc2616a975c4bbd  patches/stable/series
+6bb7d4ffb8f832c5ca402234214f73161dd511233b42ce4f9fc68547f2accd94  patches/stable/0387-dt-bindings-mfd-pm8008-Add-qcom-pm8010-i2c-compatibl.patch
+22393c42a60fff8f557760e1e7d7ec85b074c593e2bef1bd154407892082f768  patches/stable/0388-regulator-pm8008-Add-PM8010-support.patch
+1eeb4003b8530f7befedb32a63b5c06814b864221945d912ba876ba3a4b7be2f  patches/stable/0389-dt-bindings-mfd-pm8008-Add-mode-constants-for-PM8010.patch
+ade9dba6e44c95034463be4f6f6eb841cc9bc487e21e023839bcbc3a94fc6e89  patches/stable/0390-regulator-pm8008-Add-mode-voting-support-for-PM8010.patch
+e0c03b89f74b0162527c32078803911d9809c4056755a0a7d6f0f0e843f9c1cc  patches/stable/0391-mfd-qcom-pm8008-Add-PM8010-support.patch
+aa7f2d75d2d4d81b7d4a01f1857fe3ddd8701528fa360f386fd6eabbf487abed  patches/stable/0392-dt-bindings-mfd-pm8008-Make-interrupts-optional.patch
+b62e43e0f89a8b36c4e47443a05969d72f0849c80f199fb6f572b56b3ab81438  patches/stable/0393-mfd-qcom-pm8008-Tolerate-missing-interrupt.patch
+e6fb8e00aa93c728b5d570d39f6a8b215370418ed800f2a34ca0da553be4b7ed  patches/stable/0394-dt-bindings-mfd-pm8008-Make-vdd-l1-l2-supply-conditi.patch
+f5a0e39fd2d15e833ff9a1d6158b23dc857e6ec6599c89bbdc0328a4f18545e0  patches/stable/port-map.json
+62cb97dddd3fa016371a508df959807c70f7b1ace5f372e91206feec9c9a0621  patches/stable/series

@@ -70,8 +70,6 @@
 0101-arm64-dts-qcom-glymur-Add-CCI-definitions-for-Glymur.patch
 0102-arm64-dts-qcom-glymur-Add-camera-MCLK-pinctrl.patch
 0103-i2c-cci-require-exact-clock-rates.patch
-0104-mfd-pm8010-i2c.patch
-0105-regulator-pm8010.patch
 0106-media-hm1092.patch
 0107-camss-glymur-nonsecure-resources.patch
 0108-arm64-dts-a16-rgb-ir.patch
@@ -313,3 +311,11 @@
 0384-ASoC-codecs-wsa884x-Avoid-dev-get-regmap-in-runtime.patch
 0385-ASoC-codecs-lpass-rx-macro-apply-compander-switch-to.patch
 0386-drm-msm-dpu-remove-max-mixer-width-from-catalog.patch
+0387-dt-bindings-mfd-pm8008-Add-qcom-pm8010-i2c-compatibl.patch
+0388-regulator-pm8008-Add-PM8010-support.patch
+0389-dt-bindings-mfd-pm8008-Add-mode-constants-for-PM8010.patch
+0390-regulator-pm8008-Add-mode-voting-support-for-PM8010.patch
+0391-mfd-qcom-pm8008-Add-PM8010-support.patch
+0392-dt-bindings-mfd-pm8008-Make-interrupts-optional.patch
+0393-mfd-qcom-pm8008-Tolerate-missing-interrupt.patch
+0394-dt-bindings-mfd-pm8008-Make-vdd-l1-l2-supply-conditi.patch
