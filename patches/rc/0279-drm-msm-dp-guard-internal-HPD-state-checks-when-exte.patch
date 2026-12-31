@@ -1,0 +1,155 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Gianfranco Mariotti <gianfranco.mariotti94@gmail.com>
+Date: Sat, 26 Dec 2026 00:29:35 +0100
+Subject: [PATCH] drm/msm/dp: guard internal HPD state checks when external
+ HPD is used
+
+When HPD is driven by a downstream bridge (such as USB Type-C AltMode or
+display-connector with hpd-gpios), msm_dp_bridge_hpd_enable() is not
+called and REG_DP_DP_HPD_CTRL stays disabled. Reading
+msm_dp_aux_is_link_connected() then always returns 0 (disconnected) even
+while a sink is connected.
+
+Commit 1356a1657bf6 ("drm/msm/dp: don't gate link-training fallback on
+the controller's HPD block") fixed msm_dp_ctrl_on_link(), but the
+remaining internal HPD checks still fail on external-HPD boards:
+- msm_dp_display_process_hpd_high() treats a failed EDID read as an
+  unplug and aborts with -ETIMEDOUT.
+- msm_dp_aux_transfer() skips msm_dp_aux_reset() on AUX timeouts.
+
+Track whether the internal HPD block is enabled under aux->mutex and add
+msm_dp_aux_get_hpd_status() to read both the enabled flag and live HPD
+status atomically. Gate those internal HPD checks (as well as the
+internal-HPD fast path in msm_dp_display_is_dongle_plugged()) on it,
+while keeping msm_dp_bridge_detect()'s !priv->plugged && !ret check
+unconditional so Type-C ports stay disconnected until AltMode notifies
+HPD.
+
+Fixes: a8e981ac2d0e ("drm/msm/dp: enable HDP plugin/unplugged interrupts at hpd_enable/disable")
+Fixes: 5043357e75ba ("drm/msm/dp: rework HPD handling")
+Signed-off-by: Gianfranco Mariotti <gianfranco.mariotti94@gmail.com>
+Link: https://lore.kernel.org/r/20261225232936.23323-6-gianfranco.mariotti94@gmail.com
+[Backported: the AUX reset check already covers external HPD here]
+---
+ drivers/gpu/drm/msm/dp/dp_aux.c     | 23 +++++++++++++++++++++++
+ drivers/gpu/drm/msm/dp/dp_aux.h     |  1 +
+ drivers/gpu/drm/msm/dp/dp_display.c | 14 ++++++++++----
+ 3 files changed, 34 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_aux.c b/drivers/gpu/drm/msm/dp/dp_aux.c
+index 98b8e3c48..8ee26ef06 100644
+--- a/drivers/gpu/drm/msm/dp/dp_aux.c
++++ b/drivers/gpu/drm/msm/dp/dp_aux.c
+@@ -40,6 +40,7 @@ struct msm_dp_aux_private {
+ 	bool initted;
+ 	bool is_edp;
+ 	bool enable_xfers;
++	bool hpd_enabled;
+ 	u32 offset;
+ 	u32 segment;
+ 
+@@ -619,6 +620,7 @@ void msm_dp_aux_hpd_enable(struct drm_dp_aux *msm_dp_aux)
+ 		container_of(msm_dp_aux, struct msm_dp_aux_private, msm_dp_aux);
+ 	u32 reg;
+ 
++	mutex_lock(&aux->mutex);
+ 	/* Configure REFTIMER and enable it */
+ 	reg = msm_dp_read_aux(aux, REG_DP_DP_HPD_REFTIMER);
+ 	reg |= DP_DP_HPD_REFTIMER_ENABLE;
+@@ -626,6 +628,8 @@ void msm_dp_aux_hpd_enable(struct drm_dp_aux *msm_dp_aux)
+ 
+ 	/* Enable HPD */
+ 	msm_dp_write_aux(aux, REG_DP_DP_HPD_CTRL, DP_DP_HPD_CTRL_HPD_EN);
++	aux->hpd_enabled = true;
++	mutex_unlock(&aux->mutex);
+ }
+ 
+ void msm_dp_aux_hpd_disable(struct drm_dp_aux *msm_dp_aux)
+@@ -634,11 +638,14 @@ void msm_dp_aux_hpd_disable(struct drm_dp_aux *msm_dp_aux)
+ 		container_of(msm_dp_aux, struct msm_dp_aux_private, msm_dp_aux);
+ 	u32 reg;
+ 
++	mutex_lock(&aux->mutex);
+ 	reg = msm_dp_read_aux(aux, REG_DP_DP_HPD_REFTIMER);
+ 	reg &= ~DP_DP_HPD_REFTIMER_ENABLE;
+ 	msm_dp_write_aux(aux, REG_DP_DP_HPD_REFTIMER, reg);
+ 
+ 	msm_dp_write_aux(aux, REG_DP_DP_HPD_CTRL, 0);
++	aux->hpd_enabled = false;
++	mutex_unlock(&aux->mutex);
+ }
+ 
+ void msm_dp_aux_hpd_intr_enable(struct drm_dp_aux *msm_dp_aux)
+@@ -714,6 +721,22 @@ u32 msm_dp_aux_is_link_connected(struct drm_dp_aux *msm_dp_aux)
+ 	return status;
+ }
+ 
++bool msm_dp_aux_get_hpd_status(struct drm_dp_aux *msm_dp_aux, u32 *status)
++{
++	struct msm_dp_aux_private *aux =
++		container_of(msm_dp_aux, struct msm_dp_aux_private, msm_dp_aux);
++
++	mutex_lock(&aux->mutex);
++	if (!aux->hpd_enabled) {
++		mutex_unlock(&aux->mutex);
++		return false;
++	}
++	*status = msm_dp_aux_is_link_connected(msm_dp_aux);
++	mutex_unlock(&aux->mutex);
++
++	return true;
++}
++
+ struct drm_dp_aux *msm_dp_aux_get(struct device *dev,
+ 			      struct phy *phy,
+ 			      bool is_edp,
+diff --git a/drivers/gpu/drm/msm/dp/dp_aux.h b/drivers/gpu/drm/msm/dp/dp_aux.h
+index f8d93de25..1d1b98231 100644
+--- a/drivers/gpu/drm/msm/dp/dp_aux.h
++++ b/drivers/gpu/drm/msm/dp/dp_aux.h
+@@ -23,6 +23,7 @@ void msm_dp_aux_hpd_intr_disable(struct drm_dp_aux *msm_dp_aux);
+ u32 msm_dp_aux_get_hpd_intr_status(struct drm_dp_aux *msm_dp_aux);
+ u32 msm_dp_aux_is_link_connected(struct drm_dp_aux *msm_dp_aux);
+ bool msm_dp_aux_is_sink_present(struct drm_dp_aux *msm_dp_aux);
++bool msm_dp_aux_get_hpd_status(struct drm_dp_aux *msm_dp_aux, u32 *status);
+ 
+ struct phy;
+ struct drm_dp_aux *msm_dp_aux_get(struct device *dev,
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index 07f398f05..6762b4f00 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -324,10 +324,13 @@ static int msm_dp_display_process_hpd_high(struct msm_dp_display_private *dp)
+ 	msm_dp_panel_update_dfp(dp->panel, info, drm_edid);
+ 
+ 	if (!drm_edid) {
++		u32 hpd_status;
++
+ 		if (connector->force != DRM_FORCE_OFF)
+ 			DRM_ERROR("panel edid read failed\n");
+ 		/* check edid read fail is due to unplug */
+-		if (!msm_dp_aux_is_link_connected(dp->aux)) {
++		if (msm_dp_aux_get_hpd_status(dp->aux, &hpd_status) &&
++		    !hpd_status) {
+ 			rc = -ETIMEDOUT;
+ 			goto end;
+ 		}
+@@ -2203,9 +2206,12 @@ static bool msm_dp_display_is_dongle_plugged(struct msm_dp_display_private *dp)
+ 	if (!dp->plugged || !dp->link->has_sink_count)
+ 		return false;
+ 
+-	hpd_link_status = msm_dp_aux_is_link_connected(dp->aux);
+-	if (!dp->link->sink_count && hpd_link_status != ISR_DISCONNECTED)
+-		return true;
++	if (msm_dp_aux_get_hpd_status(dp->aux, &hpd_link_status)) {
++		if (hpd_link_status == ISR_DISCONNECTED)
++			return false;
++		if (!dp->link->sink_count)
++			return true;
++	}
+ 
+ 	phy_deinit = msm_dp_display_host_phy_init(dp);
+ 	sink_count = drm_dp_read_sink_count(dp->aux);
+-- 
+2.55.0
+

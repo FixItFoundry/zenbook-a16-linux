@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: scalpel4k <scalpel4k@gmail.com>
+Date: Tue, 29 Dec 2026 22:30:00 +0100
+Subject: [PATCH] LOCAL: arm64: dts: qcom: glymur-asus-zenbook-a16: use the
+ firmware clock as rtc0
+
+The kernel sets the system clock from rtc0 at boot (RTC_HCTOSYS). The
+PM8xxx RTC can register first and become rtc0, but it is a counter without
+a date and without an alarm, so the system would start in 1970.
+
+rtc-qcom-glink has the time of day and the wake alarm of the SoCCP
+firmware. Make it rtc0 with an alias, and the counter rtc1.
+
+Signed-off-by: scalpel4k <scalpel4k@gmail.com>
+[Adapted: without allow-set-time, so that Linux does not change the clock
+ that Windows reads.]
+---
+ arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts b/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
+index 5f6742293..3080f06bf 100644
+--- a/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
++++ b/arch/arm64/boot/dts/qcom/glymur-asus-zenbook-a16-ux3607oa.dts
+@@ -39,6 +39,10 @@ aliases {
+ 
+ 		serial0 = &uart21;
+ 		serial1 = &uart14;
++
++		/* The firmware clock; the PM8xxx RTC is a counter without a date */
++		rtc0 = &pmic_glink;
++		rtc1 = &pmk8850_rtc;
+ 	};
+ 
+ 	chosen {
+@@ -144,7 +148,7 @@ privacy_led: privacy-led {
+ 		};
+ 	};
+ 
+-	pmic-glink {
++	pmic_glink: pmic-glink {
+ 		compatible = "qcom,glymur-pmic-glink",
+ 			     "qcom,pmic-glink";
+ 		#address-cells = <1>;
+

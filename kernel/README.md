@@ -4,19 +4,19 @@ Active kernel build recipes are organized into two maintained tracks (`stable` a
 
 | Directory | Track | Upstream Base | Patches | Replayed Source Tree | Status |
 |---|---|---|---:|---|---|
-| [`stable/`](stable/README.md) | **Stable Release Track** (`main`) | Linux `v7.3.11` (`5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f`) | [292](../patches/stable/README.md) | `87693d829c7ddb50c3ca5d7da99b063c2349801e` | `pkg22` (TPM 2.0, EFI variable writes, HDMI colour depth, battery driver loop fix) on top of `pkg21` (deep sleep while audio plays, external DisplayPort DSC), `pkg20` (full NVMe speed, experimental HDR output) and `pkg19` (SoundWire + LPASS pinctrl system sleep and `s2idle` deep sleep, 3.5 mm headset, USB-C display wake/recovery `#22`/`#20`, hardware mic mute, BTF); `pkg21` is the fallback. |
-| [`rc/`](rc/README.md) | **RC / Upstream Development Track** (`rc`) | Linux `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`, `v7.4-rc6`) | [207](../patches/rc/README.md) | `b5a135d5eb7f3042e57139eda932f9b24310c04f` | Mirrors `stable`'s `pkg22` queue onto `next-20261211` (`PACKAGE_REVISION=8`), plus PDC extended SPI lid fix (`0182`), `qmp_combo` `pipe_clk` suspend-WARN fix (`0192`) and SDCA/`wcd9378` jack fixes (`0203`–`0205`). |
+| [`stable/`](stable/README.md) | **Stable Release Track** (`main`) | Linux `v7.3.11` (`5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f`) | [342](../patches/stable/README.md) | `0476bf6ae225df6d68bb639d87078a49a789b040` | `pkg23` (USB-C display hotplug and link recovery, camera regulator v11) on top of `pkg22` (TPM 2.0, EFI variable writes, HDMI colour depth, battery driver loop fix), `pkg21` (deep sleep while audio plays, external DisplayPort DSC), `pkg20` (full NVMe speed, experimental HDR output) and `pkg19` (SoundWire + LPASS pinctrl system sleep and `s2idle` deep sleep, 3.5 mm headset, USB-C display wake/recovery `#22`/`#20`, hardware mic mute, BTF); `pkg22` is the fallback. |
+| [`rc/`](rc/README.md) | **RC / Upstream Development Track** (`rc`) | Linux `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`, `v7.4-rc6`) | [257](../patches/rc/README.md) | `4cad833cc034f99812cccbe7a6ccfcf5453b1491` | Mirrors `stable`'s `pkg23` queue onto `next-20261211` (`PACKAGE_REVISION=9`), plus PDC extended SPI lid fix (`0182`), `qmp_combo` `pipe_clk` suspend-WARN fix (`0192`) and SDCA/`wcd9378` jack fixes (`0203`–`0205`, `0283`). |
 | [`arch-7.2.10/`](arch-7.2.10/BUILD-AND-UPGRADE.txt) | **Arch Linux 7.2.10 Recipe** | Linux `v7.2.10` | 127 | `4d6a5f56ffa9571ec5b5f053ecbe4861c158b2b2` | Standalone `PKGBUILD` generator with side-by-side UKI and header support. |
 | [`../archive/kernel/`](../archive/kernel/) | **Retired Snapshots** | `v7.3-rc3` / `v7.3-rc5` | — | Historical | Retained `rc3-20260919`, `rc5-20261002`, `rc5-20261008`, `rc5-20261013`, and `rc5-20261031` recipes. |
 
 ## Replay and Build Commands
 
 ```sh
-# Stable track (Linux 7.3.11, 292 patches):
+# Stable track (Linux 7.3.11, 342 patches):
 python3 kernel/stable/replay.py /path/to/linux
 JOBS=4 PACKAGE_REVISION=19 ./kernel/stable/build.sh /path/to/linux /path/to/stable-output
 
-# RC track (Linux 7.4-rc6 linux-next next-20261211, 207 patches):
+# RC track (Linux 7.4-rc6 linux-next next-20261211, 257 patches):
 python3 kernel/rc/replay.py /path/to/linux
 JOBS=4 PACKAGE_REVISION=5 ./kernel/rc/build.sh /path/to/linux /path/to/rc-output
 

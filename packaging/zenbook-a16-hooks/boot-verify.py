@@ -239,7 +239,7 @@ def verify_dtb(dtb_path):
 
 def kernel_release(root, release):
     if not release:
-        for package in ("zenbook-a16-kernel", "linux-zenbook-a16", "linux-omarchy-a16"):
+        for package in ("zenbook-a16-kernel", "zenbook-a16-kernel-rc", "linux-zenbook-a16", "linux-omarchy-a16"):
             metadata = root / f"usr/share/doc/{package}/kernel-release"
             if metadata.is_file():
                 release = metadata.read_text().strip()

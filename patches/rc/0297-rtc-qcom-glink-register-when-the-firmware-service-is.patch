@@ -1,0 +1,119 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Thu, 31 Dec 2026 11:10:00 -0500
+Subject: [PATCH] LOCAL: rtc: qcom-glink: register when the firmware service
+ is up
+
+RTC_HCTOSYS reads the time only once, when the RTC is registered. The
+driver registers in probe, often before the firmware service is up. The
+read then fails with -ECONNRESET and the system starts with a wrong clock:
+21 of 47 boots of an ASUS Zenbook A16.
+
+Register from a work item when the service first comes up. Waiting for the
+service in probe does not work: it holds up the modules that start the
+ADSP, which provides the service.
+
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/rtc/rtc-qcom-glink.c | 45 ++++++++++++++++++++++++++++++++++++++++----
+ 1 file changed, 41 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/rtc/rtc-qcom-glink.c b/drivers/rtc/rtc-qcom-glink.c
+index be87a22ac..1e8dcd793 100644
+--- a/drivers/rtc/rtc-qcom-glink.c
++++ b/drivers/rtc/rtc-qcom-glink.c
+@@ -122,6 +122,9 @@ struct qcom_rtc_glink {
+ 	time64_t		alarm;
+ 	struct work_struct	alarm_work;
+ 
++	struct work_struct	register_work;
++	bool			registered;
++
+ 	struct qcom_rtc_glink_gio_write_req write_req;
+ };
+ 
+@@ -342,6 +345,9 @@ static void qcom_rtc_glink_pdr_notify(void *priv, int state)
+ 		complete(&rtc_glink->ack);
+ 	}
+ 	spin_unlock_irqrestore(&rtc_glink->state_lock, flags);
++
++	if (up)
++		schedule_work(&rtc_glink->register_work);
+ }
+ 
+ /*
+@@ -590,6 +596,27 @@ static const struct of_device_id qcom_rtc_glink_of_variants[] = {
+ 	{}
+ };
+ 
++/*
++ * RTC_HCTOSYS reads the time only once, at registration, and the read fails
++ * while the service is down. So register when the service first comes up;
++ * waiting for it in probe would hold up the modules that start it.
++ */
++static void qcom_rtc_glink_register_work(struct work_struct *work)
++{
++	struct qcom_rtc_glink *rtc_glink =
++		container_of(work, struct qcom_rtc_glink, register_work);
++	int ret;
++
++	if (rtc_glink->registered)
++		return;
++
++	ret = devm_rtc_register_device(rtc_glink->rtc);
++	if (ret)
++		dev_err(rtc_glink->dev, "failed to register RTC: %d\n", ret);
++	else
++		rtc_glink->registered = true;
++}
++
+ static int qcom_rtc_glink_probe(struct auxiliary_device *adev,
+ 				const struct auxiliary_device_id *id)
+ {
+@@ -609,6 +636,7 @@ static int qcom_rtc_glink_probe(struct auxiliary_device *adev,
+ 	mutex_init(&rtc_glink->lock);
+ 	spin_lock_init(&rtc_glink->state_lock);
+ 	init_completion(&rtc_glink->ack);
++	INIT_WORK(&rtc_glink->register_work, qcom_rtc_glink_register_work);
+ 	dev_set_drvdata(dev, rtc_glink);
+ 
+ 	rtc_glink->rtc = devm_rtc_allocate_device(dev);
+@@ -640,9 +668,6 @@ static int qcom_rtc_glink_probe(struct auxiliary_device *adev,
+ 		return dev_err_probe(dev, PTR_ERR(rtc_glink->tad_client),
+ 				     "failed to allocate glink client\n");
+ 
+-	pmic_glink_client_register(rtc_glink->client);
+-	pmic_glink_client_register(rtc_glink->tad_client);
+-
+ 	ret = devm_device_init_wakeup(dev);
+ 	if (ret)
+ 		return ret;
+@@ -660,7 +685,18 @@ static int qcom_rtc_glink_probe(struct auxiliary_device *adev,
+ 	rtc_glink->rtc->range_max = RTC_TIMESTAMP_END_2099;
+ 	clear_bit(RTC_FEATURE_UPDATE_INTERRUPT, rtc_glink->rtc->features);
+ 
+-	return devm_rtc_register_device(rtc_glink->rtc);
++	pmic_glink_client_register(rtc_glink->client);
++	pmic_glink_client_register(rtc_glink->tad_client);
++
++	return 0;
++}
++
++static void qcom_rtc_glink_remove(struct auxiliary_device *adev)
++{
++	struct qcom_rtc_glink *rtc_glink = dev_get_drvdata(&adev->dev);
++
++	/* It adds devres, so stop it before the devres are released */
++	disable_work_sync(&rtc_glink->register_work);
+ }
+ 
+ static const struct auxiliary_device_id qcom_rtc_glink_id_table[] = {
+@@ -674,6 +710,7 @@ static struct auxiliary_driver qcom_rtc_glink_driver = {
+ 	.name = "qcom_pmic_rtc_glink",
+ 	.id_table = qcom_rtc_glink_id_table,
+ 	.probe = qcom_rtc_glink_probe,
++	.remove = qcom_rtc_glink_remove,
+ };
+ 
+ module_auxiliary_driver(qcom_rtc_glink_driver);
+

@@ -1,0 +1,118 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jishnu Prakash <jishnu.prakash@oss.qualcomm.com>
+Date: Wed, 30 Dec 2026 14:39:45 +0530
+Subject: [PATCH] dt-bindings: mfd: pm8008: Add mode constants for PM8010
+ regulators
+
+Add macros for the raw mode values to be used by the PM8010
+regulator-allowed-modes and regulator-initial-mode device tree
+properties. Document the values in the binding and note that they
+apply only to the I2C-connected PM8010 (qcom,pm8010-i2c), since
+qcom,pm8010-rpmh-regulators uses a different set of mode constants.
+
+Also constrain the regulator-allowed-modes and regulator-initial-mode
+properties in the qcom,pm8008 binding to the values of these new macros.
+Mode voting is supported in HW only for LDO1 and LDO2 of PM8010, so add
+constraints to reflect this too.
+
+Signed-off-by: Jishnu Prakash <jishnu.prakash@oss.qualcomm.com>
+Reviewed-by: Krzysztof Kozlowski <krzysztof.kozlowski@oss.qualcomm.com>
+Signed-off-by: Kamal Wadhwa <kamal.wadhwa@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-3-39427d57d98d@oss.qualcomm.com
+---
+ .../devicetree/bindings/mfd/qcom,pm8008.yaml       | 40 +++++++++++++++++++++-
+ .../dt-bindings/regulator/qcom,pm8008-regulator.h  | 22 ++++++++++++
+ 2 files changed, 61 insertions(+), 1 deletion(-)
+ create mode 100644 include/dt-bindings/regulator/qcom,pm8008-regulator.h
+
+diff --git a/Documentation/devicetree/bindings/mfd/qcom,pm8008.yaml b/Documentation/devicetree/bindings/mfd/qcom,pm8008.yaml
+index 2701aa755..19db1cec4 100644
+--- a/Documentation/devicetree/bindings/mfd/qcom,pm8008.yaml
++++ b/Documentation/devicetree/bindings/mfd/qcom,pm8008.yaml
+@@ -82,9 +82,32 @@ properties:
+     type: object
+     additionalProperties: false
+     patternProperties:
+-      "^ldo[1-7]$":
++      "^ldo[1-2]$":
+         type: object
+         $ref: /schemas/regulator/regulator.yaml#
++
++        properties:
++          regulator-allowed-modes:
++            description:
++              Values are defined in
++              include/dt-bindings/regulator/qcom,pm8008-regulator.h. 0
++              selects PM8010_REGULATOR_MODE_LPM (low power mode) and 1
++              selects PM8010_REGULATOR_MODE_NPM (normal power mode).
++            items:
++              enum: [ 0, 1 ]
++          regulator-initial-mode:
++            description:
++              See regulator-allowed-modes above for the meaning of 0 and 1.
++            enum: [ 0, 1 ]
++        unevaluatedProperties: false
++
++      "^ldo[3-7]$":
++        type: object
++        $ref: /schemas/regulator/regulator.yaml#
++
++        properties:
++          regulator-allowed-modes: false
++          regulator-initial-mode: false
+         unevaluatedProperties: false
+ 
+ required:
+@@ -103,6 +126,21 @@ required:
+   - "#interrupt-cells"
+   - "#thermal-sensor-cells"
+ 
++allOf:
++  - if:
++      properties:
++        compatible:
++          contains:
++            const: qcom,pm8008
++    then:
++      properties:
++        regulators:
++          patternProperties:
++            "^ldo[1-2]$":
++              properties:
++                regulator-allowed-modes: false
++                regulator-initial-mode: false
++
+ additionalProperties: false
+ 
+ examples:
+diff --git a/include/dt-bindings/regulator/qcom,pm8008-regulator.h b/include/dt-bindings/regulator/qcom,pm8008-regulator.h
+new file mode 100644
+index 000000000..4b4b41c2a
+--- /dev/null
++++ b/include/dt-bindings/regulator/qcom,pm8008-regulator.h
+@@ -0,0 +1,22 @@
++/* SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause */
++/* Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries. */
++
++#ifndef __QCOM_PM8008_REGULATOR_H
++#define __QCOM_PM8008_REGULATOR_H
++
++/*
++ * These constants may be used to specify modes for the regulator-allowed-modes
++ * and regulator-initial-mode device tree properties of LDO1 and LDO2 on the
++ * I2C-connected PM8010 (compatible = "qcom,pm8010-i2c"). They do not apply to
++ * qcom,pm8010-rpmh-regulators, which uses the RPMH_REGULATOR_MODE_* constants
++ * from include/dt-bindings/regulator/qcom,rpmh-regulator.h instead.
++ *
++ * PM8010_REGULATOR_MODE_LPM: Low power mode in which a small load current
++ *				is allowed.
++ * PM8010_REGULATOR_MODE_NPM: Normal power mode in which the full rated
++ *				current of the LDO is allowed.
++ */
++#define PM8010_REGULATOR_MODE_LPM		0
++#define PM8010_REGULATOR_MODE_NPM		1
++
++#endif
+-- 
+2.55.0
+

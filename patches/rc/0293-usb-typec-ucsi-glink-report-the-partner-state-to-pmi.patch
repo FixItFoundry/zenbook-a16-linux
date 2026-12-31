@@ -1,0 +1,77 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: scalpel4k <scalpel4k@gmail.com>
+Date: Sun, 6 Dec 2026 12:00:00 +0100
+Subject: [PATCH] LOCAL: usb: typec: ucsi_glink: report the partner state to
+ pmic_glink
+
+Problem: UCSI knows that a cable was removed while the system slept, the
+altmode driver does not (see "pmic_glink: report the Type-C partner state
+of a port").
+
+Publish whether a port has a partner each time UCSI has read the connector
+status, from the connector_status operation. When the UCSI instance goes
+away (PDR down or driver removal) the state of all ports is unknown. The
+port index is the connector number minus one, the same index the altmode
+driver takes from the connector's "reg".
+
+Signed-off-by: scalpel4k <scalpel4k@gmail.com>
+---
+ drivers/usb/typec/ucsi/ucsi_glink.c | 16 +++++++++++++++-
+ 1 file changed, 15 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/usb/typec/ucsi/ucsi_glink.c b/drivers/usb/typec/ucsi/ucsi_glink.c
+index bc766d9fc..1f1495f47 100644
+--- a/drivers/usb/typec/ucsi/ucsi_glink.c
++++ b/drivers/usb/typec/ucsi/ucsi_glink.c
+@@ -15,7 +15,6 @@
+ #include <linux/soc/qcom/pmic_glink.h>
+ #include "ucsi.h"
+ 
+-#define PMIC_GLINK_MAX_PORTS		3
+ 
+ #define UCSI_BUF_V1_SIZE		(UCSI_MESSAGE_OUT + (UCSI_MESSAGE_OUT - UCSI_MESSAGE_IN))
+ #define UCSI_BUF_V2_SIZE		(UCSIv2_MESSAGE_OUT + (UCSIv2_MESSAGE_OUT - UCSI_MESSAGE_IN))
+@@ -216,6 +215,10 @@ static void pmic_glink_ucsi_connector_status(struct ucsi_connector *con)
+ 	struct pmic_glink_ucsi *ucsi = ucsi_get_drvdata(con->ucsi);
+ 	int orientation;
+ 
++	pmic_glink_partner_set(con->num - 1, UCSI_CONSTAT(con, CONNECTED) ?
++			       PMIC_GLINK_PARTNER_PRESENT :
++			       PMIC_GLINK_PARTNER_ABSENT);
++
+ 	if (!UCSI_CONSTAT(con, CONNECTED)) {
+ 		typec_set_orientation(con->port, TYPEC_ORIENTATION_NONE);
+ 		return;
+@@ -317,6 +320,15 @@ static void pmic_glink_ucsi_notify(struct work_struct *work)
+ 	ucsi_notify_common(ucsi->ucsi, cci);
+ }
+ 
++/* Without UCSI nothing is known about the ports. */
++static void pmic_glink_ucsi_forget_partners(void)
++{
++	unsigned int port;
++
++	for (port = 0; port < PMIC_GLINK_MAX_PORTS; port++)
++		pmic_glink_partner_set(port, PMIC_GLINK_PARTNER_UNKNOWN);
++}
++
+ static void pmic_glink_ucsi_register(struct work_struct *work)
+ {
+ 	struct pmic_glink_ucsi *ucsi = container_of(work, struct pmic_glink_ucsi, register_work);
+@@ -333,6 +345,7 @@ static void pmic_glink_ucsi_register(struct work_struct *work)
+ 	} else if (ucsi->ucsi_registered && !pd_running) {
+ 		ucsi_unregister(ucsi->ucsi);
+ 		ucsi->ucsi_registered = false;
++		pmic_glink_ucsi_forget_partners();
+ 	}
+ }
+ 
+@@ -492,6 +505,7 @@ static void pmic_glink_ucsi_remove(struct auxiliary_device *adev)
+ 	if (ucsi->ucsi_registered) {
+ 		ucsi->ucsi_registered = false;
+ 		ucsi_unregister(ucsi->ucsi);
++		pmic_glink_ucsi_forget_partners();
+ 	}
+ }
+ 
+

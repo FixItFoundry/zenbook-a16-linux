@@ -1,0 +1,113 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Cyprien Singez <71818947+OxYz0n3@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 13:40:00 +0100
+Subject: [PATCH] drm/msm/dp: never train a link that is too small for the
+ mode
+
+When link training fails, msm_dp_ctrl_on_link() lowers the rate or halves
+the lanes. The check that keeps it from training a link that can't carry
+the mode makes an exception: if half the lanes at the maximum rate could
+carry it, the lower rate is tried anyway. If that link trains, the loop
+ends there, and the display stays dark without any error.
+
+With a 3440x1440 monitor at 100 Hz (12.80 Gbps) this happens after two
+failures that lose clock recovery:
+
+  4 lanes x HBR3  25.92 Gbps  fails
+  4 lanes x HBR2  17.28 Gbps  fails
+  4 lanes x HBR    8.64 Gbps  trains, but can't carry the mode
+
+On the ASUS Zenbook A16, the USB-C monitor on port1 stayed dark after a
+wake with exactly two failed trainings in the log and no other error.
+After a single failure the link was read back at 4 lanes x HBR2, with a
+picture.
+
+Drop the exception. Retry the previous link first, as failures are often
+transient, and only then halve the lanes if that can carry the mode. Modes
+that no link with fewer lanes can carry, like the one of the A16 panel,
+behave as before.
+
+Also log when a link trains at reduced parameters, as nothing showed it.
+
+Tested in user space by running msm_dp_ctrl_on_link() before and after
+the change against a simulated sink: with this monitor at 100 Hz, 36 of
+341 sequences of training results left the display dark without an error
+before, and none after.
+
+On the A16, 3 of 8 screen off/on rounds had one failed training on port1.
+Each time the link came up at 4 lanes x HBR2 on the next attempt, as it
+did before this change. Two failures in a row, which is the case this
+changes, have not happened on hardware since.
+
+Link: https://github.com/FixItFoundry/zenbook-a16-linux/issues/20
+Assisted-by: Claude:claude-opus-5-6
+Signed-off-by: Cyprien Singez <71818947+OxYz0n3@users.noreply.github.com>
+---
+ drivers/gpu/drm/msm/dp/dp_ctrl.c | 32 ++++++++++++++++++++++----------
+ 1 file changed, 22 insertions(+), 10 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+index a6fb6ee29..89d1354e7 100644
+--- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
++++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+@@ -2813,6 +2813,7 @@ int msm_dp_ctrl_on_link(struct msm_dp_ctrl *msm_dp_ctrl,
+ 	u8 link_status[DP_LINK_STATUS_SIZE];
+ 	unsigned int training_step;
+ 	unsigned long pixel_rate;
++	bool retried = false;
+ 
+ 	if (!msm_dp_ctrl)
+ 		return -EINVAL;
+@@ -2919,21 +2920,26 @@ int msm_dp_ctrl_on_link(struct msm_dp_ctrl *msm_dp_ctrl,
+ 
+ 		/*
+ 		 * A reduced link that can't carry the mode may still train, but
+-		 * it leaves the display dark. Lower rates at this lane count
+-		 * only lose bandwidth, and dropping lanes restores the maximum
+-		 * rate, so if neither can carry the mode, retry the previous
+-		 * link when it can.
++		 * it leaves the display dark, so never train one while the
++		 * previous link can carry the mode. Retry the previous link
++		 * first, as a failure is often transient. If that fails too,
++		 * halve the lanes, which restores the maximum rate, unless that
++		 * can't carry the mode either.
+ 		 */
+ 		if (msm_dp_ctrl_link_fits_mode(panel, pixel_rate, prev_params.rate,
+ 					       prev_params.num_lanes) &&
+ 		    !msm_dp_ctrl_link_fits_mode(panel, pixel_rate, params->rate,
+-						params->num_lanes) &&
+-		    !msm_dp_ctrl_link_fits_mode(panel, pixel_rate,
+-						panel->link_info.rate,
+-						params->num_lanes / 2)) {
+-			*params = prev_params;
++						params->num_lanes)) {
++			if (retried &&
++			    msm_dp_ctrl_link_fits_mode(panel, pixel_rate,
++						       panel->link_info.rate,
++						       params->num_lanes / 2))
++				msm_dp_ctrl_link_lane_down_shift(ctrl, panel);
++			else
++				*params = prev_params;
++			retried = true;
+ 			drm_dbg_dp(ctrl->drm_dev,
+-				   "no fallback can carry the mode, keeping rate=%u num_lanes=%u\n",
++				   "fallback can't carry the mode, trying rate=%u num_lanes=%u\n",
+ 				   params->rate, params->num_lanes);
+ 		}
+ 
+@@ -2952,6 +2958,12 @@ int msm_dp_ctrl_on_link(struct msm_dp_ctrl *msm_dp_ctrl,
+ 		rc = -ETIMEDOUT;
+ 
+ 	if (rc == 0) {  /* link train successfully */
++		if (params->rate != panel->link_info.rate ||
++		    params->num_lanes != panel->link_info.num_lanes)
++			drm_info(panel->connector->dev,
++				 "%s: link trained at reduced rate=%u num_lanes=%u\n",
++				 panel->connector->name, params->rate,
++				 params->num_lanes);
+ 		/*
+ 		 * do not stop train pattern here
+ 		 * stop link training at on_stream
+-- 
+2.56.1
+

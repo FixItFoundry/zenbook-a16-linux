@@ -220,7 +220,7 @@ discover_kernel_packages() {
         fi
         case "$name" in
             zenbook-a16-support) [[ -z "$support_package" ]] || die "duplicate support package"; support_package="$file" ;;
-            zenbook-a16-kernel) [[ -z "$meta_package" ]] || die "duplicate kernel meta package"; meta_package="$file" ;;
+            zenbook-a16-kernel|zenbook-a16-kernel-rc) [[ -z "$meta_package" ]] || die "duplicate kernel meta package"; meta_package="$file" ;;
             "$payload_name") [[ -z "$payload_package" ]] || die "duplicate kernel payload package"; payload_package="$file" ;;
             *) die "unexpected package $name in $directory" ;;
         esac

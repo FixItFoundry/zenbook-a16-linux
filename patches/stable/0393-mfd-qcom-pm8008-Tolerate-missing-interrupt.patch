@@ -1,0 +1,163 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>
+Date: Wed, 30 Dec 2026 14:39:49 +0530
+Subject: [PATCH] mfd: qcom-pm8008: Tolerate missing interrupt
+
+PM8010 is often wired up with the interrupt pin tied to ground. Only
+register the IRQ infrastructure if we have a parent irq.
+
+When there is no parent IRQ, also skip adding the qpnp-temp-alarm MFD
+cell and its IRQ resource, since that cell depends on the IRQ domain
+created by pm8008_irq_config().
+
+Signed-off-by: Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>
+Co-developed-by: Dhruvin Rajpura <drajpura@qti.qualcomm.com>
+Signed-off-by: Dhruvin Rajpura <drajpura@qti.qualcomm.com>
+Tested-by: Nihal Kumar Gupta <nihal.gupta@oss.qualcomm.com> # Glymur CRD
+Tested-by: Burke Cates <burke.cates@gmail.com> # ASUS Zenbook A16 (UX3607OA)
+Tested-by: Christian Cortner <ccortner@gmail.com> # Asus Zenbook A16 (UX3607OA)
+Co-developed-by: Jishnu Prakash <jishnu.prakash@oss.qualcomm.com>
+Signed-off-by: Jishnu Prakash <jishnu.prakash@oss.qualcomm.com>
+Reviewed-by: Adine Vikash <hello@adinetech.com>
+Signed-off-by: Kamal Wadhwa <kamal.wadhwa@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-7-39427d57d98d@oss.qualcomm.com
+[Backported: keep the PM8008 GPIO driver data, only when there is an
+ interrupt]
+---
+ drivers/mfd/qcom-pm8008.c | 85 ++++++++++++++++++++++++++++++++++-------------
+ 1 file changed, 62 insertions(+), 23 deletions(-)
+
+diff --git a/drivers/mfd/qcom-pm8008.c b/drivers/mfd/qcom-pm8008.c
+index 5bcb2c958..b72b44773 100644
+--- a/drivers/mfd/qcom-pm8008.c
++++ b/drivers/mfd/qcom-pm8008.c
+@@ -221,6 +221,14 @@ static const struct mfd_cell pm8010_cells[] = {
+ 	MFD_CELL_RES("qpnp-temp-alarm", pm8008_temp_res),
+ };
+ 
++static const struct mfd_cell pm8008_no_irq_cells[] = {
++	MFD_CELL_NAME("pm8008-regulator"),
++};
++
++static const struct mfd_cell pm8010_no_irq_cells[] = {
++	MFD_CELL_NAME("pm8010-regulator"),
++};
++
+ static void devm_irq_domain_fwnode_release(void *data)
+ {
+ 	struct fwnode_handle *fwnode = data;
+@@ -228,20 +236,51 @@ static void devm_irq_domain_fwnode_release(void *data)
+ 	irq_domain_free_fwnode(fwnode);
+ }
+ 
++static int pm8008_irq_config(struct device *dev, int irq, struct regmap *regmap,
++			     const struct regmap_irq_chip *irq_chip_desc,
++			     struct regmap_irq_chip_data **irq_data)
++{
++	struct fwnode_handle *fwnode;
++	char *name;
++	int ret;
++
++	name = devm_kasprintf(dev, GFP_KERNEL, "%pOF-internal", dev->of_node);
++	if (!name)
++		return -ENOMEM;
++
++	name = strreplace(name, '/', ':');
++
++	fwnode = irq_domain_alloc_named_fwnode(name);
++	if (!fwnode)
++		return -ENOMEM;
++
++	ret = devm_add_action_or_reset(dev, devm_irq_domain_fwnode_release, fwnode);
++	if (ret)
++		return ret;
++
++	ret = devm_regmap_add_irq_chip_fwnode(dev, fwnode, regmap, irq,
++					      IRQF_SHARED, 0, irq_chip_desc,
++					      irq_data);
++	if (ret) {
++		dev_err(dev, "failed to add IRQ chip: %d\n", ret);
++		return ret;
++	}
++
++	return 0;
++}
++
+ static int pm8008_probe(struct i2c_client *client)
+ {
+-	struct regmap_irq_chip_data *irq_data;
++	struct regmap_irq_chip_data *irq_data = NULL;
+ 	const struct regmap_irq_chip *irq_chip_desc;
+ 	struct device *dev = &client->dev;
+ 	const struct mfd_cell *mfd_cells;
+ 	struct regmap *regmap, *regmap2;
+-	struct fwnode_handle *fwnode;
+ 	struct i2c_client *dummy;
+ 	struct gpio_desc *reset;
+ 	unsigned long pmic_type;
+ 	const void *match_data;
+ 	int num_mfd_cells;
+-	char *name;
+ 	int ret;
+ 
+ 	match_data = of_device_get_match_data(dev);
+@@ -268,6 +307,19 @@ static int pm8008_probe(struct i2c_client *client)
+ 		return -EINVAL;
+ 	}
+ 
++	if (!client->irq) {
++		switch (pmic_type) {
++		case TYPE_PM8008:
++			mfd_cells = pm8008_no_irq_cells;
++			num_mfd_cells = ARRAY_SIZE(pm8008_no_irq_cells);
++			break;
++		case TYPE_PM8010:
++			mfd_cells = pm8010_no_irq_cells;
++			num_mfd_cells = ARRAY_SIZE(pm8010_no_irq_cells);
++			break;
++		}
++	}
++
+ 	dummy = devm_i2c_new_dummy_device(dev, client->adapter, client->addr + 1);
+ 	if (IS_ERR(dummy)) {
+ 		ret = PTR_ERR(dummy);
+@@ -298,29 +350,16 @@ static int pm8008_probe(struct i2c_client *client)
+ 	 */
+ 	usleep_range(1000, 2000);
+ 
+-	name = devm_kasprintf(dev, GFP_KERNEL, "%pOF-internal", dev->of_node);
+-	if (!name)
+-		return -ENOMEM;
+-
+-	name = strreplace(name, '/', ':');
+-
+-	fwnode = irq_domain_alloc_named_fwnode(name);
+-	if (!fwnode)
+-		return -ENOMEM;
+-
+-	ret = devm_add_action_or_reset(dev, devm_irq_domain_fwnode_release, fwnode);
+-	if (ret)
+-		return ret;
+-
+-	ret = devm_regmap_add_irq_chip_fwnode(dev, fwnode, regmap, client->irq,
+-				IRQF_SHARED, 0, irq_chip_desc, &irq_data);
+-	if (ret) {
+-		dev_err(dev, "failed to add IRQ chip: %d\n", ret);
+-		return ret;
++	if (client->irq) {
++		ret = pm8008_irq_config(dev, client->irq, regmap, irq_chip_desc,
++					&irq_data);
++		if (ret)
++			return ret;
+ 	}
+ 
+ 	/* Needed by GPIO driver. */
+-	dev_set_drvdata(dev, regmap_irq_get_domain(irq_data));
++	if (irq_data)
++		dev_set_drvdata(dev, regmap_irq_get_domain(irq_data));
+ 
+ 	return devm_mfd_add_devices(dev, PLATFORM_DEVID_AUTO, mfd_cells,
+ 				num_mfd_cells, NULL, 0,
+-- 
+2.55.0
+

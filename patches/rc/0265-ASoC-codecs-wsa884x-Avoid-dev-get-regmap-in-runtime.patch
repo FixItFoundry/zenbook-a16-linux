@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Brian Norris <briannorris@chromium.org>
+Date: Mon, 21 Dec 2026 11:38:01 +0800
+Subject: [PATCH] ASoC: codecs: wsa884x: Avoid dev_get_regmap() in runtime
+ PM callbacks
+
+Unbinding an idle WSA884x can cause a NULL pointer dereference in
+regcache_cache_only(). The devm action registered by
+devm_pm_runtime_enable() can trigger runtime suspend when it turns
+off autosuspend. By then devres_release_all() has detached the devres
+entries, so dev_get_regmap() returns NULL even though the regmap is
+still alive.
+
+A pending autosuspend can also run after the entries are detached
+but before the action disables runtime PM.
+
+Use the regmap saved in the driver data in both runtime PM callbacks.
+Probe creates the managed regmap before enabling runtime PM, so devres
+disables runtime PM before freeing the regmap. The driver core clears
+the driver data only after devres_release_all() returns.
+
+Fixes: 54c121eaeed8 ("ASoC: codecs: wsa884x: disable runtime PM on unbind")
+Cc: stable@vger.kernel.org
+Reported-by: Lei Guo <M202572300@hust.edu.cn>
+Link: https://lore.kernel.org/r/ayQuizILj9b0Az7j@google.com
+Signed-off-by: Brian Norris <briannorris@chromium.org>
+Signed-off-by: Quan Sun <m202672221@hust.edu.cn>
+Link: https://lore.kernel.org/r/20261221033806.102-2-m202672221@hust.edu.cn
+---
+ sound/soc/codecs/wsa884x.c | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/sound/soc/codecs/wsa884x.c b/sound/soc/codecs/wsa884x.c
+index f58ce92c4..903ddd064 100644
+--- a/sound/soc/codecs/wsa884x.c
++++ b/sound/soc/codecs/wsa884x.c
+@@ -2137,7 +2137,8 @@ static int wsa884x_probe(struct sdw_slave *pdev,
+ 
+ static int wsa884x_runtime_suspend(struct device *dev)
+ {
+-	struct regmap *regmap = dev_get_regmap(dev, NULL);
++	struct wsa884x_priv *wsa884x = dev_get_drvdata(dev);
++	struct regmap *regmap = wsa884x->regmap;
+ 
+ 	regcache_cache_only(regmap, true);
+ 	regcache_mark_dirty(regmap);
+@@ -2147,7 +2148,8 @@ static int wsa884x_runtime_suspend(struct device *dev)
+ 
+ static int wsa884x_runtime_resume(struct device *dev)
+ {
+-	struct regmap *regmap = dev_get_regmap(dev, NULL);
++	struct wsa884x_priv *wsa884x = dev_get_drvdata(dev);
++	struct regmap *regmap = wsa884x->regmap;
+ 	int ret;
+ 
+ 	regcache_cache_only(regmap, false);
+-- 
+2.55.0
+

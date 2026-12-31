@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Gourav Kumar <gourav.kumar@oss.qualcomm.com>
+Date: Tue, 22 Dec 2026 12:24:19 +0530
+Subject: [PATCH] media: iris: Tear the core down when the firmware does not
+ become ready
+
+If the firmware does not report ready in time, core init returns an
+error but leaves the core powered, with the firmware loaded and the
+queues allocated, and the state set to error. The next open only resets
+the state, and the one after that repeats the whole initialisation on
+top of the old one. The queue DMA buffers are leaked, clocks and power
+domains are enabled twice, and the firmware is loaded again while it is
+still running.
+
+Deinitialise the core when the wait fails. This powers off the VPU,
+unloads the firmware and frees the queues, so that the next open starts
+from a clean state.
+
+Cc: stable@vger.kernel.org
+Fixes: fb583a214337 ("media: iris: introduce host firmware interface with necessary hooks")
+Signed-off-by: Gourav Kumar <gourav.kumar@oss.qualcomm.com>
+Reviewed-by: Deepa Madivalara <deepa.madivalara@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261222-iris-core-open-error-fixes-v2-1-b07d9f17564c@oss.qualcomm.com
+---
+ drivers/media/platform/qcom/iris/iris_core.c | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/media/platform/qcom/iris/iris_core.c b/drivers/media/platform/qcom/iris/iris_core.c
+index e239ca231..a2c8c7dc7 100644
+--- a/drivers/media/platform/qcom/iris/iris_core.c
++++ b/drivers/media/platform/qcom/iris/iris_core.c
+@@ -96,7 +96,11 @@ int iris_core_init(struct iris_core *core)
+ 
+ 	mutex_unlock(&core->lock);
+ 
+-	return iris_wait_for_system_response(core);
++	ret = iris_wait_for_system_response(core);
++	if (ret)
++		iris_core_deinit(core);
++
++	return ret;
+ 
+ error_unload_fw:
+ 	iris_fw_unload(core);
+-- 
+2.55.0
+

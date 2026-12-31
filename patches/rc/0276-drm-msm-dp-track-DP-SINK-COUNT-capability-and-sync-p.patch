@@ -1,0 +1,175 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Gianfranco Mariotti <gianfranco.mariotti94@gmail.com>
+Date: Sat, 26 Dec 2026 00:29:31 +0100
+Subject: [PATCH] drm/msm/dp: track DP_SINK_COUNT capability and sync
+ prev_sink_count
+
+msm_dp_panel_read_link_caps() only reads DP_SINK_COUNT on branch devices
+and ignores AUX errors or non-zero sink counts, while
+msm_dp_link_parse_sink_status_field() unconditionally reads
+DP_SINK_COUNT on every sink.
+
+On SST monitors that do not implement DP_SINK_COUNT and return 0 at
+DPCD 0x200, sink_count stays 0 on plug or flips between 1 and 0 on
+subsequent IRQ_HPD events. That causes msm_dp_display_prepare_link() to
+fail with -ENOTCONN and msm_dp_link_process_ds_port_status_change() to
+mistake link-maintenance pulses for downstream port status changes.
+
+Record drm_dp_read_sink_count_cap() in link->has_sink_count during
+msm_dp_panel_read_link_caps(), default sinks without DP_SINK_COUNT
+support to sink_count = 1, keep sink_count and prev_sink_count in sync
+via msm_dp_link_set_sink_count(), and reset both on unplug or failed
+plug bring-up.
+
+Fixes: 8ede2ecc3e5e ("drm/msm/dp: Add DP compliance tests on Snapdragon Chipsets")
+Fixes: b7ba5db9c863 ("drm/msm/dp: Use drm_dp_read_sink_count() helper")
+Signed-off-by: Gianfranco Mariotti <gianfranco.mariotti94@gmail.com>
+Link: https://lore.kernel.org/r/20261225232936.23323-2-gianfranco.mariotti94@gmail.com
+[Backported: kept the local link failure reporting and DSC teardown]
+---
+ drivers/gpu/drm/msm/dp/dp_display.c | 11 +++++++++--
+ drivers/gpu/drm/msm/dp/dp_link.c    | 26 +++++++++++++++++++++-----
+ drivers/gpu/drm/msm/dp/dp_link.h    |  2 ++
+ drivers/gpu/drm/msm/dp/dp_panel.c   | 19 +++++++++++++++----
+ 4 files changed, 47 insertions(+), 11 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index 95453d752..17f3649e8 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -327,8 +327,10 @@ static int msm_dp_display_process_hpd_high(struct msm_dp_display_private *dp)
+ 		if (connector->force != DRM_FORCE_OFF)
+ 			DRM_ERROR("panel edid read failed\n");
+ 		/* check edid read fail is due to unplug */
+-		if (!msm_dp_aux_is_link_connected(dp->aux))
+-			return -ETIMEDOUT;
++		if (!msm_dp_aux_is_link_connected(dp->aux)) {
++			rc = -ETIMEDOUT;
++			goto end;
++		}
+ 	}
+ 
+ 	msm_dp_link_process_request(dp->link);
+@@ -353,6 +355,8 @@ static int msm_dp_display_process_hpd_high(struct msm_dp_display_private *dp)
+ 	msm_dp_link_reset_phy_params_vx_px(dp->link);
+ 
+ end:
++	if (rc)
++		msm_dp_link_set_sink_count(dp->link, 0);
+ 	drm_edid_free(drm_edid);
+ 	return rc;
+ }
+@@ -531,6 +535,9 @@ static int msm_dp_hpd_unplug_handle(struct msm_dp_display_private *dp)
+ 	if (dp->link->sink_count == 0)
+ 		msm_dp_display_host_phy_exit(dp);
+ 
++	dp->link->has_sink_count = false;
++	msm_dp_link_set_sink_count(dp->link, 0);
++
+ 	/*
+ 	 * We don't need separate work for disconnect as
+ 	 * connect/attention interrupts are disabled
+diff --git a/drivers/gpu/drm/msm/dp/dp_link.c b/drivers/gpu/drm/msm/dp/dp_link.c
+index e73729e84..d6927e9fb 100644
+--- a/drivers/gpu/drm/msm/dp/dp_link.c
++++ b/drivers/gpu/drm/msm/dp/dp_link.c
+@@ -720,12 +720,16 @@ static int msm_dp_link_parse_sink_status_field(struct msm_dp_link_private *link)
+ 	int ret;
+ 
+ 	link->prev_sink_count = link->msm_dp_link.sink_count;
+-	ret = drm_dp_read_sink_count(link->aux);
+-	if (ret < 0) {
+-		DRM_ERROR("DP parse sink count failed\n");
+-		return ret;
++	if (link->msm_dp_link.has_sink_count) {
++		ret = drm_dp_read_sink_count(link->aux);
++		if (ret < 0) {
++			DRM_ERROR("DP parse sink count failed\n");
++			return ret;
++		}
++		link->msm_dp_link.sink_count = ret;
++	} else {
++		link->msm_dp_link.sink_count = 1;
+ 	}
+-	link->msm_dp_link.sink_count = ret;
+ 
+ 	ret = drm_dp_dpcd_read_link_status(link->aux,
+ 					   link->link_status);
+@@ -1358,3 +1362,15 @@ struct msm_dp_link *msm_dp_link_get(struct device *dev, struct drm_dp_aux *aux)
+ 
+ 	return msm_dp_link;
+ }
++
++void msm_dp_link_set_sink_count(struct msm_dp_link *msm_dp_link, u8 sink_count)
++{
++	struct msm_dp_link_private *link;
++
++	if (!msm_dp_link)
++		return;
++
++	link = container_of(msm_dp_link, struct msm_dp_link_private, msm_dp_link);
++	msm_dp_link->sink_count = sink_count;
++	link->prev_sink_count = sink_count;
++}
+diff --git a/drivers/gpu/drm/msm/dp/dp_link.h b/drivers/gpu/drm/msm/dp/dp_link.h
+index 8fcd47e39..06c846923 100644
+--- a/drivers/gpu/drm/msm/dp/dp_link.h
++++ b/drivers/gpu/drm/msm/dp/dp_link.h
+@@ -72,6 +72,7 @@ struct msm_dp_link {
+ 	u32 test_response;
+ 
+ 	u8 sink_count;
++	bool has_sink_count;
+ 	struct msm_dp_link_test_video test_video;
+ 	struct msm_dp_link_test_audio test_audio;
+ 	struct msm_dp_link_phy_params phy_params;
+@@ -113,6 +114,7 @@ static inline u32 msm_dp_link_bit_depth_to_bpp(u32 tbd)
+ 
+ void msm_dp_link_reset_phy_params_vx_px(struct msm_dp_link *msm_dp_link);
+ void msm_dp_link_apply_test_link_params(struct msm_dp_link *msm_dp_link);
++void msm_dp_link_set_sink_count(struct msm_dp_link *msm_dp_link, u8 sink_count);
+ u32 msm_dp_link_get_test_bits_depth(struct msm_dp_link *msm_dp_link, u32 bpp);
+ int msm_dp_link_process_request(struct msm_dp_link *msm_dp_link);
+ int msm_dp_link_get_colorimetry_config(struct msm_dp_link *msm_dp_link);
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.c b/drivers/gpu/drm/msm/dp/dp_panel.c
+index f3984af6a..8d86e12f6 100644
+--- a/drivers/gpu/drm/msm/dp/dp_panel.c
++++ b/drivers/gpu/drm/msm/dp/dp_panel.c
+@@ -428,6 +428,7 @@ int msm_dp_panel_read_link_caps(struct msm_dp_panel *msm_dp_panel,
+ {
+ 	int rc, bw_code;
+ 	int count;
++	struct drm_dp_desc desc;
+ 	struct msm_dp_panel_private *panel;
+ 
+ 	if (!msm_dp_panel || !connector) {
+@@ -453,12 +454,22 @@ int msm_dp_panel_read_link_caps(struct msm_dp_panel *msm_dp_panel,
+ 		return -EINVAL;
+ 	}
+ 
+-	if (drm_dp_is_branch(msm_dp_panel->dpcd)) {
++	rc = drm_dp_read_desc(panel->aux, &desc, drm_dp_is_branch(msm_dp_panel->dpcd));
++	if (rc)
++		return rc;
++
++	panel->link->has_sink_count =
++		drm_dp_read_sink_count_cap(connector, msm_dp_panel->dpcd, &desc);
++
++	if (panel->link->has_sink_count) {
+ 		count = drm_dp_read_sink_count(panel->aux);
+-		if (!count) {
+-			panel->link->sink_count = 0;
+-			return -ENOTCONN;
++		if (count <= 0) {
++			msm_dp_link_set_sink_count(panel->link, 0);
++			return count < 0 ? count : -ENOTCONN;
+ 		}
++		msm_dp_link_set_sink_count(panel->link, count);
++	} else {
++		msm_dp_link_set_sink_count(panel->link, 1);
+ 	}
+ 
+ 	rc = drm_dp_read_downstream_info(panel->aux, msm_dp_panel->dpcd,
+-- 
+2.55.0
+

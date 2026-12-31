@@ -6,10 +6,17 @@ Upstream development and LKML validation track for the **ASUS Zenbook A16 (`UX36
 |---|---|
 | Upstream `linux-next` base | `next-20261211`, commit `b9e6e52465c9671bf006314041a9f8fd5277f9b1` |
 | Underlying mainline RC | `v7.4-rc6`, commit `b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f` |
-| Ordered residual queue | [207 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
-| Patched source tree | `b5a135d5eb7f3042e57139eda932f9b24310c04f` |
-| Recorded release | `7.4.0-rc6-next-20261211-zenbook-a16+` (`PACKAGE_REVISION=8` → `-a16pkg8+`) |
+| Ordered residual queue | [257 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
+| Patched source tree | `4cad833cc034f99812cccbe7a6ccfcf5453b1491` |
+| Recorded release | `7.4.0-rc6-next-20261211+` (`PACKAGE_REVISION=9` → `7.4.0-rc6-next-20261211-a16pkg9+`) |
 | Prior release | `7.4.0-rc1-next-20261103-zenbook-a16+` (`ae9780ba94c7`, package revision 6) |
+
+## Sync with the `pkg23` stable queue (`PACKAGE_REVISION=9`, December 31)
+
+Expanded `next-20261211` from 207 to **257 patches** (`4cad833cc034f99812cccbe7a6ccfcf5453b1491`):
+- `0244`–`0282` and `0284`–`0298` mirror `stable` `0363`–`0416`: USB-C display hotplug, link recovery and unplug during sleep, the clock at boot, display mode limits, colour matrix fixes, camera regulator v11, `ath12k` multi-link switching, and `iris`, altmode and audio fixes. They replace `0047`, `0048`, `0159`, `0216` and `0236`.
+- `0283`: handle headset interrupts when the headset is already plugged in at boot. `stable` has it as `0244`.
+- Test results: [Current build](../../docs/current-build.md).
 
 ## Sync with the `pkg22` stable queue (`PACKAGE_REVISION=8`, December 29)
 

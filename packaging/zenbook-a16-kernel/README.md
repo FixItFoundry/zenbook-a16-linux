@@ -56,7 +56,15 @@ Each native build produces three packages:
 |---|---|
 | `kernel-zenbook-a16-<release>` (Fedora), `linux-image-<release>` (Ubuntu) | Versioned Image, modules, build headers, config, DTB, boot metadata, and `zenbook-a16-dsp-abi = 1` capability |
 | `zenbook-a16-support` | Scoped initramfs hooks, boot generation, verification, rollback helpers, staged ALSA UCM2/WirePlumber/libcamera/power-udev/`systemd-sleep` configs, and `activate-hardware` post-install hook |
-| `zenbook-a16-kernel` | Dependency on the exact current payload version |
+| `zenbook-a16-kernel` (stable), `zenbook-a16-kernel-rc` (rc) | Dependency on the exact current payload version |
+
+From `pkg23` / rc `pkg9` on, the kernel and tracking packages are versioned by kernel
+and package number (`7.3.12-23`, `7.4.0~rc6-9`) and carry `Epoch: 1`, because the older
+date versions sort higher. The epoch can never be dropped. `zenbook-a16-support` is
+shared by both tracks and keeps its date version (`20261229.22`), taken from
+`promotion_date` in `build.json`.
+
+`zenbook-a16-kernel` from rc `pkg8` or older is not replaced by `zenbook-a16-kernel-rc`.
 
 Package names use the lowercase release; files retain its original spelling.
 Headers live at `/usr/lib/modules/<release>/build`. Metadata there records the

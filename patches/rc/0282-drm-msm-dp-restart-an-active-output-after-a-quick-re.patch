@@ -1,0 +1,128 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Wed, 30 Dec 2026 11:20:54 -0500
+Subject: [PATCH] LOCAL: drm/msm/dp: restart an active output after a quick
+ replug
+
+Some USB-C displays reset and attach again when their signal stops. When
+the system sleeps, that wakes it up, and the DRM core enables the output
+while the display is still away, so link training fails. The port then
+reports an unplug and a plug a few milliseconds apart. A compositor that
+probes after both still finds the connector connected, so it sees nothing
+to do. Hyprland doesn't act on link-status BAD either, and the display
+stays dark with a vblank timeout on every commit. Seen on the ASUS Zenbook
+A16 with TCL display glasses, on the first system sleep after each boot.
+
+On a new plug, check for an output that is still active while its link is
+down, and restart it with drm_atomic_helper_reset_crtc(). Nothing happens
+if userspace has already turned the output off.
+
+Also cancel this work and link_status_work on unbind.
+
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/gpu/drm/msm/dp/dp_display.c | 52 +++++++++++++++++++++++++++++++++++++
+ 1 file changed, 52 insertions(+)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index 67707aba0..99ed8d165 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -16,7 +16,9 @@
+ #include <drm/display/drm_dp_aux_bus.h>
+ #include <drm/display/drm_hdmi_audio_helper.h>
+ #include <drm/drm_atomic.h>
++#include <drm/drm_atomic_helper.h>
+ #include <drm/drm_connector.h>
++#include <drm/drm_drv.h>
+ #include <drm/drm_edid.h>
+ #include <drm/drm_probe_helper.h>
+ #include <drm/drm_panel.h>
+@@ -75,6 +77,7 @@ struct msm_dp_display_private {
+ 
+ 	/* failed .atomic_enable() reporting */
+ 	struct work_struct link_status_work;
++	struct work_struct replug_work;
+ 	bool link_failure_reported;
+ 
+ 	/* HPD IRQ handling */
+@@ -254,6 +257,12 @@ static void msm_dp_display_unbind(struct device *dev, struct device *master,
+ 	struct msm_dp_display_private *dp = dev_get_dp_display_private(dev);
+ 	struct msm_drm_private *priv = msm_drm_get_priv(master);
+ 
++	/* Queued work holds a connector reference */
++	if (cancel_work_sync(&dp->link_status_work))
++		drm_connector_put(dp->msm_dp_display.connector);
++	if (cancel_work_sync(&dp->replug_work))
++		drm_connector_put(dp->msm_dp_display.connector);
++
+ 	of_dp_aux_depopulate_bus(dp->aux);
+ 
+ 	msm_dp_aux_unregister(dp->aux);
+@@ -504,6 +513,12 @@ static int msm_dp_hpd_plug_handle(struct msm_dp_display_private *dp)
+ 
+ 	dp->plugged = true;
+ 
++	if (!dp->msm_dp_display.is_edp && dp->msm_dp_display.connector) {
++		drm_connector_get(dp->msm_dp_display.connector);
++		if (!schedule_work(&dp->replug_work))
++			drm_connector_put(dp->msm_dp_display.connector);
++	}
++
+ 	return 0;
+ }
+ 
+@@ -787,6 +802,42 @@ static int msm_dp_display_set_mode(struct msm_dp *msm_dp_display,
+ 	return 0;
+ }
+ 
++/*
++ * A quick unplug and plug, as when a Type-C port comes back from system sleep,
++ * can go unnoticed by userspace. Bring the link of a still active output up.
++ */
++static void msm_dp_display_replug_work(struct work_struct *work)
++{
++	struct msm_dp_display_private *dp =
++		container_of(work, struct msm_dp_display_private, replug_work);
++	struct drm_connector *connector = dp->msm_dp_display.connector;
++	struct drm_device *drm = connector->dev;
++	struct drm_modeset_acquire_ctx ctx;
++	struct drm_crtc *crtc;
++	bool link_down;
++	int ret;
++
++	DRM_MODESET_LOCK_ALL_BEGIN(drm, ctx, 0, ret);
++
++	scoped_guard(mutex, &dp->plugged_lock)
++		link_down = dp->plugged && dp->link->sink_count &&
++			    !dp->msm_dp_display.link_ready;
++
++	crtc = connector->state->crtc;
++	if (link_down && crtc && crtc->state->active) {
++		connector->state->link_status = DRM_MODE_LINK_STATUS_GOOD;
++		ret = drm_atomic_helper_reset_crtc(crtc, &ctx);
++	}
++
++	DRM_MODESET_LOCK_ALL_END(drm, ctx, ret);
++
++	if (ret)
++		drm_err(drm, "[CONNECTOR:%d:%s] restart after replug failed: %d\n",
++			connector->base.id, connector->name, ret);
++
++	drm_connector_put(connector);
++}
++
+ static void msm_dp_display_link_status_work(struct work_struct *work)
+ {
+ 	struct msm_dp_display_private *dp =
+@@ -1697,6 +1748,7 @@ static int msm_dp_display_probe(struct platform_device *pdev)
+ 
+ 	init_completion(&dp->audio_comp);
+ 	INIT_WORK(&dp->link_status_work, msm_dp_display_link_status_work);
++	INIT_WORK(&dp->replug_work, msm_dp_display_replug_work);
+ 
+ 	platform_set_drvdata(pdev, &dp->msm_dp_display);
+ 
+-- 
+2.55.0
+

@@ -6,7 +6,7 @@
 
 ![Zenbook A16 running Linux](img/screenshot_20260816_080455.png)
 
-## Project Status (`pkg22` — Linux `7.3.11` `stable`, `next-20261211` `rc pkg8`)
+## Project Status (`pkg23` — Linux `7.3.11` `stable`, `next-20261211` `rc pkg9`)
 
 Day-to-day work is in **weekly maintenance** (tracking `7.3.y`, `linux-next`, `qcom-next`, and LKML, retiring local carries as mainline absorbs them, and shipping updated Fedora/Ubuntu builds).
 
@@ -18,7 +18,7 @@ Day-to-day work is in **weekly maintenance** (tracking `7.3.y`, `linux-next`, `q
 
 **Known limits / not yet durable:**
 - **Reset during sleep:** `pkg22` reset itself once in more than 40 test suspends, cause unknown.
-- **USB-C display link:** Link training occasionally fails when a display is plugged in; unplugging and reconnecting it brings the picture up.
+- **USB-C hubs with a monitor:** the hub tested here can drop the monitor to 1080p, or leave it undetected on the boot after a restart; replug its HDMI cable or restart. See [Current build](docs/current-build.md).
 - **PCIe Gen5 NVMe:** `pkg20` removes the IOMMU bottleneck that also capped Gen4 drives; Gen5 drives are not retested yet, and there are stability reports under load.
 - **USB-C docks & external DP edge cases:** Heavy-load VIA PD-hub resets, dock HID stalls under USB3 Ethernet traffic (#24, partially mitigated by `0278`) remain open. 4K above 60 Hz needs DSC (#33), which `pkg21` adds but we have no DSC monitor to test here.
 - **Workarounds & delivery:** Combo PHYs stay runtime-active while awake (`0227`, suspend in `s2idle`); RTC writes are intentionally disabled (protects dual-boot Windows clocks); Fedora Anaconda is rough (#28); kernels are unsigned for Secure Boot, ship with `selinux=0`, and have no binary repo yet.
@@ -34,8 +34,8 @@ Qualcomm is actively developing Snapdragon X2 (`glymur`) laptop support upstream
 
 1. **A Distro Packaging & Update Layer**: Delivers side-by-side installable **Fedora RPMs**, **Ubuntu/Debian DEBs**, and portable bundles alongside early-DSP initramfs barriers (`dracut`, `initramfs-tools`), verified DTBs, ALSA UCM2 / WirePlumber audio routing, DMI-gated power/sleep rules (`90-asus-zenbook-a16-power.rules`, `zenbook-a16-sleep`), and firmware verification tools.
 2. **A Two-Track Kernel Bridge (`stable` & `rc`)**:
-   - **`stable` ([`kernel/stable/`](kernel/stable/README.md) + [`patches/stable/`](patches/stable/README.md))**: Pinned to **Linux `v7.3.11`** (`5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f`) with 292 residual backported and local patches (`87693d829c7ddb50c3ca5d7da99b063c2349801e`, `pkg22`; `pkg21` kept as fallback). Aligned with **`linux-omarchy 7.3`**.
-   - **`rc` ([`kernel/rc/`](kernel/rc/README.md) + [`patches/rc/`](patches/rc/README.md))**: Pinned to **Linux `v7.4-rc6` `linux-next` (`next-20261211`, `b9e6e52465c9671bf006314041a9f8fd5277f9b1`)** with 207 residual patches (`b5a135d5eb7f3042e57139eda932f9b24310c04f`, `PACKAGE_REVISION=8`), mirroring `stable` (`pkg22`). Used for validating LKML series and tracking `linux-next`.
+   - **`stable` ([`kernel/stable/`](kernel/stable/README.md) + [`patches/stable/`](patches/stable/README.md))**: Pinned to **Linux `v7.3.11`** (`5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f`) with 342 residual backported and local patches (`0476bf6ae225df6d68bb639d87078a49a789b040`, `pkg23`; `pkg22` kept as fallback). Aligned with **`linux-omarchy 7.3`**.
+   - **`rc` ([`kernel/rc/`](kernel/rc/README.md) + [`patches/rc/`](patches/rc/README.md))**: Pinned to **Linux `v7.4-rc6` `linux-next` (`next-20261211`, `b9e6e52465c9671bf006314041a9f8fd5277f9b1`)** with 257 residual patches (`4cad833cc034f99812cccbe7a6ccfcf5453b1491`, `PACKAGE_REVISION=9`), mirroring `stable` (`pkg23`). Used for validating LKML series and tracking `linux-next`.
 
 ---
 
@@ -66,7 +66,7 @@ If a build is interrupted, pass `--resume` before `/path/to/linux.git` to reuse 
 
 > **Note for Omarchy users:** Do not install these Fedora/Ubuntu packages on Omarchy—use the published `linux-omarchy`, `linux-omarchy-dtbs`, `asus-zenbook-a16-firmware`, and `asus-zenbook-a16-support` packages instead ([status](docs/omarchy-status.md)).
 
-Build and install on native aarch64 Linux; the [package contract](packaging/zenbook-a16-kernel/README.md) lists the build tools. Each build emits three packages that must be installed together (`zenbook-a16-support`, the versioned kernel payload `kernel-zenbook-a16-*` / `linux-image-*`, and the tracking package `zenbook-a16-kernel`):
+Build and install on native aarch64 Linux; the [package contract](packaging/zenbook-a16-kernel/README.md) lists the build tools. Each build emits three packages that must be installed together (`zenbook-a16-support`, the versioned kernel payload `kernel-zenbook-a16-*` / `linux-image-*`, and the tracking package `zenbook-a16-kernel`, or `zenbook-a16-kernel-rc` for rc):
 
 ```sh
 # 1. Check board firmware (or fetch directly from ASUS with --from-asus; see firmware/README.md):
@@ -108,9 +108,9 @@ For openSUSE, Michi ([@scalpel4k](https://github.com/scalpel4k)) maintains an [A
 | Path | Purpose |
 |---|---|
 | [`kernel/stable/`](kernel/stable/README.md) | **Stable Release Track (`v7.3.11`)**: `build.sh`, `replay.py`, `build.json`, Kconfig (`config`, `required.config`), and `SHA256SUMS`. |
-| [`patches/stable/`](patches/stable/README.md) | **Stable Patch Queue (278 patches)**: Ordered `git format-patch` series for `v7.3.11` plus [`port-map.json`](patches/stable/port-map.json) tracking upstream equivalents. |
+| [`patches/stable/`](patches/stable/README.md) | **Stable Patch Queue (342 patches)**: Ordered `git format-patch` series for `v7.3.11` plus [`port-map.json`](patches/stable/port-map.json) tracking upstream equivalents. |
 | [`kernel/rc/`](kernel/rc/README.md) | **RC / Upstream Development Track (`v7.4-rc6` / `next-20261211`)**: `build.sh`, `replay.py`, `build.json`, Kconfig (`config`, `required.config`), and `SHA256SUMS`. |
-| [`patches/rc/`](patches/rc/README.md) | **RC Patch Queue (193 patches)**: Ordered `git format-patch` series for `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`) plus [`port-map.json`](patches/rc/port-map.json). |
+| [`patches/rc/`](patches/rc/README.md) | **RC Patch Queue (257 patches)**: Ordered `git format-patch` series for `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`) plus [`port-map.json`](patches/rc/port-map.json). |
 | [`kernel/arch-7.2.10/`](kernel/arch-7.2.10/BUILD-AND-UPGRADE.txt) | **Legacy Arch Linux 7.2.10 Recipe**: Retained `PKGBUILD` generator with side-by-side UKI and header support. |
 | [`packaging/`](packaging/zenbook-a16-kernel/README.md) | Distro packager ([`zenbook-a16-kernel/`](packaging/zenbook-a16-kernel/README.md)), shared post-install hooks and boot/initramfs verifiers ([`zenbook-a16-hooks/`](packaging/zenbook-a16-hooks/)), and Arch/Omarchy packaging ([`omarchy-a16-support/`](packaging/omarchy-a16-support/)). |
 | [`iso/`](iso/README.md) | Live image builder (`build-live-images.sh`), disk installer (`zenbook-install-to-disk.sh`), and firmware presence check and copy helper (`glymur-fetch-firmware.sh`). |

@@ -1,0 +1,75 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Gourav Kumar <gourav.kumar@oss.qualcomm.com>
+Date: Tue, 22 Dec 2026 12:24:23 +0530
+Subject: [PATCH] media: iris: Drop duplicate defines
+
+Several defines are defined twice with the same value, either within
+iris_vpu_buffer.h or again in iris_buffer.c, which already includes that
+header.
+
+Remove the second definitions. No functional change.
+
+Signed-off-by: Gourav Kumar <gourav.kumar@oss.qualcomm.com>
+Reviewed-by: Deepa Madivalara <deepa.madivalara@oss.qualcomm.com>
+Reviewed-by: Bryan O'Donoghue <bryan.odonoghue@linaro.org>
+Link: https://lore.kernel.org/r/20261222-iris-core-open-error-fixes-v2-5-b07d9f17564c@oss.qualcomm.com
+---
+ drivers/media/platform/qcom/iris/iris_buffer.c     | 3 ---
+ drivers/media/platform/qcom/iris/iris_vpu_buffer.h | 6 ------
+ 2 files changed, 9 deletions(-)
+
+diff --git a/drivers/media/platform/qcom/iris/iris_buffer.c b/drivers/media/platform/qcom/iris/iris_buffer.c
+index 3ad382dff..e31935ffe 100644
+--- a/drivers/media/platform/qcom/iris/iris_buffer.c
++++ b/drivers/media/platform/qcom/iris/iris_buffer.c
+@@ -12,8 +12,6 @@
+ #include "iris_vpu_buffer.h"
+ 
+ #define PIXELS_4K 4096
+-#define MAX_WIDTH 4096
+-#define MAX_HEIGHT 2304
+ #define Y_STRIDE_ALIGN 128
+ #define Y_STRIDE_ALIGN_P010 256
+ #define UV_STRIDE_ALIGN 128
+@@ -24,7 +22,6 @@
+ #define UV_SCANLINE_ALIGN_QC08C 32
+ #define META_STRIDE_ALIGNED 64
+ #define META_SCANLINE_ALIGNED 16
+-#define NUM_MBS_4K (DIV_ROUND_UP(MAX_WIDTH, 16) * DIV_ROUND_UP(MAX_HEIGHT, 16))
+ 
+ /*
+  * NV12:
+diff --git a/drivers/media/platform/qcom/iris/iris_vpu_buffer.h b/drivers/media/platform/qcom/iris/iris_vpu_buffer.h
+index 53c5fa8d6..adc0a1bb6 100644
+--- a/drivers/media/platform/qcom/iris/iris_vpu_buffer.h
++++ b/drivers/media/platform/qcom/iris/iris_vpu_buffer.h
+@@ -107,7 +107,6 @@ struct iris_inst;
+ #define MAX_PE_NBR_DATA_LCU16_LINE_BUFFER_SIZE 96
+ #define MAX_PE_NBR_DATA_LCU32_LINE_BUFFER_SIZE 192
+ 
+-#define MAX_FE_NBR_CTRL_LCU64_LINE_BUFFER_SIZE	64
+ #define MAX_SE_NBR_CTRL_LCU64_LINE_BUFFER_SIZE	16
+ #define MAX_PE_NBR_DATA_LCU64_LINE_BUFFER_SIZE	384
+ #define MAX_PE_NBR_DATA_LCU64_LINE_BUFFER_SIZE_AR50LT	176
+@@ -118,8 +117,6 @@ struct iris_inst;
+ #define AV1D_LCU_MAX_SIZE_PELS 128
+ #define AV1D_LCU_MIN_SIZE_PELS 64
+ #define AV1D_MAX_TILE_COLS     64
+-#define MAX_PE_NBR_DATA_LCU32_LINE_BUFFER_SIZE 192
+-#define MAX_PE_NBR_DATA_LCU16_LINE_BUFFER_SIZE 96
+ #define AV1D_NUM_HW_PIC_BUF    16
+ #define AV1D_NUM_FRAME_HEADERS 16
+ #define SIZE_AV1D_SEQUENCE_HEADER 768
+@@ -157,9 +154,6 @@ struct iris_inst;
+ #define BITS_PER_PIX                   16
+ #define NUM_LINES_LUMA                 10
+ #define NUM_LINES_CHROMA               6
+-#define AV1D_LCU_MAX_SIZE_PELS         128
+-#define AV1D_LCU_MIN_SIZE_PELS         64
+-#define AV1D_MAX_TILE_COLS             64
+ #define BITS_PER_CTRL_PACK             128
+ #define NUM_CTRL_PACK_LCU              10
+ 
+-- 
+2.55.0
+

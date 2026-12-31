@@ -651,6 +651,8 @@ class GrubVerification(unittest.TestCase):
         marker.parent.mkdir(parents=True)
         marker.write_text(self.release + "\n")
         self.assertEqual(boot.kernel_release(self.root, None), self.release)
+        marker.parent.rename(marker.parent.with_name("zenbook-a16-kernel-rc"))
+        self.assertEqual(boot.kernel_release(self.root, None), self.release)
         # Separate /boot/efi mount with a copy of the BLS entry must not break /boot/loader/entries.
         efi_bls = self.root / f"boot/efi/loader/entries/machine-{self.release}.conf"
         efi_bls.parent.mkdir(parents=True)

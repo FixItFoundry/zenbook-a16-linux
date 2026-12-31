@@ -2,6 +2,24 @@
 
 Dated changes and corrections; [current status](docs/current-build.md) is recorded separately.
 
+## 2026-12-31 — `pkg23` (`stable`) and `pkg9` (`rc`): USB-C displays that recover by themselves, headset and camera fixes
+
+- [`patches/stable/`](patches/stable/README.md): 292 → **342 patches** on `v7.3.11` (tree `0476bf6ae225df6d68bb639d87078a49a789b040`, `7.3.11-a16pkg23+`).
+  - Fixed a USB-C display that stayed dark after the first suspend of each boot (`0400`, `0401`, local). `pkg22` has this bug.
+  - Added a restart for a display that loses its link and shows "no signal" (`0409`, local). With a monitor on a USB-C hub, a screen off/on left it without a picture 5 times in 24 before and 0 in 24 after.
+  - Shortened the freeze after unplugging a USB-C monitor while the laptop sleeps (`0410`–`0414`, #15): the desktop now responds after 2.5 seconds, and took about 7 on `pkg22`. `0410`–`0413` come from scalpel4k, and `0414` is ours.
+  - Fixed the system clock starting wrong on some boots (`0415`, local): the driver now registers the clock once the firmware can answer. `0416`, from scalpel4k, makes that clock `rtc0`.
+  - Added Dmitry Baryshkov's IRQ_HPD series, v8 (`0402`–`0408`, patches 1–5, 7 and 8 of 9): USB-C displays can now tell the driver that their link has a problem, and it is trained again at once.
+  - Added the rest of Gianfranco Mariotti's DisplayPort hotplug series (`0395`–`0399`). It replaces our runtime PM fix `0262`.
+  - Added Cyprien Singez's fix from #20 (`0363`): the link is never trained at a size that is too small for the picture.
+  - Added Qualcomm's display mode limits, v5 (`0379`–`0383`, `0386`), and Jialin Yang's colour matrix fixes (`0364`, `0365`).
+  - Updated the camera regulator support to v11 (`0387`–`0394`, replaces `0104` and `0105`) and the headphone compander fix to v3 (`0385`, replaces `0335`).
+  - Added Miaoqing Pan's `ath12k` series for switching links on Wi-Fi 7 multi-link networks (`0372`–`0378`). Untested here: we have no such access point.
+  - Added Gourav Kumar's error handling fixes for the video decoder (`0366`–`0370`), Liviu Nicoara's locking fix for USB-C port state (`0371`) and Brian Norris's speaker amplifier fix (`0384`).
+- [`patches/rc/`](patches/rc/README.md): 207 → **257 patches** on `next-20261211` (tree `4cad833cc034f99812cccbe7a6ccfcf5453b1491`, `7.4.0-rc6-next-20261211-a16pkg9+`): `0244`–`0282` and `0284`–`0298` mirror `stable`, and `0047`, `0048`, `0159`, `0216` and `0236` are replaced. `0283` (Bill Burton) fixes booting with a headset plugged in, which flooded the log with `Reached MAX_RETRY on alert read` and left the headset undetected. `rc pkg8` has that bug; `stable` does not.
+- `packaging/`: kernel packages are now versioned by kernel release and package number, for example `7.3.11-23`, and `rc` has its own `zenbook-a16-kernel-rc` package. The epoch is now 1, so the new versions sort above the old ones that used a date.
+- Test results, known issues and what is not covered: [Current build](docs/current-build.md).
+
 ## 2026-12-29 — `pkg22` (`stable`) and `pkg8` (`rc`): TPM 2.0, EFI variable writes, and display, Wi-Fi and battery fixes
 
 - [`patches/stable/`](patches/stable/README.md): 278 → **292 patches** on `v7.3.11` (tree `87693d829c7ddb50c3ca5d7da99b063c2349801e`, `7.3.11-ZenbookA16-20261229-final1-a16pkg22+`).

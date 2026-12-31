@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Thu, 31 Dec 2026 11:10:00 -0500
+Subject: [PATCH] LOCAL: drm/msm/dp: bound the sink count read of a detect
+
+When a monitor on a USB-C hub is unplugged during system sleep, the
+compositor is blocked for seconds after the resume. The reads of the plug
+and of the detect have a time limit, but the detect then reports the
+connector as disconnected, and the hotplug handler reads the sink count
+once more, without a limit. On the ASUS Zenbook A16 that read took about
+3 of the 5.5 seconds.
+
+Give it the limit of a detect. If the read fails the output is unplugged,
+as before.
+
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/gpu/drm/msm/dp/dp_display.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index 0511345f2..0438293b6 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -2211,7 +2211,9 @@ static bool msm_dp_display_is_dongle_plugged(struct msm_dp_display_private *dp)
+ 	}
+ 
+ 	phy_deinit = msm_dp_display_host_phy_init(dp);
++	msm_dp_aux_set_deadline(dp->aux, MSM_DP_DETECT_READ_MS);
+ 	sink_count = drm_dp_read_sink_count(dp->aux);
++	msm_dp_aux_set_deadline(dp->aux, 0);
+ 	if (sink_count < 0 || (sink_count > 0 && dp->link->sink_count)) {
+ 		if (phy_deinit)
+ 			msm_dp_display_host_phy_exit(dp);
+

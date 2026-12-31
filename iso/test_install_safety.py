@@ -168,6 +168,15 @@ class InstallSafety(unittest.TestCase):
                 self.assertEqual(len(files), 3)
                 self.assertIn('zenbook-a16-support', files[0])
                 self.assertIn('zenbook-a16-kernel', files[2])
+                files[2] = Path(files[2])
+                files[2].rename(files[2].with_stem('zenbook-a16-kernel-rc'))
+                result = self.shell('zenbook-install-to-disk.sh', '''
+                    BUNDLE="$1"; DISTRO="$2"; KREL=k; target="$1/target"
+                    rpm() { basename "$4" .rpm; }
+                    dpkg-deb() { basename "$2" .deb; }; dpkg() { :; }
+                    discover_kernel_packages
+                ''', self.root, distro)
+                self.assertEqual(result.returncode, 0, result.stderr)
                 shutil.rmtree(directory)
 
     def test_unexpected_and_accumulated_package_sets_are_rejected(self):

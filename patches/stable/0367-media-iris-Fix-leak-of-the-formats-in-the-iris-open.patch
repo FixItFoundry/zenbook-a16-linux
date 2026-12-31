@@ -1,0 +1,66 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Gourav Kumar <gourav.kumar@oss.qualcomm.com>
+Date: Tue, 22 Dec 2026 12:24:20 +0530
+Subject: [PATCH] media: iris: Fix leak of the formats in the iris_open
+ error handling
+
+If the instance init fails after the formats were allocated, open does
+not free them.
+
+Free the formats on the error path. As open now frees them, drop the
+free from the encoder instance init so they are freed only once.
+
+Cc: stable@vger.kernel.org
+Fixes: 38fc8beaba55 ("media: iris: implement reqbuf ioctl with vb2_queue_setup")
+Signed-off-by: Gourav Kumar <gourav.kumar@oss.qualcomm.com>
+Reviewed-by: Deepa Madivalara <deepa.madivalara@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261222-iris-core-open-error-fixes-v2-2-b07d9f17564c@oss.qualcomm.com
+---
+ drivers/media/platform/qcom/iris/iris_venc.c | 5 +----
+ drivers/media/platform/qcom/iris/iris_vidc.c | 6 ++++--
+ 2 files changed, 5 insertions(+), 6 deletions(-)
+
+diff --git a/drivers/media/platform/qcom/iris/iris_venc.c b/drivers/media/platform/qcom/iris/iris_venc.c
+index 2f2c56bf9..0be34d63e 100644
+--- a/drivers/media/platform/qcom/iris/iris_venc.c
++++ b/drivers/media/platform/qcom/iris/iris_venc.c
+@@ -22,11 +22,8 @@ int iris_venc_inst_init(struct iris_inst *inst)
+ 
+ 	inst->fmt_src = kzalloc_obj(*inst->fmt_src);
+ 	inst->fmt_dst = kzalloc_obj(*inst->fmt_dst);
+-	if (!inst->fmt_src || !inst->fmt_dst) {
+-		kfree(inst->fmt_src);
+-		kfree(inst->fmt_dst);
++	if (!inst->fmt_src || !inst->fmt_dst)
+ 		return -ENOMEM;
+-	}
+ 
+ 	f = inst->fmt_dst;
+ 	f->type = V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE;
+diff --git a/drivers/media/platform/qcom/iris/iris_vidc.c b/drivers/media/platform/qcom/iris/iris_vidc.c
+index b3802266d..9293e8ba6 100644
+--- a/drivers/media/platform/qcom/iris/iris_vidc.c
++++ b/drivers/media/platform/qcom/iris/iris_vidc.c
+@@ -212,7 +212,7 @@ int iris_open(struct file *filp)
+ 	else if (inst->domain == ENCODER)
+ 		ret = iris_venc_inst_init(inst);
+ 	if (ret)
+-		goto fail_m2m_ctx_release;
++		goto fail_free_fmt;
+ 
+ 	iris_add_session(inst);
+ 
+@@ -220,7 +220,9 @@ int iris_open(struct file *filp)
+ 
+ 	return 0;
+ 
+-fail_m2m_ctx_release:
++fail_free_fmt:
++	kfree(inst->fmt_src);
++	kfree(inst->fmt_dst);
+ 	v4l2_m2m_ctx_release(inst->m2m_ctx);
+ fail_m2m_release:
+ 	v4l2_m2m_release(inst->m2m_dev);
+-- 
+2.55.0
+

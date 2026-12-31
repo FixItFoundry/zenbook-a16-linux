@@ -162,7 +162,8 @@ distribution kernel cannot boot the A16. Installing onto an already running
 system keeps the existing default.
 
 For a bundle containing native packages, keep exactly the current payload,
-`zenbook-a16-support` and `zenbook-a16-kernel` packages in `rpms/` or `debs/`.
+`zenbook-a16-support` and `zenbook-a16-kernel` (or `zenbook-a16-kernel-rc`)
+packages in `rpms/` or `debs/`.
 The installer verifies their package identities and checks the transaction before
 writing target artifacts. Fedora uses RPM; Ubuntu uses target APT with downloads
 and package removals disabled. Ubuntu needs an existing empty, unmounted `/mnt`

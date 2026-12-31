@@ -1,12 +1,12 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "87693d829c7ddb50c3ca5d7da99b063c2349801e",
-  "release": "7.3.11-ZenbookA16-20261229-final1+",
-  "patch_count": 292,
+  "source_tree": "0476bf6ae225df6d68bb639d87078a49a789b040",
+  "release": "7.3.11+",
+  "patch_count": 342,
   "prior_release": "7.3.0-rc5-ZenbookA16-20261022-a16pkg3+",
   "prior_source_tree": "11f818cf609ff60e6f826f47e757f939b5442adc",
-  "promotion_date": "2026-12-29",
+  "promotion_date": "2026-12-31",
   "camera_enabled": true,
-  "validation_scope": "pkg22: pkg21 plus the Qualcomm QSEE TPM 2.0 driver and the clock protection it needs (0349-0352), two ath12k fixes for crashes during firmware recovery (0353, 0360), a colour depth limit for DP to HDMI converters (0354), DisplayPort link training and hotplug fixes (0355-0359), a panel colour depth fix for the first mode set (0361), a battery driver event loop fix (0362) and v5 of the display colour-change fixes (0337, 0339). TPM, EFI variable writes, HDMI, USB-C DisplayPort, USB-C charging, sleep, Wi-Fi and audio verified on the A16. The ath12k recovery paths are untested.",
+  "validation_scope": "pkg23: pkg22 plus a rework of USB-C display hotplug (0395-0399, 0402-0408), restarts for outputs that lose their link or miss a quick replug (0400, 0401, 0409), link size and mode checks (0363, 0379-0383, 0386), colour matrix fixes (0364, 0365), camera regulator v11 (0387-0394), ath12k MLO link switching (0372-0378), and iris, altmode and audio fixes (0366-0371, 0384, 0385). USB-C display, a monitor on a USB-C hub, HDMI, cameras, sleep, Wi-Fi and audio verified on the A16. Wi-Fi 7 multi-link and monitors that send constant IRQ_HPD are untested.",
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd"
 }
