@@ -9,7 +9,7 @@ Updated 2026-12-28. With Qualcomm actively developing Snapdragon X2 (`glymur`) l
 
 | Track | Recipe Directory | Patch Queue | Upstream Base | Replayed Source Tree | Role |
 |---|---|---|---|---|---|
-| **`stable`** | [`kernel/stable/`](../kernel/stable/README.md) | [`patches/stable/`](../patches/stable/README.md) (363 patches) | `v7.3.11` (`5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f`) | `34e249c9ccd95a70164fa1cbcdaa6809742dcf3a` | Primary release and packaging target for Fedora, Ubuntu/Debian, and `linux-omarchy` 7.3 parity (`pkg24`). |
+| **`stable`** | [`kernel/stable/`](../kernel/stable/README.md) | [`patches/stable/`](../patches/stable/README.md) (364 patches) | `v7.3.11` (`5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f`) | `04427d30351a30e2df32e92d1cf4df269d46f2be` | Primary release and packaging target for Fedora, Ubuntu/Debian, and `linux-omarchy` 7.3 parity (`pkg24`). |
 | **`rc`** | [`kernel/rc/`](../kernel/rc/README.md) | [`patches/rc/`](../patches/rc/README.md) (298 patches) | `next-20261211` (`b9e6e52465c9671bf006314041a9f8fd5277f9b1`, `v7.4-rc6`) | `e1c89eb387ead827af951f0d9d608f8313e54949` | Opt-in development, LKML patch validation, and upstream rebase staging (`7.4.0-rc6-next-20261211-zenbook-a16+`; synced with `stable` `pkg24`, `PACKAGE_REVISION=10`). |
 
 Historical bringup recipes (`rc3-*`, `rc5-20261002`, `rc5-20261008`, `rc5-20261013`, `rc5-20261031`) and standalone diagnostic patches are archived under [`archive/`](../archive/README.md).

@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "34e249c9ccd95a70164fa1cbcdaa6809742dcf3a",
+  "source_tree": "04427d30351a30e2df32e92d1cf4df269d46f2be",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2978,10 +2978,18 @@
       "note": "LOCAL: arm64: dts: qcom: glymur-asus-zenbook-a16: let Linux set the firmware clock",
       "before_tree": "1e337134bd25150d25331a5f1df116b8b89df65c",
       "after_tree": "34e249c9ccd95a70164fa1cbcdaa6809742dcf3a"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/4fca1bf7c92486f36add6186bc5c9619d68e56aa",
+      "patch": "0438-soc-qcom-apr-accept-packets-without-payload.patch",
+      "disposition": "backported",
+      "note": "soc: qcom: apr: accept packets without payload",
+      "before_tree": "34e249c9ccd95a70164fa1cbcdaa6809742dcf3a",
+      "after_tree": "04427d30351a30e2df32e92d1cf4df269d46f2be"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 363,
+  "patch_count": 364,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",

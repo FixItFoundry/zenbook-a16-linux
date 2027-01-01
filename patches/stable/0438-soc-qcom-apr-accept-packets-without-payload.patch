@@ -1,0 +1,53 @@
+From 4fca1bf7c92486f36add6186bc5c9619d68e56aa Mon Sep 17 00:00:00 2001
+From: Riccardo Mereu <r.mereu@arduino.cc>
+Date: Tue, 1 Dec 2026 14:15:36 +0100
+Subject: [PATCH] soc: qcom: apr: accept packets without payload
+
+The check added to reject a header larger than the packet also rejects
+a packet that is exactly as large as its header. Such packets are
+valid: the DSP sends events and command responses that carry no
+payload, for example ASM_DATA_EVENT_RENDERED_EOS. They are now dropped
+with
+
+  qcom,apr ...apr_audio_svc.-1.-1: APR: Wrong packet size
+
+and the service driver never sees them. On a QRB2210 board this
+happens each time a q6asm playback stream is stopped and prepared
+again, so the stream never learns that the DSP rendered the last
+buffer.
+
+Only a header that does not fit in the packet makes the payload size
+negative, so reject that case alone, for APR and GPR.
+
+Fixes: e6f64f9b76d5 ("soc: qcom: apr: Reject packets with header size larger than packet size")
+Signed-off-by: Riccardo Mereu <r.mereu@arduino.cc>
+Reviewed-by: Krzysztof Kozlowski <krzysztof.kozlowski@oss.qualcomm.com>
+Link: https://patch.msgid.link/20261201131537.161860-1-r.mereu.kernel@arduino.cc
+Signed-off-by: Bjorn Andersson <andersson@kernel.org>
+(cherry picked from commit 4fca1bf7c92486f36add6186bc5c9619d68e56aa)
+---
+ drivers/soc/qcom/apr.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/soc/qcom/apr.c b/drivers/soc/qcom/apr.c
+index edddf473943c8c..aba7321c61b610 100644
+--- a/drivers/soc/qcom/apr.c
++++ b/drivers/soc/qcom/apr.c
+@@ -218,7 +218,7 @@ static int apr_do_rx_callback(struct packet_router *apr, struct apr_rx_buf *abuf
+ 	}
+ 
+ 	if (hdr->pkt_size < APR_HDR_SIZE || hdr->pkt_size != len ||
+-	    hdr->pkt_size <= hdr_size) {
++	    hdr->pkt_size < hdr_size) {
+ 		dev_err(apr->dev, "APR: Wrong packet size\n");
+ 		return -EINVAL;
+ 	}
+@@ -289,7 +289,7 @@ static int gpr_do_rx_callback(struct packet_router *gpr, struct apr_rx_buf *abuf
+ 	}
+ 
+ 	if (hdr->pkt_size < GPR_PKT_HEADER_BYTE_SIZE || hdr->pkt_size != len ||
+-	    hdr->pkt_size <= hdr_size * 4) {
++	    hdr->pkt_size < hdr_size * 4) {
+ 		dev_err(gpr->dev, "GPR: Wrong packet size\n");
+ 		return -EINVAL;
+ 	}

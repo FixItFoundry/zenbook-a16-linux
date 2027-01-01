@@ -4,10 +4,10 @@
 
 | Track | Patches | Replayed source tree | Package release | Test boot |
 |---|---:|---|---|---|
-| stable | 363 | `34e249c9ccd95a70164fa1cbcdaa6809742dcf3a` | `7.3.11-a16pkg24+` | `2c4f655f` |
+| stable | 364 | `04427d30351a30e2df32e92d1cf4df269d46f2be` | `7.3.11-a16pkg24+` | `f08fba70` |
 | rc | 298 | `e1c89eb387ead827af951f0d9d608f8313e54949` | `7.4.0-rc6-next-20261211-a16pkg10+` | `5cdbc9ac` |
 
-Both were booted on the A16 (BIOS `UX3607OA.314`) from GRUB, with Secure Boot on and a local key. Results marked † are from test builds. For `stable`, the clock test build has the same source as the release, and the display test build lacks only the clock patches. The `rc` display test build also lacks `0299`–`0301`.
+Both were booted on the A16 (BIOS `UX3607OA.314`) from GRUB, with Secure Boot on and a local key. Results marked † are from test builds. For `stable`, the clock test build lacks only `0438`, and the display test build also lacks the clock patches. The `rc` display test build also lacks `0299`–`0301`.
 
 - **Boot health:** `tainted=0` and no new kernel warnings. The built-in display at 120 Hz, brightness, speakers, mic, both cameras, H.264 and H.265 hardware video and Wi-Fi work.
 - **Sleep:** 3 of 3 suspends on each track, with speakers and mic working after them.

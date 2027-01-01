@@ -4,10 +4,10 @@ Dated changes and corrections; [current status](docs/current-build.md) is record
 
 ## 2027-01-01 — `pkg24` (`stable`) and `pkg10` (`rc`): Linux sets the firmware clock, mainline fixes, and Qualcomm's display code on `rc`
 
-- [`patches/stable/`](patches/stable/README.md): 342 → **363 patches** on `v7.3.11` (tree `34e249c9ccd95a70164fa1cbcdaa6809742dcf3a`, `7.3.11-a16pkg24+`).
+- [`patches/stable/`](patches/stable/README.md): 342 → **364 patches** on `v7.3.11` (tree `04427d30351a30e2df32e92d1cf4df269d46f2be`, `7.3.11-a16pkg24+`).
   - Linux now corrects the firmware clock from network time (`0436`, `0437`, scalpel4k, #15). `pkg23` could only read it. The time zone that Windows stores is kept, so dual boot with Windows keeps the right time.
   - **Clock limits:** on a laptop with no stored time zone, Linux writes UTC, and a Windows installed later can be hours off until it syncs. Windows set to use UTC (`RealTimeIsUniversal`) and a daylight saving change are untested.
-  - Backported 19 mainline fixes: GPU and display (`0417`–`0421`), SoundWire (`0422`), USB-C and USB (`0423`, `0424`), the video encoder and decoder (`0425`–`0427`), cameras (`0428`–`0430`), firmware services (`0431`–`0434`) and NVMe (`0435`).
+  - Backported 20 mainline fixes: GPU and display (`0417`–`0421`), SoundWire (`0422`), USB-C and USB (`0423`, `0424`), the video encoder and decoder (`0425`–`0427`), cameras (`0428`–`0430`), firmware services (`0431`–`0434`, and `0438`, which corrects `0432`) and NVMe (`0435`).
 - [`patches/rc/`](patches/rc/README.md): 257 → **298 patches** on `next-20261211` (tree `e1c89eb387ead827af951f0d9d608f8313e54949`, `7.4.0-rc6-next-20261211-a16pkg10+`). `0299`–`0301` mirror `stable` `0422`, `0423` and `0435`, `0340` and `0341` mirror `0436` and `0437`, and the base has the other fixes. `rc` now uses Qualcomm's own code for DSC and multi-stream (MST) displays on USB-C. `stable` keeps Jim Martin's DSC patches.
   - Added the rest of Qualcomm's MST series, v10 (`0302`–`0322`, patches 10–25 and 27–31 of 31): several monitors behind one USB-C MST hub or dock can each get their own picture.
   - Replaced Jim Martin's DSC patches (`0223`, `0224`) with Qualcomm's DSC series, v3 (`0323`–`0337`). It also covers MST. Both series are still in review upstream.

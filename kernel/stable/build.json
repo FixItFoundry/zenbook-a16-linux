@@ -1,12 +1,12 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "34e249c9ccd95a70164fa1cbcdaa6809742dcf3a",
+  "source_tree": "04427d30351a30e2df32e92d1cf4df269d46f2be",
   "release": "7.3.11+",
-  "patch_count": 363,
+  "patch_count": 364,
   "prior_release": "7.3.0-rc5-ZenbookA16-20261022-a16pkg3+",
   "prior_source_tree": "11f818cf609ff60e6f826f47e757f939b5442adc",
   "promotion_date": "2027-01-01",
   "camera_enabled": true,
-  "validation_scope": "pkg24: pkg23 plus 19 mainline fixes (0417-0435) for USB-C, SoundWire, NVMe, the GPU, video, cameras and firmware services, and setting the firmware clock from Linux (0436, 0437). USB-C display, a monitor on a USB-C hub, HDMI, cameras, sleep, Wi-Fi and audio verified on the A16, and the clock with Windows. Wi-Fi 7 multi-link and monitors that send constant IRQ_HPD are untested.",
+  "validation_scope": "pkg24: pkg23 plus 20 mainline fixes (0417-0435, 0438) for USB-C, SoundWire, NVMe, the GPU, video, cameras and firmware services, and setting the firmware clock from Linux (0436, 0437). USB-C display, a monitor on a USB-C hub, HDMI, cameras, sleep, Wi-Fi and audio verified on the A16, and the clock with Windows. Wi-Fi 7 multi-link and monitors that send constant IRQ_HPD are untested.",
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd"
 }
