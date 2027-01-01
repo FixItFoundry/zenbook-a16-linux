@@ -1,0 +1,187 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:46 +0800
+Subject: [PATCH] drm/msm/dp: wire MST helpers into atomic check and commit paths
+
+Call drm_dp_mst_atomic_check() from msm_atomic_check() so MST-specific
+state, such as connector and topology changes, is validated as part of
+the atomic check.
+
+Hook the MST helpers into atomic_commit_setup() and
+atomic_commit_tail() to support non-blocking atomic commits for
+DisplayPort MST, and ensure MST commits properly wait for dependencies.
+
+For SST, non-blocking commits are already handled via commit_tail(),
+which waits for dependencies in the DRM core.
+
+MST uses fake encoders for its virtual connectors, so the atomic
+helpers cannot serialize a modeset on the physical DP connector against
+pending commits on its MST topology, e.g. an SST sink being enabled on
+a connector whose previous MST streams are still being torn down.
+drm_dp_mst_root_conn_atomic_check() pulls the topology state into such
+a commit so that drm_dp_mst_atomic_wait_for_dependencies() waits for
+the prior MST commit. Its documentation asks for it to be called from
+the atomic_check hook of the physical connector, but that connector is
+created by drm_bridge_connector_init() and offers no such hook to the
+DP bridge. Call it from msm_dp_mst_atomic_check() instead, before
+drm_dp_mst_atomic_check(), for each DP controller with an MST manager
+whose physical connector is part of the commit. This covers the
+connector both gaining and losing its CRTC.
+
+[ Adapted to our tree: join the commit setup with the one we already
+  have ]
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Reviewed-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261208-msm-dp-mst-v10-22-22c4606f51ac@oss.qualcomm.com
+---
+ drivers/gpu/drm/msm/dp/dp_mst_drm.c | 37 +++++++++++++++++++++++++++++++++++++
+ drivers/gpu/drm/msm/msm_atomic.c    | 18 ++++++++++++++----
+ drivers/gpu/drm/msm/msm_drv.h       | 19 ++++++++++++++++++-
+ 3 files changed, 69 insertions(+), 5 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_mst_drm.c b/drivers/gpu/drm/msm/dp/dp_mst_drm.c
+index 7e96339f95879a81f70cacab7b4d681d7c14e360..d0cb9f9434080f0e7ffbaf7d0bb8c022c5276ecd 100644
+--- a/drivers/gpu/drm/msm/dp/dp_mst_drm.c
++++ b/drivers/gpu/drm/msm/dp/dp_mst_drm.c
+@@ -9,6 +9,7 @@
+ #include <drm/display/drm_dp_mst_helper.h>
+ #include <linux/pm_runtime.h>
+ 
++#include "msm_kms.h"
+ #include "dp_mst_drm.h"
+ #include "dp_panel.h"
+ 
+@@ -631,3 +632,39 @@ unsigned int msm_dp_mst_get_max_streams(struct msm_dp *dp_display)
+ 
+ 	return mst ? mst->max_streams : 1;
+ }
++
++int msm_dp_mst_atomic_check(struct drm_atomic_commit *state)
++{
++	struct msm_drm_private *priv = state->dev->dev_private;
++	int i, ret;
++
++	for (i = 0; i < ARRAY_SIZE(priv->kms->dp); i++) {
++		struct msm_dp *dp = priv->kms->dp[i];
++		struct drm_connector_state *conn_state;
++		struct msm_dp_mst *mst;
++
++		if (!dp || !dp->msm_dp_mst)
++			continue;
++
++		conn_state = drm_atomic_get_new_connector_state(state, dp->connector);
++		if (!conn_state)
++			continue;
++
++		mst = dp->msm_dp_mst;
++		ret = drm_dp_mst_root_conn_atomic_check(conn_state, &mst->mst_mgr);
++		if (ret)
++			return ret;
++	}
++
++	return drm_dp_mst_atomic_check(state);
++}
++
++void msm_dp_mst_atomic_wait_for_dependencies(struct drm_atomic_commit *state)
++{
++	drm_dp_mst_atomic_wait_for_dependencies(state);
++}
++
++int msm_dp_mst_atomic_setup_commit(struct drm_atomic_commit *state)
++{
++	return drm_dp_mst_atomic_setup_commit(state);
++}
+diff --git a/drivers/gpu/drm/msm/msm_atomic.c b/drivers/gpu/drm/msm/msm_atomic.c
+index e78eb17095b91011b0a62c8abf9e2f222b2550b9..ff3c18339a2bdc785c8828a3ae4885c6dfa7e81c 100644
+--- a/drivers/gpu/drm/msm/msm_atomic.c
++++ b/drivers/gpu/drm/msm/msm_atomic.c
+@@ -203,18 +203,26 @@ int msm_atomic_check(struct drm_device *dev, struct drm_atomic_commit *state)
+ 	if (ret)
+ 		return ret;
+ 
+-	return drm_atomic_helper_check(dev, state);
++	ret = drm_atomic_helper_check(dev, state);
++	if (ret)
++		return ret;
++
++	return msm_dp_mst_atomic_check(state);
+ }
+ 
+ int msm_atomic_commit_setup(struct drm_atomic_commit *state)
+ {
+ 	struct msm_drm_private *priv = state->dev->dev_private;
+ 	struct msm_kms *kms = priv->kms;
++	int ret;
+ 
+-	if (kms->funcs->atomic_commit_setup)
+-		return kms->funcs->atomic_commit_setup(kms, state);
++	if (kms->funcs->atomic_commit_setup) {
++		ret = kms->funcs->atomic_commit_setup(kms, state);
++		if (ret)
++			return ret;
++	}
+ 
+-	return 0;
++	return msm_dp_mst_atomic_setup_commit(state);
+ }
+ 
+ void msm_atomic_commit_tail(struct drm_atomic_commit *state)
+@@ -229,6 +237,8 @@ void msm_atomic_commit_tail(struct drm_atomic_commit *state)
+ 
+ 	trace_msm_atomic_commit_tail_start(async, crtc_mask);
+ 
++	msm_dp_mst_atomic_wait_for_dependencies(state);
++
+ 	kms->funcs->enable_commit(kms);
+ 
+ 	/*
+diff --git a/drivers/gpu/drm/msm/msm_drv.h b/drivers/gpu/drm/msm/msm_drv.h
+index 9e15264e7e9eea27e2e1dea9962498d1da52c377..cd5e105167b2929ff1b679dd42b0cc01ff13a8a1 100644
+--- a/drivers/gpu/drm/msm/msm_drv.h
++++ b/drivers/gpu/drm/msm/msm_drv.h
+@@ -214,8 +214,8 @@ int msm_atomic_init_pending_timer(struct msm_pending_timer *timer,
+ 		struct msm_kms *kms, int crtc_idx);
+ void msm_atomic_destroy_pending_timer(struct msm_pending_timer *timer);
+ void msm_atomic_commit_tail(struct drm_atomic_commit *state);
+-int msm_atomic_check(struct drm_device *dev, struct drm_atomic_commit *state);
+ int msm_atomic_commit_setup(struct drm_atomic_commit *state);
++int msm_atomic_check(struct drm_device *dev, struct drm_atomic_commit *state);
+ struct drm_atomic_commit *msm_atomic_state_alloc(struct drm_device *dev);
+ 
+ int msm_crtc_enable_vblank(struct drm_crtc *crtc);
+@@ -377,6 +377,9 @@ void msm_dp_mst_stream_post_disable(struct drm_encoder *enc, struct drm_atomic_c
+ int msm_dp_mst_stream_atomic_check(struct drm_encoder *enc,
+ 				   struct drm_crtc_state *crtc_state,
+ 				   struct drm_connector_state *conn_state);
++int msm_dp_mst_atomic_check(struct drm_atomic_commit *state);
++void msm_dp_mst_atomic_wait_for_dependencies(struct drm_atomic_commit *state);
++int msm_dp_mst_atomic_setup_commit(struct drm_atomic_commit *state);
+ 
+ #else
+ static inline int __init msm_dp_register(void)
+@@ -461,6 +464,20 @@ static inline int msm_dp_mst_stream_atomic_check(struct drm_encoder *enc,
+ 	return -EINVAL;
+ }
+ 
++static inline int msm_dp_mst_atomic_check(struct drm_atomic_commit *state)
++{
++	return 0;
++}
++
++static inline void msm_dp_mst_atomic_wait_for_dependencies(struct drm_atomic_commit *state)
++{
++}
++
++static inline int msm_dp_mst_atomic_setup_commit(struct drm_atomic_commit *state)
++{
++	return 0;
++}
++
+ #endif
+ 
+ #ifdef CONFIG_DRM_MSM_MDP4
+-- 
+2.53.0
+

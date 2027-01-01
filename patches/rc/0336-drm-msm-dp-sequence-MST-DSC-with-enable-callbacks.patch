@@ -1,0 +1,261 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Balaji Kalkonda <balaji.kalkonda@oss.qualcomm.com>
+Date: Thu, 31 Dec 2026 00:03:50 +0530
+Subject: [PATCH] drm/msm/dp: sequence MST DSC with enable callbacks
+
+MST DSC has to enable branch decompression after the source stream reaches
+the FEC setup point, but before DP post-enable completes.
+
+Add a DP display enable helper variant with optional callbacks and use it
+from the MST path to run decompression at that point. Keep the helper
+responsible for source enable, post-enable, and error unwind, while MST
+supplies only the decompression operation and matching rollback hook.
+
+[ Adapted to our tree: keep the enable failure report for SST ]
+
+Signed-off-by: Balaji Kalkonda <balaji.kalkonda@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-14-3fb43c2cd6d8@oss.qualcomm.com
+---
+ drivers/gpu/drm/msm/dp/dp_display.c | 54 +++++++++++++++++------
+ drivers/gpu/drm/msm/dp/dp_display.h | 10 +++++
+ drivers/gpu/drm/msm/dp/dp_mst_drm.c | 86 +++++++++++++++++++++++++++++++++----
+ 3 files changed, 129 insertions(+), 21 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index c6845b6effe0c26ab9c00b279f0bdf475bb90445..bf35aafb2ab34986041e93051b001299b662e328 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -2549,9 +2549,10 @@ void msm_dp_display_atomic_pre_enable(struct msm_dp *msm_dp_display,
+ 	}
+ }
+ 
+-int msm_dp_display_enable_helper(struct msm_dp *msm_dp_display,
+-				 struct msm_dp_panel *msm_dp_panel,
+-				 const struct msm_dp_mst_slot_info *slots)
++int msm_dp_display_enable_helper_cb(struct msm_dp *msm_dp_display,
++				    struct msm_dp_panel *msm_dp_panel,
++				    const struct msm_dp_mst_slot_info *slots,
++				    const struct msm_dp_display_enable_cb *cb)
+ {
+ 	int rc;
+ 	struct msm_dp_display_private *dp;
+@@ -2565,26 +2566,55 @@ int msm_dp_display_enable_helper(struct msm_dp *msm_dp_display,
+ 	rc = msm_dp_display_enable(dp, msm_dp_panel, slots);
+ 	if (rc) {
+ 		DRM_ERROR("DP display enable failed, rc=%d\n", rc);
+-		/* Our report is for the SST connector, and only made once */
+-		if (msm_dp_display->mst_active)
+-			msm_dp_display_set_link_status_bad(connector);
+-		else
+-			msm_dp_display_report_enable_failure(dp);
+-		msm_dp_display_unprepare(msm_dp_display);
+-		return rc;
++		goto fail;
++	}
++
++	if (cb && cb->pre_post_enable) {
++		rc = cb->pre_post_enable(cb->data);
++		if (rc) {
++			DRM_ERROR("DP display pre-post enable failed, rc=%d\n", rc);
++			goto disable;
++		}
+ 	}
+-	WRITE_ONCE(dp->link_failure_reported, false);
+ 
+ 	rc = msm_dp_display_post_enable(msm_dp_display);
+ 	if (rc) {
+ 		DRM_ERROR("DP display post enable failed, rc=%d\n", rc);
++		/*
++		 * Disable the source stream before disabling downstream
++		 * branch decompression, mirroring the normal MST teardown
++		 * order in msm_dp_mst_stream_post_disable().
++		 */
+ 		msm_dp_display_disable(dp, msm_dp_panel);
+-		return rc;
++		if (cb && cb->post_disable)
++			cb->post_disable(cb->data);
++		goto fail;
+ 	}
+ 
++	WRITE_ONCE(dp->link_failure_reported, false);
++
+ 	drm_dbg_dp(msm_dp_display->drm_dev, "type=%d Done\n", msm_dp_display->connector_type);
+ 
+ 	return 0;
++
++disable:
++	msm_dp_display_disable(dp, msm_dp_panel);
++fail:
++	/* Our report is for the SST connector, and only made once */
++	if (msm_dp_display->mst_active)
++		msm_dp_display_set_link_status_bad(connector);
++	else
++		msm_dp_display_report_enable_failure(dp);
++	msm_dp_display_unprepare(msm_dp_display);
++	return rc;
++}
++
++int msm_dp_display_enable_helper(struct msm_dp *msm_dp_display,
++				 struct msm_dp_panel *msm_dp_panel,
++				 const struct msm_dp_mst_slot_info *slots)
++{
++	return msm_dp_display_enable_helper_cb(msm_dp_display, msm_dp_panel,
++					     slots, NULL);
+ }
+ 
+ void msm_dp_display_atomic_enable(struct msm_dp *msm_dp_display,
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.h b/drivers/gpu/drm/msm/dp/dp_display.h
+index ef6f081f1c99581c1d37bbad50f229911db1a0a2..83a6bdaf6011a363436e05d3d70d51500db7e8d5 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.h
++++ b/drivers/gpu/drm/msm/dp/dp_display.h
+@@ -63,9 +63,19 @@ void msm_dp_display_atomic_enable(struct msm_dp *dp_display,
+ enum drm_mode_status msm_dp_display_mode_valid(struct msm_dp *dp,
+ 					       const struct drm_display_info *info,
+ 					       const struct drm_display_mode *mode);
++struct msm_dp_display_enable_cb {
++	int (*pre_post_enable)(void *data);
++	void (*post_disable)(void *data);
++	void *data;
++};
++
+ int msm_dp_display_enable_helper(struct msm_dp *msm_dp_display,
+ 				 struct msm_dp_panel *msm_dp_panel,
+ 				 const struct msm_dp_mst_slot_info *slots);
++int msm_dp_display_enable_helper_cb(struct msm_dp *msm_dp_display,
++				    struct msm_dp_panel *msm_dp_panel,
++				    const struct msm_dp_mst_slot_info *slots,
++				    const struct msm_dp_display_enable_cb *cb);
+ void msm_dp_display_disable_helper(struct msm_dp *msm_dp_display,
+ 				   struct msm_dp_panel *msm_dp_panel,
+ 				   const struct msm_dp_mst_slot_info *slots);
+diff --git a/drivers/gpu/drm/msm/dp/dp_mst_drm.c b/drivers/gpu/drm/msm/dp/dp_mst_drm.c
+index 5e6238c02c4714d529cef0b0df0972a5772bbe82..b45b9445e1a87c58928d4a4498807ad22a9f5311 100644
+--- a/drivers/gpu/drm/msm/dp/dp_mst_drm.c
++++ b/drivers/gpu/drm/msm/dp/dp_mst_drm.c
+@@ -11,7 +11,9 @@
+ 
+ #include "msm_kms.h"
+ #include "dp_mst_drm.h"
++#include "dp_ctrl.h"
+ #include "dp_panel.h"
++#include "dp_aux.h"
+ 
+ #define to_dp_mst_connector(x) \
+ 		container_of((x), struct msm_dp_mst_connector, connector)
+@@ -732,6 +734,63 @@ static int msm_dp_mst_set_decompression(struct msm_dp_mst *mst,
+ 	return ret;
+ }
+ 
++static void msm_dp_mst_clear_dsc_state_locked(struct msm_dp_mst *mst)
++{
++	/*
++	 * On hot-unplug the branch device is already gone, so AUX writes
++	 * below would just time out against a dead link. Skip them and only
++	 * clear the software state.
++	 */
++	bool connected = msm_dp_aux_is_link_connected(mst->dp_aux);
++	int i;
++
++	for (i = 0; i < mst->max_streams; i++) {
++		struct msm_dp_mst_encoder *enc = &mst->mst_encoders[i];
++		int ret = 0;
++
++		if (connected) {
++			if (enc->dsc_aux)
++				ret = msm_dp_mst_dsc_update(enc->dsc_aux,
++							    DP_DECOMPRESSION_EN, false);
++			if (enc->passthrough_aux) {
++				int passthrough_ret;
++
++				passthrough_ret =
++					msm_dp_mst_passthrough_update(enc->passthrough_aux, false);
++				if (!ret)
++					ret = passthrough_ret;
++			}
++			if (ret)
++				drm_warn(mst->msm_dp->drm_dev,
++					 "failed to clear MST DSC stream %d: %d\n",
++					 enc->stream_id, ret);
++		}
++
++		enc->dsc_enabled = false;
++		enc->dsc_aux = NULL;
++		enc->passthrough_aux = NULL;
++	}
++}
++
++struct msm_dp_mst_decompression_cb_data {
++	struct msm_dp_mst *mst;
++	struct msm_dp_mst_encoder *enc;
++};
++
++static int msm_dp_mst_enable_decompression_cb(void *data)
++{
++	struct msm_dp_mst_decompression_cb_data *cb_data = data;
++
++	return msm_dp_mst_set_decompression(cb_data->mst, cb_data->enc, true);
++}
++
++static void msm_dp_mst_disable_decompression_cb(void *data)
++{
++	struct msm_dp_mst_decompression_cb_data *cb_data = data;
++
++	msm_dp_mst_set_decompression(cb_data->mst, cb_data->enc, false);
++}
++
+ int msm_dp_mst_stream_enable(struct drm_encoder *encoder,
+ 			     struct drm_atomic_commit *state)
+ {
+@@ -748,6 +807,16 @@ int msm_dp_mst_stream_enable(struct drm_encoder *encoder,
+ 	struct drm_dp_mst_atomic_payload *payload =
+ 		drm_atomic_get_mst_payload_state(mst_state, port);
+ 	struct msm_dp_mst_connector_state *mst_state_data;
++	struct msm_dp_mst_decompression_cb_data cb_data = {
++		.mst = mst,
++		.enc = mst_enc,
++	};
++	struct msm_dp_display_enable_cb enable_cb = {
++		.pre_post_enable = msm_dp_mst_enable_decompression_cb,
++		.post_disable = msm_dp_mst_disable_decompression_cb,
++		.data = &cb_data,
++	};
++	struct msm_dp_display_enable_cb *cb = NULL;
+ 	struct drm_connector_state *conn_state;
+ 	struct msm_dp_mst_slot_info slots[DP_STREAM_MAX] = {};
+ 	int rc;
+@@ -789,15 +858,15 @@ int msm_dp_mst_stream_enable(struct drm_encoder *encoder,
+ 		    panel->stream_id, payload->vc_start_slot,
+ 		    payload->time_slots, payload->pbn);
+ 
+-	if (panel->msm_dp_mode.dsc_enabled) {
+-		rc = msm_dp_mst_set_decompression(mst, mst_enc, true);
+-		if (rc)
+-			goto fail;
+-	}
++	if (panel->msm_dp_mode.dsc_enabled)
++		cb = &enable_cb;
+ 
+-	rc = msm_dp_display_enable_helper(dp_display, panel, slots);
+-	if (rc)
++	rc = msm_dp_display_enable_helper_cb(dp_display, panel, slots, cb);
++	if (rc) {
++		if (!dp_display->active_stream_mask)
++			msm_dp_mst_clear_dsc_state_locked(mst);
+ 		goto fail;
++	}
+ 
+ 	drm_dp_check_act_status(&mst->mst_mgr);
+ 
+@@ -806,8 +875,7 @@ int msm_dp_mst_stream_enable(struct drm_encoder *encoder,
+ 	return 0;
+ 
+ fail:
+-	msm_dp_mst_set_decompression(mst, mst_enc, false);
+-	drm_connector_set_link_status_property(connector, DRM_MODE_LINK_STATUS_BAD);
++	msm_dp_display_set_link_status_bad(connector);
+ 	msm_dp_display_unprepare(dp_display);
+ 	drm_err(dp_display->drm_dev, "MST stream %u enable failed: %d\n",
+ 		panel->stream_id, rc);
+-- 
+2.53.0
+

@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 260,
+  "target_patch_count": 296,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -1461,631 +1461,929 @@
       "after_tree": "9c562a1150c5588c9430d7387d83d7c6dc27a9fd"
     },
     {
-      "original": "stable 0342",
-      "patch": "0223-drm-msm-Compress-external-DisplayPort-streams-with-D.patch",
-      "disposition": "adapted",
-      "note": "external SST DP DSC + FEC on Glymur (next-20261211 MST + trained link_params adaptation)",
-      "before_tree": "9c562a1150c5588c9430d7387d83d7c6dc27a9fd",
-      "after_tree": "ab58ebff195a1a12f50ab1a1358f6ccb008d5dca"
+      "original": "0223-drm-msm-Compress-external-DisplayPort-streams-with-D.patch",
+      "disposition": "retired",
+      "reason": "replaced by the Qualcomm DP MST v10 and DSC v3 series (0302-0337)"
     },
     {
-      "original": "stable 0343",
-      "patch": "0224-drm-msm-dp-show-DSC-and-FEC-state-in-debugfs.patch",
-      "disposition": "backported",
-      "note": "expose DP DSC and FEC state and sink DPCD in dp_debug",
-      "before_tree": "ab58ebff195a1a12f50ab1a1358f6ccb008d5dca",
-      "after_tree": "f11d561de8a654f03a07e3c453ca9c82ad5cd601"
+      "original": "0224-drm-msm-dp-show-DSC-and-FEC-state-in-debugfs.patch",
+      "disposition": "retired",
+      "reason": "replaced by the Qualcomm DP MST v10 and DSC v3 series (0302-0337)"
     },
     {
       "original": "0225-ASoC-qcom-q6apm-dai-Stop-the-stream-on-suspend.patch",
       "patch": "0225-ASoC-qcom-q6apm-dai-Stop-the-stream-on-suspend.patch",
       "disposition": "adapted",
       "note": "ASoC: qcom: q6apm-dai: Stop the stream on suspend",
-      "before_tree": "f11d561de8a654f03a07e3c453ca9c82ad5cd601",
-      "after_tree": "05af85c63bb6d3816dfc7a2b219556b2d9dd22f2"
+      "before_tree": "7749948bb9ffb70325d2db4bd1415085017205c3",
+      "after_tree": "45b505846c87ba4cb58250ce06597470285a4fd5"
     },
     {
       "original": "0226-ASoC-qcom-q6apm-Add-a-helper-to-stop-all-graphs.patch",
       "patch": "0226-ASoC-qcom-q6apm-Add-a-helper-to-stop-all-graphs.patch",
       "disposition": "kept",
       "note": "ASoC: qcom: q6apm: Add a helper to stop all graphs",
-      "before_tree": "05af85c63bb6d3816dfc7a2b219556b2d9dd22f2",
-      "after_tree": "483b0c0692a2bd1f4e27b7c9977fa69d9936fac8"
+      "before_tree": "45b505846c87ba4cb58250ce06597470285a4fd5",
+      "after_tree": "5b565186e3d6195f716791b5979e4b6f02d33efc"
     },
     {
       "original": "0227-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch",
       "patch": "0227-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch",
       "disposition": "adapted",
       "note": "ASoC: qcom: x1e80100: Suspend the streams over system sleep",
-      "before_tree": "483b0c0692a2bd1f4e27b7c9977fa69d9936fac8",
-      "after_tree": "f594c0cd3a67520d1c1fb0c5725a81425154c906"
+      "before_tree": "5b565186e3d6195f716791b5979e4b6f02d33efc",
+      "after_tree": "75da6f05ac85e75e89cbf35e99548983522e3844"
     },
     {
       "original": "0228-wifi-mac80211-parse-EHT-MCS15-disable-in-STA-mode.patch",
       "patch": "0228-wifi-mac80211-parse-EHT-MCS15-disable-in-STA-mode.patch",
       "disposition": "adapted",
       "note": "wifi: mac80211: parse EHT-MCS 15 disable bit in STA mode",
-      "before_tree": "f594c0cd3a67520d1c1fb0c5725a81425154c906",
-      "after_tree": "4b3b52b9abbf3878bbfea2d55f8f12af58abf3ad"
+      "before_tree": "75da6f05ac85e75e89cbf35e99548983522e3844",
+      "after_tree": "0b4a9db2746d9dd59ca4c59814c8a5ca6b4afa85"
     },
     {
       "original": "0229-soundwire-qcom-allow-system-sleep-with-a-deprepared-.patch",
       "patch": "0229-soundwire-qcom-allow-system-sleep-with-a-deprepared-.patch",
       "disposition": "added",
       "note": "soundwire: qcom: allow system sleep with a deprepared stream",
-      "before_tree": "4b3b52b9abbf3878bbfea2d55f8f12af58abf3ad",
-      "after_tree": "c26dab066f4b84c57abfea9ac16f08de455dccda"
+      "before_tree": "0b4a9db2746d9dd59ca4c59814c8a5ca6b4afa85",
+      "after_tree": "5eb2a8aec97e2affcd2b728c6cff2ed3683ce889"
     },
     {
       "original": "0349-firmware-qcom-scm-add-TPM-backend-type-query.patch",
       "patch": "0230-firmware-qcom-scm-add-TPM-backend-type-query.patch",
       "disposition": "adapted",
       "note": "Xilin Wu: SCM TPM backend query",
-      "before_tree": "c26dab066f4b84c57abfea9ac16f08de455dccda",
-      "after_tree": "63a752ae10e8497470ce27862122207f57ad57c5"
+      "before_tree": "5eb2a8aec97e2affcd2b728c6cff2ed3683ce889",
+      "after_tree": "2f35ab857920bcd163dab364996723aad66ec6b4"
     },
     {
       "original": "0350-firmware-qcom-qseecom-register-qcom.tz.tpm-applicati.patch",
       "patch": "0231-firmware-qcom-qseecom-register-qcom.tz.tpm-applicati.patch",
       "disposition": "backported",
       "note": "Xilin Wu: register QSEECOM TPM auxiliary device",
-      "before_tree": "63a752ae10e8497470ce27862122207f57ad57c5",
-      "after_tree": "1049476dca3fc55d3e14dc3c45f381531a32f87f"
+      "before_tree": "2f35ab857920bcd163dab364996723aad66ec6b4",
+      "after_tree": "6260220b75c706d6cfdba95c5b789535991e7769"
     },
     {
       "original": "0351-tpm-add-Qualcomm-QSEE-TPM-transport-driver.patch",
       "patch": "0232-tpm-add-Qualcomm-QSEE-TPM-transport-driver.patch",
       "disposition": "adapted",
       "note": "Xilin Wu: Qualcomm QSEECOM TPM driver; 4 KiB buffers, TPM_BUFSIZE is 8192 on this base",
-      "before_tree": "1049476dca3fc55d3e14dc3c45f381531a32f87f",
-      "after_tree": "2040a7343a92952b9f2a5539f01b9cc62038293e"
+      "before_tree": "6260220b75c706d6cfdba95c5b789535991e7769",
+      "after_tree": "91f87f3e04c05190b5b400d1bb804a5f0758fece"
     },
     {
       "original": "0352-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch",
       "patch": "0233-arm64-dts-qcom-zenbook-a16-protect-TPM-clocks.patch",
       "disposition": "adapted",
       "note": "Protect secure-world OOB QUP clocks on the Zenbook A16",
-      "before_tree": "2040a7343a92952b9f2a5539f01b9cc62038293e",
-      "after_tree": "ec87e5800ea2a5a401a81b8c5fe4cb8a52fbfef5"
+      "before_tree": "91f87f3e04c05190b5b400d1bb804a5f0758fece",
+      "after_tree": "2e0a3cb52b7157c6a21f04569ece2f3ac20ad75f"
     },
     {
       "original": "https://lore.kernel.org/r/20261226-b4-ath12k-peer-table-recovery-v1-1-a4594ae44415@gmail.com",
       "patch": "0234-wifi-ath12k-fix-a-NULL-peer-table-lookup-during-firmware.patch",
       "disposition": "added",
       "note": "ath-next v1: no peer lookups in a freed table during firmware recovery (#46)",
-      "before_tree": "ec87e5800ea2a5a401a81b8c5fe4cb8a52fbfef5",
-      "after_tree": "4ad4802e0a743a9da571746e8718fb7be03e4858"
+      "before_tree": "2e0a3cb52b7157c6a21f04569ece2f3ac20ad75f",
+      "after_tree": "b9cbcc818bfe324f61f12341244949cdaeb98940"
     },
     {
       "original": "https://github.com/SimplyLuma/luma/pull/1015",
       "patch": "0235-drm-msm-dp-Limit-the-bpc-to-what-a-DP-to-HDMI-conver.patch",
       "disposition": "backported",
       "note": "8 bpc when a DP to HDMI converter cannot carry deep colour at the mode's TMDS clock",
-      "before_tree": "4ad4802e0a743a9da571746e8718fb7be03e4858",
-      "after_tree": "1a6f4d10cddfb2dd037db76b81c6c6d1162b4e67"
+      "before_tree": "b9cbcc818bfe324f61f12341244949cdaeb98940",
+      "after_tree": "75a3ccd38c9e9bbd46abe84e764e9d611c8fee95"
     },
     {
       "original": "https://lore.kernel.org/r/20261225232445.23102-2-gianfranco.mariotti94@gmail.com",
       "patch": "0237-drm-msm-dp-configure-voltage-swing-and-pre-emphasis.patch",
       "disposition": "added",
       "note": "drm/msm/dp: configure voltage swing and pre-emphasis for all active lanes",
-      "before_tree": "7266dcb60db1208260eb24f431bd298d1f967b59",
-      "after_tree": "5f6fe657705ff78c233c97df91def6768c67d666"
+      "before_tree": "75a3ccd38c9e9bbd46abe84e764e9d611c8fee95",
+      "after_tree": "e436fafe46a96acd7c3728556617cac895d1ec35"
     },
     {
       "original": "https://lore.kernel.org/r/20261225232445.23102-4-gianfranco.mariotti94@gmail.com",
       "patch": "0238-drm-msm-dp-keep-training-pattern-active-until-stream.patch",
       "disposition": "adapted",
       "note": "drm/msm/dp: keep training pattern active until stream video is ready",
-      "before_tree": "5f6fe657705ff78c233c97df91def6768c67d666",
-      "after_tree": "100514c2f0d17a2d98a09d739d52d4bd381f0d8d"
+      "before_tree": "e436fafe46a96acd7c3728556617cac895d1ec35",
+      "after_tree": "c7649cb81cb9680dee58c3bb497c60a723f2473a"
     },
     {
       "original": "https://lore.kernel.org/r/20261225232445.23102-5-gianfranco.mariotti94@gmail.com",
       "patch": "0239-drm-msm-dp-reinit-video-comp-and-guard-stream-state.patch",
       "disposition": "adapted",
       "note": "drm/msm/dp: reinit video_comp and guard stream state on link maintenance",
-      "before_tree": "100514c2f0d17a2d98a09d739d52d4bd381f0d8d",
-      "after_tree": "021e7b3044a780319d75bbc3b5a69a2f286e46db"
+      "before_tree": "c7649cb81cb9680dee58c3bb497c60a723f2473a",
+      "after_tree": "8ff93a4b805390c2ae7af296977fea58e346b39b"
     },
     {
       "original": "https://lore.kernel.org/r/20261225232445.23102-6-gianfranco.mariotti94@gmail.com",
       "patch": "0240-drm-msm-dp-synchronize-HPD-IRQ-before-runtime-PM-put.patch",
       "disposition": "added",
       "note": "drm/msm/dp: synchronize HPD IRQ before runtime PM put in hpd_disable",
-      "before_tree": "021e7b3044a780319d75bbc3b5a69a2f286e46db",
-      "after_tree": "706f849a48f30ea44a949f7711cd9c7d671788c0"
+      "before_tree": "8ff93a4b805390c2ae7af296977fea58e346b39b",
+      "after_tree": "613b0fb3ed46a488e98460cba3b99b3de06573ea"
     },
     {
       "original": "https://lore.kernel.org/r/20261225232936.23323-5-gianfranco.mariotti94@gmail.com",
       "patch": "0241-drm-msm-dp-re-read-EDID-on-demand-in-get-modes-when.patch",
       "disposition": "adapted",
       "note": "drm/msm/dp: re-read EDID on demand in get_modes when blob is missing",
-      "before_tree": "706f849a48f30ea44a949f7711cd9c7d671788c0",
-      "after_tree": "7f65115eb535d60bb24d22691440ed9e2bf68ce3"
+      "before_tree": "613b0fb3ed46a488e98460cba3b99b3de06573ea",
+      "after_tree": "3329e24070b7a8d7a6a53507555a7c414eddf246"
     },
     {
       "original": "https://lore.kernel.org/r/20261226-b4-ath12k-set-key-null-ar-v1-1-70b1d97c5a06@gmail.com",
       "patch": "0242-wifi-ath12k-fix-a-NULL-ar-in-set-key-when-a-restart.patch",
       "disposition": "added",
       "note": "wifi: ath12k: fix a NULL ar in set_key when a restart fails",
-      "before_tree": "7f65115eb535d60bb24d22691440ed9e2bf68ce3",
-      "after_tree": "550e44c2ee20e923be22da48fa706aea7207a8f8"
+      "before_tree": "3329e24070b7a8d7a6a53507555a7c414eddf246",
+      "after_tree": "012a96606bbcef4fe76d2c09be055cea9fd20b1f"
     },
     {
       "original": "local",
       "patch": "0243-power-supply-qcom_battmgr-take-the-primary-USB-online.patch",
       "disposition": "added",
       "note": "no event loop when the firmware always answers 0 to USB_ONLINE (#49)",
-      "before_tree": "550e44c2ee20e923be22da48fa706aea7207a8f8",
-      "after_tree": "b5a135d5eb7f3042e57139eda932f9b24310c04f"
+      "before_tree": "012a96606bbcef4fe76d2c09be055cea9fd20b1f",
+      "after_tree": "ce5d73b66fb5ced90b60d6ccc94fce4e15734121"
     },
     {
       "original": "stable 0363",
       "patch": "0244-drm-msm-dp-never-train-a-link-too-small-for-the-mode.patch",
       "disposition": "added",
       "note": "drm/msm/dp: never train a link that is too small for the mode (#20)",
-      "before_tree": "52309cd8f479792762b57472e0c61ddb274f762b",
-      "after_tree": "8f6ce6bbdb098226864da0d8377ae26d48c9697a"
+      "before_tree": "ce5d73b66fb5ced90b60d6ccc94fce4e15734121",
+      "after_tree": "8e75165139390eaa70f45fe3df4d224585ff2156"
     },
     {
       "original": "https://lore.kernel.org/r/20261229-dpu-ctm-pcc-fix-v1-1-87a29ea6a672@gmail.com",
       "patch": "0245-drm-msm-dpu-convert-CTM-S31.32-sign-magnitude-to-Q3..patch",
       "disposition": "added",
       "note": "drm/msm/dpu: convert CTM S31.32 sign-magnitude to Q3.15",
-      "before_tree": "8f6ce6bbdb098226864da0d8377ae26d48c9697a",
-      "after_tree": "d627f7a9f9e2da5908c5fa48e5a8530dfab9e4f4"
+      "before_tree": "8e75165139390eaa70f45fe3df4d224585ff2156",
+      "after_tree": "4991b201ccf14daaca0dc87641573f12269331b5"
     },
     {
       "original": "https://lore.kernel.org/r/20261229-dpu-ctm-pcc-fix-v1-2-87a29ea6a672@gmail.com",
       "patch": "0246-drm-msm-dpu-fix-transposed-PCC-matrix-in-dpu-crtc-ge.patch",
       "disposition": "added",
       "note": "drm/msm/dpu: fix transposed PCC matrix in _dpu_crtc_get_pcc_coeff()",
-      "before_tree": "d627f7a9f9e2da5908c5fa48e5a8530dfab9e4f4",
-      "after_tree": "e29a31d12a7dd893e630125835d3cdc22fa4782b"
+      "before_tree": "4991b201ccf14daaca0dc87641573f12269331b5",
+      "after_tree": "fb23bf9663db87bd23339b4fa7fab0c3d1a8d09b"
     },
     {
       "original": "https://lore.kernel.org/r/20261222-iris-core-open-error-fixes-v2-1-b07d9f17564c@oss.qualcomm.com",
       "patch": "0247-media-iris-Tear-the-core-down-when-the-firmware-does.patch",
       "disposition": "added",
       "note": "media: iris: Tear the core down when the firmware does not become ready",
-      "before_tree": "e29a31d12a7dd893e630125835d3cdc22fa4782b",
-      "after_tree": "6e577d167600a6f9331e6f4c449337a995dc47d0"
+      "before_tree": "fb23bf9663db87bd23339b4fa7fab0c3d1a8d09b",
+      "after_tree": "507d390b35e8bc372339ec0bc1798730551e46bb"
     },
     {
       "original": "https://lore.kernel.org/r/20261222-iris-core-open-error-fixes-v2-2-b07d9f17564c@oss.qualcomm.com",
       "patch": "0248-media-iris-Fix-leak-of-the-formats-in-the-iris-open.patch",
       "disposition": "added",
       "note": "media: iris: Fix leak of the formats in the iris_open error handling",
-      "before_tree": "6e577d167600a6f9331e6f4c449337a995dc47d0",
-      "after_tree": "21a7ff7352c8a66192aa216124a1f37ca65dfe3e"
+      "before_tree": "507d390b35e8bc372339ec0bc1798730551e46bb",
+      "after_tree": "569ea1573f2bdda7b25f4c94411ea2e5a16c082c"
     },
     {
       "original": "https://lore.kernel.org/r/20261222-iris-core-open-error-fixes-v2-3-b07d9f17564c@oss.qualcomm.com",
       "patch": "0249-media-iris-Fix-NULL-dereference-in-the-decoder-insta.patch",
       "disposition": "added",
       "note": "media: iris: Fix NULL dereference in the decoder instance init",
-      "before_tree": "21a7ff7352c8a66192aa216124a1f37ca65dfe3e",
-      "after_tree": "7ba762ded2766a42a2f2f62ae7b6301de990bda2"
+      "before_tree": "569ea1573f2bdda7b25f4c94411ea2e5a16c082c",
+      "after_tree": "39e52ad4bdeee7a3ec927af0d48faf7aad00b250"
     },
     {
       "original": "https://lore.kernel.org/r/20261222-iris-core-open-error-fixes-v2-4-b07d9f17564c@oss.qualcomm.com",
       "patch": "0250-media-iris-Return-the-real-error-when-the-m2m-setup.patch",
       "disposition": "added",
       "note": "media: iris: Return the real error when the m2m setup in iris_open fails",
-      "before_tree": "7ba762ded2766a42a2f2f62ae7b6301de990bda2",
-      "after_tree": "9e6f9b83886a23298e6d62b6fe7e4f23436e9f8c"
+      "before_tree": "39e52ad4bdeee7a3ec927af0d48faf7aad00b250",
+      "after_tree": "2fc44eba03a9557f9e95981c8f6c862bb3904601"
     },
     {
       "original": "https://lore.kernel.org/r/20261222-iris-core-open-error-fixes-v2-5-b07d9f17564c@oss.qualcomm.com",
       "patch": "0251-media-iris-Drop-duplicate-defines.patch",
       "disposition": "added",
       "note": "media: iris: Drop duplicate defines",
-      "before_tree": "9e6f9b83886a23298e6d62b6fe7e4f23436e9f8c",
-      "after_tree": "1e6a1e9ad93a42d4ba552d5874d436d9aa01615d"
+      "before_tree": "2fc44eba03a9557f9e95981c8f6c862bb3904601",
+      "after_tree": "90c9cf58a5fa1b17e1a0f5764325a0cb8b70d652"
     },
     {
       "original": "https://lore.kernel.org/r/20261224234720.26254-1-lnicoara@thinkoid.org",
       "patch": "0252-soc-qcom-pmic-glink-altmode-synchronize-port-state-b.patch",
       "disposition": "added",
       "note": "soc: qcom: pmic_glink_altmode: synchronize port state between notify and worker",
-      "before_tree": "1e6a1e9ad93a42d4ba552d5874d436d9aa01615d",
-      "after_tree": "ff24ff872dac51783b5788663dc43e9d7d6e5110"
+      "before_tree": "90c9cf58a5fa1b17e1a0f5764325a0cb8b70d652",
+      "after_tree": "68875162c153dc03f97f3372e947c7d3d74a56e6"
     },
     {
       "original": "https://lore.kernel.org/r/20261225043704.3915154-2-miaoqing.pan@oss.qualcomm.com",
       "patch": "0253-wifi-ath12k-add-WMI-response-handling-for-MLO-link-s.patch",
       "disposition": "added",
       "note": "wifi: ath12k: add WMI response handling for MLO link set active command",
-      "before_tree": "ff24ff872dac51783b5788663dc43e9d7d6e5110",
-      "after_tree": "5aabebf306773320610f96f453a4104f57a4b71c"
+      "before_tree": "68875162c153dc03f97f3372e947c7d3d74a56e6",
+      "after_tree": "9c3433e07a30a2665e82619d5975fddcbb92a7ca"
     },
     {
       "original": "https://lore.kernel.org/r/20261225043704.3915154-3-miaoqing.pan@oss.qualcomm.com",
       "patch": "0254-wifi-ath12k-send-overwrite-flags-and-AP-MLD-addr-in.patch",
       "disposition": "added",
       "note": "wifi: ath12k: send overwrite flags and AP MLD addr in MLO link set active",
-      "before_tree": "5aabebf306773320610f96f453a4104f57a4b71c",
-      "after_tree": "2b96a75d8e4fca6c3c0ad8da54ff6e24dd13594e"
+      "before_tree": "9c3433e07a30a2665e82619d5975fddcbb92a7ca",
+      "after_tree": "14ca74086e89969c7fda29f5ed97c6141492ac16"
     },
     {
       "original": "https://lore.kernel.org/r/20261225043704.3915154-4-miaoqing.pan@oss.qualcomm.com",
       "patch": "0255-wifi-ath12k-fix-ath12k-mac-op-change-vif-links-for-a.patch",
       "disposition": "added",
       "note": "wifi: ath12k: fix ath12k_mac_op_change_vif_links() for active-link updates",
-      "before_tree": "2b96a75d8e4fca6c3c0ad8da54ff6e24dd13594e",
-      "after_tree": "cd368bd5c4a8a9fe2f5c593d4c468648ab15b496"
+      "before_tree": "14ca74086e89969c7fda29f5ed97c6141492ac16",
+      "after_tree": "f21132b7638303bd482733a5c1fd8e96ef35e70b"
     },
     {
       "original": "https://lore.kernel.org/r/20261225043704.3915154-5-miaoqing.pan@oss.qualcomm.com",
       "patch": "0256-wifi-ath12k-skip-links-without-channel-context-in-at.patch",
       "disposition": "added",
       "note": "wifi: ath12k: skip links without channel context in ath12k_mac_get_vif_up()",
-      "before_tree": "cd368bd5c4a8a9fe2f5c593d4c468648ab15b496",
-      "after_tree": "bf6dab0578a5f7e817d041dd15bd68f6da4d0f84"
+      "before_tree": "f21132b7638303bd482733a5c1fd8e96ef35e70b",
+      "after_tree": "a130e460246116f57916027de0e7eb2d52f61992"
     },
     {
       "original": "https://lore.kernel.org/r/20261225043704.3915154-6-miaoqing.pan@oss.qualcomm.com",
       "patch": "0257-wifi-ath12k-restart-STA-link-vdev-on-chanctx-assign.patch",
       "disposition": "adapted",
       "note": "wifi: ath12k: restart STA link vdev on chanctx assign if channel changed",
-      "before_tree": "bf6dab0578a5f7e817d041dd15bd68f6da4d0f84",
-      "after_tree": "57d838a811b73e497b0a6e057e824e23c3827c2c"
+      "before_tree": "a130e460246116f57916027de0e7eb2d52f61992",
+      "after_tree": "25933b7bdfeabd6052782f0a5ac2ce683c26d44b"
     },
     {
       "original": "https://lore.kernel.org/r/20261225043704.3915154-7-miaoqing.pan@oss.qualcomm.com",
       "patch": "0258-wifi-ath12k-use-WMI-MLO-VDEV-BITMAP-SZ-for-vdev-bitm.patch",
       "disposition": "added",
       "note": "wifi: ath12k: use WMI_MLO_VDEV_BITMAP_SZ for vdev bitmap bounds check",
-      "before_tree": "57d838a811b73e497b0a6e057e824e23c3827c2c",
-      "after_tree": "980231cacdf0a28cf91f379158589248ed9f1319"
+      "before_tree": "25933b7bdfeabd6052782f0a5ac2ce683c26d44b",
+      "after_tree": "2cb0622954e88b598c66febfd325bf46d16c53fa"
     },
     {
       "original": "https://lore.kernel.org/r/20261225043704.3915154-8-miaoqing.pan@oss.qualcomm.com",
       "patch": "0259-wifi-ath12k-handle-MLO-active-link-updates.patch",
       "disposition": "added",
       "note": "wifi: ath12k: handle MLO active link updates",
-      "before_tree": "980231cacdf0a28cf91f379158589248ed9f1319",
-      "after_tree": "02da239eebfae2a2a6ebd523e127e65847af2516"
+      "before_tree": "2cb0622954e88b598c66febfd325bf46d16c53fa",
+      "after_tree": "7c01d5d0e6c9f4e2bf10f7738becf1816caa2ca5"
     },
     {
       "original": "https://lore.kernel.org/r/20261229-lm_fixes_final-v5-1-a8f2cdba78cd@oss.qualcomm.com",
       "patch": "0260-drm-msm-dpu-split-modes-a-single-layer-mixer-cannot.patch",
       "disposition": "added",
       "note": "drm/msm/dpu: split modes a single layer mixer cannot clock",
-      "before_tree": "02da239eebfae2a2a6ebd523e127e65847af2516",
-      "after_tree": "abf8257cb41aea51500b5affe0ecbedf9e495cd2"
+      "before_tree": "7c01d5d0e6c9f4e2bf10f7738becf1816caa2ca5",
+      "after_tree": "44034ea34e3ea3d602a80d2d4b8118aa0a2be3f3"
     },
     {
       "original": "https://lore.kernel.org/r/20261229-lm_fixes_final-v5-2-a8f2cdba78cd@oss.qualcomm.com",
       "patch": "0261-drm-msm-dpu-do-not-assume-a-merged-datapath-when-val.patch",
       "disposition": "added",
       "note": "drm/msm/dpu: do not assume a merged datapath when validating mode clock",
-      "before_tree": "abf8257cb41aea51500b5affe0ecbedf9e495cd2",
-      "after_tree": "2bcc09a4a21a767c2ddfb6dc1d9ab35e83eaf585"
+      "before_tree": "44034ea34e3ea3d602a80d2d4b8118aa0a2be3f3",
+      "after_tree": "e50c32b27688a17b90e39a551e72185ee90dd006"
     },
     {
       "original": "https://lore.kernel.org/r/20261229-lm_fixes_final-v5-3-a8f2cdba78cd@oss.qualcomm.com",
       "patch": "0262-drm-msm-dpu-limit-the-mode-width-to-a-pipe-if-the-LM.patch",
       "disposition": "added",
       "note": "drm/msm/dpu: limit the mode width to a pipe if the LM has no source split",
-      "before_tree": "2bcc09a4a21a767c2ddfb6dc1d9ab35e83eaf585",
-      "after_tree": "41492f9e649ab30b37bdc82d912373588600d24d"
+      "before_tree": "e50c32b27688a17b90e39a551e72185ee90dd006",
+      "after_tree": "49cc10e8fbf200e47f88e3d702b172a064f25879"
     },
     {
       "original": "https://lore.kernel.org/r/20261229-lm_fixes_final-v5-4-a8f2cdba78cd@oss.qualcomm.com",
       "patch": "0263-drm-msm-dpu-check-mode-against-PINGPONG-or-DSC-max-w.patch",
       "disposition": "added",
       "note": "drm/msm/dpu: check mode against PINGPONG or DSC max width",
-      "before_tree": "41492f9e649ab30b37bdc82d912373588600d24d",
-      "after_tree": "960a68404c99ab88b31065c8bbb9e2b2a3f90190"
+      "before_tree": "49cc10e8fbf200e47f88e3d702b172a064f25879",
+      "after_tree": "79a648e685b42c864a245629f318a27d8e938d9d"
     },
     {
       "original": "https://lore.kernel.org/r/20261229-lm_fixes_final-v5-5-a8f2cdba78cd@oss.qualcomm.com",
       "patch": "0264-drm-msm-dpu-filter-writeback-modes-using-writeback-m.patch",
       "disposition": "added",
       "note": "drm/msm/dpu: filter writeback modes using writeback maxlinewidth",
-      "before_tree": "960a68404c99ab88b31065c8bbb9e2b2a3f90190",
-      "after_tree": "b6e04f1b3360b022a9f9141947dbc3f53f272c4a"
+      "before_tree": "79a648e685b42c864a245629f318a27d8e938d9d",
+      "after_tree": "038a314718ebba6a99a1434d21ee33d55de2f635"
     },
     {
       "original": "https://lore.kernel.org/r/20261221033806.102-2-m202672221@hust.edu.cn",
       "patch": "0265-ASoC-codecs-wsa884x-Avoid-dev-get-regmap-in-runtime.patch",
       "disposition": "added",
       "note": "ASoC: codecs: wsa884x: Avoid dev_get_regmap() in runtime PM callbacks",
-      "before_tree": "b6e04f1b3360b022a9f9141947dbc3f53f272c4a",
-      "after_tree": "fc393fcc4f9dd6496812cfcf804a8e1639c41845"
+      "before_tree": "038a314718ebba6a99a1434d21ee33d55de2f635",
+      "after_tree": "0e56ec306b93c7dd460bf86f9eb8abea6a3dc604"
     },
     {
       "original": "https://lore.kernel.org/r/20261229-lm_fixes_final-v5-6-a8f2cdba78cd@oss.qualcomm.com",
       "patch": "0266-drm-msm-dpu-remove-max-mixer-width-from-catalog.patch",
       "disposition": "added",
       "note": "drm/msm/dpu: remove max_mixer_width from catalog",
-      "before_tree": "fc393fcc4f9dd6496812cfcf804a8e1639c41845",
-      "after_tree": "30d0df5543db58f9c2cb012b2abcabef3e9108be"
+      "before_tree": "0e56ec306b93c7dd460bf86f9eb8abea6a3dc604",
+      "after_tree": "27f992d98bfdbedd8d86014c8e8861438e9ce2c4"
     },
     {
       "original": "https://lore.kernel.org/r/20261229190520.45686-1-roman.stingler@gmail.com",
       "patch": "0267-ASoC-codecs-lpass-rx-macro-apply-compander-switch-to.patch",
       "disposition": "added",
       "note": "ASoC: codecs: lpass-rx-macro: apply compander switch to live path",
-      "before_tree": "30d0df5543db58f9c2cb012b2abcabef3e9108be",
-      "after_tree": "d74ce8346c6fe2fe333c5723cc8b8fbf3e740e46"
+      "before_tree": "27f992d98bfdbedd8d86014c8e8861438e9ce2c4",
+      "after_tree": "d71930c63bb5812667ee19ddcc7626aa9837443a"
     },
     {
       "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-1-39427d57d98d@oss.qualcomm.com",
       "patch": "0268-dt-bindings-mfd-pm8008-Add-qcom-pm8010-i2c-compatibl.patch",
       "disposition": "added",
       "note": "dt-bindings: mfd: pm8008: Add qcom,pm8010-i2c compatible",
-      "before_tree": "d74ce8346c6fe2fe333c5723cc8b8fbf3e740e46",
-      "after_tree": "b41c120fc2735f7fa0e66bbaff08ef050b4e6f56"
+      "before_tree": "d71930c63bb5812667ee19ddcc7626aa9837443a",
+      "after_tree": "ebc9560de2618c50190630bb76b2340c24766733"
     },
     {
       "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-2-39427d57d98d@oss.qualcomm.com",
       "patch": "0269-regulator-pm8008-Add-PM8010-support.patch",
       "disposition": "added",
       "note": "regulator: pm8008: Add PM8010 support",
-      "before_tree": "b41c120fc2735f7fa0e66bbaff08ef050b4e6f56",
-      "after_tree": "e4ea37302c4d9f0e88a6c7fcd2cc05e7007a96b0"
+      "before_tree": "ebc9560de2618c50190630bb76b2340c24766733",
+      "after_tree": "b22cf833a5f527d1ea5ee240590e6a85e23df584"
     },
     {
       "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-3-39427d57d98d@oss.qualcomm.com",
       "patch": "0270-dt-bindings-mfd-pm8008-Add-mode-constants-for-PM8010.patch",
       "disposition": "added",
       "note": "dt-bindings: mfd: pm8008: Add mode constants for PM8010 regulators",
-      "before_tree": "e4ea37302c4d9f0e88a6c7fcd2cc05e7007a96b0",
-      "after_tree": "c4607b7377da1e4129ae65a527842c71ebfc48b0"
+      "before_tree": "b22cf833a5f527d1ea5ee240590e6a85e23df584",
+      "after_tree": "8cf8f0f093723d335d3eb6c573557bdb559b5975"
     },
     {
       "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-4-39427d57d98d@oss.qualcomm.com",
       "patch": "0271-regulator-pm8008-Add-mode-voting-support-for-PM8010.patch",
       "disposition": "added",
       "note": "regulator: pm8008: Add mode voting support for PM8010",
-      "before_tree": "c4607b7377da1e4129ae65a527842c71ebfc48b0",
-      "after_tree": "6d9fce95a487d4108270b3a79c03c74953d70dfc"
+      "before_tree": "8cf8f0f093723d335d3eb6c573557bdb559b5975",
+      "after_tree": "26b003135a8461c4096cf49d51d0fc95a360870f"
     },
     {
       "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-5-39427d57d98d@oss.qualcomm.com",
       "patch": "0272-mfd-qcom-pm8008-Add-PM8010-support.patch",
       "disposition": "added",
       "note": "mfd: qcom-pm8008: Add PM8010 support",
-      "before_tree": "6d9fce95a487d4108270b3a79c03c74953d70dfc",
-      "after_tree": "0ed3f7b0da7653fcd527034b5b7f47187e052916"
+      "before_tree": "26b003135a8461c4096cf49d51d0fc95a360870f",
+      "after_tree": "74ba6d2a81d593826dceef0126718802edfce2cf"
     },
     {
       "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-6-39427d57d98d@oss.qualcomm.com",
       "patch": "0273-dt-bindings-mfd-pm8008-Make-interrupts-optional.patch",
       "disposition": "added",
       "note": "dt-bindings: mfd: pm8008: Make interrupts optional",
-      "before_tree": "0ed3f7b0da7653fcd527034b5b7f47187e052916",
-      "after_tree": "e433599a7e3f52d3981c0cd18d9afec9d1dfa269"
+      "before_tree": "74ba6d2a81d593826dceef0126718802edfce2cf",
+      "after_tree": "11dc53f2950c40e4bb207edc41d06f90bef4a552"
     },
     {
       "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-7-39427d57d98d@oss.qualcomm.com",
       "patch": "0274-mfd-qcom-pm8008-Tolerate-missing-interrupt.patch",
       "disposition": "added",
       "note": "mfd: qcom-pm8008: Tolerate missing interrupt",
-      "before_tree": "e433599a7e3f52d3981c0cd18d9afec9d1dfa269",
-      "after_tree": "1dbdca44036fa4adcca16fe9ad88bc48913be812"
+      "before_tree": "11dc53f2950c40e4bb207edc41d06f90bef4a552",
+      "after_tree": "b6c1eabae68207a453c800458a4ade3ee0fb51f2"
     },
     {
       "original": "https://lore.kernel.org/r/20261230-pm8010_i2c_support-v11-8-39427d57d98d@oss.qualcomm.com",
       "patch": "0275-dt-bindings-mfd-pm8008-Make-vdd-l1-l2-supply-conditi.patch",
       "disposition": "added",
       "note": "dt-bindings: mfd: pm8008: Make vdd-l1-l2-supply conditional on LDO1/LDO2 use",
-      "before_tree": "1dbdca44036fa4adcca16fe9ad88bc48913be812",
-      "after_tree": "6526340bb1b542f9e5e844559122154da503cb34"
+      "before_tree": "b6c1eabae68207a453c800458a4ade3ee0fb51f2",
+      "after_tree": "4293b9a71ed0902c94a63feb30241772f7b19fac"
     },
     {
       "original": "https://lore.kernel.org/r/20261225232936.23323-2-gianfranco.mariotti94@gmail.com",
       "patch": "0276-drm-msm-dp-track-DP-SINK-COUNT-capability-and-sync-p.patch",
       "disposition": "adapted",
       "note": "drm/msm/dp: track DP_SINK_COUNT capability and sync prev_sink_count",
-      "before_tree": "6526340bb1b542f9e5e844559122154da503cb34",
-      "after_tree": "de3377eeaa815e4e0fde55f389b447768708a3ed"
+      "before_tree": "4293b9a71ed0902c94a63feb30241772f7b19fac",
+      "after_tree": "f0866f9bf719f5ec733606b62d1af4bae3308254"
     },
     {
       "original": "https://lore.kernel.org/r/20261225232936.23323-3-gianfranco.mariotti94@gmail.com",
       "patch": "0277-drm-msm-dp-fix-HPD-plugged-AUX-gate-and-runtime-PM-t.patch",
       "disposition": "adapted",
       "note": "drm/msm/dp: fix HPD plugged, AUX gate, and runtime PM tracking",
-      "before_tree": "de3377eeaa815e4e0fde55f389b447768708a3ed",
-      "after_tree": "eef6d95ac9a626d89b0cf30ea9f4cb6e8f8ddd42"
+      "before_tree": "f0866f9bf719f5ec733606b62d1af4bae3308254",
+      "after_tree": "3109ac5f78a5d30b07df4c50aab4db4d528bb13f"
     },
     {
       "original": "https://lore.kernel.org/r/20261225232936.23323-4-gianfranco.mariotti94@gmail.com",
       "patch": "0278-drm-msm-dp-keep-PHY-initialized-while-plugged-across.patch",
       "disposition": "adapted",
       "note": "drm/msm/dp: keep PHY initialized while plugged across link unprepare",
-      "before_tree": "eef6d95ac9a626d89b0cf30ea9f4cb6e8f8ddd42",
-      "after_tree": "75fc85134d7cd3929abcd9ab013a49597cf54be5"
+      "before_tree": "3109ac5f78a5d30b07df4c50aab4db4d528bb13f",
+      "after_tree": "5adbb823c23a7169846342152cff63d7930b73b4"
     },
     {
       "original": "https://lore.kernel.org/r/20261225232936.23323-6-gianfranco.mariotti94@gmail.com",
       "patch": "0279-drm-msm-dp-guard-internal-HPD-state-checks-when-exte.patch",
       "disposition": "adapted",
       "note": "drm/msm/dp: guard internal HPD state checks when external HPD is used",
-      "before_tree": "75fc85134d7cd3929abcd9ab013a49597cf54be5",
-      "after_tree": "1443fa974f1421b3b6c279c333dd997114186ac9"
+      "before_tree": "5adbb823c23a7169846342152cff63d7930b73b4",
+      "after_tree": "9286e2facb3e43c7d823b7e83d8c83c4825567a2"
     },
     {
       "original": "https://lore.kernel.org/r/20261225232936.23323-7-gianfranco.mariotti94@gmail.com",
       "patch": "0280-drm-msm-dp-dispatch-native-IRQ-HPD-directly-to-msm-d.patch",
       "disposition": "added",
       "note": "drm/msm/dp: dispatch native IRQ_HPD directly to msm_dp_irq_hpd_handle()",
-      "before_tree": "1443fa974f1421b3b6c279c333dd997114186ac9",
-      "after_tree": "e2fac59d156013ca21853319e96de0d8768f23d3"
+      "before_tree": "9286e2facb3e43c7d823b7e83d8c83c4825567a2",
+      "after_tree": "d0abbe3c12bf38218d5f05df792cb8438bf51c82"
     },
     {
       "original": "local",
       "patch": "0281-drm-msm-dp-read-an-external-sink-again-while-its-lin.patch",
       "disposition": "added",
       "note": "LOCAL: drm/msm/dp: read an external sink again while its link is down",
-      "before_tree": "e2fac59d156013ca21853319e96de0d8768f23d3",
-      "after_tree": "c1de008f694700d5b866a4b952c4650c2acbf466"
+      "before_tree": "d0abbe3c12bf38218d5f05df792cb8438bf51c82",
+      "after_tree": "97342c77a8733bc66651b3b6ddfb7dd6fb75564c"
     },
     {
       "original": "local",
       "patch": "0282-drm-msm-dp-restart-an-active-output-after-a-quick-re.patch",
       "disposition": "added",
       "note": "LOCAL: drm/msm/dp: restart an active output after a quick replug",
-      "before_tree": "c1de008f694700d5b866a4b952c4650c2acbf466",
-      "after_tree": "6b16e93437968f740cbb41740b9bd7340314d6dd"
+      "before_tree": "97342c77a8733bc66651b3b6ddfb7dd6fb75564c",
+      "after_tree": "6bada0006258480cadbbd9564163e6ba314aa10e"
     },
     {
       "original": "omarchy-pkgs/3034",
       "patch": "0283-soundwire-bus-Dispatch-SDCA-cascade-IRQs-for-DT-seed.patch",
       "disposition": "added",
       "note": "soundwire: bus: Dispatch SDCA cascade IRQs for DT-seeded SDCA slaves",
-      "before_tree": "6b16e93437968f740cbb41740b9bd7340314d6dd",
-      "after_tree": "4b6db372f939950d6f2c692e0a28ffd356d39742"
+      "before_tree": "6bada0006258480cadbbd9564163e6ba314aa10e",
+      "after_tree": "8a2ac800b064a3fcc466d85f1df68d9c48bba83b"
     },
     {
       "original": "https://lore.kernel.org/r/20261024-hpd-irq-events-v8-1-6ee949e7a384@oss.qualcomm.com",
       "patch": "0284-drm-connector-report-out-of-band-IRQ-HPD-events.patch",
       "disposition": "added",
       "note": "drm/connector: report out-of-band IRQ_HPD events",
-      "before_tree": "4b6db372f939950d6f2c692e0a28ffd356d39742",
-      "after_tree": "a5c3957f05b6daec43f23525b0b71594c033ddf8"
+      "before_tree": "8a2ac800b064a3fcc466d85f1df68d9c48bba83b",
+      "after_tree": "71d3ed61274f42ce055dc23eeaba4fae09b46ac4"
     },
     {
       "original": "https://lore.kernel.org/r/20261024-hpd-irq-events-v8-2-6ee949e7a384@oss.qualcomm.com",
       "patch": "0285-drm-connector-pass-down-IRQ-HPD-to-the-drivers.patch",
       "disposition": "adapted",
       "note": "drm/connector: pass down IRQ_HPD to the drivers",
-      "before_tree": "a5c3957f05b6daec43f23525b0b71594c033ddf8",
-      "after_tree": "3b28d6d5171ff08186d4659bc0285065a03d28f9"
+      "before_tree": "71d3ed61274f42ce055dc23eeaba4fae09b46ac4",
+      "after_tree": "e4d41a78482641bf1b02446147550732e52058c5"
     },
     {
       "original": "https://lore.kernel.org/r/20261024-hpd-irq-events-v8-3-6ee949e7a384@oss.qualcomm.com",
       "patch": "0286-drm-bridge-pass-down-IRQ-HPD-to-the-drivers.patch",
       "disposition": "added",
       "note": "drm/bridge: pass down IRQ_HPD to the drivers",
-      "before_tree": "3b28d6d5171ff08186d4659bc0285065a03d28f9",
-      "after_tree": "da40bb2b0085c8c27c4c871beb72b596152b456d"
+      "before_tree": "e4d41a78482641bf1b02446147550732e52058c5",
+      "after_tree": "c4f4e69e285582a7cf992379491b03fd523fef54"
     },
     {
       "original": "https://lore.kernel.org/r/20261024-hpd-irq-events-v8-4-6ee949e7a384@oss.qualcomm.com",
       "patch": "0287-drm-bridge-pass-extra-events-to-the-HPD-callback.patch",
       "disposition": "adapted",
       "note": "drm/bridge: pass extra events to the HPD callback",
-      "before_tree": "da40bb2b0085c8c27c4c871beb72b596152b456d",
-      "after_tree": "60237de9e65aba3370b19f181d7a20d1a57ec41e"
+      "before_tree": "c4f4e69e285582a7cf992379491b03fd523fef54",
+      "after_tree": "1067e73d67aab2f0b7813d390590893e5222d045"
     },
     {
       "original": "https://lore.kernel.org/r/20261024-hpd-irq-events-v8-5-6ee949e7a384@oss.qualcomm.com",
       "patch": "0288-drm-bridge-aux-hpd-let-drivers-pass-IRQ-HPD-events.patch",
       "disposition": "adapted",
       "note": "drm/bridge: aux-hpd: let drivers pass IRQ_HPD events",
-      "before_tree": "60237de9e65aba3370b19f181d7a20d1a57ec41e",
-      "after_tree": "cfa067f4bfb8660441289b4f2636eb824dd9c8da"
+      "before_tree": "1067e73d67aab2f0b7813d390590893e5222d045",
+      "after_tree": "76efb1e2970ec3176f2a5b0793a50e9d7122d069"
     },
     {
       "original": "https://lore.kernel.org/r/20261024-hpd-irq-events-v8-7-6ee949e7a384@oss.qualcomm.com",
       "patch": "0289-drm-msm-dp-handle-the-IRQ-HPD-events-reported-by-USB.patch",
       "disposition": "adapted",
       "note": "drm/msm/dp: handle the IRQ_HPD events reported by USB-C",
-      "before_tree": "cfa067f4bfb8660441289b4f2636eb824dd9c8da",
-      "after_tree": "e153fb5bb021776394695e8014635248f4c930c5"
+      "before_tree": "76efb1e2970ec3176f2a5b0793a50e9d7122d069",
+      "after_tree": "2de0b39939d62e50838c085691beb4aa5f7cfe86"
     },
     {
       "original": "https://lore.kernel.org/r/20261024-hpd-irq-events-v8-8-6ee949e7a384@oss.qualcomm.com",
       "patch": "0290-soc-qcom-pmic-glink-altmode-pass-down-HPD-IRQ-events.patch",
       "disposition": "adapted",
       "note": "soc: qcom: pmic-glink-altmode: pass down HPD_IRQ events",
-      "before_tree": "e153fb5bb021776394695e8014635248f4c930c5",
-      "after_tree": "878abd2c5407c73d4bc1a69470865ab516b8604e"
+      "before_tree": "2de0b39939d62e50838c085691beb4aa5f7cfe86",
+      "after_tree": "c03c096265645a822ba25cc518c40b94c6d06b6a"
     },
     {
       "original": "local",
       "patch": "0291-drm-msm-dp-restart-an-output-that-loses-its-link.patch",
       "disposition": "added",
       "note": "LOCAL: drm/msm/dp: restart an output that loses its link",
-      "before_tree": "878abd2c5407c73d4bc1a69470865ab516b8604e",
-      "after_tree": "584b7474d8a8d31f0260cbb29edf02a62152c112"
+      "before_tree": "c03c096265645a822ba25cc518c40b94c6d06b6a",
+      "after_tree": "1451a20d8185bb077700e8c4e68007975afd2fb1"
     },
     {
       "original": "issues/15",
       "patch": "0292-soc-qcom-pmic-glink-report-the-Type-C-partner-state.patch",
       "disposition": "added",
       "note": "LOCAL: soc: qcom: pmic_glink: report the Type-C partner state of a port",
-      "before_tree": "584b7474d8a8d31f0260cbb29edf02a62152c112",
-      "after_tree": "a7f3804603dbb574a414882f0265c111c7437d40"
+      "before_tree": "1451a20d8185bb077700e8c4e68007975afd2fb1",
+      "after_tree": "bbf096c71a69953f334e717112b0e89934e1f371"
     },
     {
       "original": "issues/15",
       "patch": "0293-usb-typec-ucsi-glink-report-the-partner-state-to-pmi.patch",
       "disposition": "added",
       "note": "LOCAL: usb: typec: ucsi_glink: report the partner state to pmic_glink",
-      "before_tree": "a7f3804603dbb574a414882f0265c111c7437d40",
-      "after_tree": "cfdcd2f207a02b66aa34c0fe9eea60eca24c4925"
+      "before_tree": "bbf096c71a69953f334e717112b0e89934e1f371",
+      "after_tree": "11e8c3686a0ef636f00dfc35448db676527e3e53"
     },
     {
       "original": "issues/15",
       "patch": "0294-soc-qcom-pmic-glink-altmode-no-HPD-for-a-port-withou.patch",
       "disposition": "adapted",
       "note": "LOCAL: soc: qcom: pmic_glink_altmode: no HPD for a port without a partner",
-      "before_tree": "cfdcd2f207a02b66aa34c0fe9eea60eca24c4925",
-      "after_tree": "85b46159f52da88fe6252c674ba6c23e4b78ec4c"
+      "before_tree": "11e8c3686a0ef636f00dfc35448db676527e3e53",
+      "after_tree": "ffafb4a8d6ccb128ed8f0f8f484807c84b4f7b32"
     },
     {
       "original": "issues/15",
       "patch": "0295-drm-msm-dp-bound-the-sink-reads-of-a-plug-and-a-dete.patch",
       "disposition": "adapted",
       "note": "LOCAL: drm/msm/dp: bound the sink reads of a plug and a detect",
-      "before_tree": "85b46159f52da88fe6252c674ba6c23e4b78ec4c",
-      "after_tree": "b70edb03b3a187a8dc0dd1dc48264014ea6a6c1f"
+      "before_tree": "ffafb4a8d6ccb128ed8f0f8f484807c84b4f7b32",
+      "after_tree": "334041f4fe33958d9979ed93d64a4bd167ce1366"
     },
     {
       "original": "local",
       "patch": "0296-drm-msm-dp-bound-the-sink-count-read-of-a-detect.patch",
       "disposition": "added",
       "note": "LOCAL: drm/msm/dp: bound the sink count read of a detect",
-      "before_tree": "b70edb03b3a187a8dc0dd1dc48264014ea6a6c1f",
-      "after_tree": "52b9a08e7cc27d294a576b90aa63a78d576cf5ab"
+      "before_tree": "334041f4fe33958d9979ed93d64a4bd167ce1366",
+      "after_tree": "fdba6c4f23a5265345f298faa293e1bb7d7f8a3d"
     },
     {
       "original": "local",
       "patch": "0297-rtc-qcom-glink-register-when-the-firmware-service-is.patch",
       "disposition": "added",
       "note": "LOCAL: rtc: qcom-glink: register when the firmware service is up",
-      "before_tree": "52b9a08e7cc27d294a576b90aa63a78d576cf5ab",
-      "after_tree": "054e6e99f1483f8e47beeba3834789025dea99d6"
+      "before_tree": "fdba6c4f23a5265345f298faa293e1bb7d7f8a3d",
+      "after_tree": "08eb05485b4d88a046fbf9649b30ba4c411716f0"
     },
     {
       "original": "issues/15",
       "patch": "0298-arm64-dts-qcom-glymur-asus-zenbook-a16-use-the-firmw.patch",
       "disposition": "adapted",
       "note": "LOCAL: arm64: dts: qcom: glymur-asus-zenbook-a16: use the firmware clock as rtc0",
-      "before_tree": "054e6e99f1483f8e47beeba3834789025dea99d6",
-      "after_tree": "4cad833cc034f99812cccbe7a6ccfcf5453b1491"
+      "before_tree": "08eb05485b4d88a046fbf9649b30ba4c411716f0",
+      "after_tree": "976dcb5a1c5e84313dd72be95000a5e29ba9a173"
     },
     {
       "original": "https://git.kernel.org/torvalds/c/14dd733a0ca53afed6e867773856df518f5a8432",
       "patch": "0299-soundwire-qcom-Fix-off-by-one-error-in-port-exhausti.patch",
       "disposition": "backported",
       "note": "soundwire: qcom: Fix off-by-one error in port exhaustion check",
-      "before_tree": "4cad833cc034f99812cccbe7a6ccfcf5453b1491",
-      "after_tree": "4de488ca3c1dcbada9cdf5a71a1e3803eb021edc"
+      "before_tree": "976dcb5a1c5e84313dd72be95000a5e29ba9a173",
+      "after_tree": "9007b77702bcb9d7a1327a7705e8508f3af18e45"
     },
     {
       "original": "https://git.kernel.org/torvalds/c/a57cb14de70a54b949c38b9632ff3edb76da702a",
       "patch": "0300-usb-typec-ucsi-Fix-deadlock-between-port-unregistrat.patch",
       "disposition": "backported",
       "note": "usb: typec: ucsi: Fix deadlock between port unregistration and DP altmode work",
-      "before_tree": "4de488ca3c1dcbada9cdf5a71a1e3803eb021edc",
-      "after_tree": "6272ed855118929bbbb7d1d1ca4a9b9794d0073a"
+      "before_tree": "9007b77702bcb9d7a1327a7705e8508f3af18e45",
+      "after_tree": "537c8c77c800f36f297e6e75e044841621279764"
     },
     {
       "original": "https://git.kernel.org/torvalds/c/85d613602d11c89cd5e1706424bfa57da493930b",
       "patch": "0301-nvme-pci-serialize-retry-queue-deletion-with-shutdow.patch",
       "disposition": "backported",
       "note": "nvme-pci: serialize retry queue deletion with shutdown_lock",
-      "before_tree": "6272ed855118929bbbb7d1d1ca4a9b9794d0073a",
-      "after_tree": "f7c8a9e146a6e2919a5e5c2e0905d2fa5a66230b"
+      "before_tree": "537c8c77c800f36f297e6e75e044841621279764",
+      "after_tree": "90b87559074f31bbd2d4d54caac10546a6efacd4"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-10-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0302-drm-msm-dp-add-link-ready-to-manage-link-level-opera.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: add link_ready to manage link-level operations",
+      "before_tree": "90b87559074f31bbd2d4d54caac10546a6efacd4",
+      "after_tree": "581129044cefdbafdb9df6f6572f58bb1452bf47"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-11-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0303-drm-msm-dp-add-msm-dp-display-get-panel-to-initializ.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: add msm_dp_display_get_panel() to initialize DP panel",
+      "before_tree": "581129044cefdbafdb9df6f6572f58bb1452bf47",
+      "after_tree": "6e2d1c27b622327395f5d5c8595a715ab07a1c3f"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-12-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0304-drm-msm-dp-introduce-dp-mst-drm-module.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: introduce dp_mst_drm module",
+      "before_tree": "6e2d1c27b622327395f5d5c8595a715ab07a1c3f",
+      "after_tree": "b801e729b8d38eab9bc003483b257dfc9f13e105"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-13-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0305-drm-msm-dp-add-MST-connector-creation-and-topology-c.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: add MST connector creation and topology callbacks",
+      "before_tree": "b801e729b8d38eab9bc003483b257dfc9f13e105",
+      "after_tree": "8c212e6d7bc7fe00094a74117703583b4dbd976a"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-14-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0306-drm-msm-dpu-pass-msm-display-info-to-dpu-encoder-get.patch",
+      "disposition": "added",
+      "note": "drm/msm/dpu: pass msm_display_info to dpu_encoder_get_intf()",
+      "before_tree": "8c212e6d7bc7fe00094a74117703583b4dbd976a",
+      "after_tree": "c42ea34072a1932d0adb19c12e7fcef9eb081417"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-15-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0307-drm-msm-dpu-use-stream-id-to-select-MST-interfaces.patch",
+      "disposition": "added",
+      "note": "drm/msm/dpu: use stream_id to select MST interfaces",
+      "before_tree": "c42ea34072a1932d0adb19c12e7fcef9eb081417",
+      "after_tree": "b6651d7f3b9c5c6abb861ac689428bca1fbc1848"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-16-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0308-drm-msm-dpu-add-per-stream-MST-encoders.patch",
+      "disposition": "added",
+      "note": "drm/msm/dpu: add per-stream MST encoders",
+      "before_tree": "b6651d7f3b9c5c6abb861ac689428bca1fbc1848",
+      "after_tree": "279b4cc296cfd4b8d8edd73fb038c341ed2d2c68"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-17-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0309-drm-msm-dp-move-link-capabilities-to-dp-link.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: move link capabilities to dp_link",
+      "before_tree": "279b4cc296cfd4b8d8edd73fb038c341ed2d2c68",
+      "after_tree": "2b703783b54ae79a73267c0c72174cc6a2efaa37"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-18-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0310-drm-msm-dp-add-atomic-stream-handling-for-MST.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: add atomic stream handling for MST",
+      "before_tree": "2b703783b54ae79a73267c0c72174cc6a2efaa37",
+      "after_tree": "d1fa170f0f26b1f9426c3aeeaf743774a8864380"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-19-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0311-drm-bridge-connector-suppress-hotplug-for-IRQ-HPD-wi.patch",
+      "disposition": "added",
+      "note": "drm/bridge_connector: suppress hotplug for IRQ_HPD without status changes",
+      "before_tree": "d1fa170f0f26b1f9426c3aeeaf743774a8864380",
+      "after_tree": "7918fc33207e6b1973d59c8dd723a5e1b62a693d"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-20-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0312-drm-bridge-connector-avoid-detect-based-HPD-notifica.patch",
+      "disposition": "added",
+      "note": "drm/bridge_connector: avoid detect-based HPD notifications for DisplayPort",
+      "before_tree": "7918fc33207e6b1973d59c8dd723a5e1b62a693d",
+      "after_tree": "d87f21c81f0aa70e86bedf45eb900d3a8141b5d4"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-21-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0313-drm-msm-dp-add-HPD-callback-for-dp-MST.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: add HPD callback for dp MST",
+      "before_tree": "d87f21c81f0aa70e86bedf45eb900d3a8141b5d4",
+      "after_tree": "5e610236c4c4aaae52fbb6f88c76c6c3fad79225"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-22-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0314-drm-msm-dp-wire-MST-helpers-into-atomic-check-and-co.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: wire MST helpers into atomic check and commit paths",
+      "before_tree": "5e610236c4c4aaae52fbb6f88c76c6c3fad79225",
+      "after_tree": "9ba71040eb4c91279d3bebd5c3e81447570edc05"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-23-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0315-drm-msm-dp-mark-the-SST-bridge-disconnected-when-mst.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: mark the SST bridge disconnected when mst is active",
+      "before_tree": "9ba71040eb4c91279d3bebd5c3e81447570edc05",
+      "after_tree": "eef3cca0b6c4c4b731193ce8f161a17463122922"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-24-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0316-drm-msm-dp-enable-MST-on-capable-sinks.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: enable MST on capable sinks",
+      "before_tree": "eef3cca0b6c4c4b731193ce8f161a17463122922",
+      "after_tree": "b3666157736eb5b3039f79285718e005caa855dd"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-25-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0317-drm-msm-dp-mark-the-SST-bridge-disconnected-when-an.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: mark the SST bridge disconnected when an MST-capable sink is present",
+      "before_tree": "b3666157736eb5b3039f79285718e005caa855dd",
+      "after_tree": "da2b1f5b9edc3290b35acfbf91556f70b047fd94"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-27-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0318-drm-msm-dp-ignore-IRQ-HPD-latched-together-with-an-u.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: ignore IRQ HPD latched together with an unplug",
+      "before_tree": "da2b1f5b9edc3290b35acfbf91556f70b047fd94",
+      "after_tree": "cce52c1abb576658e135b6a9b62b8d87bd8b56f8"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-28-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0319-drm-msm-dp-select-MST-stream-bpp-during-atomic-check.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: select MST stream bpp during atomic check",
+      "before_tree": "cce52c1abb576658e135b6a9b62b8d87bd8b56f8",
+      "after_tree": "f93117ee7593c625b5cb106619ee09dd3673bbb1"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-29-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0320-soc-qcom-pmic-glink-altmode-skip-retimer-reset-on-DP.patch",
+      "disposition": "added",
+      "note": "soc: qcom: pmic-glink-altmode: skip retimer reset on DP IRQ",
+      "before_tree": "f93117ee7593c625b5cb106619ee09dd3673bbb1",
+      "after_tree": "da9a4cd1a9d3021b6e219a5c963ad444f5745767"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-30-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0321-drm-msm-dp-suspend-and-resume-the-MST-topology-acros.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: suspend and resume the MST topology across system sleep",
+      "before_tree": "da9a4cd1a9d3021b6e219a5c963ad444f5745767",
+      "after_tree": "6c42814e4542144eb4d66fdb6bfdeca591bd29f8"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261208-msm-dp-mst-v10-31-22c4606f51ac@oss.qualcomm.com",
+      "patch": "0322-drm-msm-dp-don-t-forward-PLL-UNLOCK-DET-to-the-AUX-i.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: don't forward PLL_UNLOCK_DET to the AUX interrupt handler",
+      "before_tree": "6c42814e4542144eb4d66fdb6bfdeca591bd29f8",
+      "after_tree": "a635b5f2b3668cb5b1e31c119a96f873ad2dd7fa"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-1-3fb43c2cd6d8@oss.qualcomm.com",
+      "patch": "0323-drm-msm-dp-add-configure-mainlink-levels-base-on-lan.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: add configure mainlink_levels base on lane number",
+      "before_tree": "a635b5f2b3668cb5b1e31c119a96f873ad2dd7fa",
+      "after_tree": "49abd7673205e1504b0e4851a8d24b6d2c408d3e"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-2-3fb43c2cd6d8@oss.qualcomm.com",
+      "patch": "0324-drm-msm-dp-read-the-sink-FEC-capability.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: read the sink FEC capability",
+      "before_tree": "49abd7673205e1504b0e4851a8d24b6d2c408d3e",
+      "after_tree": "161f252cd229fbdfdcfc8ee044d8bc813b74ec83"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-3-3fb43c2cd6d8@oss.qualcomm.com",
+      "patch": "0325-drm-msm-dp-cache-the-sink-DSC-capability-block.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: cache the sink DSC capability block",
+      "before_tree": "161f252cd229fbdfdcfc8ee044d8bc813b74ec83",
+      "after_tree": "42856e816cbd8920e4b6dc97665048688a15d152"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-4-3fb43c2cd6d8@oss.qualcomm.com",
+      "patch": "0326-drm-msm-dp-calculate-DSC-candidates-within-source-an.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: calculate DSC candidates within source and sink limits",
+      "before_tree": "42856e816cbd8920e4b6dc97665048688a15d152",
+      "after_tree": "2e5b58c6723a60fb83a9207f56a68234cfdc5f4b"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-5-3fb43c2cd6d8@oss.qualcomm.com",
+      "patch": "0327-drm-msm-dp-program-the-DSC-PPS-and-data-transfer-off.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: program the DSC PPS and data transfer offset",
+      "before_tree": "2e5b58c6723a60fb83a9207f56a68234cfdc5f4b",
+      "after_tree": "fe72bc1f94993babab1f5e6c6a085d588ce8d196"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-6-3fb43c2cd6d8@oss.qualcomm.com",
+      "patch": "0328-drm-msm-dp-use-DSC-transport-bytes-in-the-TU-calcula.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: use DSC transport bytes in the TU calculation",
+      "before_tree": "fe72bc1f94993babab1f5e6c6a085d588ce8d196",
+      "after_tree": "adcb807d71ceb4278f7dd6fbc91dac254e4c8ab0"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-7-3fb43c2cd6d8@oss.qualcomm.com",
+      "patch": "0329-drm-msm-pass-DP-DSC-capabilities-from-DPU-to-DP.patch",
+      "disposition": "added",
+      "note": "drm/msm: pass DP DSC capabilities from DPU to DP",
+      "before_tree": "adcb807d71ceb4278f7dd6fbc91dac254e4c8ab0",
+      "after_tree": "d748743e86b61daec2c698ccfbd6f13ae26fcb66"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-8-3fb43c2cd6d8@oss.qualcomm.com",
+      "patch": "0330-drm-msm-dp-build-DSC-mode-candidates.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: build DSC mode candidates",
+      "before_tree": "d748743e86b61daec2c698ccfbd6f13ae26fcb66",
+      "after_tree": "6a62466516587f807adaceab48c5d3a8bb00e620"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-9-3fb43c2cd6d8@oss.qualcomm.com",
+      "patch": "0331-drm-msm-dpu-derive-DP-DSC-state-from-the-atomic-comm.patch",
+      "disposition": "added",
+      "note": "drm/msm/dpu: derive DP DSC state from the atomic commit",
+      "before_tree": "6a62466516587f807adaceab48c5d3a8bb00e620",
+      "after_tree": "8ec9107e8aa9baebba749949f33bab453319332e"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-10-3fb43c2cd6d8@oss.qualcomm.com",
+      "patch": "0332-drm-msm-dpu-program-DP-DSC-compressed-interface-timi.patch",
+      "disposition": "added",
+      "note": "drm/msm/dpu: program DP DSC compressed interface timing",
+      "before_tree": "8ec9107e8aa9baebba749949f33bab453319332e",
+      "after_tree": "401a85428089f44d5cee5462a166e9c6804259e8"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-11-3fb43c2cd6d8@oss.qualcomm.com",
+      "patch": "0333-drm-msm-dp-sequence-FEC-and-DSC-with-stream-startup.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: sequence FEC and DSC with stream startup and teardown",
+      "before_tree": "401a85428089f44d5cee5462a166e9c6804259e8",
+      "after_tree": "be6fbe92b386d7d52fdd4ffaa0a6df55ea56db41"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-12-3fb43c2cd6d8@oss.qualcomm.com",
+      "patch": "0334-drm-msm-dpu-flush-DP-DSC-peripherals-at-each-frame-c.patch",
+      "disposition": "added",
+      "note": "drm/msm/dpu: flush DP DSC peripherals at each frame commit",
+      "before_tree": "be6fbe92b386d7d52fdd4ffaa0a6df55ea56db41",
+      "after_tree": "74c57beda208675bb921120e94a90173260de3f2"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-13-3fb43c2cd6d8@oss.qualcomm.com",
+      "patch": "0335-drm-msm-dp-enable-DSC-for-MST-streams.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: enable DSC for MST streams",
+      "before_tree": "74c57beda208675bb921120e94a90173260de3f2",
+      "after_tree": "bba44f44045e2205c9ad8db6e28af2a5f403d616"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-14-3fb43c2cd6d8@oss.qualcomm.com",
+      "patch": "0336-drm-msm-dp-sequence-MST-DSC-with-enable-callbacks.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: sequence MST DSC with enable callbacks",
+      "before_tree": "bba44f44045e2205c9ad8db6e28af2a5f403d616",
+      "after_tree": "e7aaaa8b070924c96c9310c45cac9685e3c474cb"
+    },
+    {
+      "original": "https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-15-3fb43c2cd6d8@oss.qualcomm.com",
+      "patch": "0337-drm-msm-dp-clear-MST-DSC-state-before-AUX-teardown.patch",
+      "disposition": "added",
+      "note": "drm/msm/dp: clear MST DSC state before AUX teardown",
+      "before_tree": "e7aaaa8b070924c96c9310c45cac9685e3c474cb",
+      "after_tree": "084aac51b3d748b8fabe631c9b10cddcfb619e5d"
+    },
+    {
+      "original": "local",
+      "patch": "0338-drm-msm-dp-apply-our-mode-limits-to-compressed-modes.patch",
+      "disposition": "added",
+      "note": "LOCAL: drm/msm/dp: apply our mode limits to compressed modes",
+      "before_tree": "084aac51b3d748b8fabe631c9b10cddcfb619e5d",
+      "after_tree": "b6133f7986227d282f44863d3679761dc119acda"
+    },
+    {
+      "original": "local",
+      "patch": "0339-drm-msm-dp-handle-controllers-without-MST-in-msm-dp.patch",
+      "disposition": "added",
+      "note": "LOCAL: drm/msm/dp: handle controllers without MST in msm_dp_mst_get_mode()",
+      "before_tree": "b6133f7986227d282f44863d3679761dc119acda",
+      "after_tree": "5dbdbe4ea4b9a6501dd0e9e79e0d8b181461c0b0"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "f7c8a9e146a6e2919a5e5c2e0905d2fa5a66230b",
-  "patch_count": 260
+  "source_tree": "5dbdbe4ea4b9a6501dd0e9e79e0d8b181461c0b0",
+  "patch_count": 296
 }

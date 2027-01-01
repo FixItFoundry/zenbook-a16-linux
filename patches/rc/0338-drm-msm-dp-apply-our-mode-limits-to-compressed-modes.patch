@@ -1,0 +1,80 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Fri, 1 Jan 2027 16:00:00 -0500
+Subject: [PATCH] LOCAL: drm/msm/dp: apply our mode limits to compressed modes
+
+The link training fallback refuses a link that is too small for the
+uncompressed mode. Use the compressed size when DSC is on, or a DSC mode
+could never fall back.
+
+Modes for the bridge are now set up by msm_dp_display_init_mode(), which
+does not know the TMDS clock and bpc limits of a DP to HDMI converter.
+Apply them there too.
+
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/gpu/drm/msm/dp/dp_ctrl.c    | 3 +++
+ drivers/gpu/drm/msm/dp/dp_display.c | 3 +++
+ drivers/gpu/drm/msm/dp/dp_panel.c   | 4 ++--
+ drivers/gpu/drm/msm/dp/dp_panel.h   | 2 ++
+ 4 files changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+index 247fc1e89675085f9d080f2bd0f403147faea09d..ffe148d149878b9c67b51a5e0756961885fc8c04 100644
+--- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
++++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+@@ -1847,6 +1847,9 @@ static bool msm_dp_ctrl_link_fits_mode(struct msm_dp_panel *panel,
+ 				       unsigned int rate,
+ 				       unsigned int num_lanes)
+ {
++	if (panel->msm_dp_mode.dsc_enabled)
++		return msm_dp_dsc_fits_link(&panel->msm_dp_mode, rate, num_lanes, false);
++
+ 	/* After 8b/10b, rate * num_lanes is the payload rate in kB/s */
+ 	return (u64)pixel_rate * panel->msm_dp_mode.bpp <=
+ 	       (u64)num_lanes * rate * BITS_PER_BYTE;
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index 926dc3629c2c29424c26439e221bed04633504aa..bef41844c5a6cd8d980ccd2d87ed971112c68654 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -1347,6 +1347,9 @@ int msm_dp_display_init_mode(struct msm_dp *dp, const struct drm_display_info *i
+ 		dp_mode->bpp = msm_dp_display_get_test_bpp(dp);
+ 		if (!dp_mode->bpp)
+ 			dp_mode->bpp = 24;
++	} else {
++		dp_mode->bpp = msm_dp_panel_limit_dfp_bpp(display->panel, dp_mode->bpp,
++							  msm_dp_display_link_pclk(dp_mode));
+ 	}
+ 
+ 	return 0;
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.c b/drivers/gpu/drm/msm/dp/dp_panel.c
+index b1083a6097d108274aa965a3dcb4c7b4cc91dc1d..45ec8e498135b71353d214cff7549049d4a70211 100644
+--- a/drivers/gpu/drm/msm/dp/dp_panel.c
++++ b/drivers/gpu/drm/msm/dp/dp_panel.c
+@@ -367,8 +367,8 @@ static int msm_dp_panel_read_dpcd(struct msm_dp_panel *msm_dp_panel)
+  * is the pixel clock at 8 bpc and rises with the bpc. Drop deep color if that
+  * exceeds what the converter or the sink behind it can do.
+  */
+-static u32 msm_dp_panel_limit_dfp_bpp(const struct msm_dp_panel *msm_dp_panel,
+-				      u32 bpp, u32 mode_pclk_khz)
++u32 msm_dp_panel_limit_dfp_bpp(const struct msm_dp_panel *msm_dp_panel,
++			       u32 bpp, u32 mode_pclk_khz)
+ {
+ 	const u32 max_tmds_clock = msm_dp_panel->dfp_max_tmds_clock;
+ 
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.h b/drivers/gpu/drm/msm/dp/dp_panel.h
+index abf72f2164d6ec7c1b8e33cf4db54d1d707bed91..91650a66e54d66d92525a258122a1452bf1e3850 100644
+--- a/drivers/gpu/drm/msm/dp/dp_panel.h
++++ b/drivers/gpu/drm/msm/dp/dp_panel.h
+@@ -101,6 +101,8 @@ int msm_dp_panel_read_link_caps(struct msm_dp_panel *msm_dp_panel,
+ 				struct drm_connector *connector);
+ u32 msm_dp_panel_get_mode_bpp(struct msm_dp_panel *msm_dp_panel, u32 mode_max_bpp,
+ 			u32 mode_pclk_khz);
++u32 msm_dp_panel_limit_dfp_bpp(const struct msm_dp_panel *msm_dp_panel,
++			       u32 bpp, u32 mode_pclk_khz);
+ void msm_dp_panel_update_dfp(struct msm_dp_panel *msm_dp_panel,
+ 			     const struct drm_display_info *info,
+ 			     const struct drm_edid *drm_edid);
+-- 
+2.53.0
+

@@ -1,0 +1,65 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:55 +0800
+Subject: [PATCH] drm/msm/dp: don't forward PLL_UNLOCK_DET to the AUX interrupt handler
+
+DP_INTERRUPT_STATUS is the "DP AUX/PLL related interrupt status"
+register: besides the AUX/I2C completion and error sources it also
+carries PLL_UNLOCK_DET_INT (bit 24), which the register description
+defines as "PLL in DP PHY has unlocked", i.e. the PHY PLL that sources
+the link clock. It is not an AUX transfer event.
+
+The driver enables all sources in this register, but msm_dp_ctrl_isr()
+hands the whole status word to msm_dp_aux_isr(). The AUX handler has
+no case for the PLL bit, so when no transfer is in flight it reports:
+
+  [drm:msm_dp_aux_isr [msm]] *ERROR* Unexpected DP AUX IRQ 0x01000000
+  when not busy
+
+This is the error already noted in commit b20566cdef05 ("drm/msm/dp:
+Clean up handling of DP AUX interrupts"), which was left in place in
+the hope that someone would track down where it comes from. It is
+raised whenever the PHY is re-initialised while the link is down
+(e.g. msm_dp_ctrl_reinit_phy() after msm_dp_ctrl_off_link()): the PLL
+is not programmed at that point, so the lock detector reports an
+unlock shortly after phy_init(). That is expected and harmless.
+
+Handle PLL_UNLOCK_DET in the controller, which owns the PHY and link
+clocks, and pass only the remaining AUX bits to msm_dp_aux_isr(). An
+unlock while the link clocks are running does indicate a real link
+clock problem, so warn (rate limited) in that case and only emit a
+debug message when the link is off.
+
+Fixes: b20566cdef05 ("drm/msm/dp: Clean up handling of DP AUX interrupts")
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261208-msm-dp-mst-v10-31-22c4606f51ac@oss.qualcomm.com
+---
+ drivers/gpu/drm/msm/dp/dp_ctrl.c | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+index c18077ed07b9a592378eb0a1eb0288c267598742..8952d95b4f9d38c87d8e4ee831a2d631bafccb4c 100644
+--- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
++++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+@@ -3269,6 +3269,18 @@ irqreturn_t msm_dp_ctrl_isr(struct msm_dp_ctrl *msm_dp_ctrl,
+ 
+ 	/* DP aux isr */
+ 	isr = msm_dp_ctrl_get_aux_interrupt(ctrl);
++
++	if (isr & DP_INTR_PLL_UNLOCKED) {
++		if (ctrl->link_clks_on)
++			dev_warn_ratelimited(ctrl->dev,
++					     "DP PHY PLL unlocked while link is active\n");
++		else
++			drm_dbg_dp(ctrl->drm_dev, "DP PHY PLL unlocked, link off\n");
++
++		isr &= ~DP_INTR_PLL_UNLOCKED;
++		ret = IRQ_HANDLED;
++	}
++
+ 	if (isr)
+ 		ret |= msm_dp_aux_isr(ctrl->aux, isr);
+ 
+-- 
+2.53.0
+

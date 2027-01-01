@@ -1,0 +1,341 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Balaji Kalkonda <balaji.kalkonda@oss.qualcomm.com>
+Date: Thu, 31 Dec 2026 00:03:41 +0530
+Subject: [PATCH] drm/msm/dp: program the DSC PPS and data transfer offset
+
+DSC requires the DP controller to send a picture parameter set and pace
+the compressed stream with the DSC data transfer offset.
+
+Add helpers to pack and program the DSC PPS, configure the DSC DTO and
+compression control registers from the checked display mode, and clear
+the DTO/compression state when DSC is disabled. Route the DSC register
+accesses through the selected stream register bank so the same helper can
+be used for SST and MST streams.
+
+[ Adapted to our tree: context ]
+
+Signed-off-by: Balaji Kalkonda <balaji.kalkonda@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-5-3fb43c2cd6d8@oss.qualcomm.com
+---
+ drivers/gpu/drm/msm/dp/dp_ctrl.c  |   2 +-
+ drivers/gpu/drm/msm/dp/dp_panel.c | 136 +++++++++++++++++++++++++++++++++++++-
+ drivers/gpu/drm/msm/dp/dp_panel.h |   2 +-
+ drivers/gpu/drm/msm/dp/dp_reg.h   |  23 +++++++
+ drivers/gpu/drm/msm/dp/dp_utils.c |  28 +++++---
+ drivers/gpu/drm/msm/dp/dp_utils.h |   1 +
+ 6 files changed, 176 insertions(+), 16 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+index 8a616d7bebb60de40d757a1b150117667e9dd0bd..887b187c7e7e336ad8a08f756bb1bd28eff81110 100644
+--- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
++++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+@@ -3157,7 +3157,7 @@ int msm_dp_ctrl_on_stream(struct msm_dp_ctrl *msm_dp_ctrl, struct msm_dp_panel *
+ 	msm_dp_ctrl_config_msa(ctrl, panel,
+ 		ctrl->link->link_params.rate);
+ 
+-	msm_dp_panel_clear_dsc_dto(panel);
++	msm_dp_panel_config_dsc(panel, false, ctrl->mst_mode);
+ 
+ 	if (!ctrl->mst_mode)
+ 		msm_dp_ctrl_setup_tr_unit(ctrl, panel);
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.c b/drivers/gpu/drm/msm/dp/dp_panel.c
+index cba2f66bc719fd2b9b7dbcbb2a58fb33d56e6b5b..b1083a6097d108274aa965a3dcb4c7b4cc91dc1d 100644
+--- a/drivers/gpu/drm/msm/dp/dp_panel.c
++++ b/drivers/gpu/drm/msm/dp/dp_panel.c
+@@ -9,6 +9,7 @@
+ 
+ #include <drm/display/drm_hdmi_helper.h>
+ #include <drm/drm_connector.h>
++#include <drm/display/drm_dsc_helper.h>
+ #include <drm/drm_edid.h>
+ #include <drm/drm_of.h>
+ #include <drm/drm_print.h>
+@@ -18,9 +19,18 @@
+ #include <linux/seq_file.h>
+ #include <linux/string_choices.h>
+ #include <linux/types.h>
+-#include <asm/byteorder.h>
++#include <linux/unaligned.h>
+ 
+ #define DP_INTF_CONFIG_DATABUS_WIDEN     BIT(4)
++#define DP_COMPRESSION_EOL_BYTE_ALIGNMENT	3
++#define DP_PPS_REGISTER_BYTES			4
++#define DP_DSC_PPS_PAYLOAD_BYTES		88
++#define DP_DSC_PPS_PAYLOAD_REGS			(DP_DSC_PPS_PAYLOAD_BYTES / \
++						 DP_PPS_REGISTER_BYTES)
++#define DP_DSC_PPS_PARITY_BYTES			(((DP_DSC_PPS_PAYLOAD_REGS + \
++						   DP_PPS_REGISTER_BYTES - 1) / \
++						  DP_PPS_REGISTER_BYTES) * \
++						 DP_PPS_REGISTER_BYTES)
+ 
+ #define MSM_DP_SDP_REGS			10	/* GENERICn_0..9: 2 header + 8 payload */
+ 
+@@ -56,8 +66,14 @@ u32 msm_dp_stream_reg(enum msm_dp_stream_id id, u32 reg)
+ 
+ 	if (id == DP_STREAM_0)
+ 		return reg;
++	if (is_s1 && reg >= REG_DP_COMPRESSION_MODE_CTRL &&
++	    reg < DP_PPS_PPS_0_3 + DP_DSC_PPS_PAYLOAD_BYTES)
++		return reg + REG_DP1_COMPRESSION_MODE_CTRL -
++			REG_DP_COMPRESSION_MODE_CTRL;
+ 
+ 	switch (reg) {
++	case MMSS_DP_FLUSH:
++		return is_s1 ? MMSS_DP1_FLUSH : reg;
+ 	case REG_DP_STATE_CTRL:
+ 		return is_s1 ? REG_DP_STATE_CTRL : REG_DP_MSTLINK_STATE_CTRL;
+ 	case REG_DP_CONFIGURATION_CTRL:
+@@ -633,12 +649,126 @@ void msm_dp_panel_tpg_config(struct msm_dp_panel *msm_dp_panel, bool enable)
+ 	msm_dp_panel_tpg_enable(msm_dp_panel, &panel->msm_dp_panel.msm_dp_mode.drm_mode);
+ }
+ 
+-void msm_dp_panel_clear_dsc_dto(struct msm_dp_panel *msm_dp_panel)
++static void msm_dp_panel_write_dsc_pps(struct msm_dp_panel_private *panel,
++				       const struct msm_dp_display_mode *mode)
++{
++	struct drm_dsc_picture_parameter_set pps;
++	struct dp_sdp_header header;
++	u8 header_parity[DP_PPS_REGISTER_BYTES];
++	u8 parity[DP_DSC_PPS_PARITY_BYTES] = {};
++	unsigned int i;
++
++	drm_dsc_pps_payload_pack(&pps, &mode->dsc);
++	/* RGB uses PPS bytes 0..87; native 4:2:0/4:2:2 is not supported here. */
++	drm_dsc_dp_pps_header_init(&header);
++	for (i = 0; i < ARRAY_SIZE(header_parity); i++)
++		header_parity[i] = msm_dp_utils_calculate_parity(((u8 *)&header)[i]);
++	msm_dp_write_link(panel, DP_PPS_HB_0_3, get_unaligned_le32(&header));
++	msm_dp_write_link(panel, DP_PPS_PB_0_3, get_unaligned_le32(header_parity));
++	for (i = 0; i < DP_DSC_PPS_PAYLOAD_REGS; i++) {
++		u32 word = get_unaligned_le32((u8 *)&pps + i * DP_PPS_REGISTER_BYTES);
++
++		parity[i] = msm_dp_utils_calculate_parity32(word);
++		msm_dp_write_link(panel, DP_PPS_PPS_0_3 + i * DP_PPS_REGISTER_BYTES,
++				  word);
++	}
++	for (i = 0; i < ARRAY_SIZE(parity) / DP_PPS_REGISTER_BYTES; i++)
++		msm_dp_write_link(panel,
++				  DP_PPS_PB_4_7 + i * DP_PPS_REGISTER_BYTES,
++				  get_unaligned_le32(parity +
++						     i * DP_PPS_REGISTER_BYTES));
++}
++
++static bool msm_dp_panel_build_dsc_config(const struct msm_dp_display_mode *mode, bool mst,
++					  u32 *dto, u32 *compression)
++{
++	static const u8 mst_be_in_lane[] = { 8, 1, 1, 1, 2, 2, 2, 4, 4, 4, 8, 8 };
++	u32 eol_bytes, slice_count;
++	u8 be_in_lane;
++
++	switch (mode->dsc.slice_count) {
++	case 1:
++		slice_count = DP_COMPRESSION_SLICES_PER_LINE_1;
++		break;
++	case 2:
++		slice_count = DP_COMPRESSION_SLICES_PER_LINE_2;
++		break;
++	case 4:
++		slice_count = DP_COMPRESSION_SLICES_PER_LINE_4;
++		break;
++	default:
++		WARN_ON_ONCE(1);
++		return false;
++	}
++
++	eol_bytes = roundup(mode->dsc_bytes_per_line,
++			    DP_COMPRESSION_EOL_BYTE_ALIGNMENT) -
++		    mode->dsc_bytes_per_line;
++	if (WARN_ON_ONCE(!FIELD_FIT(DP_DSC_DTO_NUMERATOR, mode->dsc_dto_n) ||
++			 !FIELD_FIT(DP_DSC_DTO_DENOMINATOR, mode->dsc_dto_d) ||
++			 !FIELD_FIT(DP_COMPRESSION_BYTE_COUNT,
++				    mode->dsc.slice_chunk_size) ||
++			 !FIELD_FIT(DP_COMPRESSION_EOL_BYTES, eol_bytes)))
++		return false;
++
++	/* MST byte-enable rotates over a 12-byte VC payload group. */
++	be_in_lane = mst ? mst_be_in_lane[mode->dsc_bytes_per_line % 12] :
++		DP_COMPRESSION_BE_IN_LANE_SST;
++
++	*dto = DP_DSC_DTO_EN | DP_DSC_DTO_EN_WO_READY_FOR_VIDEO |
++		FIELD_PREP(DP_DSC_DTO_NUMERATOR, mode->dsc_dto_n) |
++		FIELD_PREP(DP_DSC_DTO_DENOMINATOR, mode->dsc_dto_d);
++	*compression = DP_COMPRESSION_EN |
++		FIELD_PREP(DP_COMPRESSION_SLICES_PER_LINE, slice_count) |
++		FIELD_PREP(DP_COMPRESSION_BYTE_COUNT,
++			   mode->dsc.slice_chunk_size) |
++		FIELD_PREP(DP_COMPRESSION_EOL_BYTES, eol_bytes) |
++		FIELD_PREP(DP_COMPRESSION_BE_IN_LANE, be_in_lane);
++
++	return true;
++}
++
++static void msm_dp_panel_disable_dsc(struct msm_dp_panel_private *panel)
++{
++	u32 flush = msm_dp_read_link(panel, MMSS_DP_FLUSH);
++
++	msm_dp_write_pn(panel, MMSS_DP_DSC_DTO, 0);
++	msm_dp_write_pn(panel, MMSS_DP_DSC_DTO_COUNT, 0);
++	msm_dp_write_link(panel, REG_DP_COMPRESSION_MODE_CTRL, 0);
++	msm_dp_write_link(panel, MMSS_DP_FLUSH, flush & ~DP_FLUSH_PPS);
++}
++
++void msm_dp_panel_config_dsc(struct msm_dp_panel *msm_dp_panel, bool enable, bool mst)
+ {
+ 	struct msm_dp_panel_private *panel =
+ 		container_of(msm_dp_panel, struct msm_dp_panel_private, msm_dp_panel);
++	const struct msm_dp_display_mode *mode = &msm_dp_panel->msm_dp_mode;
++	u32 compression, dto, flush;
++
++	if (WARN_ON_ONCE(msm_dp_panel->stream_id > DP_STREAM_1))
++		return;
++
++	if (!enable) {
++		msm_dp_panel_disable_dsc(panel);
++		return;
++	}
++
++	if (WARN_ON_ONCE(!mode->dsc_enabled || !mode->dsc_pclk_per_line ||
++			 !mode->dsc.slice_count || !mode->dsc_dto_n ||
++			 !mode->dsc_dto_d) ||
++	    !msm_dp_panel_build_dsc_config(mode, mst, &dto, &compression))
++		return;
++
++	flush = msm_dp_read_link(panel, MMSS_DP_FLUSH);
++	msm_dp_panel_write_dsc_pps(panel, mode);
++
++	msm_dp_write_pn(panel, MMSS_DP_DSC_DTO_COUNT, mode->dsc_pclk_per_line - 1);
++	msm_dp_write_pn(panel, MMSS_DP_DSC_DTO, dto);
++	msm_dp_write_link(panel, REG_DP_COMPRESSION_MODE_CTRL, compression);
+ 
+-	msm_dp_write_pn(panel, MMSS_DP_DSC_DTO, 0x0);
++	/* Repeat PPS each frame so a reconnected sink can recover. */
++	msm_dp_write_link(panel, MMSS_DP_FLUSH,
++			  (flush & ~DP_FLUSH_LAST_PPS) | DP_FLUSH_PPS);
+ }
+ 
+ /*
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.h b/drivers/gpu/drm/msm/dp/dp_panel.h
+index 8fb85e9e6c92f189f6579448d5b7f1796ba25f17..abf72f2164d6ec7c1b8e33cf4db54d1d707bed91 100644
+--- a/drivers/gpu/drm/msm/dp/dp_panel.h
++++ b/drivers/gpu/drm/msm/dp/dp_panel.h
+@@ -108,7 +108,7 @@ void msm_dp_panel_handle_sink_request(struct msm_dp_panel *msm_dp_panel,
+ 				      const struct drm_edid *drm_edid);
+ void msm_dp_panel_tpg_config(struct msm_dp_panel *msm_dp_panel, bool enable);
+ 
+-void msm_dp_panel_clear_dsc_dto(struct msm_dp_panel *msm_dp_panel);
++void msm_dp_panel_config_dsc(struct msm_dp_panel *msm_dp_panel, bool enable, bool mst);
+ 
+ void msm_dp_panel_enable_vsc_sdp(struct msm_dp_panel *msm_dp_panel, struct dp_sdp *vsc_sdp);
+ void msm_dp_panel_disable_vsc_sdp(struct msm_dp_panel *msm_dp_panel);
+diff --git a/drivers/gpu/drm/msm/dp/dp_reg.h b/drivers/gpu/drm/msm/dp/dp_reg.h
+index fd4c4b201797a21a2af1c9870459d62326344abb..c89def5be749516679c8bf1da1bc0e52994d1fe1 100644
+--- a/drivers/gpu/drm/msm/dp/dp_reg.h
++++ b/drivers/gpu/drm/msm/dp/dp_reg.h
+@@ -242,6 +242,20 @@
+ #define MMSS_DP_PSR_CRC_B			(0x00000158)
+ 
+ #define REG_DP_COMPRESSION_MODE_CTRL		(0x00000180)
++#define DP_COMPRESSION_EN			BIT(0)
++#define DP_COMPRESSION_EOL_BYTES			GENMASK(4, 3)
++#define DP_COMPRESSION_SLICES_PER_LINE		GENMASK(6, 5)
++#define DP_COMPRESSION_SLICES_PER_LINE_1		0
++#define DP_COMPRESSION_SLICES_PER_LINE_2		1
++#define DP_COMPRESSION_SLICES_PER_LINE_4		3
++#define DP_COMPRESSION_BE_IN_LANE			GENMASK(13, 10)
++#define DP_COMPRESSION_BE_IN_LANE_SST		10
++#define DP_COMPRESSION_BYTE_COUNT			GENMASK(31, 16)
++#define DP_PPS_HB_0_3				(0x00000184)
++#define DP_PPS_PB_0_3				(0x00000188)
++#define DP_PPS_PB_4_7				(0x0000018c)
++#define DP_PPS_PPS_0_3				(0x000001a8)
++#define REG_DP1_COMPRESSION_MODE_CTRL		(0x00000560)
+ 
+ #define MMSS_DP_AUDIO_CFG			(0x00000200)
+ #define MMSS_DP_AUDIO_STATUS			(0x00000204)
+@@ -325,6 +339,10 @@
+ #define MMSS_DP_VSCEXT_7			(0x000002EC)
+ #define MMSS_DP_VSCEXT_8			(0x000002F0)
+ #define MMSS_DP_VSCEXT_9			(0x000002F4)
++#define MMSS_DP_FLUSH				(0x000002f8)
++#define MMSS_DP1_FLUSH				(0x000002fc)
++#define DP_FLUSH_PPS				BIT(0)
++#define DP_FLUSH_LAST_PPS				BIT(2)
+ 
+ /* Stream 1 (DP1) registers, relative to link_base. */
+ #define REG_DP1_CONFIGURATION_CTRL		(0x00000400)
+@@ -382,6 +400,11 @@
+ 
+ #define MMSS_DP_TPG_MAIN_CONTROL		(0x00000060)
+ #define MMSS_DP_DSC_DTO				(0x0000007C)
++#define DP_DSC_DTO_EN				BIT(0)
++#define DP_DSC_DTO_EN_WO_READY_FOR_VIDEO		BIT(3)
++#define DP_DSC_DTO_NUMERATOR			GENMASK(14, 8)
++#define DP_DSC_DTO_DENOMINATOR			GENMASK(22, 16)
++#define MMSS_DP_DSC_DTO_COUNT			(0x00000084)
+ #define DP_TPG_CHECKERED_RECT_PATTERN		(0x00000100)
+ 
+ #define MMSS_DP_TPG_VIDEO_CONFIG		(0x00000064)
+diff --git a/drivers/gpu/drm/msm/dp/dp_utils.c b/drivers/gpu/drm/msm/dp/dp_utils.c
+index ac51e902641792023b85ce21848aecd5bc62ebdc..13716827988c5fa8bf51cf8b7ce0a43d288ff9a3 100644
+--- a/drivers/gpu/drm/msm/dp/dp_utils.c
++++ b/drivers/gpu/drm/msm/dp/dp_utils.c
+@@ -51,27 +51,33 @@ u8 msm_dp_utils_get_g1_value(u8 data)
+ 	return ret_data;
+ }
+ 
+-u8 msm_dp_utils_calculate_parity(u32 data)
++static u8 msm_dp_utils_calculate_parity_nibbles(u32 data, u8 nibbles)
+ {
+ 	u8 x0 = 0;
+ 	u8 x1 = 0;
+ 	u8 ci = 0;
+-	u8 iData = 0;
+-	u8 i = 0;
+-	u8 parity_byte;
+-	u8 num_byte = (data & 0xFF00) > 0 ? 8 : 2;
+-
+-	for (i = 0; i < num_byte; i++) {
+-		iData = (data >> i * 4) & 0xF;
++	u8 data_nibble;
++	u8 i;
+ 
+-		ci = iData ^ x1;
++	for (i = 0; i < nibbles; i++) {
++		data_nibble = (data >> i * 4) & 0xf;
++		ci = data_nibble ^ x1;
+ 		x1 = x0 ^ msm_dp_utils_get_g1_value(ci);
+ 		x0 = msm_dp_utils_get_g0_value(ci);
+ 	}
+ 
+-	parity_byte = x1 | (x0 << 4);
++	return x1 | (x0 << 4);
++}
+ 
+-	return parity_byte;
++u8 msm_dp_utils_calculate_parity(u32 data)
++{
++	return msm_dp_utils_calculate_parity_nibbles(data, (data & 0xff00) ? 8 : 2);
++}
++
++u8 msm_dp_utils_calculate_parity32(u32 data)
++{
++	/* PPS payload words always contain four bytes, including zero bytes. */
++	return msm_dp_utils_calculate_parity_nibbles(data, 8);
+ }
+ 
+ void msm_dp_utils_pack_sdp_header(const struct dp_sdp_header *sdp_header, u32 header_buff[2])
+diff --git a/drivers/gpu/drm/msm/dp/dp_utils.h b/drivers/gpu/drm/msm/dp/dp_utils.h
+index ab137c557f88f5f3963693fb78feec05f65ceae9..557213a46ec5bd65b0b4c2871b2f3a28d80b2b65 100644
+--- a/drivers/gpu/drm/msm/dp/dp_utils.h
++++ b/drivers/gpu/drm/msm/dp/dp_utils.h
+@@ -31,6 +31,7 @@
+ u8 msm_dp_utils_get_g0_value(u8 data);
+ u8 msm_dp_utils_get_g1_value(u8 data);
+ u8 msm_dp_utils_calculate_parity(u32 data);
++u8 msm_dp_utils_calculate_parity32(u32 data);
+ void msm_dp_utils_pack_sdp_header(const struct dp_sdp_header *sdp_header, u32 header_buff[2]);
+ 
+ #endif /* _DP_UTILS_H_ */
+-- 
+2.53.0
+

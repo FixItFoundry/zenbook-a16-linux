@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Fri, 1 Jan 2027 16:01:00 -0500
+Subject: [PATCH] LOCAL: drm/msm/dp: handle controllers without MST in
+ msm_dp_mst_get_mode()
+
+msm_dp_display_set_mode_helper() calls msm_dp_mst_get_mode() for eDP too.
+MST is only set up for controllers with more than one stream, so
+msm_dp_mst is NULL there and looking up the encoder's panel oopses in the
+first modeset. The A16 does not boot.
+
+Return NULL, so that the caller takes the mode from the CRTC state.
+
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+---
+ drivers/gpu/drm/msm/dp/dp_mst_drm.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_mst_drm.c b/drivers/gpu/drm/msm/dp/dp_mst_drm.c
+index 63ed2fb2dff30d15e5713cb21e2a9ca167cb069c..23feca1dcef3cde5aa190c1d46f469da6e2c1ca0 100644
+--- a/drivers/gpu/drm/msm/dp/dp_mst_drm.c
++++ b/drivers/gpu/drm/msm/dp/dp_mst_drm.c
+@@ -180,6 +180,10 @@ msm_dp_mst_get_mode(struct msm_dp *dp, struct drm_encoder *encoder,
+ 	struct drm_connector_state *conn_state;
+ 	struct msm_dp_panel *panel;
+ 
++	/* eDP, or a DP controller with a single stream */
++	if (!mst)
++		return NULL;
++
+ 	connector = drm_atomic_get_new_connector_for_encoder(state, encoder);
+ 	if (connector && connector->funcs == &msm_dp_drm_mst_connector_funcs &&
+ 	    to_dp_mst_connector(connector)->dp_mst == mst) {

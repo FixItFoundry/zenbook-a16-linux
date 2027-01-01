@@ -1,0 +1,290 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:41 +0800
+Subject: [PATCH] drm/msm/dp: move link capabilities to dp_link
+
+Link rate, lane count and VSC SDP support describe capabilities of
+the physical DP link rather than an individual panel.
+
+While SST has only one panel per link, MST creates multiple stream
+panels sharing the same upstream link. Keeping link capabilities in
+struct msm_dp_panel would require each stream panel to maintain a copy
+of the same link state, mixing shared link capabilities with per-panel
+state.
+
+Move the capabilities to struct msm_dp_link so that SST and MST use
+the same link state. Rename link_info to link_caps to distinguish the
+link capabilities from link_params used during link training.
+
+[ Adapted to our tree: also convert the link users our earlier patches
+  add ]
+
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261208-msm-dp-mst-v10-17-22c4606f51ac@oss.qualcomm.com
+---
+ drivers/gpu/drm/msm/dp/dp_ctrl.c    | 20 ++++++++++----------
+ drivers/gpu/drm/msm/dp/dp_debug.c   |  6 +++---
+ drivers/gpu/drm/msm/dp/dp_display.c |  8 ++++----
+ drivers/gpu/drm/msm/dp/dp_link.h    |  2 ++
+ drivers/gpu/drm/msm/dp/dp_panel.c   | 37 +++++++++++++++++--------------------
+ drivers/gpu/drm/msm/dp/dp_panel.h   |  2 --
+ 6 files changed, 36 insertions(+), 39 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+index dfaea0b8961a57960a881a0ba3e832ab88f2a7ca..c18077ed07b9a592378eb0a1eb0288c267598742 100644
+--- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
++++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+@@ -1802,8 +1802,8 @@ static int msm_dp_ctrl_link_lane_down_shift(struct msm_dp_ctrl_private *ctrl,
+ 		return -1;
+ 
+ 	ctrl->link->link_params.num_lanes /= 2;
+-	ctrl->link->link_params.rate = panel->link_info.rate;
+-	ctrl->link->link_params.rate_set = panel->link_info.rate_set;
++	ctrl->link->link_params.rate = ctrl->link->link_caps.rate;
++	ctrl->link->link_params.rate_set = ctrl->link->link_caps.rate_set;
+ 
+ 	ctrl->link->phy_params.p_level = 0;
+ 	ctrl->link->phy_params.v_level = 0;
+@@ -2711,7 +2711,7 @@ int msm_dp_ctrl_on_link(struct msm_dp_ctrl *msm_dp_ctrl,
+ 	ctrl = container_of(msm_dp_ctrl, struct msm_dp_ctrl_private, msm_dp_ctrl);
+ 	params = &ctrl->link->link_params;
+ 
+-	rate = panel->link_info.rate;
++	rate = ctrl->link->link_caps.rate;
+ 	pixel_rate = panel->msm_dp_mode.drm_mode.clock;
+ 
+ 	msm_dp_ctrl_core_clk_enable(&ctrl->msm_dp_ctrl);
+@@ -2724,12 +2724,12 @@ int msm_dp_ctrl_on_link(struct msm_dp_ctrl *msm_dp_ctrl,
+ 	} else {
+ 		ctrl->link->link_params.rate = rate;
+ 		ctrl->link->link_params.num_lanes =
+-			panel->link_info.num_lanes;
+-		ctrl->link->link_params.rate_set = panel->link_info.rate_set;
++			ctrl->link->link_caps.num_lanes;
++		ctrl->link->link_params.rate_set = ctrl->link->link_caps.rate_set;
+ 		ctrl->link->link_params.use_rate_set =
+-			panel->link_info.use_rate_set;
++			ctrl->link->link_caps.use_rate_set;
+ 		memcpy(ctrl->link->link_params.supported_rates,
+-		       panel->link_info.supported_rates,
++		       ctrl->link->link_caps.supported_rates,
+ 		       sizeof(ctrl->link->link_params.supported_rates));
+ 		if (panel->msm_dp_mode.out_fmt_is_yuv_420)
+ 			pixel_rate >>= 1;
+@@ -2822,7 +2822,7 @@ int msm_dp_ctrl_on_link(struct msm_dp_ctrl *msm_dp_ctrl,
+ 						params->num_lanes)) {
+ 			if (retried &&
+ 			    msm_dp_ctrl_link_fits_mode(panel, pixel_rate,
+-						       panel->link_info.rate,
++						       ctrl->link->link_caps.rate,
+ 						       params->num_lanes / 2))
+ 				msm_dp_ctrl_link_lane_down_shift(ctrl, panel);
+ 			else
+@@ -2848,8 +2848,8 @@ int msm_dp_ctrl_on_link(struct msm_dp_ctrl *msm_dp_ctrl,
+ 		rc = -ETIMEDOUT;
+ 
+ 	if (rc == 0) {  /* link train successfully */
+-		if (params->rate != panel->link_info.rate ||
+-		    params->num_lanes != panel->link_info.num_lanes)
++		if (params->rate != ctrl->link->link_caps.rate ||
++		    params->num_lanes != ctrl->link->link_caps.num_lanes)
+ 			drm_info(panel->connector->dev,
+ 				 "%s: link trained at reduced rate=%u num_lanes=%u\n",
+ 				 panel->connector->name, params->rate,
+diff --git a/drivers/gpu/drm/msm/dp/dp_debug.c b/drivers/gpu/drm/msm/dp/dp_debug.c
+index 224a3c6dcd1fde28d8171fba0ec1263082be5f6a..13f6cd3cc8b7d22b6a1565244cfb0a4bd9043db1 100644
+--- a/drivers/gpu/drm/msm/dp/dp_debug.c
++++ b/drivers/gpu/drm/msm/dp/dp_debug.c
+@@ -38,11 +38,11 @@ static int msm_dp_debug_show(struct seq_file *seq, void *p)
+ 
+ 	seq_printf(seq, "\tname = %s\n", DEBUG_NAME);
+ 	seq_printf(seq, "\tdrm_dp_link\n\t\trate = %u\n",
+-			debug->panel->link_info.rate);
++			debug->link->link_caps.rate);
+ 	seq_printf(seq, "\t\tnum_lanes = %u\n",
+-			debug->panel->link_info.num_lanes);
++			debug->link->link_caps.num_lanes);
+ 	seq_printf(seq, "\t\tcapabilities = %lu\n",
+-			debug->panel->link_info.capabilities);
++			debug->link->link_caps.capabilities);
+ 	seq_printf(seq, "\tdp_panel_info:\n\t\tactive = %dx%d\n",
+ 			drm_mode->hdisplay,
+ 			drm_mode->vdisplay);
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index 5ca843e4d6512b43bb9caf6c64627ec1f90fbae1..6e15538df64d92f3de596e09f2e1f084b99a6c7a 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -373,7 +373,7 @@ static int msm_dp_display_process_hpd_high(struct msm_dp_display_private *dp)
+ 	 * set sink to normal operation mode -- D0
+ 	 * before dpcd read
+ 	 */
+-	msm_dp_link_psm_config(dp->link, &dp->panel->link_info, false);
++	msm_dp_link_psm_config(dp->link, &dp->link->link_caps, false);
+ 
+ 	msm_dp_link_reset_phy_params_vx_px(dp->link);
+ 
+@@ -1135,7 +1135,7 @@ enum drm_mode_status msm_dp_display_mode_valid(struct msm_dp *dp,
+ 	}
+ 
+ 	msm_dp_display = container_of(dp, struct msm_dp_display_private, msm_dp_display);
+-	link_info = &msm_dp_display->panel->link_info;
++	link_info = &msm_dp_display->link->link_caps;
+ 
+ 	is_yuv_420 = drm_mode_is_420_only(info, mode);
+ 
+@@ -1143,7 +1143,7 @@ enum drm_mode_status msm_dp_display_mode_valid(struct msm_dp *dp,
+ 	 * YUV 420 is carried over DP by signalling the colorimetry through a
+ 	 * VSC SDP, so a 420-only mode cannot be driven without VSC SDP support.
+ 	 */
+-	if (is_yuv_420 && !msm_dp_display->panel->vsc_sdp_supported)
++	if (is_yuv_420 && !msm_dp_display->link->vsc_sdp_supported)
+ 		return MODE_NO_420;
+ 
+ 	link_pclk_khz = is_yuv_420 ? mode_pclk_khz / 2 : mode_pclk_khz;
+@@ -2191,7 +2191,7 @@ void msm_dp_display_unprepare(struct msm_dp *msm_dp_display)
+ 
+ 		/* dongle is still connected but sinks are disconnected */
+ 		if (dp->link->sink_count == 0 && dp->plugged)
+-			msm_dp_link_psm_config(dp->link, &dp->panel->link_info,
++			msm_dp_link_psm_config(dp->link, &dp->link->link_caps,
+ 					       true);
+ 
+ 		msm_dp_ctrl_off_link(dp->ctrl, dp->panel);
+diff --git a/drivers/gpu/drm/msm/dp/dp_link.h b/drivers/gpu/drm/msm/dp/dp_link.h
+index 06c846923ab2b8d0506792b0b95b42e7a4796cc3..9720a474b034dd14675aac1109d53d960ab478e0 100644
+--- a/drivers/gpu/drm/msm/dp/dp_link.h
++++ b/drivers/gpu/drm/msm/dp/dp_link.h
+@@ -76,7 +76,9 @@ struct msm_dp_link {
+ 	struct msm_dp_link_test_video test_video;
+ 	struct msm_dp_link_test_audio test_audio;
+ 	struct msm_dp_link_phy_params phy_params;
++	struct msm_dp_link_info link_caps;
+ 	struct msm_dp_link_info link_params;
++	bool vsc_sdp_supported;
+ 
+ 	u32 lane_map[DP_MAX_NUM_DP_LANES];
+ 	u32 max_dp_lanes;
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.c b/drivers/gpu/drm/msm/dp/dp_panel.c
+index 6cf47527bd0e80ee3f1a31a128dc380ec5a6c0aa..deabb18787e11ee8a25054fd1e38794f988fa965 100644
+--- a/drivers/gpu/drm/msm/dp/dp_panel.c
++++ b/drivers/gpu/drm/msm/dp/dp_panel.c
+@@ -212,21 +212,14 @@ static int msm_dp_panel_read_dpcd(struct msm_dp_panel *msm_dp_panel)
+ 	if (rc)
+ 		return rc;
+ 
+-	msm_dp_panel->vsc_sdp_supported = drm_dp_vsc_sdp_supported(panel->aux, dpcd);
+-	link_info = &msm_dp_panel->link_info;
+-
+-	/* what an earlier read reported must not outlive it */
+-	link_info->rate = 0;
+-	link_info->rate_set = 0;
+-	link_info->use_rate_set = false;
+-	memset(link_info->supported_rates, 0, sizeof(link_info->supported_rates));
+-	link_info->capabilities = 0;
+-
++	link = panel->link;
++	link->vsc_sdp_supported = drm_dp_vsc_sdp_supported(panel->aux, dpcd);
++	link_info = &link->link_caps;
++	memset(link_info, 0, sizeof(*link_info));
+ 	link_info->revision = dpcd[DP_DPCD_REV];
+ 	major = (link_info->revision >> 4) & 0x0f;
+ 	minor = link_info->revision & 0x0f;
+ 
+-	link = panel->link;
+ 	drm_dbg_dp(panel->drm_dev, "max_lanes=%d max_link_rate=%d\n",
+ 		   link->max_dp_lanes, link->max_dp_link_rate);
+ 
+@@ -355,6 +348,8 @@ static u32 msm_dp_panel_limit_dfp_bpp(const struct msm_dp_panel *msm_dp_panel,
+ static u32 msm_dp_panel_get_supported_bpp(struct msm_dp_panel *msm_dp_panel,
+ 		u32 mode_edid_bpp, u32 mode_pclk_khz)
+ {
++	struct msm_dp_panel_private *panel =
++		container_of(msm_dp_panel, struct msm_dp_panel_private, msm_dp_panel);
+ 	const struct msm_dp_link_info *link_info;
+ 	const u32 max_supported_bpp = 30, min_supported_bpp = 18;
+ 	u32 bpp, data_rate_khz;
+@@ -362,7 +357,7 @@ static u32 msm_dp_panel_get_supported_bpp(struct msm_dp_panel *msm_dp_panel,
+ 	bpp = min(mode_edid_bpp, max_supported_bpp);
+ 	bpp = msm_dp_panel_limit_dfp_bpp(msm_dp_panel, bpp, mode_pclk_khz);
+ 
+-	link_info = &msm_dp_panel->link_info;
++	link_info = &panel->link->link_caps;
+ 	data_rate_khz = link_info->num_lanes * link_info->rate * 8;
+ 
+ 	do {
+@@ -395,12 +390,12 @@ int msm_dp_panel_read_link_caps(struct msm_dp_panel *msm_dp_panel,
+ 		return rc;
+ 	}
+ 
+-	bw_code = drm_dp_link_rate_to_bw_code(msm_dp_panel->link_info.rate);
++	bw_code = drm_dp_link_rate_to_bw_code(panel->link->link_caps.rate);
+ 	if (!is_link_rate_valid(bw_code) ||
+-			!is_lane_count_valid(msm_dp_panel->link_info.num_lanes) ||
++			!is_lane_count_valid(panel->link->link_caps.num_lanes) ||
+ 			(bw_code > msm_dp_panel->max_bw_code)) {
+-		DRM_ERROR("Illegal link rate=%d lane=%d\n", msm_dp_panel->link_info.rate,
+-				msm_dp_panel->link_info.num_lanes);
++		DRM_ERROR("Illegal link rate=%d lane=%d\n", panel->link->link_caps.rate,
++				panel->link->link_caps.num_lanes);
+ 		return -EINVAL;
+ 	}
+ 
+@@ -841,10 +836,13 @@ void msm_dp_panel_set_color(struct msm_dp_panel *msm_dp_panel,
+  */
+ bool msm_dp_panel_needs_vsc_sdp(const struct msm_dp_panel *msm_dp_panel)
+ {
++	const struct msm_dp_panel_private *panel =
++		container_of(msm_dp_panel, struct msm_dp_panel_private, msm_dp_panel);
++
+ 	if (msm_dp_panel->msm_dp_mode.out_fmt_is_yuv_420)
+ 		return true;
+ 
+-	return msm_dp_panel->vsc_sdp_supported &&
++	return panel->link->vsc_sdp_supported &&
+ 	       msm_dp_panel->color.colorimetry != DP_COLORIMETRY_DEFAULT;
+ }
+ 
+@@ -966,7 +964,7 @@ void msm_dp_panel_color_show(struct msm_dp_panel *msm_dp_panel, struct seq_file
+ 
+ 	seq_printf(s, "hw_revision: 0x%08x\n", msm_dp_panel->hw_revision);
+ 	seq_printf(s, "sink_vsc_sdp_colorimetry: %s\n",
+-		   str_yes_no(msm_dp_panel->vsc_sdp_supported));
++		   str_yes_no(panel->link->vsc_sdp_supported));
+ 	seq_printf(s, "bpc: %u\n", msm_dp_panel->msm_dp_mode.bpp / 3);
+ 	seq_printf(s, "colorimetry: %u\n", color->colorimetry);
+ 	seq_printf(s, "vsc_sdp: %s\n", str_on_off(msm_dp_panel_needs_vsc_sdp(msm_dp_panel)));
+@@ -1148,7 +1146,7 @@ int msm_dp_panel_init_panel_info(struct msm_dp_panel *msm_dp_panel,
+ 		!!(adjusted_mode->flags & DRM_MODE_FLAG_NHSYNC);
+ 	msm_dp_panel->msm_dp_mode.out_fmt_is_yuv_420 =
+ 		drm_mode_is_420_only(&msm_dp_panel->connector->display_info, adjusted_mode) &&
+-		msm_dp_panel->vsc_sdp_supported;
++		panel->link->vsc_sdp_supported;
+ 
+ 	drm_mode = &msm_dp_panel->msm_dp_mode.drm_mode;
+ 
+@@ -1221,4 +1219,3 @@ struct msm_dp_panel *msm_dp_panel_get(struct device *dev, struct drm_dp_aux *aux
+ 
+ 	return msm_dp_panel;
+ }
+-
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.h b/drivers/gpu/drm/msm/dp/dp_panel.h
+index 730c65204539cdc460f964d2448ec38ae265e288..71289659633dd1fe538fb1438f6cee2aca6b5e9f 100644
+--- a/drivers/gpu/drm/msm/dp/dp_panel.h
++++ b/drivers/gpu/drm/msm/dp/dp_panel.h
+@@ -63,13 +63,11 @@ struct msm_dp_panel {
+ 	u8 dpcd[DP_RECEIVER_CAP_SIZE];
+ 	u8 downstream_ports[DP_MAX_DOWNSTREAM_PORTS];
+ 
+-	struct msm_dp_link_info link_info;
+ 	struct drm_connector *connector;
+ 	struct msm_dp_display_mode msm_dp_mode;
+ 	struct msm_dp_panel_color color;
+ 	struct msm_dp_panel_psr psr_cap;
+ 	bool video_test;
+-	bool vsc_sdp_supported;
+ 	u32 hw_revision;
+ 
+ 	enum msm_dp_stream_id stream_id;
+-- 
+2.53.0
+

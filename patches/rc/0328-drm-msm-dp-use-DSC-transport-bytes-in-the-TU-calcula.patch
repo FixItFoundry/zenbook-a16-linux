@@ -1,0 +1,100 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Balaji Kalkonda <balaji.kalkonda@oss.qualcomm.com>
+Date: Thu, 31 Dec 2026 00:03:42 +0530
+Subject: [PATCH] drm/msm/dp: use DSC transport bytes in the TU calculation
+
+The TU calculation has to account for the actual compressed bytes sent on
+the DP link when DSC is enabled. The transport length includes the slice
+payload, end-of-chunk symbols and lane padding.
+
+Feed the byte-accurate DSC transport length from the checked mode into
+the existing TU algorithm. Represent every three compressed transport
+bytes as one synthetic RGB888 unit, preserving the exact byte demand
+while reusing the established fixed-point calculations. The uncompressed
+TU path is unchanged.
+
+Signed-off-by: Balaji Kalkonda <balaji.kalkonda@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-6-3fb43c2cd6d8@oss.qualcomm.com
+---
+ drivers/gpu/drm/msm/dp/dp_ctrl.c | 30 ++++++++++++++++++++++++++++++
+ 1 file changed, 30 insertions(+)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+index 887b187c7e7e336ad8a08f756bb1bd28eff81110..5a357eb8dde9861cbdabe9803e70bc7a0274abcd 100644
+--- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
++++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+@@ -23,6 +23,7 @@
+ 
+ #include "dp_reg.h"
+ #include "dp_ctrl.h"
++#include "dp_dsc.h"
+ #include "dp_link.h"
+ 
+ #define POLLING_SLEEP_US			1000
+@@ -103,6 +104,7 @@ struct msm_dp_tu_calc_input {
+ 	int fec_en;     /* fec */
+ 	int compress_ratio; /* 2:1 = 200, 3:1 = 300, 3.75:1 = 375 */
+ 	int num_of_dsc_slices; /* number of slices per line */
++	u32 dsc_transport_bytes; /* Per line, including EOC and lane padding. */
+ };
+ 
+ struct msm_dp_vc_tu_mapping_table {
+@@ -929,6 +931,17 @@ static void msm_dp_panel_update_tu_timings(struct msm_dp_tu_calc_input *in,
+ 	if (!in->dsc_en)
+ 		goto fec_check;
+ 
++	if (in->dsc_transport_bytes) {
++		/*
++		 * Treat every three compressed transport bytes as one synthetic
++		 * RGB888 pixel while reusing the established TU calculation.
++		 */
++		tu->bpp = 24;
++		tu->bpc = 8;
++		dwidth_dsc_fp = drm_fixp_from_fraction(in->dsc_transport_bytes, 3);
++		goto dsc_timing;
++	}
++
+ 	temp1_fp = drm_fixp_from_fraction(in->compress_ratio, 100);
+ 	temp2_fp = drm_fixp_from_fraction(in->bpp, 1);
+ 	temp3_fp = drm_fixp_div(temp2_fp, temp1_fp);
+@@ -954,6 +967,7 @@ static void msm_dp_panel_update_tu_timings(struct msm_dp_tu_calc_input *in,
+ 
+ 	dwidth_dsc_fp = drm_fixp_from_fraction(dwidth_dsc_bytes, 3);
+ 
++dsc_timing:
+ 	temp2_fp = drm_fixp_mul(tu->pclk_fp, dwidth_dsc_fp);
+ 	temp1_fp = drm_fixp_div(temp2_fp, tu->lwidth_fp);
+ 	pclk_dsc_fp = temp1_fp;
+@@ -1218,6 +1232,14 @@ static void _dp_ctrl_calc_tu(struct msm_dp_ctrl_private *ctrl,
+ 	temp2_fp = drm_fixp_div(temp2_fp, temp1_fp);
+ 	tu->ratio_fp = drm_fixp_div(temp2_fp, tu->lclk_fp);
+ 
++	/*
++	 * FEC's lclk_fp derating can round ratio_fp fractionally above 1.0 for
++	 * DSC streams that just barely fit the link, which would otherwise
++	 * make valid_boundary_link exceed tu_size.
++	 */
++	if (tu->dsc_en && tu->ratio_fp > drm_fixp_from_fraction(1, 1))
++		tu->ratio_fp = drm_fixp_from_fraction(1, 1);
++
+ 	tu->original_ratio_fp = tu->ratio_fp;
+ 	tu->boundary_moderation_en = false;
+ 	tu->upper_boundary_count = 0;
+@@ -1535,6 +1557,14 @@ static void msm_dp_ctrl_calc_tu_parameters(struct msm_dp_ctrl_private *ctrl,
+ 	in.fec_en = 0;
+ 	in.num_of_dsc_slices = 0;
+ 	in.compress_ratio = 100;
++	in.dsc_transport_bytes = 0;
++	if (panel->msm_dp_mode.dsc_enabled) {
++		in.dsc_en = 1;
++		in.fec_en = 1;
++		in.dsc_transport_bytes =
++			msm_dp_dsc_line_bytes(&panel->msm_dp_mode.dsc, in.nlanes,
++					      ctrl->mst_mode);
++	}
+ 
+ 	_dp_ctrl_calc_tu(ctrl, &in, tu_table);
+ }
+-- 
+2.53.0
+

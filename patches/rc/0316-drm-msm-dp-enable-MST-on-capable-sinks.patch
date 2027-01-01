@@ -1,0 +1,223 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Date: Tue, 08 Dec 2026 19:05:48 +0800
+Subject: [PATCH] drm/msm/dp: enable MST on capable sinks
+
+MST topology discovery requires the sink to operate in MST mode.
+Enable MST on sinks that advertise MST capability and are connected
+to a DP controller for which the MST manager was registered with more
+than one stream.
+
+Once MST is enabled, downstream sink discovery and EDID retrieval are
+handled through the MST topology rather than the primary DP connector.
+Activate the MST topology manager on connect and disable it on
+disconnect to track the sink topology lifecycle.
+
+While MST is active the branch device can still send sideband messages,
+such as CONNECTION_STATUS_NOTIFY, after the last stream is disabled.
+Reading them needs AUX, so re-initialise the PHY instead of shutting it
+down when the link is torn down, as is already done when the sink
+count drops to zero.
+
+[ Adapted to our tree: detect MST around the EDID read and the locked
+  unplug of our hotplug patches ]
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261208-msm-dp-mst-v10-24-22c4606f51ac@oss.qualcomm.com
+---
+ drivers/gpu/drm/msm/dp/dp_display.c | 77 +++++++++++++++++++++++++++++--------
+ drivers/gpu/drm/msm/dp/dp_mst_drm.c | 15 ++++++++
+ drivers/gpu/drm/msm/dp/dp_mst_drm.h |  1 +
+ 3 files changed, 78 insertions(+), 15 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index 70391909b77512e4dd1578fa7601f18dd61c471c..24aadb8bd55b539a786577e532a21f74f6729cd0 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -15,6 +15,7 @@
+ #include <linux/workqueue.h>
+ #include <drm/display/drm_dp_aux_bus.h>
+ #include <drm/display/drm_hdmi_audio_helper.h>
++#include <drm/display/drm_dp_mst_helper.h>
+ #include <drm/drm_atomic.h>
+ #include <drm/drm_atomic_helper.h>
+ #include <drm/drm_connector.h>
+@@ -318,10 +319,37 @@ static int msm_dp_display_lttpr_init(struct msm_dp_display_private *dp, u8 *dpcd
+ #define MSM_DP_PLUG_READ_MS	1500
+ #define MSM_DP_DETECT_READ_MS	500
+ 
++static void msm_dp_display_mst_enable(struct msm_dp_display_private *dp)
++{
++	struct msm_dp *msm_dp = &dp->msm_dp_display;
++	int ret;
++
++	/* Clear any pre-existing MST state before enabling MST. */
++	ret = drm_dp_dpcd_write_byte(dp->aux, DP_MSTM_CTRL, 0);
++	if (ret < 0) {
++		DRM_ERROR("failed to clear DP_MSTM_CTRL, ret=%d\n", ret);
++		return;
++	}
++
++	ret = drm_dp_dpcd_write_byte(dp->aux, DP_MSTM_CTRL,
++				     DP_MST_EN | DP_UP_REQ_EN | DP_UPSTREAM_IS_SRC);
++	if (ret < 0) {
++		DRM_ERROR("sink MST enablement failed\n");
++		return;
++	}
++
++	msm_dp->mst_active = true;
++
++	ret = msm_dp_mst_display_set_mgr_state(msm_dp, true);
++	if (ret < 0)
++		msm_dp->mst_active = false;
++}
++
+ static int msm_dp_display_process_hpd_high(struct msm_dp_display_private *dp)
+ {
+ 	struct drm_connector *connector = dp->msm_dp_display.connector;
+ 	const struct drm_display_info *info = &connector->display_info;
++	enum drm_dp_mst_mode mst_mode = DRM_DP_SST;
+ 	int rc = 0;
+ 	u8 dpcd[DP_RECEIVER_CAP_SIZE];
+ 	const struct drm_edid *drm_edid = NULL;
+@@ -339,20 +367,25 @@ static int msm_dp_display_process_hpd_high(struct msm_dp_display_private *dp)
+ 	if (rc)
+ 		goto end;
+ 
+-	drm_edid = drm_edid_read_ddc(connector, &dp->aux->ddc);
+-	drm_edid_connector_update(connector, drm_edid);
+-	msm_dp_panel_update_dfp(dp->panel, info, drm_edid);
+-
+-	if (!drm_edid) {
+-		u32 hpd_status;
++	if (msm_dp_mst_get_max_streams(&dp->msm_dp_display) > 1)
++		mst_mode = drm_dp_read_mst_cap(dp->aux, dp->panel->dpcd);
+ 
+-		if (connector->force != DRM_FORCE_OFF)
+-			DRM_ERROR("panel edid read failed\n");
+-		/* check edid read fail is due to unplug */
+-		if (msm_dp_aux_get_hpd_status(dp->aux, &hpd_status) &&
+-		    !hpd_status) {
+-			rc = -ETIMEDOUT;
+-			goto end;
++	if (mst_mode != DRM_DP_MST) {
++		drm_edid = drm_edid_read_ddc(connector, &dp->aux->ddc);
++		drm_edid_connector_update(connector, drm_edid);
++		msm_dp_panel_update_dfp(dp->panel, info, drm_edid);
++
++		if (!drm_edid) {
++			u32 hpd_status;
++
++			if (connector->force != DRM_FORCE_OFF)
++				DRM_ERROR("panel edid read failed\n");
++			/* check edid read fail is due to unplug */
++			if (msm_dp_aux_get_hpd_status(dp->aux, &hpd_status) &&
++			    !hpd_status) {
++				rc = -ETIMEDOUT;
++				goto end;
++			}
+ 		}
+ 	}
+ 
+@@ -375,6 +408,9 @@ static int msm_dp_display_process_hpd_high(struct msm_dp_display_private *dp)
+ 	 */
+ 	msm_dp_link_psm_config(dp->link, &dp->link->link_caps, false);
+ 
++	if (mst_mode == DRM_DP_MST)
++		msm_dp_display_mst_enable(dp);
++
+ 	msm_dp_link_reset_phy_params_vx_px(dp->link);
+ 
+ end:
+@@ -496,6 +532,10 @@ static int msm_dp_hpd_plug_handle(struct msm_dp_display_private *dp)
+ 	guard(mutex)(&dp->plugged_lock);
+ 
+ 	if (dp->plugged) {
++		/* The topology manager looks after the sink from here on */
++		if (dp->msm_dp_display.mst_active)
++			return 0;
++
+ 		/*
+ 		 * An external sink or an LTTPR can lose its state while the
+ 		 * link is down, for example in system sleep: read it again.
+@@ -626,6 +666,11 @@ static int msm_dp_hpd_unplug_handle_locked(struct msm_dp_display_private *dp)
+ 	 * We don't need separate work for disconnect as
+ 	 * connect/attention interrupts are disabled
+ 	 */
++	if (dp->msm_dp_display.mst_active) {
++		msm_dp_mst_display_set_mgr_state(&dp->msm_dp_display, false);
++		dp->msm_dp_display.mst_active = false;
++	}
++
+ 	msm_dp_display_clear_downstream_sink(dp);
+ 
+ 	drm_dbg_dp(dp->drm_dev, "After, type=%d, sink_count=%d\n",
+@@ -712,7 +757,8 @@ static int msm_dp_irq_hpd_handle(struct msm_dp_display_private *dp)
+ 		scoped_guard(mutex, &connector->dev->mode_config.mutex) {
+ 			guard(mutex)(&dp->plugged_lock);
+ 			connector->status =
+-				(dp->plugged && dp->link->sink_count) ?
++				(dp->plugged && dp->link->sink_count &&
++				 !dp->msm_dp_display.mst_active) ?
+ 				connector_status_connected :
+ 				connector_status_disconnected;
+ 			connector->epoch_counter++;
+@@ -890,6 +936,7 @@ static void msm_dp_display_replug_work(struct work_struct *work)
+ 
+ 	scoped_guard(mutex, &dp->plugged_lock)
+ 		link_down = dp->plugged && dp->link->sink_count &&
++			    !dp->msm_dp_display.mst_active &&
+ 			    (!dp->msm_dp_display.link_ready ||
+ 			     msm_dp_display_link_lost(dp));
+ 
+@@ -979,7 +1026,7 @@ int msm_dp_display_prepare_link(struct msm_dp *msm_dp_display)
+ 	if (msm_dp_display->link_ready)
+ 		return 0;
+ 
+-	if (!dp->plugged || dp->link->sink_count == 0)
++	if (!dp->plugged || (dp->link->sink_count == 0 && !msm_dp_display->mst_active))
+ 		return -ENOTCONN;
+ 
+ 	/* Serialized by modeset lock or mst_lock. */
+diff --git a/drivers/gpu/drm/msm/dp/dp_mst_drm.c b/drivers/gpu/drm/msm/dp/dp_mst_drm.c
+index d0cb9f9434080f0e7ffbaf7d0bb8c022c5276ecd..0347a9456d62d12a0cba4c030383289b66aa4261 100644
+--- a/drivers/gpu/drm/msm/dp/dp_mst_drm.c
++++ b/drivers/gpu/drm/msm/dp/dp_mst_drm.c
+@@ -383,6 +383,21 @@ int msm_dp_mst_attach_encoder(struct msm_dp *dp_display, unsigned int stream_id,
+ 	return 0;
+ }
+ 
++int msm_dp_mst_display_set_mgr_state(struct msm_dp *dp_display, bool state)
++{
++	struct msm_dp_mst *mst = dp_display->msm_dp_mst;
++	int rc;
++
++	rc = drm_dp_mst_topology_mgr_set_mst(&mst->mst_mgr, state);
++	if (rc < 0) {
++		drm_err(dp_display->drm_dev,
++			"[MST] failed to set topology mgr state to %d rc:%d\n", state, rc);
++	}
++
++	drm_dbg_kms(dp_display->drm_dev, "[MST] set_mgr_state state:%d\n", state);
++	return rc;
++}
++
+ void msm_dp_mst_display_hpd_irq(struct msm_dp *dp_display)
+ {
+ 	int rc;
+diff --git a/drivers/gpu/drm/msm/dp/dp_mst_drm.h b/drivers/gpu/drm/msm/dp/dp_mst_drm.h
+index 7de3544ea89ad84de840bd11a52770ac459c7c1a..4f2848c34fdebd7f946ac290e5d3e066366b9736 100644
+--- a/drivers/gpu/drm/msm/dp/dp_mst_drm.h
++++ b/drivers/gpu/drm/msm/dp/dp_mst_drm.h
+@@ -12,6 +12,7 @@ int msm_dp_mst_mgr_init(struct msm_dp *dp_display, struct msm_dp_link *link,
+ void msm_dp_mst_mgr_destroy(struct msm_dp *dp_display);
+ int msm_dp_mst_attach_encoder(struct msm_dp *dp_display, unsigned int stream_id,
+ 			      struct drm_encoder *encoder);
++int msm_dp_mst_display_set_mgr_state(struct msm_dp *dp_display, bool state);
+ void msm_dp_mst_display_hpd_irq(struct msm_dp *dp_display);
+ unsigned int msm_dp_mst_get_max_streams(struct msm_dp *dp_display);
+ 
+-- 
+2.53.0
+

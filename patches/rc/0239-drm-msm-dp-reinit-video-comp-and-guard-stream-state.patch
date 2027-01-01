@@ -36,14 +36,14 @@ Signed-off-by: Gianfranco Mariotti <gianfranco.mariotti94@gmail.com>
 Link: https://lore.kernel.org/r/20261225232445.23102-5-gianfranco.mariotti94@gmail.com
 [Backported: keeps the local DSC restart and enable failure reporting]
 ---
- drivers/gpu/drm/msm/dp/dp_ctrl.c    | 78 ++++++++++++++++++++++++++++++++++---
- drivers/gpu/drm/msm/dp/dp_display.c | 21 +++++++++-
+ drivers/gpu/drm/msm/dp/dp_ctrl.c    | 75 +++++++++++++++++++++++++++++++++++--
+ drivers/gpu/drm/msm/dp/dp_display.c | 21 ++++++++++-
  drivers/gpu/drm/msm/dp/dp_link.c    | 24 ++++++++----
  drivers/gpu/drm/msm/dp/dp_link.h    |  1 +
- 4 files changed, 110 insertions(+), 14 deletions(-)
+ 4 files changed, 108 insertions(+), 13 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
-index 3add58b6f..a6fb6ee29 100644
+index 356ff40333eaac88844f674c18e9433959e321f6..6d9bedd8b57d9dc62582102439ac6c658f613196 100644
 --- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
 +++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
 @@ -119,6 +119,12 @@ struct msm_dp_vc_tu_mapping_table {
@@ -59,15 +59,15 @@ index 3add58b6f..a6fb6ee29 100644
  struct msm_dp_ctrl_private {
  	struct msm_dp_ctrl msm_dp_ctrl;
  	struct drm_device *drm_dev;
-@@ -153,6 +159,7 @@ struct msm_dp_ctrl_private {
+@@ -152,6 +158,7 @@ struct msm_dp_ctrl_private {
+ 	bool core_clks_on;
  	bool link_clks_on;
  	bool stream_clks_on[DP_STREAM_MAX];
- 	bool sink_fec_ready;
 +	enum msm_dp_stream_state stream_state[DP_STREAM_MAX];
  	bool mst_mode;
  	bool phy_powered_on;
  	bool dprx_train_active;
-@@ -549,6 +556,13 @@ void msm_dp_ctrl_push_idle(struct msm_dp_ctrl *msm_dp_ctrl)
+@@ -548,6 +555,13 @@ void msm_dp_ctrl_push_idle(struct msm_dp_ctrl *msm_dp_ctrl)
  
  	ctrl = container_of(msm_dp_ctrl, struct msm_dp_ctrl_private, msm_dp_ctrl);
  
@@ -81,7 +81,7 @@ index 3add58b6f..a6fb6ee29 100644
  	reinit_completion(&ctrl->idle_comp);
  	msm_dp_write_link(ctrl, REG_DP_STATE_CTRL, DP_STATE_CTRL_PUSH_IDLE);
  
-@@ -572,6 +586,13 @@ void msm_dp_ctrl_push_vcpf(struct msm_dp_ctrl *msm_dp_ctrl, struct msm_dp_panel
+@@ -571,6 +585,13 @@ void msm_dp_ctrl_push_vcpf(struct msm_dp_ctrl *msm_dp_ctrl, struct msm_dp_panel
  		return;
  	}
  
@@ -95,7 +95,7 @@ index 3add58b6f..a6fb6ee29 100644
  	if (msm_dp_panel->stream_id == DP_STREAM_0)
  		state |= DP_STATE_CTRL_DP0_PUSH_VCPF;
  	else if (msm_dp_panel->stream_id == DP_STREAM_1)
-@@ -2331,8 +2352,10 @@ void msm_dp_ctrl_set_psr(struct msm_dp_ctrl *msm_dp_ctrl,
+@@ -2224,8 +2245,10 @@ void msm_dp_ctrl_set_psr(struct msm_dp_ctrl *msm_dp_ctrl,
  		msm_dp_ctrl_psr_mainlink_enable(ctrl);
  
  		msm_dp_ctrl_psr_exit(ctrl);
@@ -107,7 +107,7 @@ index 3add58b6f..a6fb6ee29 100644
  		msm_dp_write_link(ctrl, REG_DP_STATE_CTRL, 0);
  	}
  }
-@@ -2430,24 +2453,44 @@ static int msm_dp_ctrl_deinitialize_mainlink(struct msm_dp_ctrl_private *ctrl,
+@@ -2323,23 +2346,42 @@ static int msm_dp_ctrl_deinitialize_mainlink(struct msm_dp_ctrl_private *ctrl,
  static int msm_dp_ctrl_link_maintenance(struct msm_dp_ctrl_private *ctrl,
  					struct msm_dp_panel *panel)
  {
@@ -145,18 +145,15 @@ index 3add58b6f..a6fb6ee29 100644
  	msm_dp_write_link(ctrl, REG_DP_STATE_CTRL, DP_STATE_CTRL_SEND_VIDEO);
  
  	ret = msm_dp_ctrl_wait4video_ready(ctrl);
--	if (!ret && panel->msm_dp_mode.dsc_en) {
 +	if (ret) {
 +		msm_dp_write_link(ctrl, REG_DP_STATE_CTRL, 0);
 +		goto end;
 +	}
 +	ctrl->stream_state[panel->stream_id] = DP_STREAM_ON;
-+
-+	if (panel->msm_dp_mode.dsc_en) {
- 		ret = msm_dp_ctrl_fec_start(ctrl);
- 		if (!ret) {
- 			ret = msm_dp_ctrl_sink_dsc_enable(ctrl, true);
-@@ -2624,6 +2667,8 @@ void msm_dp_ctrl_off_pixel_clk(struct msm_dp_ctrl *msm_dp_ctrl, enum msm_dp_stre
+ end:
+ 	return ret;
+ }
+@@ -2509,6 +2551,8 @@ void msm_dp_ctrl_off_pixel_clk(struct msm_dp_ctrl *msm_dp_ctrl, enum msm_dp_stre
  
  	ctrl = container_of(msm_dp_ctrl, struct msm_dp_ctrl_private, msm_dp_ctrl);
  
@@ -165,7 +162,7 @@ index 3add58b6f..a6fb6ee29 100644
  	if (ctrl->stream_clks_on[stream_id]) {
  		clk_disable_unprepare(ctrl->pixel_clk[stream_id]);
  		ctrl->stream_clks_on[stream_id] = false;
-@@ -2703,6 +2748,11 @@ void msm_dp_ctrl_handle_sink_request(struct msm_dp_ctrl *msm_dp_ctrl,
+@@ -2588,6 +2632,11 @@ void msm_dp_ctrl_handle_sink_request(struct msm_dp_ctrl *msm_dp_ctrl,
  		}
  	}
  
@@ -177,7 +174,7 @@ index 3add58b6f..a6fb6ee29 100644
  	if (sink_request & DP_LINK_STATUS_UPDATED) {
  		if (msm_dp_ctrl_link_maintenance(ctrl, panel)) {
  			DRM_ERROR("LM failed: TEST_LINK_TRAINING\n");
-@@ -2711,6 +2761,7 @@ void msm_dp_ctrl_handle_sink_request(struct msm_dp_ctrl *msm_dp_ctrl,
+@@ -2596,6 +2645,7 @@ void msm_dp_ctrl_handle_sink_request(struct msm_dp_ctrl *msm_dp_ctrl,
  	}
  
  	if (sink_request & DP_TEST_LINK_TRAINING) {
@@ -185,7 +182,7 @@ index 3add58b6f..a6fb6ee29 100644
  		msm_dp_link_send_test_response(ctrl->link);
  		if (msm_dp_ctrl_link_maintenance(ctrl, panel)) {
  			DRM_ERROR("LM failed: TEST_LINK_TRAINING\n");
-@@ -3125,6 +3176,18 @@ int msm_dp_ctrl_prepare_stream_on(struct msm_dp_ctrl *msm_dp_ctrl,
+@@ -3010,6 +3060,18 @@ int msm_dp_ctrl_prepare_stream_on(struct msm_dp_ctrl *msm_dp_ctrl,
  	return ret;
  }
  
@@ -204,7 +201,7 @@ index 3add58b6f..a6fb6ee29 100644
  int msm_dp_ctrl_on_stream(struct msm_dp_ctrl *msm_dp_ctrl, struct msm_dp_panel *panel,
  			  bool mst_active, const struct msm_dp_mst_slot_info *slots)
  {
-@@ -3188,6 +3251,8 @@ int msm_dp_ctrl_on_stream(struct msm_dp_ctrl *msm_dp_ctrl, struct msm_dp_panel *
+@@ -3073,6 +3135,8 @@ int msm_dp_ctrl_on_stream(struct msm_dp_ctrl *msm_dp_ctrl, struct msm_dp_panel *
  	if (ret)
  		goto err_pclk;
  
@@ -213,7 +210,7 @@ index 3add58b6f..a6fb6ee29 100644
  	mainlink_ready = msm_dp_ctrl_mainlink_ready(ctrl);
  	drm_dbg_dp(ctrl->drm_dev,
  		"mainlink %s\n", mainlink_ready ? "READY" : "NOT READY");
-@@ -3207,6 +3272,9 @@ int msm_dp_ctrl_on_stream(struct msm_dp_ctrl *msm_dp_ctrl, struct msm_dp_panel *
+@@ -3080,6 +3144,9 @@ int msm_dp_ctrl_on_stream(struct msm_dp_ctrl *msm_dp_ctrl, struct msm_dp_panel *
  	return ret;
  
  err_pclk:
@@ -224,10 +221,10 @@ index 3add58b6f..a6fb6ee29 100644
  	return ret;
  }
 diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
-index 3192199d2..c79bdcce0 100644
+index 4ab8b028f020c240590204e0e2538e42ec7587be..e568a4a261b46d11e351e9d18a3bfc3cc899f65d 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.c
 +++ b/drivers/gpu/drm/msm/dp/dp_display.c
-@@ -825,6 +825,11 @@ static int msm_dp_display_enable(struct msm_dp_display_private *dp,
+@@ -789,6 +789,11 @@ static int msm_dp_display_enable(struct msm_dp_display_private *dp,
  	int rc;
  	struct msm_dp *msm_dp_display = &dp->msm_dp_display;
  
@@ -239,7 +236,7 @@ index 3192199d2..c79bdcce0 100644
  	drm_dbg_dp(dp->drm_dev, "sink_count=%d\n", dp->link->sink_count);
  
  	rc = msm_dp_ctrl_on_stream(dp->ctrl, msm_dp_panel, msm_dp_display->mst_active,
-@@ -844,6 +849,11 @@ static int msm_dp_display_post_enable(struct msm_dp *msm_dp_display)
+@@ -808,6 +813,11 @@ static int msm_dp_display_post_enable(struct msm_dp *msm_dp_display)
  
  	dp = container_of(msm_dp_display, struct msm_dp_display_private, msm_dp_display);
  
@@ -251,7 +248,7 @@ index 3192199d2..c79bdcce0 100644
  	rate = dp->link->link_params.rate;
  
  	if (dp->audio_supported) {
-@@ -881,6 +891,8 @@ static int msm_dp_display_disable(struct msm_dp_display_private *dp,
+@@ -845,6 +855,8 @@ static int msm_dp_display_disable(struct msm_dp_display_private *dp,
  {
  	struct msm_dp *msm_dp_display = &dp->msm_dp_display;
  
@@ -260,7 +257,7 @@ index 3192199d2..c79bdcce0 100644
  	if (!(msm_dp_display->active_stream_mask & BIT(msm_dp_panel->stream_id)))
  		return 0;
  
-@@ -1193,6 +1205,9 @@ void msm_dp_display_set_psr(struct msm_dp *msm_dp_display, bool enter)
+@@ -1039,6 +1051,9 @@ void msm_dp_display_set_psr(struct msm_dp *msm_dp_display, bool enter)
  	}
  
  	dp = container_of(msm_dp_display, struct msm_dp_display_private, msm_dp_display);
@@ -270,7 +267,7 @@ index 3192199d2..c79bdcce0 100644
  	msm_dp_ctrl_set_psr(dp->ctrl, dp->panel, enter);
  }
  
-@@ -1975,9 +1990,9 @@ void msm_dp_display_enable_helper(struct msm_dp *msm_dp_display,
+@@ -1813,9 +1828,9 @@ void msm_dp_display_enable_helper(struct msm_dp *msm_dp_display,
  		if (rc) {
  			DRM_ERROR("DP display enable failed, rc=%d\n", rc);
  			msm_dp_display_report_enable_failure(dp);
@@ -282,7 +279,7 @@ index 3192199d2..c79bdcce0 100644
  
  		rc = msm_dp_display_post_enable(msm_dp_display);
  		if (rc) {
-@@ -2007,6 +2022,8 @@ void msm_dp_display_disable_helper(struct msm_dp *msm_dp_display,
+@@ -1845,6 +1860,8 @@ void msm_dp_display_disable_helper(struct msm_dp *msm_dp_display,
  
  	dp = container_of(msm_dp_display, struct msm_dp_display_private, msm_dp_display);
  
@@ -292,7 +289,7 @@ index 3192199d2..c79bdcce0 100644
  	 * If .atomic_enable() bailed out - link training failure is the common
  	 * case - the mainlink was never brought up and the stream was never
 diff --git a/drivers/gpu/drm/msm/dp/dp_link.c b/drivers/gpu/drm/msm/dp/dp_link.c
-index 15cf692c2..e73729e84 100644
+index 15cf692c23dafc04a67650a13ab9ada1af94e986..e73729e84af3e96120adc2f1cd6d5098f1fa3988 100644
 --- a/drivers/gpu/drm/msm/dp/dp_link.c
 +++ b/drivers/gpu/drm/msm/dp/dp_link.c
 @@ -741,9 +741,9 @@ static int msm_dp_link_parse_sink_status_field(struct msm_dp_link_private *link)
@@ -337,7 +334,7 @@ index 15cf692c2..e73729e84 100644
  {
  	struct msm_dp_link_private *link = NULL;
 diff --git a/drivers/gpu/drm/msm/dp/dp_link.h b/drivers/gpu/drm/msm/dp/dp_link.h
-index 76125e9c0..8fcd47e39 100644
+index 76125e9c07e9c7e522be35eb8697e90cf448d80e..8fcd47e39baf8df7e18415ebc4c96e851d676553 100644
 --- a/drivers/gpu/drm/msm/dp/dp_link.h
 +++ b/drivers/gpu/drm/msm/dp/dp_link.h
 @@ -112,6 +112,7 @@ static inline u32 msm_dp_link_bit_depth_to_bpp(u32 tbd)
@@ -349,5 +346,5 @@ index 76125e9c0..8fcd47e39 100644
  int msm_dp_link_process_request(struct msm_dp_link *msm_dp_link);
  int msm_dp_link_get_colorimetry_config(struct msm_dp_link *msm_dp_link);
 -- 
-2.55.0
+2.53.0
 

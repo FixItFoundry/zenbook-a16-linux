@@ -1,0 +1,133 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Balaji Kalkonda <balaji.kalkonda@oss.qualcomm.com>
+Date: Thu, 31 Dec 2026 00:03:46 +0530
+Subject: [PATCH] drm/msm/dpu: program DP DSC compressed interface timing
+
+Pass the selected compressed bytes per line and DTO tail clocks from the
+encoder-owned DP configuration to the DPU interface timing block.
+
+The values use different units. The data-valid window is derived from the
+slice chunk size and count, then converted to interface clocks by the
+wide-bus rule. The DTO tail is already in source wide-bus pixel clocks, so
+add it to the width and back porch without byte conversion. Use the
+adjusted width when calculating the horizontal total.
+
+Enable DCE compression data-window programming for DP on supported DPU 7+
+hardware. DP DSC has no border, so program the active-data window from the
+same byte-derived value as the display-data window. This keeps both windows
+consistent with the DP DTO count.
+
+Signed-off-by: Balaji Kalkonda <balaji.kalkonda@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-10-3fb43c2cd6d8@oss.qualcomm.com
+---
+ drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c          |  5 +++++
+ drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys.h     |  1 +
+ drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_vid.c | 18 +++++++++++++++++-
+ drivers/gpu/drm/msm/disp/dpu1/dpu_hw_intf.c          | 12 +++++++-----
+ 4 files changed, 30 insertions(+), 6 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
+index 4b25b90b95a414398a9b17a463fa4b5d4adb58d8..ead8d99d06a8370b4e0f8dbfeee53ea4a5b77a01 100644
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
+@@ -659,6 +659,11 @@ struct drm_dsc_config *dpu_encoder_get_dsc_config(struct drm_encoder *drm_enc)
+ 	return NULL;
+ }
+ 
++u32 dpu_encoder_get_dsc_extra_pclk(struct drm_encoder *drm_enc)
++{
++	return to_dpu_encoder_virt(drm_enc)->dp_dsc_extra_pclk;
++}
++
+ void dpu_encoder_update_topology(struct drm_encoder *drm_enc,
+ 				 struct msm_display_topology *topology,
+ 				 struct drm_atomic_commit *state,
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys.h b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys.h
+index 61b22d9494546885db609efa156222792af73d2a..845e456fed8f59908c0def8ea4cb0ec94fce4a1d 100644
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys.h
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys.h
+@@ -314,6 +314,7 @@ unsigned int dpu_encoder_helper_get_cwb_mask(struct dpu_encoder_phys *phys_enc);
+ unsigned int dpu_encoder_helper_get_dsc(struct dpu_encoder_phys *phys_enc);
+ 
+ struct drm_dsc_config *dpu_encoder_get_dsc_config(struct drm_encoder *drm_enc);
++u32 dpu_encoder_get_dsc_extra_pclk(struct drm_encoder *drm_enc);
+ 
+ u32 dpu_encoder_get_drm_fmt(struct dpu_encoder_phys *phys_enc);
+ 
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_vid.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_vid.c
+index 2ac517db50fcdc425ff2ef0fca08d84d65df67c4..32bc8348870481c7da58f35fe4daac97a9555d10 100644
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_vid.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_vid.c
+@@ -122,6 +122,22 @@ static void drm_mode_to_intf_timing_params(
+ 		timing->hsync_pulse_width = timing->hsync_pulse_width >> 1;
+ 	}
+ 
++	if (phys_enc->hw_intf->cap->type == INTF_DP && timing->compression_en) {
++		struct drm_dsc_config *dsc = dpu_encoder_get_dsc_config(phys_enc->parent);
++		u32 extra_pclk = dpu_encoder_get_dsc_extra_pclk(phys_enc->parent);
++
++		/*
++		 * The tail is in source wide-bus clocks, not compressed bytes.
++		 * Grow xres along with width so the active window covers the
++		 * tail, and borrow the same clocks from h_back_porch rather
++		 * than adding them so hsync_period stays at drm_mode->htotal / 2.
++		 */
++		timing->width += extra_pclk;
++		timing->xres += extra_pclk;
++		timing->h_back_porch -= min(timing->h_back_porch, extra_pclk);
++		timing->dce_bytes_per_line = msm_dsc_get_bytes_per_line(dsc);
++	}
++
+ 	/*
+ 	 * for DSI, if compression is enabled, then divide the horizonal active
+ 	 * timing parameters by compression ratio. bits of 3 components(R/G/B)
+@@ -143,7 +159,7 @@ static void drm_mode_to_intf_timing_params(
+ 
+ static u32 get_horizontal_total(const struct dpu_hw_intf_timing_params *timing)
+ {
+-	u32 active = timing->xres;
++	u32 active = timing->width;
+ 	u32 inactive =
+ 	    timing->h_back_porch + timing->h_front_porch +
+ 	    timing->hsync_pulse_width;
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_intf.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_intf.c
+index ac82b69aedf6b325f7beedd1ea06ffda414cbe38..d9b4f37c27dc65711d784c6dc879744604ae1214 100644
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_intf.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_intf.c
+@@ -185,10 +185,10 @@ static void dpu_hw_intf_setup_timing_engine(struct dpu_hw_intf *intf,
+ 	 * For compressed stream, data validity window needs to be adjusted for
+ 	 * compression ratio and then further halved.
+ 	 *
+-	 * For the compression mode in DP case, the p->width is already
+-	 * adjusted in drm_mode_to_intf_timing_params().
++	 * DP horizontal timings are already in wide-bus clocks. Compressed
++	 * data still occupies only the byte-count window within that period.
+ 	 */
+-	if (p->compression_en && !dp_intf) {
++	if (p->compression_en) {
+ 		if (p->wide_bus_en)
+ 			data_width = DIV_ROUND_UP(p->dce_bytes_per_line, 6);
+ 		else
+@@ -197,8 +197,7 @@ static void dpu_hw_intf_setup_timing_engine(struct dpu_hw_intf *intf,
+ 		data_width = p->width >> 1;
+ 	}
+ 
+-	/* TODO: handle DSC+DP case, we only handle DSC+DSI case so far */
+-	if (p->compression_en && !dp_intf &&
++	if (p->compression_en &&
+ 	    intf->mdss_ver->core_major_ver >= 7)
+ 		intf_cfg2 |= INTF_CFG2_DCE_DATA_COMPRESS;
+ 
+@@ -219,6 +218,9 @@ static void dpu_hw_intf_setup_timing_engine(struct dpu_hw_intf *intf,
+ 
+ 		active_hctl = (active_h_end << 16) | active_h_start;
+ 		display_hctl = active_hctl;
++		/* DP DSC has no border; both data windows carry the DTO count. */
++		if (p->compression_en)
++			active_data_hctl = display_data_hctl;
+ 
+ 		intf_cfg |= INTF_CFG_ACTIVE_H_EN | INTF_CFG_ACTIVE_V_EN;
+ 	}
+-- 
+2.53.0
+

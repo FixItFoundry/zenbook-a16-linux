@@ -1,0 +1,189 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Date: Tue, 08 Dec 2026 19:05:45 +0800
+Subject: [PATCH] drm/msm/dp: add HPD callback for dp MST
+
+Add HPD callback for the MST module which shall be invoked from the
+dp_display's HPD handler to perform MST specific operations in case
+of HPD. In MST case, route the HPD messages to MST module.
+
+[ Adapted to our tree: keep the direct IRQ_HPD dispatch and the locking
+  of our hotplug patches ]
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261208-msm-dp-mst-v10-21-22c4606f51ac@oss.qualcomm.com
+---
+ drivers/gpu/drm/msm/dp/dp_display.c | 18 ++++++++++---
+ drivers/gpu/drm/msm/dp/dp_mst_drm.c | 50 +++++++++++++++++++++++++++++++++++++
+ drivers/gpu/drm/msm/dp/dp_mst_drm.h |  1 +
+ 3 files changed, 66 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index bd082e07dd959813212d3f477fcd48d681eca45c..a0c652174e7d287e946c7a5400378489e6c3d6b7 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -676,6 +676,11 @@ static int msm_dp_irq_hpd_handle(struct msm_dp_display_private *dp)
+ 			   dp->msm_dp_display.connector_type,
+ 			   dp->link->sink_count);
+ 
++		if (dp->msm_dp_display.mst_active) {
++			msm_dp_mst_display_hpd_irq(&dp->msm_dp_display);
++			return 0;
++		}
++
+ 		/* check for any test request issued by sink */
+ 		rc = msm_dp_link_process_request(dp->link);
+ 		if (!rc) {
+@@ -1692,9 +1697,15 @@ int msm_dp_mst_register(struct msm_dp *msm_dp_display, unsigned int max_streams)
+ 
+ void msm_dp_mst_unregister(struct msm_dp *msm_dp_display)
+ {
++	struct msm_dp_display_private *dp;
++
+ 	if (!msm_dp_display->msm_dp_mst)
+ 		return;
+ 
++	dp = container_of(msm_dp_display, struct msm_dp_display_private, msm_dp_display);
++
++	/* HPD is disabled by drm_kms_helper_poll_fini() before KMS teardown. */
++	synchronize_irq(dp->irq);
+ 	msm_dp_mst_mgr_destroy(msm_dp_display);
+ }
+ 
+@@ -2327,7 +2338,7 @@ void msm_dp_bridge_hpd_notify(struct drm_bridge *bridge,
+ 	struct msm_dp_bridge *msm_dp_bridge = to_dp_bridge(bridge);
+ 	struct msm_dp *msm_dp_display = msm_dp_bridge->msm_dp_display;
+ 	struct msm_dp_display_private *dp = container_of(msm_dp_display, struct msm_dp_display_private, msm_dp_display);
+-	u32 hpd_link_status = 0;
++	u32 hpd_link_status;
+ 
+ 	if (pm_runtime_resume_and_get(&msm_dp_display->pdev->dev)) {
+ 		DRM_ERROR("failed to pm_runtime_resume\n");
+@@ -2349,10 +2360,11 @@ void msm_dp_bridge_hpd_notify(struct drm_bridge *bridge,
+ 
+ 		if (event == DRM_CONNECTOR_DP_IRQ_HPD)
+ 			msm_dp_irq_hpd_handle(dp);
+-	} else {
++	} else if (status == connector_status_disconnected) {
+ 		guard(mutex)(&dp->plugged_lock);
+ 
+-		if (!msm_dp_display_is_dongle_plugged(dp))
++		if (msm_dp_display->mst_active ||
++		    !msm_dp_display_is_dongle_plugged(dp))
+ 			msm_dp_hpd_unplug_handle_locked(dp);
+ 	}
+ 
+diff --git a/drivers/gpu/drm/msm/dp/dp_mst_drm.c b/drivers/gpu/drm/msm/dp/dp_mst_drm.c
+index 94ab0ce4a16bb0634261ec37cb3301ec93622ce6..7e96339f95879a81f70cacab7b4d681d7c14e360 100644
+--- a/drivers/gpu/drm/msm/dp/dp_mst_drm.c
++++ b/drivers/gpu/drm/msm/dp/dp_mst_drm.c
+@@ -15,6 +15,8 @@
+ #define to_dp_mst_connector(x) \
+ 		container_of((x), struct msm_dp_mst_connector, connector)
+ 
++#define MSM_DP_MST_HPD_IRQ_MAX_TRIES 30
++
+ struct msm_dp_mst_connector {
+ 	struct drm_connector connector;
+ 	struct drm_dp_mst_port *mst_port;
+@@ -36,6 +38,8 @@ struct msm_dp_mst {
+ 	u32 max_streams;
+ 	/* Serializes concurrent stream link-state access across streams. */
+ 	struct mutex mst_lock;
++	/* Serializes HPD IRQ handling between IRQ handler and poll_hpd_irq. */
++	struct mutex hpd_irq_lock;
+ };
+ 
+ static void dp_mst_connector_destroy(struct drm_connector *connector)
+@@ -378,6 +382,42 @@ int msm_dp_mst_attach_encoder(struct msm_dp *dp_display, unsigned int stream_id,
+ 	return 0;
+ }
+ 
++void msm_dp_mst_display_hpd_irq(struct msm_dp *dp_display)
++{
++	int rc;
++	struct msm_dp_mst *mst = dp_display->msm_dp_mst;
++	unsigned int esi_res = DP_SINK_COUNT_ESI + 1;
++	int i;
++
++	guard(mutex)(&mst->hpd_irq_lock);
++
++	for (i = 0; i < MSM_DP_MST_HPD_IRQ_MAX_TRIES; i++) {
++		u8 ack[8] = {};
++		u8 esi[4];
++		bool handled;
++
++		rc = drm_dp_dpcd_read_data(mst->dp_aux, DP_SINK_COUNT_ESI, esi, 4);
++		if (rc < 0) {
++			DRM_ERROR("DPCD sink status read failed, rlen=%d\n", rc);
++			return;
++		}
++
++		rc = drm_dp_mst_hpd_irq_handle_event(&mst->mst_mgr, esi, ack, &handled);
++		if (esi[1] & DP_CP_IRQ)
++			ack[1] |= DP_CP_IRQ;
++		if (!ack[1])
++			break;
++
++		rc = drm_dp_dpcd_write_byte(mst->dp_aux, esi_res, ack[1]);
++		if (rc < 0) {
++			DRM_ERROR("DPCD esi_res failed. rc=%d\n", rc);
++			return;
++		}
++
++		drm_dp_mst_hpd_irq_send_new_request(&mst->mst_mgr);
++	}
++}
++
+ /* Whether @conn is an MST connector of @mst that is enabled in @state. */
+ static bool msm_dp_mst_conn_enabled(struct drm_connector *conn,
+ 				    struct msm_dp_mst *mst,
+@@ -525,8 +565,16 @@ err_free:
+ 	return NULL;
+ }
+ 
++static void msm_dp_mst_poll_hpd_irq(struct drm_dp_mst_topology_mgr *mgr)
++{
++	struct msm_dp_mst *mst = container_of(mgr, struct msm_dp_mst, mst_mgr);
++
++	msm_dp_mst_display_hpd_irq(mst->msm_dp);
++}
++
+ static const struct drm_dp_mst_topology_cbs msm_dp_mst_drm_cbs = {
+ 	.add_connector = msm_dp_mst_add_connector,
++	.poll_hpd_irq  = msm_dp_mst_poll_hpd_irq,
+ };
+ 
+ int msm_dp_mst_mgr_init(struct msm_dp *dp_display, struct msm_dp_link *link,
+@@ -558,6 +606,7 @@ int msm_dp_mst_mgr_init(struct msm_dp *dp_display, struct msm_dp_link *link,
+ 	}
+ 
+ 	mutex_init(&mst->mst_lock);
++	mutex_init(&mst->hpd_irq_lock);
+ 	dp_display->msm_dp_mst = mst;
+ 	return 0;
+ }
+@@ -570,6 +619,7 @@ void msm_dp_mst_mgr_destroy(struct msm_dp *dp_display)
+ 		return;
+ 
+ 	drm_dp_mst_topology_mgr_destroy(&mst->mst_mgr);
++	mutex_destroy(&mst->hpd_irq_lock);
+ 	mutex_destroy(&mst->mst_lock);
+ 	dp_display->msm_dp_mst = NULL;
+ 	kfree(mst);
+diff --git a/drivers/gpu/drm/msm/dp/dp_mst_drm.h b/drivers/gpu/drm/msm/dp/dp_mst_drm.h
+index 3e0386bf09e770a1a3165ac464d819325d177521..7de3544ea89ad84de840bd11a52770ac459c7c1a 100644
+--- a/drivers/gpu/drm/msm/dp/dp_mst_drm.h
++++ b/drivers/gpu/drm/msm/dp/dp_mst_drm.h
+@@ -12,6 +12,7 @@ int msm_dp_mst_mgr_init(struct msm_dp *dp_display, struct msm_dp_link *link,
+ void msm_dp_mst_mgr_destroy(struct msm_dp *dp_display);
+ int msm_dp_mst_attach_encoder(struct msm_dp *dp_display, unsigned int stream_id,
+ 			      struct drm_encoder *encoder);
++void msm_dp_mst_display_hpd_irq(struct msm_dp *dp_display);
+ unsigned int msm_dp_mst_get_max_streams(struct msm_dp *dp_display);
+ 
+ #endif /* _DP_MST_DRM_H_ */
+-- 
+2.53.0
+

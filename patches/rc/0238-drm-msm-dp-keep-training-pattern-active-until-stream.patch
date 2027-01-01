@@ -38,18 +38,18 @@ Link: https://lore.kernel.org/r/20261225232445.23102-4-gianfranco.mariotti94@gma
  3 files changed, 21 insertions(+), 14 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
-index 7b2c83428..3add58b6f 100644
+index 870b797ff7ff1681ea247e4182761bc81917af67..356ff40333eaac88844f674c18e9433959e321f6 100644
 --- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
 +++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
-@@ -155,6 +155,7 @@ struct msm_dp_ctrl_private {
- 	bool sink_fec_ready;
+@@ -154,6 +154,7 @@ struct msm_dp_ctrl_private {
+ 	bool stream_clks_on[DP_STREAM_MAX];
  	bool mst_mode;
  	bool phy_powered_on;
 +	bool dprx_train_active;
  };
  
  static inline u32 msm_dp_read_ahb(const struct msm_dp_ctrl_private *ctrl, u32 offset)
-@@ -1709,10 +1710,12 @@ static int msm_dp_ctrl_train_pattern_set(struct msm_dp_ctrl_private *ctrl,
+@@ -1624,10 +1625,12 @@ static int msm_dp_ctrl_train_pattern_set(struct msm_dp_ctrl_private *ctrl,
  	if (pattern && pattern != DP_TRAINING_PATTERN_4)
  		buf |= DP_LINK_SCRAMBLING_DISABLE;
  
@@ -64,7 +64,7 @@ index 7b2c83428..3add58b6f 100644
  
  	ret = drm_dp_dpcd_writeb(ctrl->aux, reg, buf);
  	return ret == 1 ? 0 : (ret < 0 ? ret : -EIO);
-@@ -2740,7 +2743,8 @@ static bool msm_dp_ctrl_channel_eq_ok(struct msm_dp_ctrl_private *ctrl)
+@@ -2625,7 +2628,8 @@ static bool msm_dp_ctrl_channel_eq_ok(struct msm_dp_ctrl_private *ctrl)
  	u8 link_status[DP_LINK_STATUS_SIZE];
  	int num_lanes = ctrl->link->link_params.num_lanes;
  
@@ -74,7 +74,7 @@ index 7b2c83428..3add58b6f 100644
  
  	return drm_dp_channel_eq_ok(link_status, num_lanes);
  }
-@@ -3087,8 +3091,7 @@ static void msm_dp_ctrl_mst_stream_setup(struct msm_dp_ctrl_private *ctrl,
+@@ -2972,8 +2976,7 @@ static void msm_dp_ctrl_mst_stream_setup(struct msm_dp_ctrl_private *ctrl,
  }
  
  int msm_dp_ctrl_prepare_stream_on(struct msm_dp_ctrl *msm_dp_ctrl,
@@ -84,7 +84,7 @@ index 7b2c83428..3add58b6f 100644
  {
  	int ret = 0;
  	struct msm_dp_ctrl_private *ctrl;
-@@ -3113,11 +3116,11 @@ int msm_dp_ctrl_prepare_stream_on(struct msm_dp_ctrl *msm_dp_ctrl,
+@@ -2998,11 +3001,11 @@ int msm_dp_ctrl_prepare_stream_on(struct msm_dp_ctrl *msm_dp_ctrl,
  		}
  	}
  
@@ -100,7 +100,7 @@ index 7b2c83428..3add58b6f 100644
  
  	return ret;
  }
-@@ -3171,6 +3174,10 @@ int msm_dp_ctrl_on_stream(struct msm_dp_ctrl *msm_dp_ctrl, struct msm_dp_panel *
+@@ -3056,6 +3059,10 @@ int msm_dp_ctrl_on_stream(struct msm_dp_ctrl *msm_dp_ctrl, struct msm_dp_panel *
  
  	msm_dp_ctrl_mst_stream_setup(ctrl, panel, slots);
  
@@ -111,9 +111,9 @@ index 7b2c83428..3add58b6f 100644
  	msm_dp_write_link(ctrl, REG_DP_STATE_CTRL, DP_STATE_CTRL_SEND_VIDEO);
  
  	ret = msm_dp_ctrl_mst_send_act(msm_dp_ctrl, panel);
-@@ -3237,6 +3244,9 @@ void msm_dp_ctrl_off_link(struct msm_dp_ctrl *msm_dp_ctrl,
- 	}
- 	msm_dp_panel_stream_off(panel);
+@@ -3098,6 +3105,9 @@ void msm_dp_ctrl_off_link(struct msm_dp_ctrl *msm_dp_ctrl,
+ 
+ 	ctrl = container_of(msm_dp_ctrl, struct msm_dp_ctrl_private, msm_dp_ctrl);
  
 +	if (ctrl->dprx_train_active)
 +		msm_dp_ctrl_clear_training_pattern(ctrl, panel, DP_PHY_DPRX);
@@ -122,7 +122,7 @@ index 7b2c83428..3add58b6f 100644
  	msm_dp_ctrl_mst_config(ctrl, false);
  
 diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.h b/drivers/gpu/drm/msm/dp/dp_ctrl.h
-index 529829b05..0505b34f7 100644
+index 529829b05decb44016b10db438d3b541050ea6e5..0505b34f7c74d51a091a69d4a4b359c644a5fd07 100644
 --- a/drivers/gpu/drm/msm/dp/dp_ctrl.h
 +++ b/drivers/gpu/drm/msm/dp/dp_ctrl.h
 @@ -21,8 +21,7 @@ int msm_dp_ctrl_on_link(struct msm_dp_ctrl *msm_dp_ctrl,
@@ -136,10 +136,10 @@ index 529829b05..0505b34f7 100644
  			  struct msm_dp_panel *panel);
  void msm_dp_ctrl_off_pixel_clk(struct msm_dp_ctrl *msm_dp_ctrl, enum msm_dp_stream_id stream_id);
 diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
-index f27bb0b0c..3192199d2 100644
+index 51b8ffd2b9cbc778f3bca0637c01d800bf767b82..4ab8b028f020c240590204e0e2538e42ec7587be 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.c
 +++ b/drivers/gpu/drm/msm/dp/dp_display.c
-@@ -761,7 +761,6 @@ int msm_dp_display_prepare_link(struct msm_dp *msm_dp_display)
+@@ -725,7 +725,6 @@ int msm_dp_display_prepare_link(struct msm_dp *msm_dp_display)
  {
  	struct msm_dp_display_private *dp;
  	int rc = 0;
@@ -147,7 +147,7 @@ index f27bb0b0c..3192199d2 100644
  	bool phy_deinit = false;
  	bool link_prepared = false;
  
-@@ -784,7 +783,6 @@ int msm_dp_display_prepare_link(struct msm_dp *msm_dp_display)
+@@ -748,7 +747,6 @@ int msm_dp_display_prepare_link(struct msm_dp *msm_dp_display)
  
  	if (!msm_dp_display->active_stream_mask) {
  		phy_deinit = msm_dp_display_host_phy_init(dp);
@@ -155,7 +155,7 @@ index f27bb0b0c..3192199d2 100644
  
  		rc = msm_dp_ctrl_on_link(dp->ctrl, dp->panel);
  		if (rc) {
-@@ -794,7 +792,7 @@ int msm_dp_display_prepare_link(struct msm_dp *msm_dp_display)
+@@ -758,7 +756,7 @@ int msm_dp_display_prepare_link(struct msm_dp *msm_dp_display)
  		link_prepared = true;
  	}
  
@@ -165,5 +165,5 @@ index f27bb0b0c..3192199d2 100644
  		goto err_pm_put;
  
 -- 
-2.55.0
+2.53.0
 

@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:34 +0800
+Subject: [PATCH] drm/msm/dp: add link_ready to manage link-level operations
+
+In MST mode, multiple streams share the same DP link. Track a link_ready
+state so msm_dp_display_prepare_link() runs only once per link and
+repeated calls are skipped.
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Reviewed-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261208-msm-dp-mst-v10-10-22c4606f51ac@oss.qualcomm.com
+---
+ drivers/gpu/drm/msm/dp/dp_display.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index ab78ea48f0674339ec9f85fbc764403f049c6f9c..09e9609df99145575104c77e88cca0202e10e583 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -937,6 +937,13 @@ int msm_dp_display_prepare_link(struct msm_dp *msm_dp_display)
+ 	if (!dp->plugged || dp->link->sink_count == 0)
+ 		return -ENOTCONN;
+ 
++	/* Serialized by modeset lock or mst_lock. */
++	if (msm_dp_display->link_ready)
++		return 0;
++
++	if (dp->link->sink_count == 0)
++		return -ENOTCONN;
++
+ 	rc = pm_runtime_resume_and_get(&msm_dp_display->pdev->dev);
+ 	if (rc) {
+ 		DRM_ERROR("failed to pm_runtime_resume\n");
+-- 
+2.53.0
+

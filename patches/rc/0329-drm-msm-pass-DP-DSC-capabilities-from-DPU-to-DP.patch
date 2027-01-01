@@ -1,0 +1,121 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Balaji Kalkonda <balaji.kalkonda@oss.qualcomm.com>
+Date: Thu, 31 Dec 2026 00:03:43 +0530
+Subject: [PATCH] drm/msm: pass DP DSC capabilities from DPU to DP
+
+DSC support needs information from both display blocks. DPU owns the
+source DSC encoder resources, while DP owns sink capability discovery and
+mode selection.
+
+Add a narrow interface for DPU to publish its DSC encoder count and
+input-width limit to DP. Provide a matching stub when MSM DP is disabled.
+
+[ Adapted to our tree: context ]
+
+Signed-off-by: Balaji Kalkonda <balaji.kalkonda@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-7-3fb43c2cd6d8@oss.qualcomm.com
+---
+ drivers/gpu/drm/msm/disp/dpu1/dpu_hw_catalog.h | 3 +++
+ drivers/gpu/drm/msm/disp/dpu1/dpu_kms.c        | 5 +++++
+ drivers/gpu/drm/msm/dp/dp_display.h            | 2 ++
+ drivers/gpu/drm/msm/dp/dp_drm.c                | 8 ++++++++
+ drivers/gpu/drm/msm/msm_drv.h                  | 7 +++++++
+ 5 files changed, 25 insertions(+)
+
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_catalog.h b/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_catalog.h
+index 1b9dc2f261d512e29019df217eeb84e69905e832..7ff9e742aaffc31470f37c7031f960fac3d39c00 100644
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_catalog.h
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_catalog.h
+@@ -31,6 +31,9 @@
+ #define DPU_1_x_MAX_DSC_ENCODER_WIDTH	2048
+ #define DPU_6_x_MAX_DSC_ENCODER_WIDTH	2560
+ 
++/* Conservative input-width limit for one DPU hard DSC encoder. */
++#define DPU_MAX_DSC_ENCODER_WIDTH 2560
++
+ #define CRTC_DUAL_MIXERS	2
+ 
+ #define MAX_XIN_COUNT 16
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_kms.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_kms.c
+index 866ae12bd612803fac96d0a3842517c54d9e1a54..2f66a720e77a7f8b8f5e35d5e94b500c404201d9 100644
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_kms.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_kms.c
+@@ -808,6 +808,11 @@ static int _dpu_kms_initialize_displayport(struct drm_device *dev,
+ 		}
+ 
+ 		yuv_supported = !!dpu_kms->catalog->cdm;
++		if (dpu_kms->catalog->dsc_count)
++			msm_dp_set_dsc_caps(priv->kms->dp[i], dpu_kms->catalog->dsc_count,
++					    DPU_MAX_DSC_ENCODER_WIDTH,
++					    dpu_kms->catalog->mdss_ver->core_major_ver >= 7 ?
++					    2 : 1);
+ 		rc = msm_dp_modeset_init(priv->kms->dp[i], dev, encoder, yuv_supported);
+ 		if (rc) {
+ 			DPU_ERROR("modeset_init failed for DP, rc = %d\n", rc);
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.h b/drivers/gpu/drm/msm/dp/dp_display.h
+index 4e3da299d51271f8092673bbdaeb1f88ccfd3bd8..8edbdbf6da96e41124bf4f47c6c5fea63561a7a9 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.h
++++ b/drivers/gpu/drm/msm/dp/dp_display.h
+@@ -7,6 +7,7 @@
+ #define _DP_DISPLAY_H_
+ 
+ #include "dp_panel.h"
++#include "dp_dsc.h"
+ #include "disp/msm_disp_snapshot.h"
+ 
+ #define DP_MAX_PIXEL_CLK_KHZ	675000
+@@ -28,6 +29,7 @@ struct msm_dp {
+ 
+ 	struct msm_dp_audio *msm_dp_audio;
+ 	bool psr_supported;
++	struct msm_dp_dsc_caps dsc_caps;
+ 
+ 	/* SDPs were rewritten while the stream runs: flush them with the next frame */
+ 	bool sdp_flush_pending;
+diff --git a/drivers/gpu/drm/msm/dp/dp_drm.c b/drivers/gpu/drm/msm/dp/dp_drm.c
+index 9cf1a085ffd6747a05c9e1ddc60d13f391489feb..d66638cfc000e2d2760aea6fb4847bf7f529f0bc 100644
+--- a/drivers/gpu/drm/msm/dp/dp_drm.c
++++ b/drivers/gpu/drm/msm/dp/dp_drm.c
+@@ -95,6 +95,14 @@ static enum drm_mode_status msm_dp_bridge_mode_valid(struct drm_bridge *drm_brid
+ 	return msm_dp_display_mode_valid(dp, info, mode);
+ }
+ 
++void msm_dp_set_dsc_caps(struct msm_dp *dp, u8 num_encoders, u16 max_input_width,
++			 u8 max_dsc_minor)
++{
++	dp->dsc_caps.num_encoders = num_encoders;
++	dp->dsc_caps.max_input_width = max_input_width;
++	dp->dsc_caps.max_dsc_minor = max_dsc_minor;
++}
++
+ static const struct drm_bridge_funcs msm_dp_bridge_ops = {
+ 	.atomic_duplicate_state = drm_atomic_helper_bridge_duplicate_state,
+ 	.atomic_destroy_state   = drm_atomic_helper_bridge_destroy_state,
+diff --git a/drivers/gpu/drm/msm/msm_drv.h b/drivers/gpu/drm/msm/msm_drv.h
+index cd5e105167b2929ff1b679dd42b0cc01ff13a8a1..948d742900a99203a7592b2e1d7b9367b3fbb6f2 100644
+--- a/drivers/gpu/drm/msm/msm_drv.h
++++ b/drivers/gpu/drm/msm/msm_drv.h
+@@ -355,6 +355,8 @@ static inline const char *msm_dsi_get_te_source(struct msm_dsi *msm_dsi)
+ 
+ struct msm_dp;
+ #ifdef CONFIG_DRM_MSM_DP
++void msm_dp_set_dsc_caps(struct msm_dp *dp, u8 num_encoders, u16 max_input_width,
++			 u8 max_dsc_minor);
+ int __init msm_dp_register(void);
+ void __exit msm_dp_unregister(void);
+ int msm_dp_modeset_init(struct msm_dp *dp_display, struct drm_device *dev,
+@@ -382,6 +384,11 @@ void msm_dp_mst_atomic_wait_for_dependencies(struct drm_atomic_commit *state);
+ int msm_dp_mst_atomic_setup_commit(struct drm_atomic_commit *state);
+ 
+ #else
++static inline void msm_dp_set_dsc_caps(struct msm_dp *dp, u8 num_encoders,
++				       u16 max_input_width, u8 max_dsc_minor)
++{
++}
++
+ static inline int __init msm_dp_register(void)
+ {
+ 	return -EINVAL;
+-- 
+2.53.0
+

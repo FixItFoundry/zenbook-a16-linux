@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:51 +0800
+Subject: [PATCH] drm/msm/dp: ignore IRQ HPD latched together with an unplug
+
+IRQ HPD can be reported with a plug or unplug event.
+
+For unplug + IRQ HPD, ignore the IRQ because the link is being torn
+down and the IRQ may be stale.
+
+[ Adapted to our tree: keep the direct IRQ_HPD dispatch ]
+
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261208-msm-dp-mst-v10-27-22c4606f51ac@oss.qualcomm.com
+---
+ drivers/gpu/drm/msm/dp/dp_display.c | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index 84f5356fff2b106e91d49ee6f74ce9028282df43..772780684d99c237b3724c6d36e6b823102aa26e 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -1516,7 +1516,10 @@ static irqreturn_t msm_dp_display_irq_thread(int irq, void *dev_id)
+ 		drm_bridge_hpd_notify(dp->msm_dp_display.bridge,
+ 				      connector_status_connected);
+ 
+-	if (hpd_isr_status & DP_DP_IRQ_HPD_INT_MASK)
++	/* Do not access a link torn down by an unplug latched after an IRQ. */
++	if ((hpd_isr_status & DP_DP_IRQ_HPD_INT_MASK) &&
++	    (!(hpd_isr_status & DP_DP_HPD_UNPLUG_INT_MASK) ||
++	     (hpd_isr_status & DP_DP_HPD_PLUG_INT_MASK)))
+ 		msm_dp_irq_hpd_handle(dp);
+ 
+ 	ret = IRQ_HANDLED;
+-- 
+2.53.0
+

@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kuogee Hsieh <quic_khsieh@quicinc.com>
+Date: Thu, 31 Dec 2026 00:03:38 +0530
+Subject: [PATCH] drm/msm/dp: read the sink FEC capability
+
+FEC is pre-requirement of DSC. Therefore FEC has to be enabled
+before DSC enabled.
+
+Read the sink's FEC capability DPCD and cache it in the DP panel
+state so later DSC/FEC sequencing can check whether the sink supports
+FEC.
+
+Signed-off-by: Kuogee Hsieh <quic_khsieh@quicinc.com>
+Signed-off-by: Balaji Kalkonda <balaji.kalkonda@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20261231-dp-dsc-v2-on-mst-v10-v3-2-3fb43c2cd6d8@oss.qualcomm.com
+---
+ drivers/gpu/drm/msm/dp/dp_panel.c | 10 ++++++++++
+ drivers/gpu/drm/msm/dp/dp_panel.h |  1 +
+ 2 files changed, 11 insertions(+)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.c b/drivers/gpu/drm/msm/dp/dp_panel.c
+index deabb18787e11ee8a25054fd1e38794f988fa965..00b0c42b71c986d4075f684422f91e7dafeb0e27 100644
+--- a/drivers/gpu/drm/msm/dp/dp_panel.c
++++ b/drivers/gpu/drm/msm/dp/dp_panel.c
+@@ -214,6 +214,16 @@ static int msm_dp_panel_read_dpcd(struct msm_dp_panel *msm_dp_panel)
+ 
+ 	link = panel->link;
+ 	link->vsc_sdp_supported = drm_dp_vsc_sdp_supported(panel->aux, dpcd);
++	msm_dp_panel->fec_capability = 0;
++	if (dpcd[DP_DPCD_REV] >= DP_DPCD_REV_14) {
++		u8 fec_capability;
++
++		if (!drm_dp_dpcd_read_byte(panel->aux, DP_FEC_CAPABILITY,
++					   &fec_capability))
++			msm_dp_panel->fec_capability = fec_capability;
++		else
++			drm_dbg_dp(panel->drm_dev, "Failed to read FEC capability\n");
++	}
+ 	link_info = &link->link_caps;
+ 	memset(link_info, 0, sizeof(*link_info));
+ 	link_info->revision = dpcd[DP_DPCD_REV];
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.h b/drivers/gpu/drm/msm/dp/dp_panel.h
+index 71289659633dd1fe538fb1438f6cee2aca6b5e9f..275d399c343b1de775285826c3986021436146c1 100644
+--- a/drivers/gpu/drm/msm/dp/dp_panel.h
++++ b/drivers/gpu/drm/msm/dp/dp_panel.h
+@@ -62,6 +62,7 @@ struct msm_dp_panel {
+ 	/* dpcd raw data */
+ 	u8 dpcd[DP_RECEIVER_CAP_SIZE];
+ 	u8 downstream_ports[DP_MAX_DOWNSTREAM_PORTS];
++	u8 fec_capability;
+ 
+ 	struct drm_connector *connector;
+ 	struct msm_dp_display_mode msm_dp_mode;
+-- 
+2.53.0
+
