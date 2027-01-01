@@ -1,0 +1,74 @@
+From 9f90b69f3f55788525ff5f586c51bfd450360f52 Mon Sep 17 00:00:00 2001
+From: Jizhou Tong <fqwqf@fqwqf.xyz>
+Date: Wed, 30 Sep 2026 06:59:17 +0000
+Subject: [PATCH] media: qcom: camss: stop started subdevices when stream-on
+ fails
+
+CAMSS starts subdevices from the video node towards the sensor. If a
+later subdevice fails to start, video_start_streaming() stops only the
+media pipeline and returns the queued buffers. Earlier subdevices remain
+streaming, leaving their resources and V4L2 stream state active.
+Successful stream-on sequences do not enter this error path.
+
+On a Surface Laptop 7, an OV02C10 register-write timeout was followed by
+call_s_stream() warnings when the next capture retried the already
+started subdevices.
+
+Walk the pipeline again on failure and stop each subdevice before the
+failing entity. Keep the original start error and continue cleanup even
+if a stop operation fails, then release the media pipeline and buffers.
+
+Fixes: 0ac2586c410f ("media: camss: Add files which handle the video device nodes")
+Cc: stable@vger.kernel.org
+Signed-off-by: Jizhou Tong <fqwqf@fqwqf.xyz>
+Signed-off-by: Bryan O'Donoghue <bod@kernel.org>
+(cherry picked from commit 9f90b69f3f55788525ff5f586c51bfd450360f52)
+---
+ .../media/platform/qcom/camss/camss-video.c   | 23 +++++++++++++++++--
+ 1 file changed, 21 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/media/platform/qcom/camss/camss-video.c b/drivers/media/platform/qcom/camss/camss-video.c
+index 5de6ff5ecc76a2..678d1cae8daecd 100644
+--- a/drivers/media/platform/qcom/camss/camss-video.c
++++ b/drivers/media/platform/qcom/camss/camss-video.c
+@@ -247,7 +247,7 @@ static int video_start_streaming(struct vb2_queue *q, unsigned int count)
+ {
+ 	struct camss_video *video = vb2_get_drv_priv(q);
+ 	struct video_device *vdev = &video->vdev;
+-	struct media_entity *entity;
++	struct media_entity *entity, *started_entity;
+ 	struct media_pad *pad;
+ 	struct v4l2_subdev *subdev;
+ 	int ret;
+@@ -277,11 +277,30 @@ static int video_start_streaming(struct vb2_queue *q, unsigned int count)
+ 
+ 		ret = v4l2_subdev_call(subdev, video, s_stream, 1);
+ 		if (ret < 0 && ret != -ENOIOCTLCMD)
+-			goto error;
++			goto stop_subdevs;
+ 	}
+ 
+ 	return 0;
+ 
++stop_subdevs:
++	/* Stop the subdevices started before the failing entity. */
++	started_entity = &vdev->entity;
++	while (1) {
++		pad = &started_entity->pads[0];
++		if (!(pad->flags & MEDIA_PAD_FL_SINK))
++			break;
++
++		pad = media_pad_remote_pad_first(pad);
++		if (!pad || !is_media_entity_v4l2_subdev(pad->entity))
++			break;
++
++		started_entity = pad->entity;
++		if (started_entity == entity)
++			break;
++
++		subdev = media_entity_to_v4l2_subdev(started_entity);
++		v4l2_subdev_call(subdev, video, s_stream, 0);
++	}
+ error:
+ 	video_device_pipeline_stop(vdev);
+ 

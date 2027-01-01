@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "0476bf6ae225df6d68bb639d87078a49a789b040",
+  "source_tree": "25b1d82cb26a0f1e7684e78af63a245694bea128",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2810,10 +2810,162 @@
       "note": "LOCAL: arm64: dts: qcom: glymur-asus-zenbook-a16: use the firmware clock as rtc0",
       "before_tree": "875b5a777c9c41d418b44d2ec9641d127c2cd4a5",
       "after_tree": "0476bf6ae225df6d68bb639d87078a49a789b040"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/656e6073024eb9b9b96fa60e3bb634fb62d09438",
+      "patch": "0417-drm-msm-dpu-count-the-pending-frame-before-kicking-i.patch",
+      "disposition": "backported",
+      "note": "drm/msm/dpu: count the pending frame before kicking it off",
+      "before_tree": "0476bf6ae225df6d68bb639d87078a49a789b040",
+      "after_tree": "6ddc5e740e2a7473ae3227cc22508365fb037664"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/f1b4ffc3c055ff0db3c6db2a133544a7841546e9",
+      "patch": "0418-drm-msm-Put-the-VM-BIND-queue-last-when-freeing-a-VM.patch",
+      "disposition": "backported",
+      "note": "drm/msm: Put the VM_BIND queue last when freeing a VM_BIND job",
+      "before_tree": "6ddc5e740e2a7473ae3227cc22508365fb037664",
+      "after_tree": "f135bea70d53073fd68f1e600f149cecc056b14d"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/a2c546e1337664b8e3e16dcf09acefef8781b59f",
+      "patch": "0419-drm-msm-Wait-for-VM-BIND-jobs-in-msm-gem-vm-close.patch",
+      "disposition": "backported",
+      "note": "drm/msm: Wait for VM_BIND jobs in msm_gem_vm_close()",
+      "before_tree": "f135bea70d53073fd68f1e600f149cecc056b14d",
+      "after_tree": "0295150fe78d100b16bc8d4ad6b43b656f0e3642"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/dca2f1b25860f8caa0406f858e76a3a21671a012",
+      "patch": "0420-drm-msm-Keep-objects-of-queued-VM-BIND-unmaps-busy.patch",
+      "disposition": "backported",
+      "note": "drm/msm: Keep objects of queued VM_BIND unmaps busy",
+      "before_tree": "0295150fe78d100b16bc8d4ad6b43b656f0e3642",
+      "after_tree": "3b01694449dd80d84badc0a3a2b559b569b3eb13"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/222f78f461cb4250fdb887e97fdb74d69365e700",
+      "patch": "0421-drm-msm-reject-a-submit-bo-table-on-VM-BIND-contexts.patch",
+      "disposition": "backported",
+      "note": "drm/msm: reject a submit_bo table on VM_BIND contexts",
+      "before_tree": "3b01694449dd80d84badc0a3a2b559b569b3eb13",
+      "after_tree": "39175a072c52497078cc23aef69302bc9c9ec06f"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/14dd733a0ca53afed6e867773856df518f5a8432",
+      "patch": "0422-soundwire-qcom-Fix-off-by-one-error-in-port-exhausti.patch",
+      "disposition": "backported",
+      "note": "soundwire: qcom: Fix off-by-one error in port exhaustion check",
+      "before_tree": "39175a072c52497078cc23aef69302bc9c9ec06f",
+      "after_tree": "7aebaff2d2ee89b63a9e3bcedd00b779dc3fffab"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/a57cb14de70a54b949c38b9632ff3edb76da702a",
+      "patch": "0423-usb-typec-ucsi-Fix-deadlock-between-port-unregistrat.patch",
+      "disposition": "backported",
+      "note": "usb: typec: ucsi: Fix deadlock between port unregistration and DP altmode work",
+      "before_tree": "7aebaff2d2ee89b63a9e3bcedd00b779dc3fffab",
+      "after_tree": "f1af1adc5c25739ca2060afc4178cbd3acc0af40"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/7de1b8c87e052a642447be77f2a7553e6016365a",
+      "patch": "0424-usb-dwc3-tell-xHCI-that-it-lost-its-state-when-the-c.patch",
+      "disposition": "backported",
+      "note": "usb: dwc3: tell xHCI that it lost its state when the core is powered off",
+      "before_tree": "f1af1adc5c25739ca2060afc4178cbd3acc0af40",
+      "after_tree": "6af85e10c902907e22ba396ca8eee8a9484f4d9e"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/e7fee69676761d4efdbb64671b9aae3cc06290c2",
+      "patch": "0425-media-iris-Fix-encoder-reference-buffer-size-calcula.patch",
+      "disposition": "backported",
+      "note": "media: iris: Fix encoder reference buffer size calculation",
+      "before_tree": "6af85e10c902907e22ba396ca8eee8a9484f4d9e",
+      "after_tree": "27239561c03ea1b866ecd8b74a70c4615807ca0f"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/2039323c6c2172e49375451d7744242cf5931ae7",
+      "patch": "0426-media-iris-fix-ltr-count-rc-type-validity-check-in-g.patch",
+      "disposition": "backported",
+      "note": "media: iris: fix ltr count rc_type validity check in gen2",
+      "before_tree": "27239561c03ea1b866ecd8b74a70c4615807ca0f",
+      "after_tree": "385158e747f8d7b099519d5b0330ade50c66ac2f"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/0c2909489d47116e222fba5aa1c82984bb1bdac5",
+      "patch": "0427-media-qcom-iris-fix-PAS-ID-passed-to-set-remote-stat.patch",
+      "disposition": "backported",
+      "note": "media: qcom: iris: fix PAS ID passed to set_remote_state",
+      "before_tree": "385158e747f8d7b099519d5b0330ade50c66ac2f",
+      "after_tree": "8fc4c23c92320bee345ef73092cef14dfa9607b4"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/ff11faad8a9e7cc2edeb933024114a28baa05c0d",
+      "patch": "0428-media-qcom-camss-vfe-Clear-active-buffer-pointers-af.patch",
+      "disposition": "backported",
+      "note": "media: qcom: camss: vfe: Clear active buffer pointers after flushing",
+      "before_tree": "8fc4c23c92320bee345ef73092cef14dfa9607b4",
+      "after_tree": "42d4a7c2a74751bb5e13149d1c7e3aa4ca174d96"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/9f90b69f3f55788525ff5f586c51bfd450360f52",
+      "patch": "0429-media-qcom-camss-stop-started-subdevices-when-stream.patch",
+      "disposition": "backported",
+      "note": "media: qcom: camss: stop started subdevices when stream-on fails",
+      "before_tree": "42d4a7c2a74751bb5e13149d1c7e3aa4ca174d96",
+      "after_tree": "60bc1782bb6bcb5369d36aaca4306c0f07abc4e3"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/e2cad36a266339d84f2b0bb8467836cdb42f9d34",
+      "patch": "0430-media-qcom-camss-Don-t-reject-sensor-links-faster-th.patch",
+      "disposition": "backported",
+      "note": "media: qcom: camss: Don't reject sensor links faster than 4x the CSIPHY timer",
+      "before_tree": "60bc1782bb6bcb5369d36aaca4306c0f07abc4e3",
+      "after_tree": "d57beacd4e8e3736a0011a10044712bc166c47c5"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/12e45556d58ffddfa34e3bdbf65646b5fab06113",
+      "patch": "0431-soc-qcom-cmd-db-Fix-probe-race-with-possible-ERR-PTR.patch",
+      "disposition": "backported",
+      "note": "soc: qcom: cmd-db: Fix probe race with possible ERR_PTR dereference",
+      "before_tree": "d57beacd4e8e3736a0011a10044712bc166c47c5",
+      "after_tree": "e353b97493f1f3916532e33845ffb5df421016cd"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/e6f64f9b76d595cdd697dcf345860a8317b09d2f",
+      "patch": "0432-soc-qcom-apr-Reject-packets-with-header-size-larger.patch",
+      "disposition": "backported",
+      "note": "soc: qcom: apr: Reject packets with header size larger than packet size",
+      "before_tree": "e353b97493f1f3916532e33845ffb5df421016cd",
+      "after_tree": "a4885bd736aa94b6c7a3b91d6badbfbbee5082f6"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/a5d51dee5f570362f262301dcdab66ebb6aaf634",
+      "patch": "0433-soc-qcom-apr-Fix-theoretical-use-after-free-of-GPR-p.patch",
+      "disposition": "backported",
+      "note": "soc: qcom: apr: Fix theoretical use-after-free of GPR port on concurrent RX callback",
+      "before_tree": "a4885bd736aa94b6c7a3b91d6badbfbbee5082f6",
+      "after_tree": "a88fd854f6e65b0c3cb8341f0029ca19f85444e3"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/72525c6d8cda880fce80d453493878c4dc12fe15",
+      "patch": "0434-soc-qcom-smp2p-Fix-possible-out-of-bounds-read-with.patch",
+      "disposition": "backported",
+      "note": "soc: qcom: smp2p: Fix possible out-of-bounds read with too many inbound entries",
+      "before_tree": "a88fd854f6e65b0c3cb8341f0029ca19f85444e3",
+      "after_tree": "6d51aa98cc2dae3bd2cccc959fd7105092c2c212"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/85d613602d11c89cd5e1706424bfa57da493930b",
+      "patch": "0435-nvme-pci-serialize-retry-queue-deletion-with-shutdow.patch",
+      "disposition": "backported",
+      "note": "nvme-pci: serialize retry queue deletion with shutdown_lock",
+      "before_tree": "6d51aa98cc2dae3bd2cccc959fd7105092c2c212",
+      "after_tree": "25b1d82cb26a0f1e7684e78af63a245694bea128"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 342,
+  "patch_count": 361,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",

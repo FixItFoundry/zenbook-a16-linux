@@ -1,0 +1,104 @@
+From a57cb14de70a54b949c38b9632ff3edb76da702a Mon Sep 17 00:00:00 2001
+From: "Chia-Lin Kao (AceLan)" <acelan.kao@canonical.com>
+Date: Wed, 16 Dec 2026 21:44:37 +0800
+Subject: [PATCH] usb: typec: ucsi: Fix deadlock between port unregistration
+ and DP altmode work
+
+Since commit 7aa7d4bf9d3f ("usb: typec: ucsi: Fix race condition and
+ordering in port unregistration"), ucsi_unregister_port() holds
+con->lock while it unregisters the partner and its alternate modes.
+Unregistering the DisplayPort partner altmode ends in dp_altmode_remove(),
+which does cancel_work_sync(&dp->work).
+
+If dp->work is running at that point, it is waiting in
+ucsi_displayport_enter() -> ucsi_con_mutex_lock(). That helper only gives
+up when the connector reports disconnected. With a monitor still
+attached the connector stays connected, so the work spins on
+mutex_trylock()/msleep(20) forever and cancel_work_sync() never returns:
+
+  INFO: task kworker/u98:3:351 blocked for more than 368 seconds.
+  Workqueue: events_dfl_long ucsi_init_work [typec_ucsi]
+   cancel_work_sync
+   dp_altmode_remove
+   device_release_driver
+   device_del
+   typec_unregister_altmode
+   ucsi_unregister_altmodes
+   ucsi_unregister_partner
+   ucsi_unregister_port
+   ucsi_init
+   ucsi_init_work
+
+The altmode work itself does not show up in the hung task report
+because the trylock/msleep loop keeps scheduling.
+
+This is hit when ucsi_init() fails after the ports were registered (for
+example on a PPM command timeout) with a DP sink connected. The stuck
+worker also holds the device lock, so a later poweroff hangs in
+device_shutdown().
+
+Clear the cached UCSI_CONSTAT_CONNECTED bit in ucsi_unregister_port()
+before tearing down the partner, so ucsi_con_mutex_lock() sees the
+connector as disconnected, the altmode work bails out and
+cancel_work_sync() can complete. ucsi_con_mutex_lock() reads the bit
+without holding con->lock, so use test_bit() there to pair with the
+atomic clear_bit().
+
+UCSI_DECLARE_BITFIELD() expands to an unparenthesized compound literal
+whose initializer contains commas, so its .offset cannot be passed as
+an argument to test_bit() or to clear_bit() on architectures where that
+is a macro. Wrap the expansion in parentheses.
+
+Fixes: 7aa7d4bf9d3f ("usb: typec: ucsi: Fix race condition and ordering in port unregistration")
+Suggested-by: Andrei Kuchynski <akuchynski@chromium.org>
+Cc: stable@kernel.org
+Reviewed-by: Andrei Kuchynski <akuchynski@chromium.org>
+Reviewed-by: Heikki Krogerus <heikki.krogerus@linux.intel.com>
+Signed-off-by: Chia-Lin Kao (AceLan) <acelan.kao@canonical.com>
+Link: https://patch.msgid.link/20261216134437.2156407-1-acelan@gmail.com
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+(cherry picked from commit a57cb14de70a54b949c38b9632ff3edb76da702a)
+---
+ drivers/usb/typec/ucsi/ucsi.c | 3 ++-
+ drivers/usb/typec/ucsi/ucsi.h | 4 ++--
+ 2 files changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/usb/typec/ucsi/ucsi.c b/drivers/usb/typec/ucsi/ucsi.c
+index 9d28d9d9d5c6c4..863cd6f0fccddb 100644
+--- a/drivers/usb/typec/ucsi/ucsi.c
++++ b/drivers/usb/typec/ucsi/ucsi.c
+@@ -2024,6 +2024,7 @@ static void ucsi_unregister_port(struct ucsi_connector *con)
+ 
+ 	if (con->wq) {
+ 		mutex_lock(&con->lock);
++		clear_bit(UCSI_CONSTAT_CONNECTED.offset, con->status);
+ 		ucsi_unregister_partner(con);
+ 		/*
+ 		 * queue delayed items immediately so they can execute
+@@ -2351,7 +2352,7 @@ bool ucsi_con_mutex_lock(struct ucsi_connector *con)
+ 
+ 	while (connected && !mutex_locked) {
+ 		mutex_locked = mutex_trylock(&con->lock) != 0;
+-		connected = UCSI_CONSTAT(con, CONNECTED);
++		connected = test_bit(UCSI_CONSTAT_CONNECTED.offset, con->status);
+ 		if (connected && !mutex_locked)
+ 			msleep(20);
+ 	}
+diff --git a/drivers/usb/typec/ucsi/ucsi.h b/drivers/usb/typec/ucsi/ucsi.h
+index c695b7e7420da5..5e08ecd62bbf52 100644
+--- a/drivers/usb/typec/ucsi/ucsi.h
++++ b/drivers/usb/typec/ucsi/ucsi.h
+@@ -412,11 +412,11 @@ struct ucsi_cable_property {
+ 	  UCSI_DECLARE_BITFIELD(UCSI_VERSION_3_0, (_offset_), (_size_))
+ 
+ #define UCSI_DECLARE_BITFIELD(_ver_, _offset_, _size_)			\
+-(struct ucsi_bitfield) {						\
++((struct ucsi_bitfield) {						\
+ 	.version = _ver_,						\
+ 	.offset = _offset_,						\
+ 	.size = _size_,							\
+-}
++})
+ 
+ struct ucsi_bitfield {
+ 	const u16 version;

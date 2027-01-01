@@ -255,3 +255,6 @@
 0296-drm-msm-dp-bound-the-sink-count-read-of-a-detect.patch
 0297-rtc-qcom-glink-register-when-the-firmware-service-is.patch
 0298-arm64-dts-qcom-glymur-asus-zenbook-a16-use-the-firmw.patch
+0299-soundwire-qcom-Fix-off-by-one-error-in-port-exhausti.patch
+0300-usb-typec-ucsi-Fix-deadlock-between-port-unregistrat.patch
+0301-nvme-pci-serialize-retry-queue-deletion-with-shutdow.patch

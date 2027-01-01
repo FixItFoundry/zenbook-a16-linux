@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 257,
+  "target_patch_count": 260,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -2059,9 +2059,33 @@
       "note": "LOCAL: arm64: dts: qcom: glymur-asus-zenbook-a16: use the firmware clock as rtc0",
       "before_tree": "054e6e99f1483f8e47beeba3834789025dea99d6",
       "after_tree": "4cad833cc034f99812cccbe7a6ccfcf5453b1491"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/14dd733a0ca53afed6e867773856df518f5a8432",
+      "patch": "0299-soundwire-qcom-Fix-off-by-one-error-in-port-exhausti.patch",
+      "disposition": "backported",
+      "note": "soundwire: qcom: Fix off-by-one error in port exhaustion check",
+      "before_tree": "4cad833cc034f99812cccbe7a6ccfcf5453b1491",
+      "after_tree": "4de488ca3c1dcbada9cdf5a71a1e3803eb021edc"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/a57cb14de70a54b949c38b9632ff3edb76da702a",
+      "patch": "0300-usb-typec-ucsi-Fix-deadlock-between-port-unregistrat.patch",
+      "disposition": "backported",
+      "note": "usb: typec: ucsi: Fix deadlock between port unregistration and DP altmode work",
+      "before_tree": "4de488ca3c1dcbada9cdf5a71a1e3803eb021edc",
+      "after_tree": "6272ed855118929bbbb7d1d1ca4a9b9794d0073a"
+    },
+    {
+      "original": "https://git.kernel.org/torvalds/c/85d613602d11c89cd5e1706424bfa57da493930b",
+      "patch": "0301-nvme-pci-serialize-retry-queue-deletion-with-shutdow.patch",
+      "disposition": "backported",
+      "note": "nvme-pci: serialize retry queue deletion with shutdown_lock",
+      "before_tree": "6272ed855118929bbbb7d1d1ca4a9b9794d0073a",
+      "after_tree": "f7c8a9e146a6e2919a5e5c2e0905d2fa5a66230b"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "4cad833cc034f99812cccbe7a6ccfcf5453b1491",
-  "patch_count": 257
+  "source_tree": "f7c8a9e146a6e2919a5e5c2e0905d2fa5a66230b",
+  "patch_count": 260
 }
