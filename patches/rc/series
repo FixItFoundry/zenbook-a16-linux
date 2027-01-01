@@ -294,3 +294,5 @@
 0337-drm-msm-dp-clear-MST-DSC-state-before-AUX-teardown.patch
 0338-drm-msm-dp-apply-our-mode-limits-to-compressed-modes.patch
 0339-drm-msm-dp-handle-controllers-without-MST-in-msm-dp.patch
+0340-rtc-qcom-glink-keep-the-stored-time-zone-when-settin.patch
+0341-arm64-dts-qcom-glymur-asus-zenbook-a16-let-Linux-set.patch

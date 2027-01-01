@@ -7,7 +7,7 @@
   "target_base_commit": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
   "target_mainline_rc_tag": "v7.4-rc6",
   "target_mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "target_patch_count": 296,
+  "target_patch_count": 298,
   "counts": {
     "ported": 105,
     "adapted": 33,
@@ -2381,9 +2381,25 @@
       "note": "LOCAL: drm/msm/dp: handle controllers without MST in msm_dp_mst_get_mode()",
       "before_tree": "b6133f7986227d282f44863d3679761dc119acda",
       "after_tree": "5dbdbe4ea4b9a6501dd0e9e79e0d8b181461c0b0"
+    },
+    {
+      "original": "issues/15",
+      "patch": "0340-rtc-qcom-glink-keep-the-stored-time-zone-when-settin.patch",
+      "disposition": "added",
+      "note": "LOCAL: rtc: qcom-glink: keep the stored time zone when setting the time",
+      "before_tree": "5dbdbe4ea4b9a6501dd0e9e79e0d8b181461c0b0",
+      "after_tree": "7fe87639ffcc5689b3e1cadfb904c55860474e6d"
+    },
+    {
+      "original": "issues/15",
+      "patch": "0341-arm64-dts-qcom-glymur-asus-zenbook-a16-let-Linux-set.patch",
+      "disposition": "added",
+      "note": "LOCAL: arm64: dts: qcom: glymur-asus-zenbook-a16: let Linux set the firmware clock",
+      "before_tree": "7fe87639ffcc5689b3e1cadfb904c55860474e6d",
+      "after_tree": "e1c89eb387ead827af951f0d9d608f8313e54949"
     }
   ],
   "base": "b9e6e52465c9671bf006314041a9f8fd5277f9b1",
-  "source_tree": "5dbdbe4ea4b9a6501dd0e9e79e0d8b181461c0b0",
-  "patch_count": 296
+  "source_tree": "e1c89eb387ead827af951f0d9d608f8313e54949",
+  "patch_count": 298
 }

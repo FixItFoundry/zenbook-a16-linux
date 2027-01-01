@@ -1,4 +1,4 @@
-95edb9bea5b700f2e21f6b8e3473fadd875baf2da8a4f09a6e5c8f9d2922b269  kernel/rc/build.json
+933e758a54ef3a0f6b9670890090f37c103bab48d1f52f55489dc3f260a9770a  kernel/rc/build.json
 2a63270351e2bff311a2fb133bd721f108402f5d4fe1e7680252a68b3790c804  kernel/rc/build.sh
 e48106b46373b3c70bb34479b5a3e560506c80447a9e84964612439c56fd8f08  kernel/rc/config
 7da3f2490140b5209a063f04d7d82995bf79df7f9ee2ea9d551096996c72d9d6  kernel/rc/replay.py
@@ -298,5 +298,7 @@ fce22cda68660288679fd1435355489dfe4c4be4660d4a1ee46968f17cfdc692  patches/rc/033
 25099d0a21b4c6e01e6ad9eafcc6ef1c0967c844a7e142592cb57ccd16278e9c  patches/rc/0337-drm-msm-dp-clear-MST-DSC-state-before-AUX-teardown.patch
 e16e79dadebd9f06e86043f668206f910b6890e83a9355f548edd1e0fede97af  patches/rc/0338-drm-msm-dp-apply-our-mode-limits-to-compressed-modes.patch
 fcbf7ae9d7ab133b5b31efc195975673a8ae1d0d4cef1e8a21b4f46123693a7b  patches/rc/0339-drm-msm-dp-handle-controllers-without-MST-in-msm-dp.patch
-6f2128bf67dbacccbe77cd9371540206d20a91e86d0d02f3be674d1e3fb4c34c  patches/rc/port-map.json
-d97c90806d8185db343ba680a2ded606f29d1215cba10aa0bae1bae765350ca9  patches/rc/series
+1fd25f0510be3233c3c306ea1e34940ce1a0f6ce8f19bbeca96599ab10b7562a  patches/rc/0340-rtc-qcom-glink-keep-the-stored-time-zone-when-settin.patch
+745e10527ceb9f8e719d44fcfcc9ec8ac7700bdeb2a57a0c7211c85b87a6c496  patches/rc/0341-arm64-dts-qcom-glymur-asus-zenbook-a16-let-Linux-set.patch
+c22c42a038ae5fdd659ba7f07c70f2648d0b4be2bd9a5a8bef7a7ab95ddcdce0  patches/rc/port-map.json
+47a101c8cf03f362cdc6067ed87eecbf5b2119468e6de5b49f462f886af437e4  patches/rc/series

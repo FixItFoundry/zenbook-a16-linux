@@ -1,0 +1,83 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: scalpel4k <scalpel4k@gmail.com>
+Date: Thu, 31 Dec 2026 22:30:00 +0100
+Subject: [PATCH] LOCAL: rtc: qcom-glink: keep the stored time zone when setting
+ the time
+
+Problem: on a dual boot laptop Windows can start with a clock that is off by
+the UTC offset. The firmware buffer holds local time plus a TimeZone, but
+set_time() writes UTC with TimeZone 0. Windows keeps local time in the RTC,
+and gets it wrong if it does not use the TimeZone.
+
+Read the buffer first, keep its TimeZone and Daylight, and write the local
+time that goes with them. read_time() applies the TimeZone, so Linux still
+gets UTC. If no zone is stored, or the RTC has lost its time, write UTC with
+TimeZone 0.
+
+The zone is not changed at a daylight saving switch: that is left to the
+system that stored it.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: scalpel4k <scalpel4k@gmail.com>
+---
+ drivers/rtc/rtc-qcom-glink.c | 40 +++++++++++++++++++++++++++++++---------
+ 1 file changed, 31 insertions(+), 9 deletions(-)
+
+diff --git a/drivers/rtc/rtc-qcom-glink.c b/drivers/rtc/rtc-qcom-glink.c
+index 1e8dcd7..c6d1c58 100644
+--- a/drivers/rtc/rtc-qcom-glink.c
++++ b/drivers/rtc/rtc-qcom-glink.c
+@@ -420,22 +420,44 @@ static int qcom_rtc_glink_read_time(struct device *dev, struct rtc_time *tm)
+ 	return 0;
+ }
+ 
+-/* Store UTC with TimeZone 0, so that reading it back gives UTC as well */
++/*
++ * Windows can take the buffer for its own local time, so keep the TimeZone and
++ * Daylight that are stored and write the local time that goes with them.
++ * Without a stored zone write UTC with TimeZone 0.
++ */
+ static int qcom_rtc_glink_set_time(struct device *dev, struct rtc_time *tm)
+ {
+ 	struct qcom_rtc_glink *rtc_glink = dev_get_drvdata(dev);
+-	struct qcom_rtc_glink_time t = {
+-		.year = cpu_to_le16(tm->tm_year + 1900),
+-		.month = tm->tm_mon + 1,
+-		.day = tm->tm_mday,
+-		.hour = tm->tm_hour,
+-		.minute = tm->tm_min,
+-		.second = tm->tm_sec,
+-	};
+ 	time64_t secs = rtc_tm_to_time64(tm);
++	struct qcom_rtc_glink_time t;
++	struct rtc_time local;
++	s16 offset = 0;
++	u8 daylight = 0;
+ 	time64_t now;
+ 	int ret;
+ 
++	ret = qcom_rtc_glink_get(rtc_glink, &t);
++	if (ret)
++		return ret;
++
++	if (!qcom_rtc_glink_to_time64(dev, &t, &now) &&
++	    le16_to_cpu(t.timezone) != RTC_GLINK_TZ_UNSPECIFIED) {
++		offset = le16_to_cpu(t.timezone);
++		daylight = t.daylight;
++	}
++
++	rtc_time64_to_tm(secs - offset * 60, &local);
++	t = (struct qcom_rtc_glink_time) {
++		.year = cpu_to_le16(local.tm_year + 1900),
++		.month = local.tm_mon + 1,
++		.day = local.tm_mday,
++		.hour = local.tm_hour,
++		.minute = local.tm_min,
++		.second = local.tm_sec,
++		.timezone = cpu_to_le16(offset),
++		.daylight = daylight,
++	};
++
+ 	dev_dbg(dev, "write %*ph\n", (int)sizeof(t), &t);
+ 
+ 	ret = qcom_rtc_glink_put(rtc_glink, &t);

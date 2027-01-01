@@ -359,3 +359,5 @@
 0433-soc-qcom-apr-Fix-theoretical-use-after-free-of-GPR-p.patch
 0434-soc-qcom-smp2p-Fix-possible-out-of-bounds-read-with.patch
 0435-nvme-pci-serialize-retry-queue-deletion-with-shutdow.patch
+0436-rtc-qcom-glink-keep-the-stored-time-zone-when-settin.patch
+0437-arm64-dts-qcom-glymur-asus-zenbook-a16-let-Linux-set.patch

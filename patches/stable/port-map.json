@@ -1,6 +1,6 @@
 {
   "base": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
-  "source_tree": "25b1d82cb26a0f1e7684e78af63a245694bea128",
+  "source_tree": "34e249c9ccd95a70164fa1cbcdaa6809742dcf3a",
   "original_patch_count": 177,
   "patches": [
     {
@@ -2962,10 +2962,26 @@
       "note": "nvme-pci: serialize retry queue deletion with shutdown_lock",
       "before_tree": "6d51aa98cc2dae3bd2cccc959fd7105092c2c212",
       "after_tree": "25b1d82cb26a0f1e7684e78af63a245694bea128"
+    },
+    {
+      "original": "issues/15",
+      "patch": "0436-rtc-qcom-glink-keep-the-stored-time-zone-when-settin.patch",
+      "disposition": "added",
+      "note": "LOCAL: rtc: qcom-glink: keep the stored time zone when setting the time",
+      "before_tree": "25b1d82cb26a0f1e7684e78af63a245694bea128",
+      "after_tree": "1e337134bd25150d25331a5f1df116b8b89df65c"
+    },
+    {
+      "original": "issues/15",
+      "patch": "0437-arm64-dts-qcom-glymur-asus-zenbook-a16-let-Linux-set.patch",
+      "disposition": "added",
+      "note": "LOCAL: arm64: dts: qcom: glymur-asus-zenbook-a16: let Linux set the firmware clock",
+      "before_tree": "1e337134bd25150d25331a5f1df116b8b89df65c",
+      "after_tree": "34e249c9ccd95a70164fa1cbcdaa6809742dcf3a"
     }
   ],
   "pre_usb3_source_tree": "004cf498d432dba102ea3d4c9f9389446d40c1bd",
-  "patch_count": 361,
+  "patch_count": 363,
   "entries": [
     {
       "original": "0001-drm-msm-dp-make-the-eDP-1.4-LINK_RATE_SET-path-actua.patch",

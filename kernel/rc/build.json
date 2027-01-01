@@ -3,12 +3,12 @@
   "base_tag": "next-20261211",
   "mainline_rc_tag": "v7.4-rc6",
   "mainline_rc_commit": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
-  "source_tree": "5dbdbe4ea4b9a6501dd0e9e79e0d8b181461c0b0",
+  "source_tree": "e1c89eb387ead827af951f0d9d608f8313e54949",
   "release": "7.4.0-rc6-next-20261211+",
-  "patch_count": 296,
+  "patch_count": 298,
   "prior_release": "7.4.0-rc1-next-20261103-zenbook-a16+",
   "prior_source_tree": "ae9780ba94c73237250a58ecc44fca2485813f8a",
-  "promotion_date": "2026-12-31",
+  "promotion_date": "2027-01-01",
   "camera_enabled": true,
-  "validation_scope": "pkg9: pkg8 plus a rework of USB-C display hotplug (0276-0280, 0284-0290), restarts for outputs that lose their link or miss a quick replug (0281, 0282, 0291), link size and mode checks (0244, 0260-0264, 0266), colour matrix fixes (0245, 0246), camera regulator v11 (0268-0275), ath12k MLO link switching (0253-0259), a headset fix for boots with it plugged in (0283), and iris, altmode and audio fixes (0247-0252, 0265, 0267). USB-C display, a monitor on a USB-C hub, HDMI, cameras, sleep, Wi-Fi and audio verified on the A16. Wi-Fi 7 multi-link and monitors that send constant IRQ_HPD are untested."
+  "validation_scope": "pkg10: pkg9 plus 3 mainline fixes (0299-0301), Qualcomm's MST v10 and DSC v3 for USB-C displays (0302-0339), which replace 0223 and 0224, and setting the firmware clock from Linux (0340, 0341). USB-C display, HDMI, cameras, sleep, Wi-Fi and audio verified on the A16. DSC on a real monitor, MST hubs, Wi-Fi 7 multi-link and monitors that send constant IRQ_HPD are untested."
 }

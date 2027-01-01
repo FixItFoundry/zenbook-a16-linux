@@ -1,4 +1,4 @@
-3460e174e1f87d1695c749e1a41fa451b1eac92e5709af758a348c68cef41906  kernel/stable/build.json
+e4e04c2f4e8f464630e297650932ac69ee4389314cb38a5bf9b837b5eff6ed7e  kernel/stable/build.json
 b13790d0cbdcdc4bf29e9d41dcc125e6bd647c45441e5b6175867a1bf4ad093d  kernel/stable/build.sh
 0a09a002edb41e4a858055f05f8bdec8c6227d4e24303a5e46b87324eeb1b924  kernel/stable/config
 13feedb2d3088340e9955d29ba19661994a2cd37b628452f5c04d75af2746032  kernel/stable/replay.py
@@ -363,5 +363,7 @@ c627ba890eff57aab99314f4e226949add770f450be3d8e235dee53520c7df0b  patches/stable
 8c3ad5999056422ae846bc4040f1366abd747016ad4cc6f3e1c7c47f085c7fa6  patches/stable/0433-soc-qcom-apr-Fix-theoretical-use-after-free-of-GPR-p.patch
 099a9fb44a9c26fcc8d08a49f6b1b8bdca6659b67ba1a6ce8f36d6e07fb88bae  patches/stable/0434-soc-qcom-smp2p-Fix-possible-out-of-bounds-read-with.patch
 2673deeb1cd918acf890e1d10d8a5adaec46ac4001a65bcef1e519bbfc40c141  patches/stable/0435-nvme-pci-serialize-retry-queue-deletion-with-shutdow.patch
-67695e01f3c9d816a1077b1c573668a625016dfdf1002387b3593e8e82dd08dd  patches/stable/port-map.json
-035b7c8154653706fb33dc912393148b9e065ce6f334e051150b58d282ee730b  patches/stable/series
+1fd25f0510be3233c3c306ea1e34940ce1a0f6ce8f19bbeca96599ab10b7562a  patches/stable/0436-rtc-qcom-glink-keep-the-stored-time-zone-when-settin.patch
+745e10527ceb9f8e719d44fcfcc9ec8ac7700bdeb2a57a0c7211c85b87a6c496  patches/stable/0437-arm64-dts-qcom-glymur-asus-zenbook-a16-let-Linux-set.patch
+34f0306dd8d037a0e43b8bca236b5ed43a68d41709db2756f1ad76a3a47246b1  patches/stable/port-map.json
+8217927ad920fe461e7efecbb8cc44ab067b080924a889d2ebfd3a8f156aa12e  patches/stable/series
