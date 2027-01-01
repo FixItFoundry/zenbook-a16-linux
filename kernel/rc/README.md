@@ -6,10 +6,20 @@ Upstream development and LKML validation track for the **ASUS Zenbook A16 (`UX36
 |---|---|
 | Upstream `linux-next` base | `next-20261211`, commit `b9e6e52465c9671bf006314041a9f8fd5277f9b1` |
 | Underlying mainline RC | `v7.4-rc6`, commit `b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f` |
-| Ordered residual queue | [257 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
-| Patched source tree | `4cad833cc034f99812cccbe7a6ccfcf5453b1491` |
-| Recorded release | `7.4.0-rc6-next-20261211+` (`PACKAGE_REVISION=9` → `7.4.0-rc6-next-20261211-a16pkg9+`) |
+| Ordered residual queue | [298 patches](../../patches/rc/README.md) ([`port-map.json`](../../patches/rc/port-map.json)) |
+| Patched source tree | `e1c89eb387ead827af951f0d9d608f8313e54949` |
+| Recorded release | `7.4.0-rc6-next-20261211+` (`PACKAGE_REVISION=10` → `7.4.0-rc6-next-20261211-a16pkg10+`) |
 | Prior release | `7.4.0-rc1-next-20261103-zenbook-a16+` (`ae9780ba94c7`, package revision 6) |
+
+## Sync with the `pkg24` stable queue, and Qualcomm's MST and DSC (`PACKAGE_REVISION=10`, January 1)
+
+Expanded `next-20261211` from 257 to **298 patches** (`e1c89eb387ead827af951f0d9d608f8313e54949`):
+- `0299`–`0301` mirror `stable` `0422`, `0423` and `0435` (SoundWire, USB-C and NVMe fixes), and `0340` and `0341` mirror `0436` and `0437` (Linux sets the firmware clock). The base has the other `pkg24` fixes.
+- Added Qualcomm's MST v10 (`0302`–`0322`) and DSC v3 (`0323`–`0337`) for USB-C displays. They replace `0223` and `0224`, which `stable` still carries as `0342` and `0343`. `0238`, `0239` and `0278` are adjusted to match.
+- `0338`: keep our link size and HDMI converter limits for compressed modes.
+- `0339`: DSC v3 reads MST data for the built-in panel, which has none, so the kernel crashed in the first modeset and the A16 did not boot. Reported upstream.
+- Untested here: DSC on a real monitor, and an MST hub.
+- Test results: [Current build](../../docs/current-build.md).
 
 ## Sync with the `pkg23` stable queue (`PACKAGE_REVISION=9`, December 31)
 

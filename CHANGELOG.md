@@ -2,6 +2,20 @@
 
 Dated changes and corrections; [current status](docs/current-build.md) is recorded separately.
 
+## 2027-01-01 — `pkg24` (`stable`) and `pkg10` (`rc`): Linux sets the firmware clock, mainline fixes, and Qualcomm's display code on `rc`
+
+- [`patches/stable/`](patches/stable/README.md): 342 → **363 patches** on `v7.3.11` (tree `34e249c9ccd95a70164fa1cbcdaa6809742dcf3a`, `7.3.11-a16pkg24+`).
+  - Linux now corrects the firmware clock from network time (`0436`, `0437`, scalpel4k, #15). `pkg23` could only read it. The time zone that Windows stores is kept, so dual boot with Windows keeps the right time.
+  - **Clock limits:** on a laptop with no stored time zone, Linux writes UTC, and a Windows installed later can be hours off until it syncs. Windows set to use UTC (`RealTimeIsUniversal`) and a daylight saving change are untested.
+  - Backported 19 mainline fixes: GPU and display (`0417`–`0421`), SoundWire (`0422`), USB-C and USB (`0423`, `0424`), the video encoder and decoder (`0425`–`0427`), cameras (`0428`–`0430`), firmware services (`0431`–`0434`) and NVMe (`0435`).
+- [`patches/rc/`](patches/rc/README.md): 257 → **298 patches** on `next-20261211` (tree `e1c89eb387ead827af951f0d9d608f8313e54949`, `7.4.0-rc6-next-20261211-a16pkg10+`). `0299`–`0301` mirror `stable` `0422`, `0423` and `0435`, `0340` and `0341` mirror `0436` and `0437`, and the base has the other fixes. `rc` now uses Qualcomm's own code for DSC and multi-stream (MST) displays on USB-C. `stable` keeps Jim Martin's DSC patches.
+  - Added the rest of Qualcomm's MST series, v10 (`0302`–`0322`, patches 10–25 and 27–31 of 31): several monitors behind one USB-C MST hub or dock can each get their own picture.
+  - Replaced Jim Martin's DSC patches (`0223`, `0224`) with Qualcomm's DSC series, v3 (`0323`–`0337`). It also covers MST. Both series are still in review upstream.
+  - Kept our link size and HDMI converter limits for compressed modes (`0338`, local), and fixed a crash in the DSC series that stopped the A16 from booting (`0339`, local, reported upstream).
+  - `0238`, `0239` and `0278` are adjusted to match.
+  - Untested here: DSC on a real monitor, and an MST hub.
+- Test results, known issues and what is not covered: [Current build](docs/current-build.md).
+
 ## 2026-12-31 — `pkg23` (`stable`) and `pkg9` (`rc`): USB-C displays that recover by themselves, headset and camera fixes
 
 - [`patches/stable/`](patches/stable/README.md): 292 → **342 patches** on `v7.3.11` (tree `0476bf6ae225df6d68bb639d87078a49a789b040`, `7.3.11-a16pkg23+`).

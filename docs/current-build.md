@@ -1,6 +1,27 @@
-# Current build — 2026-12-31
+# Current build — 2027-01-01
 
-`pkg23` (`stable`, Linux `7.3.11`) and `rc pkg9` (`next-20261211` / `v7.4-rc6`) supersede `pkg22`, which remains the fallback:
+`pkg24` (`stable`, Linux `7.3.11`) and `rc pkg10` (`next-20261211` / `v7.4-rc6`) supersede `pkg23`, which remains the fallback:
+
+| Track | Patches | Replayed source tree | Package release | Test boot |
+|---|---:|---|---|---|
+| stable | 363 | `34e249c9ccd95a70164fa1cbcdaa6809742dcf3a` | `7.3.11-a16pkg24+` | `2c4f655f` |
+| rc | 298 | `e1c89eb387ead827af951f0d9d608f8313e54949` | `7.4.0-rc6-next-20261211-a16pkg10+` | `5cdbc9ac` |
+
+Both were booted on the A16 (BIOS `UX3607OA.314`) from GRUB, with Secure Boot on and a local key. Results marked † are from test builds. For `stable`, the clock test build has the same source as the release, and the display test build lacks only the clock patches. The `rc` display test build also lacks `0299`–`0301`.
+
+- **Boot health:** `tainted=0` and no new kernel warnings. The built-in display at 120 Hz, brightness, speakers, mic, both cameras, H.264 and H.265 hardware video and Wi-Fi work.
+- **Sleep:** 3 of 3 suspends on each track, with speakers and mic working after them.
+- **Firmware clock †:** set 10 minutes ahead from Linux on `stable`, Windows showed exactly that, with its time zone unchanged. After Windows corrected the time, Linux started with the right time. On the release builds of both tracks, the clock matches network time.
+- **USB-C and HDMI displays †:** on both tracks, a monitor on a USB-C hub and on the HDMI port (3440x1440 at 85 Hz) and a 1920x1080 USB-C display at 120 Hz came back after every replug (at least 3 each), with no display underruns.
+- **Packages:** in VMs, the RPMs (Fedora 45, upgrade from `pkg23`) and DEBs (Ubuntu 26.10) install and pass the boot file check, and both kernels boot and load the display, clock, camera, video and sound drivers.
+
+Known issues: those of `pkg23` below still apply. On `rc`, DSC and MST now use Qualcomm's code, which is still in review.
+
+Not covered: DSC on a real monitor and an MST hub with `rc pkg10`, the clock on a laptop with no stored time zone, with Windows set to use UTC or over a daylight saving change, sleep with a monitor attached, Wi-Fi 7 multi-link, a monitor that sends constant IRQ_HPD messages, and a long soak.
+
+# Earlier build — 2026-12-31 (`pkg23`)
+
+`pkg23` (`stable`, Linux `7.3.11`) and `rc pkg9` (`next-20261211` / `v7.4-rc6`) replaced `pkg22`:
 
 | Track | Patches | Replayed source tree | Package release | Test boot |
 |---|---:|---|---|---|

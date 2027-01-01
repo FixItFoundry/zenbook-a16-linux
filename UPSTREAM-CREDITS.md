@@ -24,6 +24,14 @@ new fixes (`0112`–`0143`) from in-repo overlays, LKML, `qcom-next`, and
 overlap), plus the November 12 RPMh/RTC fixes (`0144`–`0146`) and nine carried-forward patches (`0147`–`0155`). Its [patch map](patches/stable/port-map.json) preserves original
 provenance and authorship trailers on every patch.
 
+## January 1, 2027 — `pkg24` (`stable` `0417`–`0437`, `rc` `0299`–`0341`): firmware clock, mainline fixes, and Qualcomm's MST and DSC on `rc`
+
+- **Setting the firmware clock (`stable` `0436`–`0437`, `rc` `0340`–`0341`)**: **scalpel4k**, from #15. Carried as posted.
+- **Mainline fixes (`stable` `0417`–`0435`)**: **Michael Burch** (`0417`), **Jiwoo Kim** (`0418`, `0419`), **Julius Bairaktaris** (`0420`), **Matthew Brost** (`0421`), **Christopher Obbard** (`0422`, `rc` `0299`), **Chia-Lin Kao** (`0423`, `rc` `0300`), **Joonhoe Kim** (`0424`), **Vishnu Reddy** (`0425`), **Wangao Wang** (`0426`), **Jorge Ramirez-Ortiz** (`0427`), **Loic Poulain** (`0428`), **Jizhou Tong** (`0429`), **David Heidelberg** (`0430`), **Krzysztof Kozlowski** (`0431`–`0434`) and **Diangang Li** (`0435`, `rc` `0301`). Each patch names its mainline commit.
+- **Multi-stream (MST) displays (`rc` `0302`–`0322`)**: **Yongxing Mou**, **Abhinav Kumar** (`0303`, `0313`, `0315`–`0317`) and **Joonhoe Kim** (`0321`), LKML `20261208-msm-dp-mst-v10-0-22c4606f51ac@oss.qualcomm.com` (10–25 and 27–31 of 31). `0309`–`0314`, `0316`, `0318` and `0321` are adapted to our hotplug patches.
+- **DSC and FEC for SST and MST (`rc` `0323`–`0337`)**: **Balaji Kalkonda** and **Kuogee Hsieh** (`0323`–`0325`), LKML `20261231-dp-dsc-v2-on-mst-v10-v3-0-3fb43c2cd6d8@oss.qualcomm.com`. `0326`, `0327`, `0329`, `0333`, `0336` and `0337` are adapted. They replace **Jim Martin**'s `rc` `0223` and `0224` from `pkg21`; `stable` still carries his patches (`0341`–`0343`), and `rc` keeps his `0222`.
+- `0338` (our mode limits for compressed modes) and `0339` (boot crash on the built-in panel, reported upstream in `20270101202610.29834-1-jesse.casco@gmail.com`) are our own.
+
 ## December 31, 2026 — `pkg23` (`stable` `0363`–`0416`, `rc` `0244`–`0298`): USB-C display hotplug, camera regulator, Wi-Fi 7 multi-link
 
 - **IRQ_HPD events from USB-C (`stable` `0402`–`0408`, `rc` `0284`–`0290`)**: **Dmitry Baryshkov**, LKML `20261024-hpd-irq-events-v8-0-6ee949e7a384@oss.qualcomm.com` (1–5, 7 and 8 of 9). Adapted; 6 is already covered by a check we carry, and 9 is for a Huawei laptop.
