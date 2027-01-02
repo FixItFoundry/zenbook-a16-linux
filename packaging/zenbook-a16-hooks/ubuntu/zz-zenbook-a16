@@ -10,10 +10,13 @@ else
 fi
 [[ -x /usr/lib/zenbook-a16/verify-boot.py ]] || { echo 'zenbook-a16: required boot verifier missing' >&2; exit 1; }
 python3 /usr/lib/zenbook-a16/boot-artifacts.py stage "$KVER"
-if command -v update-grub >/dev/null; then
-    update-grub
-else
-    grub-mkconfig -o /boot/grub/grub.cfg
+# Direct installer calls still need GRUB when zz-update-grub has not run
+if [[ ${DEB_MAINT_PARAMS:-} != configure* || ! -x /etc/kernel/postinst.d/zz-update-grub ]]; then
+    if command -v update-grub >/dev/null; then
+        update-grub
+    else
+        grub-mkconfig -o /boot/grub/grub.cfg
+    fi
 fi
 python3 /usr/lib/zenbook-a16/boot-artifacts.py restore-default
 python3 /usr/lib/zenbook-a16/verify-boot.py --bootloader grub-ubuntu --kernel-release "$KVER"
